@@ -1,0 +1,339 @@
+@* The Junqi board and side panel, drawn from the viewer's side (their pieces at the bottom). *@
+@inject JqText J
+
+<div class="jq-table">
+    <div class="mj-topbar">
+        <div class="mj-topbar-info">
+            <span class="mj-chip jq-chip-side jq-red @(IsActiveSide(JqSide.Red) ? "is-active" : "")">@Name(JqSide.Red)</span>
+            <span class="mj-chip jq-chip-side jq-blue @(IsActiveSide(JqSide.Blue) ? "is-active" : "")">@Name(JqSide.Blue)</span>
+            <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
+        </div>
+        <div class="mj-topbar-links">
+            <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
+                    title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+            <a href="junqi/rules" target="_blank">@L["Rules"]</a>
+            <a href="junqi">@L["Leave"]</a>
+        </div>
+    </div>
+
+    <div class="jq-layout">
+        <div class="jq-board-wrap">
+            <svg class="jq-board" viewBox="0 0 440 840" role="img" aria-label="@L["Junqi board"]">
+                <rect x="4" y="4" width="432" height="832" rx="18" class="jq-felt" />
+                <rect x="4" y="372" width="432" height="96" class="jq-front" />
+                <text x="@X(1)" y="426" class="jq-mountain">@L["Mountains"]</text>
+                <text x="@X(3)" y="426" class="jq-mountain">@L["Mountains"]</text>
+
+                @foreach (var (a, b, rail) in Links)
+                {
+                    if (rail)
+                    {
+                        <line x1="@CX(a)" y1="@CY(a)" x2="@CX(b)" y2="@CY(b)" class="jq-rail" />
+                        <line x1="@CX(a)" y1="@CY(a)" x2="@CX(b)" y2="@CY(b)" class="jq-rail-ties" />
+                    }
+                    else
+                    {
+                        <line x1="@CX(a)" y1="@CY(a)" x2="@CX(b)" y2="@CY(b)" class="jq-road" />
+                    }
+                }
+
+                @for (int c = 0; c < JqBoard.Cells; c++)
+                {
+                    var cell = c;
+                    if (JqBoard.IsCamp(cell))
+                    {
+                        <circle cx="@CX(cell)" cy="@CY(cell)" r="25" class="jq-camp" />
+                    }
+                    else if (JqBoard.IsHq(cell))
+                    {
+                        <rect x="@(CX(cell) - 38)" y="@(CY(cell) - 22)" width="76" height="44" rx="20" class="jq-hq" />
+                    }
+                    else
+                    {
+                        <rect x="@(CX(cell) - 34)" y="@(CY(cell) - 18)" width="68" height="36" rx="5" class="jq-post" />
+                    }
+                }
+
+                @if (View.Log.Count > 0 && View.Phase != JqPhase.Setup)
+                {
+                    var last = View.Log[^1];
+                    <rect x="@(CX(last.From) - 36)" y="@(CY(last.From) - 20)" width="72" height="40" rx="7" class="jq-last-from" />
+                    <rect x="@(CX(last.To) - 37)" y="@(CY(last.To) - 21)" width="74" height="42" rx="8" class="jq-last-to" />
+                }
+
+                @for (int c = 0; c < JqBoard.Cells; c++)
+                {
+                    var cell = c;
+                    var p = View.Board.Count > cell ? View.Board[cell] : null;
+                    bool target = selected is int s && Targets(s).Contains(cell);
+                    bool clickable = Clickable(cell);
+                    <g class="jq-cell @(clickable ? "is-clickable" : "")" @onclick="() => Click(cell)" @key="cell">
+                        <rect x="@(CX(cell) - 38)" y="@(CY(cell) - 24)" width="76" height="48" fill="transparent" />
+                        @if (p is not null)
+                        {
+                            bool mine = p.Side == View.MySide;
+                            <rect x="@(CX(cell) - 33)" y="@(CY(cell) - 17)" width="66" height="34" rx="6"
+                                  class="jq-piece @(p.Side == JqSide.Red ? "jq-red" : "jq-blue") @(p.Type is null ? "is-hidden" : "") @(selected == cell ? "is-selected" : "") @(HintMove?.From == cell ? "is-hinted" : "")" />
+                            @if (p.Type is JqType t)
+                            {
+                                <g><text x="@CX(cell)" y="@(CY(cell) + 6)" class="jq-label @(Languages.IsChinese ? "zh" : "en")">@J.PieceLabel(t)</text></g>
+                            }
+                            else if (!mine)
+                            {
+                                <g><text x="@CX(cell)" y="@(CY(cell) + 6)" class="jq-label jq-back">@(Languages.IsChinese ? "军" : "?")</text></g>
+                            }
+                            @if (target)
+                            {
+                                <rect x="@(CX(cell) - 36)" y="@(CY(cell) - 20)" width="72" height="40" rx="8" class="jq-attack" />
+                            }
+                            <title>@Describe(p)</title>
+                        }
+                        else if (target)
+                        {
+                            <circle cx="@CX(cell)" cy="@CY(cell)" r="9" class="jq-dest" />
+                        }
+                        @if (HintMove?.To == cell)
+                        {
+                            <circle cx="@CX(cell)" cy="@CY(cell)" r="13" class="jq-hint-dest" />
+                        }
+                    </g>
+                }
+            </svg>
+        </div>
+
+        <aside class="jq-panel" aria-live="polite">
+            @Status()
+            @if (View.SecondsLeft is not null && View.SecondsTotal > 0)
+            {
+                <div class="mj-timer jq-timer" @key="View.Version">
+                    <div class="mj-timer-fill" style="@timerStyle"></div>
+                </div>
+            }
+
+            @if (View.Phase != JqPhase.Setup && View.MySide is not null)
+            {
+                <div class="jq-losses">
+                    <h3>@L["Your losses"]</h3>
+                    @if (View.MyLosses.Count == 0)
+                    {
+                        <p class="mj-muted">@L["None yet."]</p>
+                    }
+                    else
+                    {
+                        <div class="jq-chips">
+                            @foreach (var t in View.MyLosses)
+                            {
+                                <span class="jq-chip @MyColour">@J.PieceName(t)</span>
+                            }
+                        </div>
+                    }
+                    <p>@L["Pieces you have taken: {0}", View.TheirLossCount]</p>
+                    @if (View.MovesSinceBattle >= JqGame.NoBattleLimit - 20 && View.Phase == JqPhase.Play)
+                    {
+                        <p class="mj-muted">@L["{0} moves without a battle: the game is drawn at {1}.", View.MovesSinceBattle, JqGame.NoBattleLimit]</p>
+                    }
+                </div>
+            }
+
+            @if (View.Log.Count > 0)
+            {
+                <details class="jq-log" open>
+                    <summary>@L["Battle log"]</summary>
+                    <ol>
+                        @foreach (var line in View.Log.Reverse().Take(6))
+                        {
+                            <li class="@(line.Outcome == JqOutcome.None ? "mj-muted" : "")">@J.LogLine(line, Name)</li>
+                        }
+                    </ol>
+                </details>
+            }
+        </aside>
+    </div>
+
+    @if (View.Phase == JqPhase.Over && !reviewing)
+    {
+        <div class="mj-overlay jq-overlay" role="dialog" aria-modal="true" aria-labelledby="jq-over-title">
+            <div class="mj-dialog">
+                <h2 id="jq-over-title">
+                    @(View.Winner is null ? L["It's a draw"] : View.Winner == View.MySide ? L["You won the game!"] : L["{0} won the game", Name(View.Winner.Value)])
+                </h2>
+                <p class="mj-dialog-sub">@J.EndText(View.Winner, View.End, Name)</p>
+                <p class="mj-muted">@L["All pieces are now shown on the board."]</p>
+                <div class="mj-dialog-actions">
+                    @if (View.MySide is not null)
+                    {
+                        <button class="btn btn-primary" @onclick="OnRematch">@L["Rematch"]</button>
+                    }
+                    <button class="btn btn-ghost" @onclick="() => reviewing = true">@L["See the board"]</button>
+                    <a class="btn btn-ghost" href="junqi">@L["Back to lobby"]</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public JqView View { get; set; } = default!;
+    [Parameter] public Func<int, int, bool>? Swap { get; set; }
+    [Parameter] public EventCallback OnShuffle { get; set; }
+    [Parameter] public EventCallback OnReady { get; set; }
+    [Parameter] public EventCallback<JqMove> OnMove { get; set; }
+    [Parameter] public EventCallback OnResign { get; set; }
+    [Parameter] public EventCallback OnHint { get; set; }
+    [Parameter] public EventCallback OnRematch { get; set; }
+    [Parameter] public JqMove? HintMove { get; set; }
+    [Parameter] public bool SoundOn { get; set; } = true;
+    [Parameter] public EventCallback OnToggleSound { get; set; }
+
+    static readonly List<(int A, int B, bool Rail)> Links = JqBoard.Links().ToList();
+
+    int? selected;
+    string? message;
+    bool confirmResign;
+    bool reviewing;
+    int lastVersion = -1;
+    string timerStyle = "";
+
+    bool Flip => View.MySide == JqSide.Blue;
+    static int X(int col) => 50 + col * 85;
+    static int Y(int row) => 40 + row * 60 + (row >= 6 ? 80 : 0);
+    int CX(int cell) => X(Flip ? 4 - JqBoard.Col(cell) : JqBoard.Col(cell));
+    int CY(int cell) => Y(Flip ? 11 - JqBoard.Row(cell) : JqBoard.Row(cell));
+
+    string MyColour => View.MySide == JqSide.Blue ? "jq-blue" : "jq-red";
+
+    string Name(JqSide side)
+    {
+        int s = (int)side;
+        return View.IsBot[s] ? J.BotName(View.BotIndex[s]) : View.Names[s];
+    }
+
+    bool IsActiveSide(JqSide side) => View.Phase == JqPhase.Play && View.ToMove == side;
+
+    bool InSetup => View.Phase == JqPhase.Setup && View.MySide is JqSide side && !View.Ready[(int)side];
+
+    IReadOnlyList<int> Targets(int from) => View.Moves.TryGetValue(from, out var d) ? d : [];
+
+    bool Clickable(int cell)
+    {
+        var p = View.Board[cell];
+        if (InSetup) return p is not null && p.Side == View.MySide;
+        if (!View.MyTurn) return false;
+        if (p is not null && p.Side == View.MySide) return View.Moves.ContainsKey(cell);
+        return selected is int s && Targets(s).Contains(cell);
+    }
+
+    string Describe(JqPieceView p) => p.Type is JqType t
+        ? $"{J.SideName(p.Side)} · {J.PieceName(t)}"
+        : $"{J.SideName(p.Side)} · {L["Hidden piece"]}";
+
+    protected override void OnParametersSet()
+    {
+        if (View.Version != lastVersion)
+        {
+            lastVersion = View.Version;
+            if (!InSetup) selected = null;
+            confirmResign = false;
+            if (View.Phase != JqPhase.Over) reviewing = false;
+            if (View.SecondsLeft is double left && View.SecondsTotal > 0)
+            {
+                var from = Math.Clamp(left / View.SecondsTotal * 100, 0, 100);
+                timerStyle = FormattableString.Invariant($"--from:{from:0.#}%;animation-duration:{left:0.##}s");
+            }
+        }
+    }
+
+    async Task Click(int cell)
+    {
+        if (!Clickable(cell)) return;
+        message = null;
+        if (InSetup)
+        {
+            if (selected is int a && a != cell)
+            {
+                if (Swap?.Invoke(a, cell) != true) message = L["Those two can't swap: the flag must stay in a headquarters, landmines in your back two rows, and bombs off your front row."];
+                selected = null;
+            }
+            else selected = selected == cell ? null : cell;
+            return;
+        }
+        var p = View.Board[cell];
+        if (p is not null && p.Side == View.MySide) { selected = selected == cell ? null : cell; return; }
+        if (selected is int from)
+        {
+            selected = null;
+            await OnMove.InvokeAsync(new JqMove(from, cell));
+        }
+    }
+
+    RenderFragment Status() => __builder =>
+    {
+        if (View.MySide is not JqSide me)
+        {
+            <p class="mj-status">@L["You're watching this game."]</p>
+            return;
+        }
+        if (View.Phase == JqPhase.Setup)
+        {
+            if (View.Ready[(int)me])
+            {
+                <p class="mj-status"><span class="mj-thinking">@L["Waiting for {0} to finish setting up", Name(JqBoard.Other(me))]</span></p>
+                return;
+            }
+            <h2 class="jq-panel-title">@L["Arrange your pieces"]</h2>
+            <p>@L["Tap two of your pieces to swap them. The flag must be in a headquarters, landmines in your back two rows, and bombs off your front row."]</p>
+            @if (message is not null)
+            {
+                <p class="form-error" role="alert">@message</p>
+            }
+            <div class="mj-buttons jq-buttons">
+                <button class="btn btn-primary btn-lg" @onclick="OnReady">@L["I'm ready"]</button>
+                <button class="btn btn-ghost" @onclick="OnShuffle">@L["Shuffle"]</button>
+            </div>
+            return;
+        }
+        if (View.Phase == JqPhase.Over)
+        {
+            <p class="mj-status"><strong>@(View.Winner is null ? L["It's a draw"] : View.Winner == me ? L["You won the game!"] : L["{0} won the game", Name(View.Winner.Value)])</strong></p>
+            @if (reviewing)
+            {
+                <div class="mj-buttons jq-buttons">
+                    <button class="btn btn-primary" @onclick="OnRematch">@L["Rematch"]</button>
+                    <a class="btn btn-ghost" href="junqi">@L["Back to lobby"]</a>
+                </div>
+            }
+            return;
+        }
+        if (View.MyTurn)
+        {
+            <p class="mj-status"><strong>@L["Your turn."]</strong> @(selected is null ? L["Tap one of your pieces, then where it should go."] : L["Tap a gold dot to move, or a ringed piece to attack."])</p>
+        }
+        else
+        {
+            <p class="mj-status"><span class="mj-thinking">@L["{0} is moving", Name(View.ToMove)]</span></p>
+        }
+        @if (View.FlagShown[(int)me])
+        {
+            <p class="jq-warning">@L["Your marshal is lost, so your flag is now shown to your opponent."]</p>
+        }
+        @if (View.FlagShown[(int)JqBoard.Other(me)])
+        {
+            <p class="jq-good">@L["Their marshal is lost: their flag is shown on the board."]</p>
+        }
+        <div class="mj-buttons jq-buttons">
+            @if (View.MyTurn)
+            {
+                <button class="btn btn-ghost" @onclick="OnHint">@L["Hint"]</button>
+            }
+            @if (confirmResign)
+            {
+                <button class="btn btn-danger" @onclick="OnResign">@L["Yes, resign"]</button>
+                <button class="btn btn-ghost" @onclick="() => confirmResign = false">@L["Keep playing"]</button>
+            }
+            else
+            {
+                <button class="btn btn-ghost" @onclick="() => confirmResign = true">@L["Resign"]</button>
+            }
+        </div>
+    };
+}

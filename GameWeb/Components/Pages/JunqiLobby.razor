@@ -1,0 +1,144 @@
+@page "/junqi"
+@rendermode InteractiveServer
+@inject RoomService Rooms
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject GameWeb.Accounts.PlayerAccountLinker Links
+@inject JqText J
+
+<PageMeta Title="@L["Play Junqi (Chinese Army Chess) Online Free | Jade Tables"]" Description="@L["Play two-player hidden Junqi (army chess) online for free. The server is the referee: arrange your pieces, attack in secret, capture the flag. Play the computer or a friend."]" />
+
+<section class="lobby-hero">
+    <div class="wrap lobby-hero-inner">
+        <div>
+            <p class="eyebrow">@L["军棋 · Army chess"]</p>
+            <h1>@L["Junqi"]</h1>
+            <p class="lead">@L["Arrange your 25 pieces in secret, then send them into battle. Your opponent can't see what your pieces are, and the referee only says who survives. Capture the enemy flag to win."]</p>
+        </div>
+        <div class="lobby-hero-tiles jq-hero" aria-hidden="true">
+            <span class="jq-rules-piece">@J.PieceLabel(JqType.Marshal)</span>
+            <span class="jq-rules-piece" style="background:#24509a">@J.PieceLabel(JqType.Bomb)</span>
+            <span class="jq-rules-piece">@J.PieceLabel(JqType.Flag)</span>
+        </div>
+    </div>
+</section>
+
+<div class="wrap page-pad">
+    <ContinueGames GameKey="junqi" />
+
+    <div class="name-row">
+        <label for="nickname">@L["Your name at the table"]</label>
+        @if (account is not null)
+        {
+            <input id="nickname" value="@account.DisplayName" readonly aria-describedby="nickname-hint" />
+            <a id="nickname-hint" class="name-hint" href="account">@L["Change it in My games"]</a>
+        }
+        else
+        {
+            <input id="nickname" maxlength="20" value="@nickname" @onchange="SaveName" placeholder="@L["Guest"]" />
+        }
+    </div>
+
+    @if (createError is not null)
+    {
+        <p class="form-error" role="alert">@createError</p>
+    }
+
+    <div class="lobby-grid">
+        <article class="card card-feature">
+            <h2>@L["Play the computer"]</h2>
+            <p>@L["You against the computer, no time limit. Starts straight away."]</p>
+            <button class="btn btn-primary btn-lg" @onclick="QuickPlay" disabled="@busy">@L["Play now"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Private room"]</h2>
+            <p>@L["Get a link to send to a friend. If nobody joins, the computer plays."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Turn timer"]
+                    <select @bind="turnSeconds">
+                        <option value="30">@L["{0} seconds", 30]</option>
+                        <option value="60">@L["{0} seconds", 60]</option>
+                        <option value="0">@L["No timer"]</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary" @onclick="CreateRoom" disabled="@busy">@L["Create room"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Join a room"]</h2>
+            <p>@L["Have a room code from a friend? Enter it here, or just open their link."]</p>
+            <form class="join-form" @onsubmit="Join" @onsubmit:preventDefault>
+                <input aria-label="@L["Room code"]" placeholder="@L["Code, e.g. K7Q2M"]" maxlength="5" @bind="joinCode" class="code-input" />
+                <button class="btn btn-ghost" type="submit">@L["Join"]</button>
+            </form>
+            @if (joinError is not null)
+            {
+                <p class="form-error">@joinError</p>
+            }
+        </article>
+    </div>
+
+    <section class="how">
+        <h2>@L["How a game works"]</h2>
+        <ol class="how-steps">
+            <li><strong>@L["Arrange"]</strong> @L["your pieces: the flag in a headquarters, landmines at the back, bombs behind the front line."]</li>
+            <li><strong>@L["Move"]</strong> @L["one piece a turn along the roads, or any distance along the railways."]</li>
+            <li><strong>@L["Attack"]</strong> @L["by moving onto an enemy piece. The higher rank wins; equal ranks both go; a bomb takes out anything."]</li>
+            <li><strong>@L["Capture the flag"]</strong> @L["to win. Pieces in a camp can't be attacked."] <a href="junqi/rules">@L["Read the full rules"]</a></li>
+        </ol>
+    </section>
+</div>
+
+@code {
+    string nickname = "";
+    GameWeb.Accounts.SignedInPlayer? account;
+    int turnSeconds = 30;
+    string joinCode = "";
+    string? joinError;
+    string? createError;
+    bool busy;
+
+    sealed record Identity(string Id, string Name);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var identity = await JS.InvokeAsync<Identity>("gameweb.identity", L["Guest"].Value);
+        nickname = identity.Name;
+        account = await Links.CurrentAsync();
+        StateHasChanged();
+    }
+
+    async Task SaveName(ChangeEventArgs e)
+    {
+        nickname = Room.CleanName(e.Value?.ToString());
+        await JS.InvokeVoidAsync("gameweb.setName", nickname);
+    }
+
+    void QuickPlay() => Open(new JqRoomSettings { QuickPlay = true, TurnSeconds = 0 });
+
+    void CreateRoom() => Open(new JqRoomSettings { TurnSeconds = turnSeconds });
+
+    void Open(JqRoomSettings settings)
+    {
+        var room = Rooms.TryCreate(code => new JqRoom(code, settings));
+        if (room is null)
+        {
+            createError = L["The server is busy right now. Please try again in a few minutes."];
+            return;
+        }
+        busy = true;
+        Nav.NavigateTo($"junqi/room/{room.Code}");
+    }
+
+    void Join()
+    {
+        var code = joinCode.Trim().ToUpperInvariant();
+        if (code.Length == 0) { joinError = L["Enter a room code."]; return; }
+        if (Rooms.Get(code) is not JqRoom) { joinError = L["No open room with code {0}.", code]; return; }
+        Nav.NavigateTo($"junqi/room/{code}");
+    }
+}

@@ -303,3 +303,19 @@ button.mj-tile:focus-visible { outline: 3px solid var(--focus, #e3b341); outline
     .mj-log { display: none; }
     .btn { padding: 7px 12px; }
 }
+
+/* ---------- Sichuan (blood battle) ---------- */
+.sc-compass-title { font-size: 26px; }
+.sc-table .mj-compass-wind.sc-won { color: #f2c94c; }
+.sc-choose .btn { display: inline-flex; align-items: center; gap: 8px; }
+.sc-suit-glyph { font-family: var(--font-zh); font-weight: 900; font-size: 1.2rem; }
+.sc-note { font-size: .82rem; margin: 0; color: #cfd8d2; }
+.mj-hand .mj-tile.sc-missing-tile { box-shadow: 0 0 0 2px rgba(194, 59, 34, .85), 0 calc(var(--tw) * .07) 0 #d6cba9; }
+.mj-plate.sc-plate-won { opacity: .8; }
+.mj-plate .sc-tag-won { background: #f2c94c; color: #2a1d00; }
+.sc-win { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; }
+.sc-win h3 { font-size: 1.05rem; margin-bottom: 8px; }
+.sc-sub { font-size: 1rem; margin: 4px 0 8px; }
+.sc-payments { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 4px; font-size: .92rem; }
+.sc-payments li { display: flex; gap: 8px; align-items: baseline; }
+.sc-payments li strong { margin-left: auto; font-variant-numeric: tabular-nums; }

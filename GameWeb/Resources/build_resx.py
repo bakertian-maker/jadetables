@@ -27,6 +27,10 @@ DYNAMIC_KEYS = [
     "4 players", "Xiangqi", "Chinese chess on the river board.",
     "Two generals, one river. Play a friend or the computer, from beginner level up.", "2 players",
     "Dou Dizhu", "Fight the landlord.", "Three players, one landlord. Bid, team up and empty your hand first.", "3 players",
+    "Sichuan Mahjong", "Sichuan", "Blood battle: play on until three players win.",
+    "108 tiles, no chows and a suit you must throw away. A win doesn't end the hand, so everyone keeps playing for points.",
+    "Junqi", "Army chess with hidden pieces.",
+    "Arrange your army in secret, then attack. Only the referee sees both sides: capture the enemy flag to win.",
     "East", "South", "West", "North",
     # Xiangqi piece names (XqText.PieceName)
     "General", "Advisor", "Elephant", "Horse", "Chariot", "Cannon", "Soldier",

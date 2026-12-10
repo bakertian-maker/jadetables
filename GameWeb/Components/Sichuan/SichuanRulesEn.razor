@@ -1,0 +1,102 @@
+@* English rules text, shown on /sichuan/rules. *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">四川麻将 · 血战到底</p>
+    <h1>Sichuan Mahjong rules (blood battle)</h1>
+    <p class="lead">Throw away the suit you declared missing, then complete four sets and a pair (or seven pairs). A win doesn't end the hand: the others play on until three players have won or the wall runs out.</p>
+
+    <nav class="rules-toc" aria-label="On this page">
+        <a href="#tiles">Tiles</a><a href="#missing">Missing suit</a><a href="#play">Play</a><a href="#winning">Winning</a><a href="#fan">Fan table</a><a href="#paying">Paying</a><a href="#drawn">Wall runs out</a>
+    </nav>
+
+    <h2 id="tiles">The tiles</h2>
+    <p>108 tiles: four copies of each of 27 kinds in three suits. There are no winds, dragons or flowers.</p>
+    <div class="tile-groups">
+        <div class="tile-group">
+            <h3>Characters 万</h3>
+            <div class="tile-row">@for (int k = 0; k < 9; k++) { <MjTile Kind="k" Size="sm" /> }</div>
+        </div>
+        <div class="tile-group">
+            <h3>Dots 筒</h3>
+            <div class="tile-row">@for (int k = 9; k < 18; k++) { <MjTile Kind="k" Size="sm" /> }</div>
+        </div>
+        <div class="tile-group">
+            <h3>Bamboo 条</h3>
+            <div class="tile-row">@for (int k = 18; k < 27; k++) { <MjTile Kind="k" Size="sm" /> }</div>
+        </div>
+    </div>
+
+    <h2 id="missing">The missing suit (定缺)</h2>
+    <p>After the deal, everyone secretly picks one suit to give up. The choices are shown once all four have chosen. While you still hold any tile of your missing suit, you must discard those tiles first, and you cannot win. You also can't pung or kong a tile of your missing suit. Most players pick the suit they hold fewest of; the table suggests it for you.</p>
+
+    <h2 id="play">How play goes</h2>
+    <ol>
+        <li>Each player gets 13 tiles. The dealer draws first.</li>
+        <li>On your turn, draw one tile from the wall, then discard one.</li>
+        <li>Claim another player's discard to make a <strong>pung</strong> 碰 (you hold two alike) or an exposed <strong>kong</strong> 杠 (you hold three). There are no chows.</li>
+        <li>With four alike in your hand you may declare a concealed kong; with an exposed pung and the fourth tile, you may add it to make a kong. After any kong you draw a replacement tile.</li>
+        <li>A player adding to a kong can be robbed: anyone who can win on that tile takes it (抢杠胡).</li>
+    </ol>
+
+    <h2 id="winning">Winning and the blood battle</h2>
+    <p>A winning hand is four sets plus a pair, or seven pairs, with no tiles of your missing suit. Win on a discard, or on a tile you draw yourself (self-drawn, 自摸).</p>
+    <div class="example-hand" aria-label="Example winning hand">
+        <span class="mj-meld"><MjTile Kind="1" Size="sm" /><MjTile Kind="2" Size="sm" /><MjTile Kind="3" Size="sm" /></span>
+        <span class="mj-meld"><MjTile Kind="4" Size="sm" /><MjTile Kind="4" Size="sm" /><MjTile Kind="4" Size="sm" /></span>
+        <span class="mj-meld"><MjTile Kind="11" Size="sm" /><MjTile Kind="12" Size="sm" /><MjTile Kind="13" Size="sm" /></span>
+        <span class="mj-meld"><MjTile Kind="15" Size="sm" /><MjTile Kind="16" Size="sm" /><MjTile Kind="17" Size="sm" /></span>
+        <span class="mj-meld"><MjTile Kind="8" Size="sm" /><MjTile Kind="8" Size="sm" /></span>
+    </div>
+    <p class="mj-muted">Characters and dots only: bamboo was this player's missing suit.</p>
+    <ul class="rules-notes">
+        <li><strong>Blood battle</strong> (血战到底): when someone wins, they leave the hand and the others play on. The hand ends when three players have won or the wall is empty.</li>
+        <li><strong>Several winners</strong>: if more than one player can win on the same discard, they all win and the discarder pays each of them (一炮多响).</li>
+        <li><strong>Passing a win</strong>: if you pass up a win, you can't win on anyone's discard again until your next turn (过水不胡). You can still win on a tile you draw.</li>
+    </ul>
+
+    <h2 id="fan">Fan table</h2>
+    <p>Each fan doubles the hand's value: 0 fan is 1 point, 1 fan is 2, 2 fan is 4, and so on. Fan add up, and the total stops at the room's cap (usually 4 fan, 16 points).</p>
+    <table class="rules-table faan-table">
+        <thead><tr><th>Pattern</th><th>Chinese</th><th class="num">Fan</th></tr></thead>
+        <tbody>
+            @foreach (var f in ScScoring.AllPatterns)
+            {
+                <tr>
+                    <td>@f.Name</td>
+                    <td class="zh">@f.Hans</td>
+                    <td class="num">@(f.Limit ? "Cap" : "+" + f.Fan)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <ul class="rules-notes">
+        <li><strong>All pungs</strong>: every set is a pung or kong. <strong>Golden hook</strong>: all four sets claimed, waiting on one tile for the pair.</li>
+        <li><strong>Terminal in every set</strong>: every set and the pair contains a 1 or a 9.</li>
+        <li><strong>Root</strong>: +1 fan for each group of four identical tiles in the hand, kongs included. Seven pairs with four alike is the famous "dragon seven pairs" (龙七对).</li>
+        <li><strong>Heavenly hand</strong>: the dealer wins on their first tile. <strong>Earthly hand</strong>: another player self-draws a win on their first tile, before anything is claimed. Both score the cap.</li>
+    </ul>
+
+    <h2 id="paying">Paying</h2>
+    <p>Points are for fun; there is no betting. Every payment happens at once:</p>
+    <table class="rules-table">
+        <thead><tr><th>What happened</th><th>Who pays</th><th class="num">Points</th></tr></thead>
+        <tbody>
+            <tr><td>Win on a discard</td><td>The discarder</td><td class="num">The hand's value</td></tr>
+            <tr><td>Self-drawn win</td><td>Every player still in the hand</td><td class="num">The hand's value each</td></tr>
+            <tr><td>Exposed kong from a discard (直杠)</td><td>The discarder</td><td class="num">2</td></tr>
+            <tr><td>Added kong (补杠)</td><td>Every other player still in the hand</td><td class="num">1 each</td></tr>
+            <tr><td>Concealed kong (暗杠)</td><td>Every other player still in the hand</td><td class="num">2 each</td></tr>
+        </tbody>
+    </table>
+
+    <h2 id="drawn">When the wall runs out</h2>
+    <p>Players who have already won keep what they won. Players still in the hand settle up:</p>
+    <ul class="rules-notes">
+        <li><strong>Flower pig</strong> (花猪): a player still holding their missing suit pays every other player still in the hand the cap.</li>
+        <li><strong>Checking for ready</strong> (查大叫): a player who is not ready pays each ready player the most that player could have won on a discard.</li>
+        <li><strong>Kong refunds</strong> (退税): a player who is not ready hands back the kong money they collected this hand.</li>
+    </ul>
+    <p>The first player to win a hand deals the next one; if one discard paid several winners, the discarder deals. If nobody won, the dealer deals again.</p>
+
+    <p><a class="btn btn-primary" href="sichuan">Play Sichuan Mahjong</a></p>
+</div>

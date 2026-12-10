@@ -1,0 +1,16 @@
+@page "/junqi/rules"
+
+<PageMeta Title="@L["Junqi Rules (Chinese Army Chess) | Jade Tables"]" Description="@L["How to play two-player hidden Junqi on Jade Tables: the pieces and their ranks, setting up, moving on roads and railways, battles, and winning."]" />
+
+@if (Languages.Current == Script.Traditional)
+{
+    <JunqiRulesZhHant />
+}
+else if (Languages.Current == Script.Simplified)
+{
+    <JunqiRulesZhHans />
+}
+else
+{
+    <JunqiRulesEn />
+}

@@ -1,0 +1,160 @@
+@page "/sichuan"
+@rendermode InteractiveServer
+@inject RoomService Rooms
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject GameWeb.Accounts.PlayerAccountLinker Links
+
+<PageMeta Title="@L["Play Sichuan Mahjong (Blood Battle) Online Free | Jade Tables"]" Description="@L["Play Sichuan blood-battle mahjong online for free: 108 tiles, a missing suit, and play on until three players win. Play the computer or open a private room for friends."]" />
+
+<section class="lobby-hero">
+    <div class="wrap lobby-hero-inner">
+        <div>
+            <p class="eyebrow">@L["四川麻将 · 血战到底"]</p>
+            <h1>@L["Sichuan Mahjong"]</h1>
+            <p class="lead">@L["Three suits, 108 tiles and no chows. Pick a suit to throw away, then race to win. A win doesn't end the hand: everyone else plays on until three players have won."]</p>
+        </div>
+        <div class="lobby-hero-tiles" aria-hidden="true">
+            <MjTile Kind="0" Size="lg" ShowIndex="false" />
+            <MjTile Kind="13" Size="lg" ShowIndex="false" />
+            <MjTile Kind="18" Size="lg" ShowIndex="false" />
+        </div>
+    </div>
+</section>
+
+<div class="wrap page-pad">
+    <ContinueGames GameKey="sichuan" />
+
+    <div class="name-row">
+        <label for="nickname">@L["Your name at the table"]</label>
+        @if (account is not null)
+        {
+            <input id="nickname" value="@account.DisplayName" readonly aria-describedby="nickname-hint" />
+            <a id="nickname-hint" class="name-hint" href="account">@L["Change it in My games"]</a>
+        }
+        else
+        {
+            <input id="nickname" maxlength="20" value="@nickname" @onchange="SaveName" placeholder="@L["Guest"]" />
+        }
+    </div>
+
+    @if (createError is not null)
+    {
+        <p class="form-error" role="alert">@createError</p>
+    }
+
+    <div class="lobby-grid">
+        <article class="card card-feature">
+            <h2>@L["Play the computer"]</h2>
+            <p>@L["You and three computer players, four hands. Starts straight away."]</p>
+            <button class="btn btn-primary btn-lg" @onclick="QuickPlay" disabled="@busy">@L["Play now"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Private room"]</h2>
+            <p>@L["Get a link for up to three friends. Empty seats get computer players."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Fan cap"]
+                    <select @bind="maxFan">
+                        <option value="3">@L["3 fan (8 points)"]</option>
+                        <option value="4">@L["4 fan (16 points, standard)"]</option>
+                        <option value="5">@L["5 fan (32 points)"]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Length"]
+                    <select @bind="hands">
+                        <option value="4">@L["{0} hands", 4]</option>
+                        <option value="8">@L["{0} hands", 8]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Turn timer"]
+                    <select @bind="turnSeconds">
+                        <option value="30">@L["{0} seconds", 30]</option>
+                        <option value="15">@L["{0} seconds", 15]</option>
+                        <option value="0">@L["No timer"]</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary" @onclick="CreateRoom" disabled="@busy">@L["Create room"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Join a room"]</h2>
+            <p>@L["Have a room code from a friend? Enter it here, or just open their link."]</p>
+            <form class="join-form" @onsubmit="Join" @onsubmit:preventDefault>
+                <input aria-label="@L["Room code"]" placeholder="@L["Code, e.g. K7Q2M"]" maxlength="5" @bind="joinCode" class="code-input" />
+                <button class="btn btn-ghost" type="submit">@L["Join"]</button>
+            </form>
+            @if (joinError is not null)
+            {
+                <p class="form-error">@joinError</p>
+            }
+        </article>
+    </div>
+
+    <section class="how">
+        <h2>@L["How a hand works"]</h2>
+        <ol class="how-steps">
+            <li><strong>@L["Choose"]</strong> @L["a missing suit (定缺) before the first discard. You can't win while you still hold any of it."]</li>
+            <li><strong>@L["Draw and discard"]</strong> @L["one tile each turn. Claim discards to make a pung or kong; there are no chows."]</li>
+            <li><strong>@L["Win"]</strong> @L["with four sets and a pair, or seven pairs. The losers pay at once and play goes on."]</li>
+            <li><strong>@L["Settle"]</strong> @L["kongs pay as soon as they're made. If the wall runs out, players who aren't ready pay those who are."] <a href="sichuan/rules">@L["Read the full rules"]</a></li>
+        </ol>
+    </section>
+</div>
+
+@code {
+    string nickname = "";
+    GameWeb.Accounts.SignedInPlayer? account;
+    int maxFan = 4;
+    int hands = 4;
+    int turnSeconds = 30;
+    string joinCode = "";
+    string? joinError;
+    string? createError;
+    bool busy;
+
+    sealed record Identity(string Id, string Name);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var identity = await JS.InvokeAsync<Identity>("gameweb.identity", L["Guest"].Value);
+        nickname = identity.Name;
+        account = await Links.CurrentAsync();
+        StateHasChanged();
+    }
+
+    async Task SaveName(ChangeEventArgs e)
+    {
+        nickname = Room.CleanName(e.Value?.ToString());
+        await JS.InvokeVoidAsync("gameweb.setName", nickname);
+    }
+
+    void QuickPlay() => Open(new ScRoomSettings { QuickPlay = true, MaxFan = 4, Hands = 4, TurnSeconds = 0 });
+
+    void CreateRoom() => Open(new ScRoomSettings { MaxFan = maxFan, Hands = hands, TurnSeconds = turnSeconds });
+
+    void Open(ScRoomSettings settings)
+    {
+        var room = Rooms.TryCreate(code => new ScRoom(code, settings));
+        if (room is null)
+        {
+            createError = L["The server is busy right now. Please try again in a few minutes."];
+            return;
+        }
+        busy = true;
+        Nav.NavigateTo($"sichuan/room/{room.Code}");
+    }
+
+    void Join()
+    {
+        var code = joinCode.Trim().ToUpperInvariant();
+        if (code.Length == 0) { joinError = L["Enter a room code."]; return; }
+        if (Rooms.Get(code) is not ScRoom) { joinError = L["No open room with code {0}.", code]; return; }
+        Nav.NavigateTo($"sichuan/room/{code}");
+    }
+}

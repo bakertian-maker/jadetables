@@ -1,0 +1,93 @@
+/* Junqi (军棋) board and table. */
+.jq-table {
+    position: relative;
+    min-height: calc(100vh - 60px);
+    background: radial-gradient(ellipse at 50% 40%, #1f7a5c 0%, #17614a 55%, #0f4637 100%);
+    color: #f3ead4;
+    display: flex;
+    flex-direction: column;
+}
+.jq-chip-side { display: inline-flex; align-items: center; gap: 6px; }
+.jq-chip-side::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: currentColor; }
+.jq-chip-side.jq-red::before { background: #d9452c; }
+.jq-chip-side.jq-blue::before { background: #3b6fc4; }
+.jq-chip-side.is-active { background: #f2c94c; color: #1d2422; }
+
+.jq-layout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 480px) minmax(260px, 340px);
+    justify-content: center;
+    align-items: start;
+    gap: 20px;
+    padding: 16px;
+}
+.jq-board-wrap { width: 100%; }
+.jq-board { display: block; width: 100%; height: auto; user-select: none; }
+
+/* Board drawing */
+.jq-felt { fill: #e9dfc4; stroke: #b9a77b; stroke-width: 2; }
+.jq-front { fill: #d8cba6; }
+.jq-mountain { font-family: var(--font-zh); font-size: 15px; font-weight: 700; fill: #8a7a52; text-anchor: middle; }
+.jq-road { stroke: #8a7a52; stroke-width: 1.6; }
+.jq-rail { stroke: #3d3a33; stroke-width: 6; stroke-linecap: round; }
+.jq-rail-ties { stroke: #e9dfc4; stroke-width: 2.5; stroke-dasharray: 7 7; }
+.jq-post { fill: #f6efdc; stroke: #8a7a52; stroke-width: 1.4; }
+.jq-camp { fill: #f6efdc; stroke: #8a7a52; stroke-width: 2; }
+.jq-hq { fill: #f6efdc; stroke: #8a7a52; stroke-width: 3; }
+.jq-last-from { fill: none; stroke: #f2c94c; stroke-width: 2; stroke-dasharray: 5 4; }
+.jq-last-to { fill: rgba(242, 201, 76, .35); stroke: #e0ac2b; stroke-width: 2.5; }
+
+/* Pieces */
+.jq-cell.is-clickable { cursor: pointer; }
+.jq-piece { stroke-width: 2; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .35)); transition: transform .12s; }
+.jq-piece.jq-red { fill: #c23b22; stroke: #8e2412; }
+.jq-piece.jq-blue { fill: #24509a; stroke: #173569; }
+.jq-piece.is-hidden.jq-red { fill: #a8432f; }
+.jq-piece.is-hidden.jq-blue { fill: #2c4f86; }
+.jq-piece.is-selected { stroke: #f2c94c; stroke-width: 4; }
+.jq-piece.is-hinted { stroke: #f2c94c; stroke-width: 4; stroke-dasharray: 6 3; }
+.jq-cell.is-clickable:hover .jq-piece { stroke: #f2c94c; }
+.jq-label { fill: #fff; text-anchor: middle; font-weight: 700; pointer-events: none; }
+.jq-label.zh { font-family: var(--font-zh); font-size: 17px; letter-spacing: 1px; }
+.jq-label.en { font-family: var(--font); font-size: 12px; }
+.jq-label.jq-back { fill: rgba(255, 255, 255, .45); font-family: var(--font-zh); font-size: 16px; }
+.jq-dest { fill: #f2c94c; stroke: #a57a12; stroke-width: 1.5; pointer-events: none; }
+.jq-attack { fill: none; stroke: #f2c94c; stroke-width: 3; pointer-events: none; }
+.jq-hint-dest { fill: none; stroke: #f2c94c; stroke-width: 3; stroke-dasharray: 4 3; pointer-events: none; }
+
+/* Side panel */
+.jq-panel {
+    background: rgba(8, 30, 24, .55); border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 16px; padding: 16px; display: grid; gap: 12px;
+    position: sticky; top: 12px;
+}
+.jq-panel p { margin: 0; }
+.jq-panel .mj-status { justify-content: flex-start; text-align: left; }
+.jq-panel-title { font-size: 1.15rem; margin: 0; color: #fff; }
+.jq-panel .form-error { color: #ffb4a6; }
+.jq-buttons { justify-content: flex-start; }
+.jq-table .btn-ghost { color: #f3ead4; border-color: rgba(243, 234, 212, .35); }
+.jq-table .btn-ghost:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.jq-table .mj-dialog .btn-ghost { color: var(--ink); border-color: var(--line); }
+.jq-timer { width: 100%; }
+.jq-losses h3 { font-size: .95rem; margin: 0 0 6px; color: #cfd8d2; }
+.jq-losses p { font-size: .9rem; margin-top: 6px; }
+.jq-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.jq-chip { font-size: .8rem; padding: 2px 8px; border-radius: 5px; color: #fff; font-weight: 600; }
+.jq-chip.jq-red { background: #c23b22; }
+.jq-chip.jq-blue { background: #24509a; }
+.jq-warning { background: #fde7c2; color: #7a4b00; padding: 6px 10px; border-radius: 8px; font-size: .9rem; }
+.jq-good { background: #d6f0e0; color: #145a36; padding: 6px 10px; border-radius: 8px; font-size: .9rem; }
+.jq-log summary { cursor: pointer; font-weight: 600; color: #cfd8d2; }
+.jq-log ol { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 4px; font-size: .86rem; color: #e3ddcf; }
+.jq-log .mj-muted { color: #a9b5ae; }
+
+@media (max-width: 860px) {
+    .jq-layout { grid-template-columns: minmax(0, 480px); padding: 8px; gap: 10px; }
+    .jq-panel { position: static; order: -1; padding: 12px; }
+    .jq-log { display: none; }
+}
+
+/* Rules page piece table */
+.jq-rules-piece { display: inline-block; min-width: 64px; text-align: center; padding: 3px 8px; border-radius: 6px; background: #c23b22; color: #fff; font-weight: 700; font-family: var(--font-zh); }

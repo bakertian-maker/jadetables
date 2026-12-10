@@ -1,0 +1,80 @@
+@* English rules text, shown on /junqi/rules. *@
+@inject JqText J
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">军棋 · Two-player hidden army chess</p>
+    <h1>Junqi rules</h1>
+    <p class="lead">Each side has 25 pieces. You can see your own pieces but not your opponent's; when two pieces meet, the referee (the server) removes the loser without saying what either piece was. Capture the enemy flag to win.</p>
+
+    <nav class="rules-toc" aria-label="On this page">
+        <a href="#pieces">Pieces</a><a href="#board">Board</a><a href="#setup">Setting up</a><a href="#moving">Moving</a><a href="#battles">Battles</a><a href="#winning">Winning</a>
+    </nav>
+
+    <h2 id="pieces">The pieces</h2>
+    <table class="rules-table">
+        <thead><tr><th>Piece</th><th>Chinese</th><th class="num">Each side</th><th>Notes</th></tr></thead>
+        <tbody>
+            @foreach (var t in Order)
+            {
+                <tr>
+                    <td>@J.PieceName(t)</td>
+                    <td class="zh">@JqText.ChineseName(t)</td>
+                    <td class="num">@JqBoard.StartCount(t)</td>
+                    <td>@Note(t)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h2 id="board">The board</h2>
+    <ul class="rules-notes">
+        <li><strong>Posts</strong> are joined by roads (thin lines). Along a road a piece moves one post at a time.</li>
+        <li><strong>Railways</strong> (thick striped lines) let a piece travel any distance in a straight line, as long as nothing is in the way. Only an <strong>Engineer</strong> may turn corners on the railway.</li>
+        <li><strong>Camps</strong> (circles, 行营) are safe: a piece in a camp can't be attacked. Camps are joined diagonally to their neighbours too.</li>
+        <li><strong>Headquarters</strong> (大本营) are the two posts in each back row. A piece that enters one can never move again.</li>
+        <li>The two halves meet only on the three railways. The two posts in between are blocked by <strong>mountains</strong> (山界).</li>
+    </ul>
+
+    <h2 id="setup">Setting up</h2>
+    <p>Before play you arrange your pieces on the 25 posts of your half (camps start empty). The table gives you a ready-made arrangement; tap two pieces to swap them, or press Shuffle for a new one. Three rules:</p>
+    <ul class="rules-notes">
+        <li>The <strong>Flag</strong> goes in one of your headquarters.</li>
+        <li><strong>Landmines</strong> go in your back two rows.</li>
+        <li><strong>Bombs</strong> may not go in your front row.</li>
+    </ul>
+    <p>Press "I'm ready" when you're happy. Red moves first.</p>
+
+    <h2 id="moving">Moving</h2>
+    <p>On your turn, move one piece. Landmines, the flag and any piece in a headquarters can't move. Moving onto an enemy piece is an attack.</p>
+
+    <h2 id="battles">Battles</h2>
+    <ul class="rules-notes">
+        <li>The higher rank wins and stays; the loser is removed. Equal ranks are both removed.</li>
+        <li>A <strong>Bomb</strong> and whatever it meets are both removed, attacking or defending.</li>
+        <li>A <strong>Landmine</strong> removes any attacker except an Engineer, who clears it. A bomb and a landmine remove each other.</li>
+        <li>When your <strong>Field Marshal</strong> is lost, your flag is shown to your opponent.</li>
+    </ul>
+
+    <h2 id="winning">Winning</h2>
+    <ul class="rules-notes">
+        <li>Capture the enemy <strong>Flag</strong> by moving any piece onto it.</li>
+        <li>You also win if your opponent has no piece left that can move, or resigns.</li>
+        <li>The game is a draw after @JqGame.NoBattleLimit moves in a row without a battle.</li>
+    </ul>
+
+    <p><a class="btn btn-primary" href="junqi">Play Junqi</a></p>
+</div>
+
+@code {
+    static readonly JqType[] Order = Enumerable.Reverse(JqBoard.Types).ToArray();
+
+    static string Note(JqType t) => t switch
+    {
+        JqType.Marshal => "Beats everything below it. Losing it shows your flag.",
+        JqType.Engineer => "Lowest rank, but turns corners on railways and clears landmines.",
+        JqType.Bomb => "Removes itself and whatever it meets. Not in the front row.",
+        JqType.Mine => "Never moves. Removes attackers except Engineers. Back two rows only.",
+        JqType.Flag => "Never moves. Lose it and you lose. Starts in a headquarters.",
+        _ => "",
+    };
+}

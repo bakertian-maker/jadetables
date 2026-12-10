@@ -1,0 +1,101 @@
+@* 繁體中文規則，顯示在 /zh-hk/sichuan/rules。 *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">四川麻將 · 血戰到底</p>
+    <h1>四川麻將規則（血戰到底）</h1>
+    <p class="lead">先打光定缺的那門牌，再湊成四組牌加一對將（或七對）。有人食糊後牌局不結束，其餘玩家繼續打，直到三家食糊或牌摸完。</p>
+
+    <nav class="rules-toc" aria-label="本頁目錄">
+        <a href="#tiles">牌張</a><a href="#missing">定缺</a><a href="#play">打法</a><a href="#winning">食糊</a><a href="#fan">番數表</a><a href="#paying">結算</a><a href="#drawn">流局</a>
+    </nav>
+
+    <h2 id="tiles">牌張</h2>
+    <p>共 108 張：萬、筒、索三門，每門 1 至 9，各 4 張。沒有風牌、三元牌和花牌。</p>
+    <div class="tile-groups">
+        <div class="tile-group">
+            <h3>萬子</h3>
+            <div class="tile-row">@for (int k = 0; k < 9; k++) { <MjTile Kind="k" Size="sm" /> }</div>
+        </div>
+        <div class="tile-group">
+            <h3>筒子</h3>
+            <div class="tile-row">@for (int k = 9; k < 18; k++) { <MjTile Kind="k" Size="sm" /> }</div>
+        </div>
+        <div class="tile-group">
+            <h3>索子</h3>
+            <div class="tile-row">@for (int k = 18; k < 27; k++) { <MjTile Kind="k" Size="sm" /> }</div>
+        </div>
+    </div>
+
+    <h2 id="missing">定缺</h2>
+    <p>發牌後，每人暗中選一門不要的牌，四家都選好後才公開。手上還有缺門的牌時，必須先打缺門的牌，也不能食糊；缺門的牌也不能碰或槓。一般選手上張數最少的一門，牌桌會幫你推薦。</p>
+
+    <h2 id="play">打法</h2>
+    <ol>
+        <li>每人 13 張牌，莊家先摸牌。</li>
+        <li>輪到你時，從牌牆摸一張，再打出一張。</li>
+        <li>別人打出的牌，手上有一對可以<strong>碰</strong>，有三張可以<strong>明槓</strong>。四川麻將不能上（吃）。</li>
+        <li>手上有四張相同的牌可以暗槓；已碰的牌再摸到第四張可以加槓。槓後要補摸一張。</li>
+        <li>加槓時可以被搶槓：能食這張牌的玩家可以搶槓胡。</li>
+    </ol>
+
+    <h2 id="winning">食糊與血戰到底</h2>
+    <p>食糊的牌型是四組牌加一對將，或七對，而且手上不能有缺門的牌。可以食出銃，也可以自摸。</p>
+    <div class="example-hand" aria-label="食糊示例">
+        <span class="mj-meld"><MjTile Kind="1" Size="sm" /><MjTile Kind="2" Size="sm" /><MjTile Kind="3" Size="sm" /></span>
+        <span class="mj-meld"><MjTile Kind="4" Size="sm" /><MjTile Kind="4" Size="sm" /><MjTile Kind="4" Size="sm" /></span>
+        <span class="mj-meld"><MjTile Kind="11" Size="sm" /><MjTile Kind="12" Size="sm" /><MjTile Kind="13" Size="sm" /></span>
+        <span class="mj-meld"><MjTile Kind="15" Size="sm" /><MjTile Kind="16" Size="sm" /><MjTile Kind="17" Size="sm" /></span>
+        <span class="mj-meld"><MjTile Kind="8" Size="sm" /><MjTile Kind="8" Size="sm" /></span>
+    </div>
+    <p class="mj-muted">只有萬和筒：這位玩家缺的是索。</p>
+    <ul class="rules-notes">
+        <li><strong>血戰到底</strong>：有人食糊後就退出這一局，其餘玩家繼續，直到三家食糊或牌牆摸完。</li>
+        <li><strong>一炮多響</strong>：同一張牌多人可食時，所有人都食糊，出銃者分別付給每一位。</li>
+        <li><strong>過水不胡</strong>：放過一次食糊後，到你下一次摸牌前，不能再食別人打出的牌，但仍可自摸。</li>
+    </ul>
+
+    <h2 id="fan">番數表</h2>
+    <p>每一番翻一倍：0 番 1 分，1 番 2 分，2 番 4 分，如此類推。番數相加，最多到房間的封頂（通常 4 番，16 分）。</p>
+    <table class="rules-table faan-table">
+        <thead><tr><th>番種</th><th class="num">番數</th></tr></thead>
+        <tbody>
+            @foreach (var f in ScScoring.AllPatterns)
+            {
+                <tr>
+                    <td>@f.Hant</td>
+                    <td class="num">@(f.Limit ? "封頂" : "+" + f.Fan)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <ul class="rules-notes">
+        <li><strong>對對胡</strong>：全部是刻子或槓。<strong>金鈎釣</strong>：四組都已碰或槓，單吊一張做將。</li>
+        <li><strong>帶么九</strong>：每一組牌和將都帶 1 或 9。</li>
+        <li><strong>根</strong>：手上（包括槓）每有四張相同的牌加 1 番。七對中有四張相同的就是龍七對。</li>
+        <li><strong>天胡</strong>：莊家摸第一張就食糊。<strong>地胡</strong>：閒家在無人碰槓前，摸第一張就自摸。兩者都按封頂計。</li>
+    </ul>
+
+    <h2 id="paying">結算</h2>
+    <p>分數只為娛樂，不涉及任何賭注。所有付款即時結算：</p>
+    <table class="rules-table">
+        <thead><tr><th>情況</th><th>誰付</th><th class="num">分數</th></tr></thead>
+        <tbody>
+            <tr><td>食出銃</td><td>出銃者</td><td class="num">牌型分</td></tr>
+            <tr><td>自摸</td><td>還在牌局中的每一家</td><td class="num">每家付牌型分</td></tr>
+            <tr><td>明槓（槓別人打出的牌）</td><td>打出該牌的玩家</td><td class="num">2</td></tr>
+            <tr><td>加槓</td><td>其他還在牌局中的每一家</td><td class="num">每家 1</td></tr>
+            <tr><td>暗槓</td><td>其他還在牌局中的每一家</td><td class="num">每家 2</td></tr>
+        </tbody>
+    </table>
+
+    <h2 id="drawn">流局（牌摸完）</h2>
+    <p>已食糊的玩家保留所得，還在牌局中的玩家這樣結算：</p>
+    <ul class="rules-notes">
+        <li><strong>查花豬</strong>：手上還有缺門牌的玩家，付給其他還在牌局中的每一家封頂分。</li>
+        <li><strong>查大叫</strong>：未叫糊（未聽牌）的玩家，付給每位叫糊玩家其可食的最大分數。</li>
+        <li><strong>退稅</strong>：未叫糊的玩家，退還本局收到的槓錢。</li>
+    </ul>
+    <p>本局第一個食糊的玩家做下一局的莊；一炮多響時由出銃者做莊；無人食糊則莊家連莊。</p>
+
+    <p><a class="btn btn-primary" href="sichuan">開始打四川麻將</a></p>
+</div>

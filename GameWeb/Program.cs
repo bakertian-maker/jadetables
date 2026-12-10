@@ -77,6 +77,7 @@ builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
 builder.Services.AddScoped<GameText>();
 builder.Services.AddScoped<XqText>();
 builder.Services.AddScoped<DdzText>();
+builder.Services.AddScoped<JqText>();
 
 var app = builder.Build();
 

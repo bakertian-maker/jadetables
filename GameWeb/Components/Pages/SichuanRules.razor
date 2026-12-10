@@ -1,0 +1,16 @@
+@page "/sichuan/rules"
+
+<PageMeta Title="@L["Sichuan Mahjong Rules (Blood Battle) and Fan Scoring | Jade Tables"]" Description="@L["Sichuan blood-battle mahjong rules as played on Jade Tables: the missing suit, claiming, winning hands, fan scoring and settlement."]" />
+
+@if (Languages.Current == Script.Traditional)
+{
+    <SichuanRulesZhHant />
+}
+else if (Languages.Current == Script.Simplified)
+{
+    <SichuanRulesZhHans />
+}
+else
+{
+    <SichuanRulesEn />
+}

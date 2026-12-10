@@ -227,9 +227,9 @@ public sealed class AccountStore(IDbContextFactory<GamesDbContext> factory, ILog
         var opponents = g.Players.Where(p => p.Seat != me.Seat).OrderBy(p => p.Seat)
             .Select(p => new HistoryOpponent(p.IsBot, p.BotLevel)).ToList();
 
-        if (g.GameType == GameType.Xiangqi)
+        if (g.GameType is GameType.Xiangqi or GameType.Junqi)
         {
-            // Result: 1 Red wins, 2 Black wins, 3 draw. Side: 0 Red, 1 Black.
+            // Result: 1 Red wins, 2 Black (Junqi: Blue) wins, 3 draw. Side: 0 Red, 1 Black (Blue).
             var outcome = g.Result switch
             {
                 3 => GameOutcome.Draw,

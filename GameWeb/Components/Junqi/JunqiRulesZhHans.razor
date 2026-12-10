@@ -1,0 +1,76 @@
+@* 简体中文规则，显示在 /zh-cn/junqi/rules。 *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">军棋 · 二人暗棋</p>
+    <h1>军棋规则</h1>
+    <p class="lead">每方 25 枚棋子。你看得到自己的棋子，看不到对方的；两子相碰时，由裁判（服务器）判定胜负并拿走输的一方，但不会说出双方是什么棋子。夺得对方军旗即胜。</p>
+
+    <nav class="rules-toc" aria-label="本页目录">
+        <a href="#pieces">棋子</a><a href="#board">棋盘</a><a href="#setup">布阵</a><a href="#moving">行棋</a><a href="#battles">碰子</a><a href="#winning">胜负</a>
+    </nav>
+
+    <h2 id="pieces">棋子</h2>
+    <table class="rules-table">
+        <thead><tr><th>棋子</th><th class="num">每方数量</th><th>说明</th></tr></thead>
+        <tbody>
+            @foreach (var t in Enumerable.Reverse(JqBoard.Types))
+            {
+                <tr>
+                    <td>@JqText.ChineseName(t)</td>
+                    <td class="num">@JqBoard.StartCount(t)</td>
+                    <td>@Note(t)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h2 id="board">棋盘</h2>
+    <ul class="rules-notes">
+        <li><strong>兵站</strong>之间以公路（细线）相连，沿公路每次走一步。</li>
+        <li><strong>铁路</strong>（粗线）上可以沿直线走任意距离，中间不能有棋子。只有<strong>工兵</strong>可以在铁路上转弯。</li>
+        <li><strong>行营</strong>（圆圈）是安全区，行营里的棋子不能被攻击。行营也与斜角的兵站相连。</li>
+        <li><strong>大本营</strong>是双方底线的两个位置，棋子进入后不能再移动。</li>
+        <li>双方阵地只通过三条铁路相连，中间另外两处是<strong>山界</strong>，不能通过。</li>
+    </ul>
+
+    <h2 id="setup">布阵</h2>
+    <p>开局前在己方 25 个兵站上布阵（行营开始时是空的）。牌桌会先给你一个现成的布阵：点两枚棋子可以互换位置，或按“重新排列”换一个。三条规定：</p>
+    <ul class="rules-notes">
+        <li><strong>军旗</strong>放在大本营。</li>
+        <li><strong>地雷</strong>只能放在最后两排。</li>
+        <li><strong>炸弹</strong>不能放在第一排。</li>
+    </ul>
+    <p>布好后按“我准备好了”。红方先走。</p>
+
+    <h2 id="moving">行棋</h2>
+    <p>每次走一枚棋子。地雷、军旗和大本营里的棋子不能移动。走到对方棋子上就是进攻。</p>
+
+    <h2 id="battles">碰子</h2>
+    <ul class="rules-notes">
+        <li>军衔大的吃掉小的；军衔相同则同归于尽。</li>
+        <li><strong>炸弹</strong>不论进攻或防守，与碰到的棋子同归于尽。</li>
+        <li><strong>地雷</strong>能炸掉除工兵以外的进攻棋子；工兵可以排雷。炸弹碰地雷则同归于尽。</li>
+        <li><strong>司令</strong>阵亡后，己方军旗会亮给对方看。</li>
+    </ul>
+
+    <h2 id="winning">胜负</h2>
+    <ul class="rules-notes">
+        <li>任何棋子走到对方<strong>军旗</strong>上即胜。</li>
+        <li>对方没有可以移动的棋子，或认输，你也获胜。</li>
+        <li>连续 @JqGame.NoBattleLimit 步没有碰子，则和棋。</li>
+    </ul>
+
+    <p><a class="btn btn-primary" href="junqi">开始下军棋</a></p>
+</div>
+
+@code {
+    static string Note(JqType t) => t switch
+    {
+        JqType.Marshal => "最大。阵亡后亮军旗。",
+        JqType.Engineer => "军衔最小，但可在铁路上转弯，并能排雷。",
+        JqType.Bomb => "与碰到的棋子同归于尽。不能放第一排。",
+        JqType.Mine => "不能移动。炸掉除工兵外的进攻棋子。只能放最后两排。",
+        JqType.Flag => "不能移动，被夺即输。放在大本营。",
+        _ => "",
+    };
+}

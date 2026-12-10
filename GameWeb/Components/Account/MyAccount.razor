@@ -60,7 +60,7 @@
                                 <td>@GameName(g.Type)
                                     @if (g.Side is byte side)
                                     {
-                                        <span class="history-side">@X.SideName(side == 0 ? XqSide.Red : XqSide.Black)</span>
+                                        <span class="history-side">@(g.Type == GameType.Junqi ? (side == 0 ? L["Red"] : L["Blue"]) : X.SideName(side == 0 ? XqSide.Red : XqSide.Black))</span>
                                     }
                                 </td>
                                 <td><span class="history-result is-@g.Outcome.ToString().ToLowerInvariant()">@ResultText(g)</span>
@@ -70,7 +70,7 @@
                                     }
                                 </td>
                                 <td>@Opponents(g)</td>
-                                <td>@(g.Type == GameType.Xiangqi ? L["{0} moves", (g.Length + 1) / 2] : L["{0} hands", g.Length])
+                                <td>@(g.Type is GameType.Xiangqi or GameType.Junqi ? L["{0} moves", (g.Length + 1) / 2] : L["{0} hands", g.Length])
                                     @if (g.Type == GameType.Xiangqi && g.Length > 0)
                                     {
                                         <a class="history-replay" href="@($"account/game/{g.Id}")">@L["Replay"]</a>
@@ -278,10 +278,12 @@
     {
         GameType.Xiangqi => L["Xiangqi"],
         GameType.DouDizhu => L["Dou Dizhu"],
+        GameType.Sichuan => L["Sichuan Mahjong"],
+        GameType.Junqi => L["Junqi"],
         _ => L["Mahjong"],
     };
 
-    string ResultText(HistoryEntry g) => g.Type != GameType.Xiangqi
+    string ResultText(HistoryEntry g) => g.Type is not (GameType.Xiangqi or GameType.Junqi)
         ? (g.Place is int place ? L["Place {0} · {1} points", place, g.Score ?? 0] : L["Played"])
         : g.Outcome switch
         {

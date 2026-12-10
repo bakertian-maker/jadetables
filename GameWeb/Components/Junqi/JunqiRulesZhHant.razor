@@ -1,0 +1,77 @@
+@* 繁體中文規則，顯示在 /zh-hk/junqi/rules。 *@
+@inject JqText J
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">軍棋 · 二人暗棋</p>
+    <h1>軍棋規則</h1>
+    <p class="lead">每方 25 枚棋子。你看得到自己的棋子，看不到對方的；兩子相碰時，由裁判（伺服器）判定勝負並拿走輸的一方，但不會說出雙方是甚麼棋子。奪得對方軍旗即勝。</p>
+
+    <nav class="rules-toc" aria-label="本頁目錄">
+        <a href="#pieces">棋子</a><a href="#board">棋盤</a><a href="#setup">佈陣</a><a href="#moving">行棋</a><a href="#battles">碰子</a><a href="#winning">勝負</a>
+    </nav>
+
+    <h2 id="pieces">棋子</h2>
+    <table class="rules-table">
+        <thead><tr><th>棋子</th><th class="num">每方數量</th><th>說明</th></tr></thead>
+        <tbody>
+            @foreach (var t in Enumerable.Reverse(JqBoard.Types))
+            {
+                <tr>
+                    <td>@J.PieceName(t)</td>
+                    <td class="num">@JqBoard.StartCount(t)</td>
+                    <td>@Note(t)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h2 id="board">棋盤</h2>
+    <ul class="rules-notes">
+        <li><strong>兵站</strong>之間以公路（細線）相連，沿公路每次走一步。</li>
+        <li><strong>鐵路</strong>（粗線）上可以沿直線走任意距離，中間不能有棋子。只有<strong>工兵</strong>可以在鐵路上轉彎。</li>
+        <li><strong>行營</strong>（圓圈）是安全區，行營裏的棋子不能被攻擊。行營也與斜角的兵站相連。</li>
+        <li><strong>大本營</strong>是雙方底線的兩個位置，棋子進入後不能再移動。</li>
+        <li>雙方陣地只透過三條鐵路相連，中間另外兩處是<strong>山界</strong>，不能通過。</li>
+    </ul>
+
+    <h2 id="setup">佈陣</h2>
+    <p>開局前在己方 25 個兵站上佈陣（行營開始時是空的）。牌桌會先給你一個現成的佈陣：點兩枚棋子可以互換位置，或按「重新排列」換一個。三條規定：</p>
+    <ul class="rules-notes">
+        <li><strong>軍旗</strong>放在大本營。</li>
+        <li><strong>地雷</strong>只能放在最後兩排。</li>
+        <li><strong>炸彈</strong>不能放在第一排。</li>
+    </ul>
+    <p>佈好後按「我準備好了」。紅方先走。</p>
+
+    <h2 id="moving">行棋</h2>
+    <p>每次走一枚棋子。地雷、軍旗和大本營裏的棋子不能移動。走到對方棋子上就是進攻。</p>
+
+    <h2 id="battles">碰子</h2>
+    <ul class="rules-notes">
+        <li>軍銜大的吃掉小的；軍銜相同則同歸於盡。</li>
+        <li><strong>炸彈</strong>不論進攻或防守，與碰到的棋子同歸於盡。</li>
+        <li><strong>地雷</strong>能炸掉除工兵以外的進攻棋子；工兵可以排雷。炸彈碰地雷則同歸於盡。</li>
+        <li><strong>司令</strong>陣亡後，己方軍旗會亮給對方看。</li>
+    </ul>
+
+    <h2 id="winning">勝負</h2>
+    <ul class="rules-notes">
+        <li>任何棋子走到對方<strong>軍旗</strong>上即勝。</li>
+        <li>對方沒有可以移動的棋子，或認輸，你也獲勝。</li>
+        <li>連續 @JqGame.NoBattleLimit 步沒有碰子，則和棋。</li>
+    </ul>
+
+    <p><a class="btn btn-primary" href="junqi">開始下軍棋</a></p>
+</div>
+
+@code {
+    static string Note(JqType t) => t switch
+    {
+        JqType.Marshal => "最大。陣亡後亮軍旗。",
+        JqType.Engineer => "軍銜最小，但可在鐵路上轉彎，並能排雷。",
+        JqType.Bomb => "與碰到的棋子同歸於盡。不能放第一排。",
+        JqType.Mine => "不能移動。炸掉除工兵外的進攻棋子。只能放最後兩排。",
+        JqType.Flag => "不能移動，被奪即輸。放在大本營。",
+        _ => "",
+    };
+}

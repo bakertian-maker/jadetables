@@ -1,5 +1,6 @@
 using GameWeb.Games.Mahjong;
 using GameWeb.Games.Rooms;
+using GameWeb.Games.Sichuan;
 using Microsoft.Extensions.Localization;
 
 namespace GameWeb.Localization;
@@ -64,6 +65,49 @@ public sealed class GameText(IStringLocalizer<SharedResource> l)
         MjLogKind.SelfDrawWin => l["{0} wins by self-draw with {1} faan", name(e.Seat), e.Value],
         MjLogKind.DiscardWin => l["{0} wins on {1}'s {2} with {3} faan", name(e.Seat), name(e.Other), TileName(e.Tile), e.Value],
         MjLogKind.WallEmpty => l["The wall is empty: the hand is a draw"],
+        _ => l["Match over"],
+    };
+
+    // ---------- Sichuan mahjong ----------
+
+    static readonly string[] SuitsHans = ["万", "筒", "条"];
+    static readonly string[] SuitsHant = ["萬", "筒", "索"];
+    static readonly string[] SuitsEn = ["Characters", "Dots", "Bamboo"];
+
+    /// <summary>A suit (0 characters, 1 dots, 2 bamboo) in the viewer's language.</summary>
+    public string SuitName(int suit) => Languages.Current switch
+    {
+        Script.Simplified => SuitsHans[suit],
+        Script.Traditional => SuitsHant[suit],
+        _ => SuitsEn[suit],
+    };
+
+    /// <summary>The one-character suit badge used on name plates (萬, 筒, 索).</summary>
+    public string SuitGlyph(int suit) => Languages.Current == Script.Simplified ? SuitsHans[suit] : SuitsHant[suit];
+
+    public string SeatName(ScSeatView s) => s.IsBot ? BotName(s.BotIndex) : s.Name;
+
+    public string FanName(ScFan f) => Languages.Current switch
+    {
+        Script.Simplified => f.Hans,
+        Script.Traditional => f.Hant,
+        _ => f.Name,
+    };
+
+    public string ScLogLine(ScLogEntry e, Func<int, string> name) => e.Kind switch
+    {
+        ScLogKind.HandStart => l["Hand {0}: {1} deals", e.Value, name(e.Seat)],
+        ScLogKind.MissingChosen => l["Everyone has chosen a missing suit"],
+        ScLogKind.ConcealedKong => l["{0} declares a concealed kong", name(e.Seat)],
+        ScLogKind.AddKong => l["{0} adds to a kong of {1}", name(e.Seat), TileName(e.Tile)],
+        ScLogKind.Pung => l["{0} pungs {1}", name(e.Seat), TileName(e.Tile)],
+        ScLogKind.Kong => l["{0} kongs {1}", name(e.Seat), TileName(e.Tile)],
+        ScLogKind.SelfDrawWin => l["{0} wins by self-draw with {1} fan", name(e.Seat), e.Value],
+        ScLogKind.DiscardWin => l["{0} wins on {1}'s {2} with {3} fan", name(e.Seat), name(e.Other), TileName(e.Tile), e.Value],
+        ScLogKind.RobKongWin => l["{0} robs {1}'s kong of {2} with {3} fan", name(e.Seat), name(e.Other), TileName(e.Tile), e.Value],
+        ScLogKind.WallEmpty => l["The wall is empty: the hand is settled"],
+        ScLogKind.FlowerPig => l["{0} still holds their missing suit and pays everyone", name(e.Seat)],
+        ScLogKind.NotReady => l["{0} was not ready and pays the ready players", name(e.Seat)],
         _ => l["Match over"],
     };
 }
