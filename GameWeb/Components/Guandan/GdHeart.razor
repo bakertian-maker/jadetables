@@ -1,0 +1,7 @@
+@* A heart of the given rank for the rules pages (rank as in Dou Dizhu: 0 = 3 … 11 = A, 12 = 2), marked wild if asked. *@
+<DdzCard Card="@(Rank * 4 + 1)" Size="sm" Extra="@(Wild ? "gd-wild" : null)" />
+
+@code {
+    [Parameter] public int Rank { get; set; }
+    [Parameter] public bool Wild { get; set; }
+}

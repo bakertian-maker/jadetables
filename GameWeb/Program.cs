@@ -78,6 +78,7 @@ builder.Services.AddScoped<GameText>();
 builder.Services.AddScoped<XqText>();
 builder.Services.AddScoped<DdzText>();
 builder.Services.AddScoped<JqText>();
+builder.Services.AddScoped<GdText>();
 
 var app = builder.Build();
 

@@ -1,0 +1,16 @@
+@page "/guandan/rules"
+
+<PageMeta Title="@L["Guandan Rules: How to Play 掼蛋 | Jade Tables"]" Description="@L["Guandan (掼蛋) rules: teams and levels, wild hearts, every play and bomb with examples, tribute, and how to win the match."]" />
+
+@if (Languages.Current == Script.Traditional)
+{
+    <GuandanRulesZhHant />
+}
+else if (Languages.Current == Script.Simplified)
+{
+    <GuandanRulesZhHans />
+}
+else
+{
+    <GuandanRulesEn />
+}

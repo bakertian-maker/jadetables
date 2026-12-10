@@ -1,0 +1,60 @@
+/* Guandan: the four-seat table. Cards, plates and played cards come from doudizhu.css, the frame from mahjong.css. */
+.gd-board {
+    flex: 1; display: grid; gap: 10px; padding: 12px 16px 16px; max-width: 1180px; width: 100%; margin: 0 auto;
+    grid-template-columns: minmax(150px, 1fr) minmax(0, 1.6fr) minmax(150px, 1fr);
+    grid-template-areas: "top top top" "left center right" "me me me";
+    grid-template-rows: auto 1fr auto;
+}
+.gd-seat.pos-top { grid-area: top; }
+.gd-seat.pos-left { grid-area: left; }
+.gd-seat.pos-right { grid-area: right; }
+.gd-me { grid-area: me; }
+.gd-center { grid-area: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+
+.gd-level {
+    display: grid; place-items: center; width: 96px; height: 96px; border-radius: 18px;
+    background: radial-gradient(circle, #0f4637 0%, #0b3529 100%); border: 1px solid rgba(255, 255, 255, .12);
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, .35);
+}
+.gd-level-big { font-family: var(--font-zh); font-weight: 900; font-size: 40px; line-height: 1; color: #f2c94c; }
+.gd-level-note { font-size: .75rem; color: #cfd8d2; margin-top: -14px; }
+.mj-chip.is-ours { background: rgba(242, 201, 76, .25); }
+
+.gd-tribute { display: grid; gap: 4px; padding: 8px 12px; border-radius: 12px; background: rgba(0, 0, 0, .18); font-size: .88rem; }
+.gd-tribute p { margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.gd-back { display: inline-flex; align-items: center; gap: 4px; color: #cfd8d2; }
+
+/* Wild hearts and the level's other cards */
+.ddz-card.gd-wild { box-shadow: inset 0 0 0 2px #e0ac2b, 0 0 8px rgba(242, 201, 76, .7), 0 2px 4px rgba(0, 0, 0, .3); }
+.ddz-card.gd-wild::after {
+    content: "★"; position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%);
+    font-size: calc(var(--cw) * .3); color: #e0ac2b;
+}
+.ddz-sm.gd-wild::after { display: none; }
+.ddz-card.gd-levelcard { background: linear-gradient(180deg, #fffaf0 0%, #f6e7c4 100%); }
+
+/* Two packs: many cards in hand, so they overlap more. */
+.gd-hand { --cw: clamp(38px, 4.6vw, 56px); }
+
+.gd-plate.is-ours .mj-plate-name { color: #fff; }
+.gd-plate .gd-tag-partner { background: #2f8f6b; color: #fff; }
+.gd-plate .gd-tag-place { background: #f2c94c; color: #2a1d00; }
+.gd-order li.is-winner { box-shadow: inset 4px 0 0 #1f7a4d; }
+
+@media (max-width: 760px) {
+    .gd-board { grid-template-columns: 1fr 1fr; grid-template-areas: "top top" "left right" "center center" "me me"; grid-template-rows: auto auto auto auto; gap: 8px; padding: 8px 8px 12px; }
+    .gd-level { width: 72px; height: 72px; }
+    .gd-level-big { font-size: 30px; }
+    .gd-level-note { margin-top: -10px; }
+    /* Two rows of up to 14: each card overlaps the next one's cell, so every card keeps a tappable strip. */
+    .gd-hand {
+        --cw: clamp(36px, 12vw, 50px);
+        display: grid; grid-template-columns: repeat(var(--halfm1), minmax(0, 1fr)) var(--cw);
+        row-gap: 6px; padding-top: 14px;
+    }
+    .gd-hand .ddz-card + .ddz-card { margin-left: 0; }
+}
+
+/* Rules page: keep each example play on one line (six-card examples wrapped in the narrow column). */
+.gd-rules-table td:nth-child(2) { min-width: 9.5rem; }
+.gd-rules-table td:nth-child(2) > * { flex-wrap: nowrap; }

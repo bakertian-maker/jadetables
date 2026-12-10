@@ -1,0 +1,89 @@
+@* 繁體中文摜蛋規則，顯示在 /zh-hk/guandan/rules。 *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">摜蛋</p>
+    <h1>摜蛋規則</h1>
+    <p class="lead">摜蛋起源於江蘇，是當今最流行的撲克遊戲之一。四人分成兩隊，比誰先出完手牌。先出完的一隊升級，從 2 一路打到 A。</p>
+
+    <nav class="rules-toc" aria-label="本頁目錄">
+        <a href="#teams">隊伍與牌</a><a href="#levels">級牌與逢人配</a><a href="#plays">牌型</a><a href="#bombs">炸彈</a><a href="#round">出牌</a><a href="#scoring">升級</a><a href="#tribute">進貢</a><a href="#winning">勝負</a><a href="#here">玉桌說明</a>
+    </nav>
+
+    <h2 id="teams">隊伍與牌</h2>
+    <ul>
+        <li>四人對局，<strong>對家</strong>为隊友：1、3 號位一隊，2、4 號位一隊。</li>
+        <li>兩副完整的牌（含大小王）共 108 張，<strong>每人 27 張</strong>。花色只在同花順中有用。</li>
+        <li>由小到大：<DdzCardRow Ranks="2 3 4 5 6 7 8 9 10 J Q K A" />，然後是級牌、小王、大王。</li>
+    </ul>
+
+    <h2 id="levels">級牌與逢人配</h2>
+    <ul>
+        <li>每隊有自己的級數，從 2 開始。每局打上一局獲勝隊的級數（第一局打 2）。</li>
+        <li>級牌比 A 大，僅次於大小王。打 7 時，任何一張 7 都比 A 大。</li>
+        <li>級牌中的兩張<strong>紅桃</strong>是逢人配：可以當作除大小王以外的任何牌，用來組成對子、順子、炸彈等。牌桌上會標星，例如打 7 時的 <GdHeart Rank="4" Wild="true" />。</li>
+        <li>在順子、連對、鋼板中，級牌按原來的位置計算。</li>
+    </ul>
+
+    <h2 id="plays">牌型</h2>
+    <table class="rules-table ddz-rules-table gd-rules-table">
+        <thead><tr><th>牌型</th><th>例子</th><th>說明</th></tr></thead>
+        <tbody>
+            <tr><td>單張</td><td><DdzCardRow Ranks="K" /></td><td>任意一張牌。</td></tr>
+            <tr><td>對子</td><td><DdzCardRow Ranks="9 9" /></td><td>兩張相同的牌。兩張小王或兩張大王也是對子。</td></tr>
+            <tr><td>三同張</td><td><DdzCardRow Ranks="7 7 7" /></td><td>單独出。</td></tr>
+            <tr><td>三帶二</td><td><DdzCardRow Ranks="7 7 7 4 4" /></td><td>三張加一對，比三張的大小。</td></tr>
+            <tr><td>順子</td><td><DdzCardRow Ranks="5 6 7 8 9" /></td><td>正好五張連續。A 可當最小（A2345）或最大（10JQKA）。</td></tr>
+            <tr><td>三連對</td><td><DdzCardRow Ranks="8 8 9 9 10 10" /></td><td>正好三個連續的對子。</td></tr>
+            <tr><td>鋼板</td><td><DdzCardRow Ranks="J J J Q Q Q" /></td><td>正好兩個連續的三同張。</td></tr>
+        </tbody>
+    </table>
+    <p>管牌要用相同牌型、相同張數、更大的牌，或者用炸彈。</p>
+
+    <h2 id="bombs">炸彈</h2>
+    <p>炸彈可以管任何普通牌型。炸彈之間先比種類，再比大小：</p>
+    <ol>
+        <li>四張炸：<DdzCardRow Ranks="10 10 10 10" /></li>
+        <li>五張炸</li>
+        <li>同花順：同一花色的五張連續牌，<GdHeart Rank="1" /><GdHeart Rank="2" /><GdHeart Rank="3" /><GdHeart Rank="4" /><GdHeart Rank="5" /></li>
+        <li>六張、七張、八張（用逢人配還可以更多）炸</li>
+        <li>天王炸（四張王）：最大。</li>
+    </ol>
+
+    <h2 id="round">出牌</h2>
+    <ul>
+        <li>首家任意出牌，之後依次管牌或不要。</li>
+        <li>其他人都不要時，由最後出牌的人繼續出。如果那人剛好出完，就由他的<strong>對家接風</strong>出牌。</li>
+        <li>一隊兩人都出完，本局結束。</li>
+    </ul>
+
+    <h2 id="scoring">升級</h2>
+    <p>第一個出完的人（頭游）所在的隊獲勝，升級如下：</p>
+    <table class="rules-table">
+        <thead><tr><th>隊友名次</th><th class="num">升級</th></tr></thead>
+        <tbody>
+            <tr><td>二游（雙上）</td><td class="num">3</td></tr>
+            <tr><td>三游</td><td class="num">2</td></tr>
+            <tr><td>末游</td><td class="num">1</td></tr>
+        </tbody>
+    </table>
+
+    <h2 id="tribute">進貢</h2>
+    <ul>
+        <li>下一局開始時，輸的一方<strong>進貢</strong>：名次較後的人把手裏最大的牌（逢人配除外）交給頭游，頭游<strong>還貢</strong>一張 10 或以下的牌。</li>
+        <li><strong>雙下</strong>時兩人都要進貢：較大的給頭游，另一張給二游。</li>
+        <li>進貢方（雙下時兩人合計）有<strong>兩張大王</strong>可以<strong>抗貢</strong>，不用進貢。</li>
+        <li>進貢較大的一方先出牌；抗貢時由上一局頭游先出。</li>
+    </ul>
+
+    <h2 id="winning">勝負</h2>
+    <p>打到 A（或房間設定的級數）的一方，要在打自己的級數時獲勝，並且隊友不是末游，才算贏下整場。</p>
+
+    <h2 id="here">玉桌說明</h2>
+    <ul>
+        <li>完整一場打到 A。私人房間也可以選較短的場次，打到 8 或 5；與電腦快速對局打到 8。</li>
+        <li>點選牌再按“出牌”。“提示”會幫你選出能出的牌，由小到大，再按一次換下一個。</li>
+        <li>逢人配有金色星號，其他級牌底色較暖。</li>
+        <li>倒計時用完時自動不要；輪到你首出時自動出最小的一張。空位由電腦玩家補上。</li>
+    </ul>
+    <p><a class="btn btn-primary" href="guandan">開始摜蛋</a></p>
+</div>

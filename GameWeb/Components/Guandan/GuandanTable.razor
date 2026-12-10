@@ -1,0 +1,463 @@
+@* The four-seat Guandan table, from the viewer's seat: partner across the top, opponents left and right. *@
+@using GameWeb.Games.Guandan
+@inject GameText T
+@inject GdText G
+
+<div class="mj-table ddz-table gd-table">
+    <div class="mj-topbar">
+        <div class="mj-topbar-info">
+            <span class="mj-chip">@L["Round {0}", View.RoundNumber]</span>
+            <span class="mj-chip gd-level-chip">@L["Playing {0}", GdText.LevelLabel(View.Level)]</span>
+            <span class="mj-chip @(View.DeclarerTeam == MyTeam ? "is-ours" : "")">@TeamName(MyTeam): <strong>@GdText.LevelLabel(View.Levels[MyTeam])</strong></span>
+            <span class="mj-chip @(View.DeclarerTeam != MyTeam ? "is-ours" : "")">@TeamName(1 - MyTeam): <strong>@GdText.LevelLabel(View.Levels[1 - MyTeam])</strong></span>
+            @if (View.Seats.Any(s => s.IsBot))
+            {
+                <span class="mj-chip mj-hide-sm">@L["Computer · {0}", G.LevelName(View.Settings.BotLevel)]</span>
+            }
+            <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
+        </div>
+        <div class="mj-topbar-links">
+            <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
+                    title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+            <a href="guandan/rules" target="_blank">@L["Rules"]</a>
+            <a href="guandan">@L["Leave"]</a>
+        </div>
+    </div>
+
+    <div class="gd-board">
+        @Other(SeatAt(2), "top")
+        @Other(SeatAt(3), "left")
+        @Other(SeatAt(1), "right")
+
+        <div class="gd-center">
+            <div class="gd-level" aria-label="@L["Playing {0}", GdText.LevelLabel(View.Level)]">
+                <span class="gd-level-big">@GdText.LevelLabel(View.Level)</span>
+                <span class="gd-level-note">@L["Wild: ♥{0}", GdText.LevelLabel(View.Level)]</span>
+            </div>
+            @if (View.Phase == GdPhase.Tribute || (View.Phase == GdPhase.Playing && (View.Tributes.Count > 0 || View.AntiTribute) && FirstTrick))
+            {
+                @TributeNote()
+            }
+        </div>
+
+        <div class="ddz-me gd-me">
+            @if (Me is not null)
+            {
+                <div class="ddz-played mine">@TrickView(Me)</div>
+            }
+            <div class="mj-actions" aria-live="polite">
+                @ActionBar()
+                @if (View.SecondsLeft is not null && View.SecondsTotal > 0 && View.Phase is GdPhase.Playing or GdPhase.Tribute)
+                {
+                    <div class="mj-timer" @key="View.PhaseVersion">
+                        <div class="mj-timer-fill" style="@timerStyle"></div>
+                    </div>
+                }
+            </div>
+            @if (Me?.Hand is { } hand && hand.Count > 0)
+            {
+                @* On phones the hand wraps into two rows; --half and --halfm1 size that grid. *@
+                <div class="ddz-hand gd-hand" style="--n:@hand.Count;--half:@((hand.Count + 1) / 2);--halfm1:@(Math.Max(1, (hand.Count + 1) / 2 - 1))">
+                    @foreach (var c in hand)
+                    {
+                        var card = c;
+                        if (CanPick(card))
+                        {
+                            <DdzCard @key="card" Card="GdCards.Face(card)" Size="lg" Selected="selected.Contains(card)" Dim="IsDim(card)" Extra="@CardClass(card)" OnClick="() => Toggle(card)" />
+                        }
+                        else
+                        {
+                            <DdzCard @key="card" Card="GdCards.Face(card)" Size="lg" Dim="Picking" Extra="@CardClass(card)" />
+                        }
+                    }
+                </div>
+            }
+            @if (Me is not null)
+            {
+                @Plate(Me)
+            }
+        </div>
+    </div>
+
+    @if (View.Log.Count > 0)
+    {
+        <details class="mj-log">
+            <summary>@L["Game log"]</summary>
+            <ol>
+                @foreach (var line in View.Log.Reverse())
+                {
+                    <li>@G.LogLine(line, NameOf, View.Level)</li>
+                }
+            </ol>
+        </details>
+    }
+
+    @if (View.Phase == GdPhase.RoundOver && View.Result is { } result)
+    {
+        @ResultDialog(result)
+    }
+    @if (View.Phase == GdPhase.MatchOver)
+    {
+        @MatchOverDialog()
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public GdView View { get; set; } = default!;
+    [Parameter] public EventCallback<GdAction> OnAction { get; set; }
+    [Parameter] public EventCallback OnPlayAgain { get; set; }
+    [Parameter] public bool SoundOn { get; set; } = true;
+    [Parameter] public EventCallback OnToggleSound { get; set; }
+
+    readonly HashSet<int> selected = [];
+    int lastPhaseVersion = -1;
+    int hintIndex = -1;
+    List<GdCombo> hints = [];
+    string timerStyle = "";
+    HashSet<int>? usableValues;
+
+    int Viewer => View.MySeat >= 0 ? View.MySeat : 0;
+    int MyTeam => GdGame.TeamOf(Viewer);
+    int SeatAt(int pos) => (Viewer + pos) % 4;
+    GdSeatView? Me => View.Me;
+    bool MyPlayTurn => View.MyTurn;
+    bool Picking => MyPlayTurn || View.MyReturn is not null;
+    bool FirstTrick => View.Seats.All(s => s.CardCount >= GdGame.HandSize - 1) && View.Log.Count(l => l.Kind == GdLogKind.Play) <= 1;
+    string NameOf(int seat) => seat >= 0 && seat < View.Seats.Count ? SeatName(View.Seats[seat]) : "";
+    string SeatName(GdSeatView s) => s.IsBot ? T.BotName(s.BotIndex) : s.Name;
+
+    string TeamName(int team) => View.MySeat < 0
+        ? (team == 0 ? L["Team A"] : L["Team B"])
+        : team == MyTeam ? L["Us"] : L["Them"];
+
+    string? CardClass(int card) =>
+        GdCards.IsWild(card, View.Level) ? "gd-wild" : GdCards.Value(card) == View.Level ? "gd-levelcard" : null;
+
+    GdCombo? SelectedPlay => selected.Count == 0 ? null : GdCombos.Read(selected.ToList(), View.Level, View.LastCombo);
+
+    protected override void OnParametersSet()
+    {
+        if (View.PhaseVersion != lastPhaseVersion)
+        {
+            lastPhaseVersion = View.PhaseVersion;
+            selected.Clear();
+            hintIndex = -1;
+            hints = [];
+            timerStyle = View.SecondsLeft is double left && View.SecondsTotal > 0
+                ? FormattableString.Invariant($"--from:{Math.Clamp(left / View.SecondsTotal * 100, 0, 100):0.#}%;animation-duration:{left:0.##}s")
+                : "";
+            UpdateUsable();
+        }
+        if (Me?.Hand is { } hand) selected.IntersectWith(hand);
+    }
+
+    /// <summary>When following: the values that can be part of an answer (wild hearts always can). Others are dimmed.</summary>
+    void UpdateUsable()
+    {
+        usableValues = null;
+        if (!MyPlayTurn || View.LastCombo is not { } last || Me?.Hand is not { } hand) return;
+        usableValues = GdCombos.Beating(hand, View.Level, last).SelectMany(b => b.Cards).Select(GdCards.Value).ToHashSet();
+    }
+
+    bool CanPick(int card) => MyPlayTurn || (View.MyReturn is not null && View.ReturnChoices.Contains(card));
+
+    bool IsDim(int card) => MyPlayTurn && usableValues is not null && !GdCards.IsWild(card, View.Level) && !usableValues.Contains(GdCards.Value(card));
+
+    void Toggle(int card)
+    {
+        if (View.MyReturn is not null)
+        {
+            bool was = selected.Contains(card);
+            selected.Clear();
+            if (!was) selected.Add(card);
+            return;
+        }
+        if (!selected.Remove(card)) selected.Add(card);
+    }
+
+    /// <summary>Hint: select the next play that would work (the lowest first), cycling round.</summary>
+    void Hint()
+    {
+        if (Me?.Hand is not { } hand) return;
+        if (hints.Count == 0)
+            hints = View.LastCombo is { } last ? GdCombos.Beating(hand, View.Level, last) : GdCombos.Plays(hand, View.Level);
+        if (hints.Count == 0) return;
+        hintIndex = (hintIndex + 1) % hints.Count;
+        selected.Clear();
+        selected.UnionWith(hints[hintIndex].Cards);
+    }
+
+    bool NoPlayPossible => MyPlayTurn && View.LastCombo is { } last && Me?.Hand is { } h && GdCombos.Beating(h, View.Level, last).Count == 0;
+
+    async Task Play()
+    {
+        if (SelectedPlay is null) return;
+        var cards = selected.ToList();
+        selected.Clear();
+        await OnAction.InvokeAsync(new GdAction(GdActionType.Play, cards));
+    }
+
+    Task Pass()
+    {
+        selected.Clear();
+        return OnAction.InvokeAsync(new GdAction(GdActionType.Pass));
+    }
+
+    async Task GiveBack()
+    {
+        if (selected.Count != 1) return;
+        var card = selected.First();
+        selected.Clear();
+        await OnAction.InvokeAsync(new GdAction(GdActionType.ReturnTribute, [card]));
+    }
+
+    RenderFragment TributeNote() => __builder =>
+    {
+        <div class="gd-tribute">
+            @if (View.AntiTribute)
+            {
+                <p>@L["The losers hold both big jokers: no tribute this round."]</p>
+            }
+            @foreach (var t in View.Tributes)
+            {
+                <p>
+                    @L["{0} → {1}", NameOf(t.From), NameOf(t.To)]
+                    <DdzCard Card="GdCards.Face(t.Card)" Size="sm" />
+                    @if (t.Returned is int back)
+                    {
+                        <span class="gd-back">@L["back:"] <DdzCard Card="GdCards.Face(back)" Size="sm" /></span>
+                    }
+                </p>
+            }
+        </div>
+    };
+
+    RenderFragment ActionBar() => __builder =>
+    {
+        if (Me is null)
+        {
+            <p class="mj-status">@L["You're watching this game."]</p>
+            return;
+        }
+        if (View.Phase == GdPhase.Tribute)
+        {
+            if (View.MyReturn is { } t)
+            {
+                <p class="mj-status"><strong>@L["{0} gave you {1} as tribute.", NameOf(t.From), G.CardShort(t.Card)]</strong> @L["Give back one card of 10 or lower."]</p>
+                <div class="mj-buttons">
+                    <button class="btn btn-primary" @onclick="GiveBack" disabled="@(selected.Count != 1)">@L["Give back"]</button>
+                </div>
+            }
+            else
+            {
+                <p class="mj-status"><span class="mj-thinking">@L["Waiting for tribute cards to be given back"]</span></p>
+            }
+            return;
+        }
+        if (View.Phase != GdPhase.Playing) return;
+        if (Me.CardCount == 0)
+        {
+            <p class="mj-status"><strong>@L["You're out ({0}).", G.PlaceName(Me.Place)]</strong> @L["Your partner plays on for the team."]</p>
+            return;
+        }
+        if (!View.MyTurn)
+        {
+            <p class="mj-status"><span class="mj-thinking">@L["{0} to play", NameOf(View.CurrentSeat)]</span></p>
+            return;
+        }
+        var play = SelectedPlay;
+        <p class="mj-status">
+            <strong>@(View.Leading ? L["Your lead: play anything."] : L["Your turn: beat it or pass."])</strong>
+            @if (play is not null)
+            {
+                <span class="ddz-kind">@G.KindName(play.Kind)</span>
+            }
+            else if (selected.Count > 0)
+            {
+                <span class="ddz-kind is-bad">@(View.Leading ? L["Not a valid play"] : L["Doesn't beat it"])</span>
+            }
+            else if (NoPlayPossible)
+            {
+                <span class="mj-muted">@L["Nothing beats it: pass."]</span>
+            }
+            else if (!View.Leading && View.LastSeat == GdGame.PartnerOf(View.MySeat))
+            {
+                <span class="mj-muted">@L["Your partner is winning this trick."]</span>
+            }
+        </p>
+        <div class="mj-buttons">
+            @if (!View.Leading)
+            {
+                <button class="btn btn-ghost" @onclick="Pass">@L["Pass"]</button>
+            }
+            <button class="btn btn-ghost" @onclick="Hint" disabled="@NoPlayPossible">@L["Hint"]</button>
+            @if (selected.Count > 0)
+            {
+                <button class="btn btn-ghost" @onclick="() => selected.Clear()">@L["Clear"]</button>
+            }
+            <button class="btn btn-primary" @onclick="Play" disabled="@(play is null)">@L["Play cards"]</button>
+        </div>
+    };
+
+    RenderFragment Other(int seat, string pos) => __builder =>
+    {
+        var s = View.Seats[seat];
+        bool active = View.CurrentSeat == seat && View.Phase == GdPhase.Playing;
+        <div class="ddz-opp gd-seat pos-@pos @(active ? "is-active" : "")">
+            @Plate(s)
+            <div class="ddz-backs" aria-label="@L["{0} cards", s.CardCount]">
+                @if (s.Hand is { } shown)
+                {
+                    <div class="ddz-reveal">
+                        @foreach (var c in GdCards.SortForDisplay(shown, View.Level))
+                        {
+                            <DdzCard Card="GdCards.Face(c)" Size="sm" />
+                        }
+                    </div>
+                }
+                else if (s.CardCount > 0)
+                {
+                    <DdzCard Back="true" Size="md" />
+                    <span class="ddz-count @(s.CardCount <= 5 && View.Phase == GdPhase.Playing ? "is-low" : "")">@s.CardCount</span>
+                }
+            </div>
+            <div class="ddz-played">@TrickView(s)</div>
+        </div>
+    };
+
+    RenderFragment Plate(GdSeatView s) => __builder =>
+    {
+        bool partner = View.MySeat >= 0 && s.Seat == GdGame.PartnerOf(View.MySeat);
+        bool ours = View.MySeat >= 0 && GdGame.TeamOf(s.Seat) == MyTeam;
+        <div class="mj-plate ddz-plate gd-plate @(ours ? "is-ours" : "is-theirs") @(View.CurrentSeat == s.Seat && View.Phase == GdPhase.Playing ? "is-turn" : "")">
+            <span class="mj-plate-name">@SeatName(s)</span>
+            @if (s.Seat == View.MySeat)
+            {
+                <span class="mj-tag">@L["You"]</span>
+            }
+            else if (partner)
+            {
+                <span class="mj-tag gd-tag-partner">@L["Partner"]</span>
+            }
+            @if (s.Away)
+            {
+                <span class="mj-tag mj-tag-away">@L["Away"]</span>
+            }
+            @if (s.Place > 0)
+            {
+                <span class="mj-tag gd-tag-place">@G.PlaceName(s.Place)</span>
+            }
+        </div>
+    };
+
+    RenderFragment TrickView(GdSeatView s) => __builder =>
+    {
+        if (View.Phase != GdPhase.Playing || s.Trick is null) return;
+        if (s.Trick.Passed)
+        {
+            <span class="ddz-say">@L["Pass"]</span>
+            return;
+        }
+        var combo = s.Trick.Combo!;
+        <div class="ddz-play @(combo.IsBomb ? "is-bomb" : "") @(s.Seat == View.LastSeat ? "is-latest" : "")" @key="@($"{s.Seat}-{combo.Cards.Count}-{combo.Cards[0]}")">
+            <div class="ddz-play-cards">
+                @foreach (var c in PlayOrder(combo))
+                {
+                    <DdzCard Card="GdCards.Face(c)" Size="md" Extra="@CardClass(c)" />
+                }
+            </div>
+            @if (combo.Kind is not (GdKind.Single or GdKind.Pair))
+            {
+                <span class="ddz-kind">@G.KindName(combo.Kind)</span>
+            }
+        </div>
+    };
+
+    /// <summary>
+    /// Cards of a play in reading order: runs low to high (an ace low in A-2-3-4-5), wild hearts last;
+    /// everything else as held.
+    /// </summary>
+    IEnumerable<int> PlayOrder(GdCombo combo)
+    {
+        if (combo.Kind is not (GdKind.Straight or GdKind.Tube or GdKind.Plate or GdKind.StraightFlush))
+            return GdCards.SortForDisplay(combo.Cards, View.Level);
+        int length = combo.Kind switch { GdKind.Tube => 3, GdKind.Plate => 2, _ => 5 };
+        bool aceLow = combo.Rank - length + 1 == 1;
+        int Pos(int c) => GdCards.Value(c) == 14 && aceLow ? 1 : GdCards.Value(c);
+        return combo.Cards.OrderBy(c => GdCards.IsWild(c, View.Level) ? 99 : Pos(c)).ThenBy(GdCards.Suit);
+    }
+
+    RenderFragment ResultDialog(GdRoundResult r) => __builder =>
+    {
+        bool weWon = View.MySeat >= 0 && r.WinningTeam == MyTeam;
+        <div class="mj-overlay" role="dialog" aria-modal="true" aria-labelledby="gd-result-title">
+            <div class="mj-dialog">
+                <h2 id="gd-result-title">
+                    @(r.MatchWon ? (View.MySeat < 0 ? L["{0} win the match!", TeamName(r.WinningTeam)] : weWon ? L["You win the match!"] : L["They win the match."])
+                      : View.MySeat < 0 ? L["{0} win the round", TeamName(r.WinningTeam)] : weWon ? L["Your team wins the round!"] : L["The other team wins the round."])
+                </h2>
+                <p class="mj-dialog-sub">
+                    @(r.MatchWon ? L["They won at {0} with the partner not last.", GdText.LevelLabel(r.LevelPlayed)]
+                        : L["Up {0}: {1} → {2}.", r.Gain, GdText.LevelLabel(r.LevelsBefore[r.WinningTeam]), GdText.LevelLabel(r.LevelsAfter[r.WinningTeam])])
+                </p>
+                <ol class="mj-standings gd-order">
+                    @for (int i = 0; i < r.Order.Count; i++)
+                    {
+                        int seat = r.Order[i];
+                        <li class="@(seat == View.MySeat ? "is-me" : "") @(GdGame.TeamOf(seat) == r.WinningTeam ? "is-winner" : "")">
+                            <span>@NameOf(seat) <span class="mj-muted">· @TeamName(GdGame.TeamOf(seat))</span></span>
+                            @* Players still holding cards when the round ended all count as last (双下 puts two there). *@
+                            <strong>@G.PlaceName(r.Hands[seat].Count == 0 ? i + 1 : 4)</strong>
+                        </li>
+                    }
+                </ol>
+                <table class="mj-faan">
+                    <tbody>
+                        <tr><td>@TeamName(MyTeam)</td><td>@GdText.LevelLabel(r.LevelsAfter[MyTeam])</td></tr>
+                        <tr><td>@TeamName(1 - MyTeam)</td><td>@GdText.LevelLabel(r.LevelsAfter[1 - MyTeam])</td></tr>
+                    </tbody>
+                </table>
+                @if (!r.MatchWon)
+                {
+                    <p class="mj-muted">@L["Next round is played at {0}. The losers pay tribute first.", GdText.LevelLabel(r.LevelsAfter[r.WinningTeam])]</p>
+                }
+                <div class="mj-dialog-actions">
+                    @if (View.MySeat >= 0 && !View.Seats[View.MySeat].Ready)
+                    {
+                        <button class="btn btn-primary" @onclick="() => OnAction.InvokeAsync(new GdAction(GdActionType.Ready))">
+                            @(View.Winner is not null ? L["See the result"] : L["Next round"])
+                        </button>
+                    }
+                    else
+                    {
+                        <span class="mj-muted">@L["Waiting for the others…"]</span>
+                    }
+                </div>
+            </div>
+        </div>
+    };
+
+    RenderFragment MatchOverDialog() => __builder =>
+    {
+        int winner = View.Winner ?? 0;
+        <div class="mj-overlay" role="dialog" aria-modal="true" aria-labelledby="gd-final-title">
+            <div class="mj-dialog">
+                <h2 id="gd-final-title">@(View.MySeat < 0 ? L["{0} win the match!", TeamName(winner)] : winner == MyTeam ? L["You win the match!"] : L["They win the match."])</h2>
+                <p class="mj-dialog-sub">@L["{0} rounds played.", View.RoundNumber]</p>
+                <table class="mj-faan">
+                    <tbody>
+                        <tr><td>@TeamName(MyTeam)</td><td>@GdText.LevelLabel(View.Levels[MyTeam])</td></tr>
+                        <tr><td>@TeamName(1 - MyTeam)</td><td>@GdText.LevelLabel(View.Levels[1 - MyTeam])</td></tr>
+                    </tbody>
+                </table>
+                <div class="mj-dialog-actions">
+                    <a class="btn btn-ghost" href="guandan">@L["Back to lobby"]</a>
+                    @if (View.MySeat >= 0)
+                    {
+                        <button class="btn btn-primary" @onclick="OnPlayAgain">@L["Play again"]</button>
+                    }
+                </div>
+            </div>
+        </div>
+    };
+}

@@ -1,0 +1,89 @@
+@* English Guandan rules, shown on /guandan/rules. *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">掼蛋</p>
+    <h1>Guandan rules</h1>
+    <p class="lead">Guandan (掼蛋, "throwing eggs") comes from Jiangsu and is one of China's most popular card games. Four players in two teams race to get rid of their cards. Going out first moves your team up the levels, from 2 to A.</p>
+
+    <nav class="rules-toc" aria-label="On this page">
+        <a href="#teams">Teams and cards</a><a href="#levels">Levels and wild cards</a><a href="#plays">Plays</a><a href="#bombs">Bombs</a><a href="#round">A round</a><a href="#scoring">Going up</a><a href="#tribute">Tribute</a><a href="#winning">Winning</a><a href="#here">On Jade Tables</a>
+    </nav>
+
+    <h2 id="teams">Teams and cards</h2>
+    <ul>
+        <li>Four players. Partners sit <strong>opposite</strong> each other: seats 1 and 3 against seats 2 and 4.</li>
+        <li>Two full packs, jokers included: 108 cards, <strong>27 each</strong>. Suits only matter for straight flushes.</li>
+        <li>From lowest to highest: <DdzCardRow Ranks="2 3 4 5 6 7 8 9 10 J Q K A" />, then the level's cards, then the small and big jokers.</li>
+    </ul>
+
+    <h2 id="levels">Levels and wild cards</h2>
+    <ul>
+        <li>Each team has a <strong>level</strong>, starting at 2. A round is played at the level of the team that won the last round (the first round at 2).</li>
+        <li>The level's cards rank above the aces, just under the jokers. When playing 7, every 7 beats an ace.</li>
+        <li>The two <strong>hearts of the level</strong> are wild (逢人配): each can stand for any card except a joker, to finish a pair, a straight, a bomb and so on. On the table they're marked with a star: <GdHeart Rank="4" Wild="true" /> when playing 7.</li>
+        <li>In straights, tubes and plates the level's cards sit in their normal place.</li>
+    </ul>
+
+    <h2 id="plays">Plays</h2>
+    <table class="rules-table ddz-rules-table gd-rules-table">
+        <thead><tr><th>Play</th><th>Example</th><th>Notes</th></tr></thead>
+        <tbody>
+            <tr><td>Single</td><td><DdzCardRow Ranks="K" /></td><td>Any one card.</td></tr>
+            <tr><td>Pair</td><td><DdzCardRow Ranks="9 9" /></td><td>Two of a kind. Two small jokers or two big jokers are a pair too.</td></tr>
+            <tr><td>Three of a kind</td><td><DdzCardRow Ranks="7 7 7" /></td><td>Played on its own.</td></tr>
+            <tr><td>Full house</td><td><DdzCardRow Ranks="7 7 7 4 4" /></td><td>Three of a kind with a pair; compared by the three.</td></tr>
+            <tr><td>Straight</td><td><DdzCardRow Ranks="5 6 7 8 9" /></td><td>Exactly five in a row. The ace can be low (A-2-3-4-5) or high (10-J-Q-K-A), but not both.</td></tr>
+            <tr><td>Three pairs in a row</td><td><DdzCardRow Ranks="8 8 9 9 10 10" /></td><td>Exactly three pairs (钢板 is the triples version below).</td></tr>
+            <tr><td>Two triples in a row</td><td><DdzCardRow Ranks="J J J Q Q Q" /></td><td>Exactly two threes in a row (钢板).</td></tr>
+        </tbody>
+    </table>
+    <p>To beat a play you need the same kind and number of cards, higher. Or a bomb.</p>
+
+    <h2 id="bombs">Bombs</h2>
+    <p>Bombs beat any ordinary play. Between bombs, the bigger kind wins, then the higher value:</p>
+    <ol>
+        <li>Four of a kind: <DdzCardRow Ranks="10 10 10 10" /></li>
+        <li>Five of a kind</li>
+        <li>Straight flush: five in a row of one suit, <GdHeart Rank="1" /><GdHeart Rank="2" /><GdHeart Rank="3" /><GdHeart Rank="4" /><GdHeart Rank="5" /></li>
+        <li>Six, seven, eight (and, with wild cards, more) of a kind</li>
+        <li>The four jokers (天王炸): beats everything.</li>
+    </ol>
+
+    <h2 id="round">A round</h2>
+    <ul>
+        <li>The leader plays anything. Going round, each player beats the last play or passes.</li>
+        <li>When everyone else has passed, whoever played last leads again. If that player has just gone out, their <strong>partner leads</strong> instead (接风).</li>
+        <li>The round ends when both players of one team are out.</li>
+    </ul>
+
+    <h2 id="scoring">Going up</h2>
+    <p>The first player out (头游) wins the round for their team, which goes up:</p>
+    <table class="rules-table">
+        <thead><tr><th>Partner finished</th><th class="num">Levels up</th></tr></thead>
+        <tbody>
+            <tr><td>Second (双上, the other team are last two)</td><td class="num">3</td></tr>
+            <tr><td>Third</td><td class="num">2</td></tr>
+            <tr><td>Last</td><td class="num">1</td></tr>
+        </tbody>
+    </table>
+
+    <h2 id="tribute">Tribute</h2>
+    <ul>
+        <li>At the start of the next round, the losing team pays <strong>tribute</strong> (进贡): their player who finished later gives their highest card (never a wild heart) to the winner, who gives back any card of 10 or lower (还贡).</li>
+        <li>If the losers finished last two (双下), <strong>both</strong> pay: the bigger card to the first out, the other to the second.</li>
+        <li>If the paying player (or players, between them) hold <strong>both big jokers</strong>, there is no tribute (抗贡).</li>
+        <li>The player who paid the bigger tribute leads the round. With no tribute, the last round's winner leads.</li>
+    </ul>
+
+    <h2 id="winning">Winning the match</h2>
+    <p>A team at A (or the room's target level) must win a round played at its own level, with the partner <strong>not last</strong>. Then it wins the match.</p>
+
+    <h2 id="here">On Jade Tables</h2>
+    <ul>
+        <li>A full game is won at A. Private rooms can also play shorter games, won at 8 or 5; quick play against the computer is won at 8.</li>
+        <li>Tap cards to pick them, then press <strong>Play cards</strong>. <strong>Hint</strong> picks a play that works, the lowest first; press it again for the next one.</li>
+        <li>Wild hearts have a gold star; the level's other cards have a warmer background.</li>
+        <li>If your turn timer runs out, you pass, or play your lowest card if you're leading. Empty seats are taken by computer players.</li>
+    </ul>
+    <p><a class="btn btn-primary" href="guandan">Play Guandan</a></p>
+</div>

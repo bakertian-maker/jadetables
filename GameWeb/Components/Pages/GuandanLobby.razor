@@ -1,0 +1,176 @@
+@page "/guandan"
+@rendermode InteractiveServer
+@using GameWeb.Games.Guandan
+@using DdzCardFaces = GameWeb.Games.DouDizhu.Cards
+@inject RoomService Rooms
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject GameWeb.Accounts.PlayerAccountLinker Links
+@inject GdText D
+
+<PageMeta Title="@L["Play Guandan (掼蛋) Online Free – with Friends or the Computer | Jade Tables"]" Description="@L["Play Guandan online for free: four players in two teams, two packs of cards, wild hearts and bombs. Play the computer straight away or invite three friends."]" />
+
+<section class="lobby-hero">
+    <div class="wrap lobby-hero-inner">
+        <div>
+            <p class="eyebrow">@L["掼蛋 · Two teams, two packs"]</p>
+            <h1>@L["Guandan"]</h1>
+            <p class="lead">@L["Four players in two teams, partners sitting opposite. Get rid of your cards first to move your team up the levels, from 2 all the way to A."]</p>
+        </div>
+        <div class="lobby-hero-cards" aria-hidden="true">
+            <DdzCard Card="DdzCardFaces.BigJoker" Size="lg" />
+            <DdzCard Card="DdzCardFaces.BigJoker" Size="lg" />
+            <DdzCard Card="@(DdzCardFaces.RankTwo * 4 + 1)" Size="lg" Extra="gd-wild" />
+            <DdzCard Card="@(DdzCardFaces.RankAce * 4)" Size="lg" />
+        </div>
+    </div>
+</section>
+
+<div class="wrap page-pad">
+    <ContinueGames GameKey="guandan" />
+
+    <div class="name-row">
+        <label for="nickname">@L["Your name at the table"]</label>
+        @if (account is not null)
+        {
+            <input id="nickname" value="@account.DisplayName" readonly aria-describedby="nickname-hint" />
+            <a id="nickname-hint" class="name-hint" href="account">@L["Change it in My games"]</a>
+        }
+        else
+        {
+            <input id="nickname" maxlength="20" value="@nickname" @onchange="SaveName" placeholder="@L["Guest"]" />
+        }
+    </div>
+
+    @if (createError is not null)
+    {
+        <p class="form-error" role="alert">@createError</p>
+    }
+
+    <div class="lobby-grid">
+        <article class="card card-feature">
+            <h2>@L["Play the computer"]</h2>
+            <p>@L["You and a computer partner against two computer players, played to 8. Starts straight away. No timer."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Level"]
+                    <select @bind="quickLevel">
+                        <option value="@GdLevel.Beginner">@D.LevelName(GdLevel.Beginner)</option>
+                        <option value="@GdLevel.Medium">@D.LevelName(GdLevel.Medium)</option>
+                        <option value="@GdLevel.Difficult">@D.LevelName(GdLevel.Difficult)</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary btn-lg" @onclick="QuickPlay" disabled="@busy">@L["Play now"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Private room"]</h2>
+            <p>@L["Get a link for up to three friends. Seats 1 and 3 are partners, as are 2 and 4. Empty seats get computer players."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Length"]
+                    <select @bind="target">
+                        <option value="14">@L["Full game: win at A"]</option>
+                        <option value="8">@L["Shorter: win at 8"]</option>
+                        <option value="5">@L["Quick: win at 5"]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Computer level (if a seat stays empty)"]
+                    <select @bind="roomLevel">
+                        <option value="@GdLevel.Beginner">@D.LevelName(GdLevel.Beginner)</option>
+                        <option value="@GdLevel.Medium">@D.LevelName(GdLevel.Medium)</option>
+                        <option value="@GdLevel.Difficult">@D.LevelName(GdLevel.Difficult)</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Turn timer"]
+                    <select @bind="turnSeconds">
+                        <option value="30">@L["{0} seconds", 30]</option>
+                        <option value="20">@L["{0} seconds", 20]</option>
+                        <option value="0">@L["No timer"]</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary" @onclick="CreateRoom" disabled="@busy">@L["Create room"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Join a room"]</h2>
+            <p>@L["Have a room code from a friend? Enter it here, or just open their link."]</p>
+            <form class="join-form" @onsubmit="Join" @onsubmit:preventDefault>
+                <input aria-label="@L["Room code"]" placeholder="@L["Code, e.g. K7Q2M"]" maxlength="5" @bind="joinCode" class="code-input" />
+                <button class="btn btn-ghost" type="submit">@L["Join"]</button>
+            </form>
+            @if (joinError is not null)
+            {
+                <p class="form-error">@joinError</p>
+            }
+        </article>
+    </div>
+
+    <section class="how">
+        <h2>@L["How a round works"]</h2>
+        <ol class="how-steps">
+            <li><strong>@L["Each team has a level"]</strong> @L["starting at 2. The level's cards rank just under the jokers, and its two hearts are wild."]</li>
+            <li><strong>@L["Lead"]</strong> @L["a single, pair, triple, full house, straight of five, three pairs or two triples in a row."]</li>
+            <li><strong>@L["Beat it"]</strong> @L["with a higher play of the same kind, or pass. Four or more of a kind, a straight flush or the four jokers bomb anything."]</li>
+            <li><strong>@L["Go out first"]</strong> @L["and your team goes up: 3 levels if your partner is next, 2 if third, 1 if last. Win at A to win the match."] <a href="guandan/rules">@L["Read the full rules"]</a></li>
+        </ol>
+    </section>
+</div>
+
+@code {
+    string nickname = "";
+    GameWeb.Accounts.SignedInPlayer? account;
+    int target = 14;
+    int turnSeconds = 30;
+    GdLevel quickLevel = GdLevel.Medium;
+    GdLevel roomLevel = GdLevel.Medium;
+    string joinCode = "";
+    string? joinError;
+    string? createError;
+    bool busy;
+
+    sealed record Identity(string Id, string Name);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var identity = await JS.InvokeAsync<Identity>("gameweb.identity", L["Guest"].Value);
+        nickname = identity.Name;
+        account = await Links.CurrentAsync();
+        StateHasChanged();
+    }
+
+    async Task SaveName(ChangeEventArgs e)
+    {
+        nickname = Room.CleanName(e.Value?.ToString());
+        await JS.InvokeVoidAsync("gameweb.setName", nickname);
+    }
+
+    void QuickPlay() => Open(new GdRoomSettings { QuickPlay = true, TargetLevel = 8, TurnSeconds = 0, BotLevel = quickLevel });
+
+    void CreateRoom() => Open(new GdRoomSettings { TargetLevel = target, TurnSeconds = turnSeconds, BotLevel = roomLevel });
+
+    void Open(GdRoomSettings settings)
+    {
+        var room = Rooms.TryCreate(code => new GdRoom(code, settings));
+        if (room is null)
+        {
+            createError = L["The server is busy right now. Please try again in a few minutes."];
+            return;
+        }
+        busy = true;
+        Nav.NavigateTo(room.Url);
+    }
+
+    void Join()
+    {
+        var code = joinCode.Trim().ToUpperInvariant();
+        if (code.Length == 0) { joinError = L["Enter a room code."]; return; }
+        if (Rooms.Get(code) is not GdRoom) { joinError = L["No open room with code {0}.", code]; return; }
+        Nav.NavigateTo($"guandan/room/{code}");
+    }
+}
