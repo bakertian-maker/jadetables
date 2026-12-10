@@ -171,12 +171,12 @@ public class JunqiGameTests
     }
 
     [Theory]
-    [InlineData(1)]
-    [InlineData(2)]
-    [InlineData(3)]
-    [InlineData(4)]
-    [InlineData(5)]
-    public void Bots_PlayAWholeGame(int seed)
+    [InlineData(1, JqLevel.Beginner, JqLevel.Medium)]
+    [InlineData(2, JqLevel.Medium, JqLevel.Difficult)]
+    [InlineData(3, JqLevel.Difficult, JqLevel.Beginner)]
+    [InlineData(4, JqLevel.Difficult, JqLevel.Difficult)]
+    [InlineData(5, JqLevel.Medium, JqLevel.Medium)]
+    public void Bots_PlayAWholeGame(int seed, JqLevel red, JqLevel blue)
     {
         var rng = new Random(seed);
         var g = new JqGame(rng);
@@ -184,10 +184,40 @@ public class JunqiGameTests
         g.SetReady(JqSide.Blue);
         for (int i = 0; i < 2000 && !g.IsOver; i++)
         {
-            var m = JqBot.ChooseMove(g, g.ToMove, rng);
+            var m = JqBot.ChooseMove(g, g.ToMove, g.ToMove == JqSide.Red ? red : blue, rng);
             Assert.NotNull(m);
             Assert.True(g.Move(g.ToMove, m!.Value));
         }
         Assert.True(g.IsOver);
+    }
+
+    [Fact]
+    public void Difficult_DealsWithAPieceNextToItsFlag()
+    {
+        // A hidden Blue piece stands next to Red's flag and would take it next turn.
+        // Red's brigade beside it must attack it rather than wander off.
+        var g = Board((C(11, 1), JqSide.Red, JqType.Flag), (C(10, 0), JqSide.Red, JqType.Brigade),
+                      (C(10, 1), JqSide.Blue, JqType.Company), (C(0, 3), JqSide.Blue, JqType.Flag));
+        for (int seed = 0; seed < 10; seed++)
+        {
+            var m = JqBot.ChooseMove(g, JqSide.Red, JqLevel.Difficult, new Random(seed));
+            Assert.Equal(new JqMove(C(10, 0), C(10, 1)), m);
+        }
+    }
+}
+
+public class JunqiRatingTests
+{
+    [Fact]
+    public void ComputerLevels_AreOrdered() =>
+        Assert.True(GameWeb.Data.Ratings.BotRating(JqLevel.Beginner) < GameWeb.Data.Ratings.BotRating(JqLevel.Medium)
+            && GameWeb.Data.Ratings.BotRating(JqLevel.Medium) < GameWeb.Data.Ratings.BotRating(JqLevel.Difficult));
+
+    [Fact]
+    public void JunqiAndXiangqi_AreRated()
+    {
+        Assert.True(GameWeb.Data.Ratings.IsRated(GameWeb.Games.Archive.GameType.Junqi));
+        Assert.True(GameWeb.Data.Ratings.IsRated(GameWeb.Games.Archive.GameType.Xiangqi));
+        Assert.False(GameWeb.Data.Ratings.IsRated(GameWeb.Games.Archive.GameType.Mahjong));
     }
 }

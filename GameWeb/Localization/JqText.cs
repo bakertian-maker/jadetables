@@ -31,6 +31,13 @@ public sealed class JqText(IStringLocalizer<SharedResource> l)
     /// <summary>The Chinese name to show beside the English one on the rules page.</summary>
     public static string ChineseName(JqType t) => Hans[(int)t];
 
+    public string LevelName(JqLevel level) => level switch
+    {
+        JqLevel.Beginner => l["Beginner"],
+        JqLevel.Medium => l["Medium"],
+        _ => l["Difficult"],
+    };
+
     public string SideName(JqSide side) => side == JqSide.Red ? l["Red"] : l["Blue"];
 
     public string BotName(int index) => index < 0 ? l["Computer"] : Languages.Current switch

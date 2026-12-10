@@ -48,6 +48,16 @@
         <article class="card card-feature">
             <h2>@L["Play the computer"]</h2>
             <p>@L["You against the computer, no time limit. Starts straight away."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Level"]
+                    <select @bind="quickLevel">
+                        <option value="@JqLevel.Beginner">@J.LevelName(JqLevel.Beginner)</option>
+                        <option value="@JqLevel.Medium">@J.LevelName(JqLevel.Medium)</option>
+                        <option value="@JqLevel.Difficult">@J.LevelName(JqLevel.Difficult)</option>
+                    </select>
+                </label>
+            </div>
             <button class="btn btn-primary btn-lg" @onclick="QuickPlay" disabled="@busy">@L["Play now"]</button>
         </article>
 
@@ -61,6 +71,14 @@
                         <option value="30">@L["{0} seconds", 30]</option>
                         <option value="60">@L["{0} seconds", 60]</option>
                         <option value="0">@L["No timer"]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Computer level (if a seat stays empty)"]
+                    <select @bind="roomLevel">
+                        <option value="@JqLevel.Beginner">@J.LevelName(JqLevel.Beginner)</option>
+                        <option value="@JqLevel.Medium">@J.LevelName(JqLevel.Medium)</option>
+                        <option value="@JqLevel.Difficult">@J.LevelName(JqLevel.Difficult)</option>
                     </select>
                 </label>
             </div>
@@ -88,6 +106,7 @@
             <li><strong>@L["Move"]</strong> @L["one piece a turn along the roads, or any distance along the railways."]</li>
             <li><strong>@L["Attack"]</strong> @L["by moving onto an enemy piece. The higher rank wins; equal ranks both go; a bomb takes out anything."]</li>
             <li><strong>@L["Capture the flag"]</strong> @L["to win. Pieces in a camp can't be attacked."] <a href="junqi/rules">@L["Read the full rules"]</a></li>
+            <li><strong>@L["Get a rating"]</strong> @L["by playing with an account, and see the best players on"] <a href="leaderboard/junqi">@L["the leaderboard"]</a>.</li>
         </ol>
     </section>
 </div>
@@ -96,6 +115,8 @@
     string nickname = "";
     GameWeb.Accounts.SignedInPlayer? account;
     int turnSeconds = 30;
+    JqLevel quickLevel = JqLevel.Beginner;
+    JqLevel roomLevel = JqLevel.Medium;
     string joinCode = "";
     string? joinError;
     string? createError;
@@ -118,9 +139,9 @@
         await JS.InvokeVoidAsync("gameweb.setName", nickname);
     }
 
-    void QuickPlay() => Open(new JqRoomSettings { QuickPlay = true, TurnSeconds = 0 });
+    void QuickPlay() => Open(new JqRoomSettings { QuickPlay = true, TurnSeconds = 0, BotLevel = quickLevel });
 
-    void CreateRoom() => Open(new JqRoomSettings { TurnSeconds = turnSeconds });
+    void CreateRoom() => Open(new JqRoomSettings { TurnSeconds = turnSeconds, BotLevel = roomLevel });
 
     void Open(JqRoomSettings settings)
     {

@@ -710,4 +710,11 @@ ZH_HANS = {
     "{0} attacked {1}: {2}": "{0}攻击{1}：{2}",
     "{0} is moving": "{0} 正在走棋",
     "Battle log": "战况",
+
+    # Junqi levels and ratings
+    "Junqi rating": "军棋等级分",
+    "Junqi: won – drawn – lost": "军棋：胜 – 和 – 负",
+    "Junqi leaderboard · Jade Tables": "军棋排行榜 · 玉桌",
+    "The best-rated Junqi (army chess) players on Jade Tables.": "玉桌军棋等级分最高的玩家。",
+    "Play Junqi": "下军棋",
 }

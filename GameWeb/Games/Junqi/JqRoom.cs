@@ -10,6 +10,8 @@ public sealed class JqRoomSettings
     public int TurnSeconds { get; set; } = 30;
     /// <summary>Fill the other seat with the computer and start as soon as the creator arrives.</summary>
     public bool QuickPlay { get; set; }
+    /// <summary>How well the computer plays, if it takes a seat.</summary>
+    public JqLevel BotLevel { get; set; } = JqLevel.Medium;
 
     /// <summary>Time to arrange pieces before the room marks you ready.</summary>
     public int SetupSeconds => TurnSeconds == 0 ? 0 : 120;
@@ -148,7 +150,7 @@ public sealed class JqRoom : Room
         {
             int seat = SeatOf(playerId);
             if (_game is not { Phase: JqPhase.Play } g || seat < 0 || g.ToMove != SideOfSeat(seat)) return null;
-            return JqBot.ChooseMove(g, g.ToMove);
+            return JqBot.ChooseMove(g, g.ToMove, JqLevel.Difficult);
         }
     }
 
@@ -172,10 +174,11 @@ public sealed class JqRoom : Room
         var players = Enumerable.Range(0, 2).Select(seat =>
         {
             var side = SideOfSeat(seat);
-            return new FinishedPlayer(seat, (byte)side, Seats[seat].PlayerId, Seats[seat].IsBot, null, null);
+            return new FinishedPlayer(seat, (byte)side, Seats[seat].PlayerId, Seats[seat].IsBot,
+                Seats[seat].IsBot ? (byte)Settings.BotLevel : null, null);
         }).ToList();
         byte result = g.Winner switch { JqSide.Red => 1, JqSide.Blue => 2, _ => 3 };
-        string details = JsonSerializer.Serialize(new { turnSeconds = Settings.TurnSeconds });
+        string details = JsonSerializer.Serialize(new { turnSeconds = Settings.TurnSeconds, botLevel = Settings.BotLevel.ToString() });
         Archive.Save(new FinishedGame(GameType.Junqi, Code, _startedAt, DateTime.UtcNow,
             result, (byte)g.End, g.History.Count, g.MovesText(), details, players, BookMoves: []));
     }
@@ -212,7 +215,9 @@ public sealed class JqRoom : Room
             bool timedOut = Settings.TurnSeconds > 0 && elapsed.TotalSeconds >= Settings.TurnSeconds;
             if ((bot && elapsed >= BotMoveDelay) || (!bot && timedOut))
             {
-                if (JqBot.ChooseMove(g, g.ToMove) is { } m) changed = g.Move(g.ToMove, m);
+                // A computer seat plays at the room's level; a player who ran out of time gets a Medium move.
+                var level = Seats[seat].IsBot ? Settings.BotLevel : JqLevel.Medium;
+                if (JqBot.ChooseMove(g, g.ToMove, level) is { } m) changed = g.Move(g.ToMove, m);
             }
         }
         if (changed) ArchiveIfOver();

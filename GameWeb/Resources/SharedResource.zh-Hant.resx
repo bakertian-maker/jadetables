@@ -233,7 +233,10 @@
   <data name="Junqi" xml:space="preserve"><value>軍棋</value></data>
   <data name="Junqi Rules (Chinese Army Chess) | Jade Tables" xml:space="preserve"><value>軍棋規則（二人暗棋）| 玉桌</value></data>
   <data name="Junqi board" xml:space="preserve"><value>軍棋棋盤</value></data>
+  <data name="Junqi leaderboard · Jade Tables" xml:space="preserve"><value>軍棋排行榜 · 玉桌</value></data>
+  <data name="Junqi rating" xml:space="preserve"><value>軍棋等級分</value></data>
   <data name="Junqi room {0} · Jade Tables" xml:space="preserve"><value>軍棋房間 {0} · 玉桌</value></data>
+  <data name="Junqi: won – drawn – lost" xml:space="preserve"><value>軍棋：勝 – 和 – 負</value></data>
   <data name="Keep me logged in on this device" xml:space="preserve"><value>在這部裝置上保持登入</value></data>
   <data name="Keep playing" xml:space="preserve"><value>繼續下</value></data>
   <data name="Kong" xml:space="preserve"><value>槓</value></data>
@@ -323,6 +326,7 @@
   <data name="Play Hong Kong Mahjong Online Free – vs the Computer or Friends | Jade Tables" xml:space="preserve"><value>免費網上打港式麻雀 – 和電腦或朋友一齊打 | 玉桌</value></data>
   <data name="Play Hong Kong and Sichuan mahjong, Xiangqi (Chinese chess), Junqi (army chess) and Dou Dizhu free in your browser: no download, no account needed. Invite friends with a link or play the computer." xml:space="preserve"><value>在瀏覽器免費玩港式麻雀、四川麻將、中國象棋、軍棋和鬥地主：免下載，無需註冊。傳個連結邀請朋友，或者同電腦對戰。</value></data>
   <data name="Play Hong Kong mahjong online for free. Play the computer straight away or open a private room for friends." xml:space="preserve"><value>免費在網上玩港式麻雀。可以直接與電腦對局，也可以為朋友開私人房間。</value></data>
+  <data name="Play Junqi" xml:space="preserve"><value>下軍棋</value></data>
   <data name="Play Junqi (Chinese Army Chess) Online Free | Jade Tables" xml:space="preserve"><value>免費網上下軍棋（二人暗棋）| 玉桌</value></data>
   <data name="Play Junqi with me on Jade Tables" xml:space="preserve"><value>來玉桌和我下軍棋</value></data>
   <data name="Play Mahjong" xml:space="preserve"><value>開始打麻雀</value></data>
@@ -442,6 +446,7 @@
   <data name="Thanks, your email address is confirmed." xml:space="preserve"><value>多謝，你的電郵已確認。</value></data>
   <data name="That Google account is already linked to another Jade Tables account." xml:space="preserve"><value>這個 Google 帳戶已經連結了另一個玉桌帳戶。</value></data>
   <data name="That password isn't right." xml:space="preserve"><value>密碼不正確。</value></data>
+  <data name="The best-rated Junqi (army chess) players on Jade Tables." xml:space="preserve"><value>玉桌軍棋等級分最高的玩家。</value></data>
   <data name="The best-rated Xiangqi (Chinese chess) players on Jade Tables." xml:space="preserve"><value>玉桌上等級分最高的中國象棋玩家。</value></data>
   <data name="The farmers win!" xml:space="preserve"><value>農民贏了！</value></data>
   <data name="The highest bidder becomes the landlord and plays alone against the other two." xml:space="preserve"><value>叫分最高的人做地主，一個人對抗另外兩人。</value></data>

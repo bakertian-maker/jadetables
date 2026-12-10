@@ -6,6 +6,7 @@
 @inject NavigationManager Nav
 @inject GameWeb.Accounts.PlayerAccountLinker Links
 @inject GameWeb.Accounts.AccountPrefs Prefs
+@inject JqText J
 
 <PageMeta Title="@L["Junqi room {0} · Jade Tables", Code.ToUpperInvariant()]" ShareTitle="@L["Play Junqi with me on Jade Tables"]" ShareDescription="@L["Room {0}: play Junqi (army chess) with me in your browser. Free, no download or account needed.", Code.ToUpperInvariant()]" />
 
@@ -39,7 +40,8 @@ else if (view is { Started: false })
         </SeatBadge>
         <Summary>
             @L["Sides chosen at random"] ·
-            @(view.Settings.TurnSeconds == 0 ? L["no turn timer"] : L["{0}s per turn", view.Settings.TurnSeconds])
+            @(view.Settings.TurnSeconds == 0 ? L["no turn timer"] : L["{0}s per turn", view.Settings.TurnSeconds]) ·
+            @L["Computer: {0}", J.LevelName(view.Settings.BotLevel)]
         </Summary>
     </WaitingRoom>
 }

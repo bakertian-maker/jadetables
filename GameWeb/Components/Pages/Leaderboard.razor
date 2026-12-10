@@ -1,17 +1,39 @@
 @page "/leaderboard"
+@page "/leaderboard/junqi"
 @using GameWeb.Accounts
 @using GameWeb.Data
 @using GameWeb.Games.Archive
 @inject AccountFeatures Features
 @inject IServiceProvider Services
+@inject NavigationManager Nav
 
-<PageMeta Title="@L["Xiangqi leaderboard · Jade Tables"]" Description="@L["The best-rated Xiangqi (Chinese chess) players on Jade Tables."]" />
+@if (IsJunqi)
+{
+    <PageMeta Title="@L["Junqi leaderboard · Jade Tables"]" Description="@L["The best-rated Junqi (army chess) players on Jade Tables."]" />
+}
+else
+{
+    <PageMeta Title="@L["Xiangqi leaderboard · Jade Tables"]" Description="@L["The best-rated Xiangqi (Chinese chess) players on Jade Tables."]" />
+}
 
 <div class="wrap page-pad leaderboard-page">
-    <p class="eyebrow">@L["Xiangqi"]</p>
+    <nav class="leaderboard-tabs" aria-label="@L["Game"]">
+        <a href="leaderboard" class="@(IsJunqi ? "" : "is-current")" aria-current="@(IsJunqi ? null : "page")">@L["Xiangqi"]</a>
+        <a href="leaderboard/junqi" class="@(IsJunqi ? "is-current" : "")" aria-current="@(IsJunqi ? "page" : null)">@L["Junqi"]</a>
+    </nav>
     <h1>@L["Leaderboard"]</h1>
-    <p class="lead">@L["Ratings start at {0}. Games against the computer count against a fixed rating for its level (Beginner {1}, Medium {2}, Difficult {3}), and games between players with accounts count too. Players appear here after {4} rated games.",
-        Ratings.Start, Ratings.BotRating(XqLevel.Beginner), Ratings.BotRating(XqLevel.Medium), Ratings.BotRating(XqLevel.Difficult), Ratings.LeaderboardMinGames]</p>
+    <p class="lead">
+        @if (IsJunqi)
+        {
+            @L["Ratings start at {0}. Games against the computer count against a fixed rating for its level (Beginner {1}, Medium {2}, Difficult {3}), and games between players with accounts count too. Players appear here after {4} rated games.",
+                Ratings.Start, Ratings.BotRating(JqLevel.Beginner), Ratings.BotRating(JqLevel.Medium), Ratings.BotRating(JqLevel.Difficult), Ratings.LeaderboardMinGames]
+        }
+        else
+        {
+            @L["Ratings start at {0}. Games against the computer count against a fixed rating for its level (Beginner {1}, Medium {2}, Difficult {3}), and games between players with accounts count too. Players appear here after {4} rated games.",
+                Ratings.Start, Ratings.BotRating(XqLevel.Beginner), Ratings.BotRating(XqLevel.Medium), Ratings.BotRating(XqLevel.Difficult), Ratings.LeaderboardMinGames]
+        }
+    </p>
 
     @if (!Features.Enabled)
     {
@@ -21,7 +43,14 @@
     {
         <div class="card">
             <p>@L["Nobody is on the leaderboard yet. Create an account and play a few games to be the first."]</p>
-            <a class="btn btn-primary" href="xiangqi">@L["Play Xiangqi"]</a>
+            @if (IsJunqi)
+            {
+                <a class="btn btn-primary" href="junqi">@L["Play Junqi"]</a>
+            }
+            else
+            {
+                <a class="btn btn-primary" href="xiangqi">@L["Play Xiangqi"]</a>
+            }
         </div>
     }
     else
@@ -46,21 +75,33 @@
     }
     @if (Features.Enabled && !signedIn)
     {
-        <p class="leaderboard-join"><a href="account/register?returnUrl=leaderboard">@L["Create an account"]</a> @L["to get a rating."]</p>
+        <p class="leaderboard-join"><a href="@($"account/register?returnUrl={Uri.EscapeDataString(IsJunqi ? "leaderboard/junqi" : "leaderboard")}")">@L["Create an account"]</a> @L["to get a rating."]</p>
     }
 </div>
 
 @code {
     [CascadingParameter] HttpContext? HttpContext { get; set; }
 
+    /// <summary>Older links name the game in the query (?game=junqi); they are sent on to /leaderboard/junqi.</summary>
+    [SupplyParameterFromQuery(Name = "game")] public string? Game { get; set; }
+
+    /// <summary>/leaderboard is Xiangqi, /leaderboard/junqi is Junqi: each has its own address for search engines.</summary>
+    bool IsJunqi => Nav.ToBaseRelativePath(Nav.Uri).Split('?')[0].TrimEnd('/')
+        .Equals("leaderboard/junqi", StringComparison.OrdinalIgnoreCase);
+
     IReadOnlyList<LeaderboardRow> rows = [];
     bool signedIn;
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnParametersSetAsync()
     {
+        if (!IsJunqi && string.Equals(Game, "junqi", StringComparison.OrdinalIgnoreCase))
+        {
+            Nav.NavigateTo("leaderboard/junqi");
+            return;
+        }
         if (!Features.Enabled || Services.GetService<AccountStore>() is not { } store) return;
         signedIn = HttpContext?.User.Identity?.IsAuthenticated == true;
         var me = HttpContext?.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-        rows = await store.LeaderboardAsync(GameType.Xiangqi, 50, me);
+        rows = await store.LeaderboardAsync(IsJunqi ? GameType.Junqi : GameType.Xiangqi, 50, me);
     }
 }

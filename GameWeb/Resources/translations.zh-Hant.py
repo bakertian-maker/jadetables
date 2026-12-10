@@ -709,4 +709,11 @@ ZH_HANT = {
     "{0} attacked {1}: {2}": "{0}攻擊{1}：{2}",
     "{0} is moving": "{0} 正在走棋",
     "Battle log": "戰況",
+
+    # Junqi levels and ratings
+    "Junqi rating": "軍棋等級分",
+    "Junqi: won – drawn – lost": "軍棋：勝 – 和 – 負",
+    "Junqi leaderboard · Jade Tables": "軍棋排行榜 · 玉桌",
+    "The best-rated Junqi (army chess) players on Jade Tables.": "玉桌軍棋等級分最高的玩家。",
+    "Play Junqi": "下軍棋",
 }

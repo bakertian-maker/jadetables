@@ -3,6 +3,7 @@
 @using GameWeb.Games.Archive
 @inject XqText X
 @inject DdzText D
+@inject JqText J
 
 <PageTitle>@L["My games · Jade Tables"]</PageTitle>
 
@@ -33,6 +34,20 @@
                 </span>
             </div>
             <div><strong>@summary.XiangqiWins – @summary.XiangqiDraws – @summary.XiangqiLosses</strong><span>@L["Xiangqi: won – drawn – lost"]</span></div>
+            <div>
+                <strong>@(junqiRating?.Rating.ToString() ?? "–")</strong>
+                <span>@L["Junqi rating"]
+                    @if (junqiRank is int junqiPlace)
+                    {
+                        <text> · </text><a href="leaderboard/junqi">@L["#{0} on the leaderboard", junqiPlace]</a>
+                    }
+                    else
+                    {
+                        <text> · </text><a href="leaderboard/junqi">@L["Leaderboard"]</a>
+                    }
+                </span>
+            </div>
+            <div><strong>@summary.JunqiWins – @summary.JunqiDraws – @summary.JunqiLosses</strong><span>@L["Junqi: won – drawn – lost"]</span></div>
             <div><strong>@summary.MahjongFirsts / @summary.MahjongMatches</strong><span>@L["Mahjong: matches won / played"]</span></div>
             <div><strong>@summary.DouDizhuFirsts / @summary.DouDizhuMatches</strong><span>@L["Dou Dizhu: matches won / played"]</span></div>
         </div>
@@ -195,6 +210,8 @@
     bool nameSaved, passwordSaved, boardSaved;
     PlayerRating? rating;
     int? rank;
+    PlayerRating? junqiRating;
+    int? junqiRank;
     readonly List<string> passwordErrors = [], deleteErrors = [];
 
     protected override async Task OnInitializedAsync()
@@ -219,6 +236,8 @@
     {
         rating = await Store.RatingAsync(user!.Id, GameType.Xiangqi);
         rank = await Store.RankAsync(user.Id, GameType.Xiangqi);
+        junqiRating = await Store.RatingAsync(user.Id, GameType.Junqi);
+        junqiRank = await Store.RankAsync(user.Id, GameType.Junqi);
     }
 
     async Task SaveBoard()
@@ -300,6 +319,7 @@
             string name = !grp.Key.IsBot ? L["Player"]
                 : g.Type == GameType.Xiangqi && grp.Key.BotLevel is byte level ? L["Computer · {0}", X.LevelName((XqLevel)level)]
                 : g.Type == GameType.DouDizhu && grp.Key.BotLevel is byte ddzLevel ? L["Computer · {0}", D.LevelName((GameWeb.Games.DouDizhu.DdzLevel)ddzLevel)]
+                : g.Type == GameType.Junqi && grp.Key.BotLevel is byte jqLevel ? L["Computer · {0}", J.LevelName((JqLevel)jqLevel)]
                 : L["Computer"];
             return grp.Count() > 1 ? $"{name} ×{grp.Count()}" : name;
         }));

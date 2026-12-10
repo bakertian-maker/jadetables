@@ -502,3 +502,9 @@ input:focus, select:focus { outline: 3px solid color-mix(in srgb, var(--focus) 6
     .mj-topbar, .xq-topbar { padding: 4px 12px; font-size: .8rem; }
     .mj-topbar .mj-chip { padding: 2px 8px; }
 }
+
+/* Leaderboard: one tab per rated game */
+.leaderboard-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.leaderboard-tabs a { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 600; }
+.leaderboard-tabs a:hover { background: var(--ivory-2); }
+.leaderboard-tabs a.is-current { background: var(--jade-800); border-color: var(--jade-800); color: #f3ead4; }

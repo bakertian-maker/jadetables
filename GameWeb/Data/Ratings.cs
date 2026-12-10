@@ -1,11 +1,12 @@
 using GameWeb.Games.Archive;
+using GameWeb.Games.Junqi;
 using GameWeb.Games.Xiangqi;
 using Microsoft.EntityFrameworkCore;
 
 namespace GameWeb.Data;
 
 /// <summary>
-/// Xiangqi ratings (Elo). After each saved game, every seat linked to an account is rated against its
+/// Xiangqi and Junqi ratings (Elo), one rating per game. After each saved game, every seat linked to an account is rated against its
 /// opponent: the computer counts at a fixed rating for its level, another account at its current rating.
 /// Games against a guest aren't rated (a guest has no rating to play against).
 /// </summary>
@@ -25,6 +26,24 @@ public static class Ratings
         _ => 1600,
     };
 
+    /// <summary>
+    /// The Junqi computer's fixed rating at each level, set from bot-against-bot games: Medium beats
+    /// Beginner about 89% of the time and Difficult beats Medium about 82%.
+    /// </summary>
+    public static int BotRating(JqLevel level) => level switch
+    {
+        JqLevel.Beginner => 850,
+        JqLevel.Medium => 1200,
+        _ => 1450,
+    };
+
+    /// <summary>The games that have ratings.</summary>
+    public static bool IsRated(GameType type) => type is GameType.Xiangqi or GameType.Junqi;
+
+    static int BotRating(GameType type, byte? level) => type == GameType.Junqi
+        ? BotRating((JqLevel)(level ?? (byte)JqLevel.Medium))
+        : BotRating((XqLevel)(level ?? (byte)XqLevel.Medium));
+
     /// <summary>The new rating after one game. <paramref name="score"/>: 1 win, 0.5 draw, 0 loss.</summary>
     public static int Update(int rating, int opponent, double score, int gamesPlayed)
     {
@@ -33,10 +52,10 @@ public static class Ratings
         return (int)Math.Round(rating + k * (score - expected));
     }
 
-    /// <summary>Rates a just-saved Xiangqi game for the accounts that played it. Call with the game's players.</summary>
+    /// <summary>Rates a just-saved Xiangqi or Junqi game for the accounts that played it. Call with the game's players.</summary>
     public static async Task ApplyAsync(GamesDbContext db, GameRecord game)
     {
-        if (game.GameType != GameType.Xiangqi || game.Result is < 1 or > 3 || game.Players.Count != 2) return;
+        if (!IsRated(game.GameType) || game.Result is < 1 or > 3 || game.Players.Count != 2) return;
 
         var keys = game.Players.Where(p => p.PlayerKey is not null).Select(p => p.PlayerKey!).ToList();
         if (keys.Count == 0) return;
@@ -52,10 +71,10 @@ public static class Ratings
         for (int i = 0; i < 2; i++)
         {
             if (users[i] is not { } userId) continue;
-            ratings[i] = await db.PlayerRatings.FindAsync(userId, GameType.Xiangqi);
+            ratings[i] = await db.PlayerRatings.FindAsync(userId, game.GameType);
             if (ratings[i] is null)
             {
-                ratings[i] = new PlayerRating { UserId = userId, GameType = GameType.Xiangqi };
+                ratings[i] = new PlayerRating { UserId = userId, GameType = game.GameType };
                 db.PlayerRatings.Add(ratings[i]!);
             }
         }
@@ -66,10 +85,10 @@ public static class Ratings
         {
             if (ratings[i] is not { } mine) continue;
             var other = seats[1 - i];
-            int? opponent = other.IsBot ? BotRating((XqLevel)(other.BotLevel ?? (byte)XqLevel.Medium)) : before[1 - i];
+            int? opponent = other.IsBot ? BotRating(game.GameType, other.BotLevel) : before[1 - i];
             if (opponent is null) continue;   // a guest
 
-            // Result: 1 Red wins, 2 Black wins, 3 draw. Side: 0 Red, 1 Black.
+            // Result: 1 Red wins, 2 Black (Junqi: Blue) wins, 3 draw. Side: 0 Red, 1 Black (Blue).
             double score = game.Result == 3 ? 0.5 : (game.Result == 1) == (seats[i].Side == 0) ? 1 : 0;
             mine.Rating = Update(mine.Rating, opponent.Value, score, mine.Games);
             mine.Games++;
