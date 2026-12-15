@@ -28,7 +28,7 @@ public sealed record LeaderboardRow(int Rank, string DisplayName, int Rating, in
 
 public sealed record HistorySummary(int Games, int XiangqiWins, int XiangqiDraws, int XiangqiLosses, int MahjongMatches, int MahjongFirsts,
     int DouDizhuMatches = 0, int DouDizhuFirsts = 0, int JunqiWins = 0, int JunqiDraws = 0, int JunqiLosses = 0,
-    int GuandanMatches = 0, int GuandanWins = 0);
+    int GuandanMatches = 0, int GuandanWins = 0, int BigTwoMatches = 0, int BigTwoFirsts = 0);
 
 /// <summary>Links browsers to accounts and reads a player's game history.</summary>
 public sealed class AccountStore(IDbContextFactory<GamesDbContext> factory, ILogger<AccountStore> logger)
@@ -222,7 +222,9 @@ public sealed class AccountStore(IDbContextFactory<GamesDbContext> factory, ILog
             all.Count(e => e.Type == GameType.Junqi && e.Outcome == GameOutcome.Draw),
             all.Count(e => e.Type == GameType.Junqi && e.Outcome == GameOutcome.Loss),
             all.Count(e => e.Type == GameType.Guandan),
-            all.Count(e => e.Type == GameType.Guandan && e.Outcome == GameOutcome.Win));
+            all.Count(e => e.Type == GameType.Guandan && e.Outcome == GameOutcome.Win),
+            all.Count(e => e.Type == GameType.BigTwo),
+            all.Count(e => e.Type == GameType.BigTwo && e.Place == 1));
     }
 
     /// <summary>Works out a game from the point of view of the seat whose player key is one of <paramref name="myKeys"/>.</summary>

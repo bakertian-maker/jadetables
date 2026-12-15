@@ -30,6 +30,8 @@ DYNAMIC_KEYS = [
     "Sichuan Mahjong", "Sichuan", "Blood battle: play on until three players win.",
     "108 tiles, no chows and a suit you must throw away. A win doesn't end the hand, so everyone keeps playing for points.",
     "Guandan", "Two teams, two packs, wild hearts.",
+    "Big Two", "Thirteen cards each, and the 2s are top.",
+    "Four players, each for themselves: beat every play with a bigger one and empty your hand first. Play friends or the computer.",
     "Four players in two teams race to go out first and climb from 2 to A. Play with three friends, or the computer fills the seats.",
     "Junqi", "Army chess with hidden pieces.",
     "Arrange your army in secret, then attack. Only the referee sees both sides: capture the enemy flag to win.",

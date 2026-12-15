@@ -1,0 +1,176 @@
+@page "/big-two"
+@rendermode InteractiveServer
+@using GameWeb.Games.BigTwo
+@using DdzCardFaces = GameWeb.Games.DouDizhu.Cards
+@inject RoomService Rooms
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject GameWeb.Accounts.PlayerAccountLinker Links
+@inject BtText D
+
+<PageMeta Title="@L["Play Big Two (锄大地 / 大老二) Online Free – with Friends or the Computer | Jade Tables"]" Description="@L["Play Big Two online for free: four players, 13 cards each, pairs, straights, flushes and full houses. Play the computer straight away or invite three friends."]" />
+
+<section class="lobby-hero">
+    <div class="wrap lobby-hero-inner">
+        <div>
+            <p class="eyebrow">@L["锄大地 · 大老二 · Every player for themselves"]</p>
+            <h1>@L["Big Two"]</h1>
+            <p class="lead">@L["Four players, 13 cards each. Beat each play with a higher one and be the first to empty your hand. Twos are the highest cards, and every card left costs points."]</p>
+        </div>
+        <div class="lobby-hero-cards" aria-hidden="true">
+            <DdzCard Card="BtCards.ThreeOfDiamonds" Size="lg" />
+            <DdzCard Card="@(DdzCardFaces.RankAce * 4 + 1)" Size="lg" />
+            <DdzCard Card="@(DdzCardFaces.RankTwo * 4 + 2)" Size="lg" />
+            <DdzCard Card="@(DdzCardFaces.RankTwo * 4)" Size="lg" />
+        </div>
+    </div>
+</section>
+
+<div class="wrap page-pad">
+    <ContinueGames GameKey="big-two" />
+
+    <div class="name-row">
+        <label for="nickname">@L["Your name at the table"]</label>
+        @if (account is not null)
+        {
+            <input id="nickname" value="@account.DisplayName" readonly aria-describedby="nickname-hint" />
+            <a id="nickname-hint" class="name-hint" href="account">@L["Change it in My games"]</a>
+        }
+        else
+        {
+            <input id="nickname" maxlength="20" value="@nickname" @onchange="SaveName" placeholder="@L["Guest"]" />
+        }
+    </div>
+
+    @if (createError is not null)
+    {
+        <p class="form-error" role="alert">@createError</p>
+    }
+
+    <div class="lobby-grid">
+        <article class="card card-feature">
+            <h2>@L["Play the computer"]</h2>
+            <p>@L["You against three computer players, over 8 deals. Starts straight away. No timer."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Level"]
+                    <select @bind="quickLevel">
+                        <option value="@BtLevel.Beginner">@D.LevelName(BtLevel.Beginner)</option>
+                        <option value="@BtLevel.Medium">@D.LevelName(BtLevel.Medium)</option>
+                        <option value="@BtLevel.Difficult">@D.LevelName(BtLevel.Difficult)</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary btn-lg" @onclick="QuickPlay" disabled="@busy">@L["Play now"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Private room"]</h2>
+            <p>@L["Get a link for up to three friends. Empty seats get computer players."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Length"]
+                    <select @bind="deals">
+                        <option value="8">@L["{0} deals", 8]</option>
+                        <option value="4">@L["{0} deals", 4]</option>
+                        <option value="16">@L["{0} deals", 16]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Computer level (if a seat stays empty)"]
+                    <select @bind="roomLevel">
+                        <option value="@BtLevel.Beginner">@D.LevelName(BtLevel.Beginner)</option>
+                        <option value="@BtLevel.Medium">@D.LevelName(BtLevel.Medium)</option>
+                        <option value="@BtLevel.Difficult">@D.LevelName(BtLevel.Difficult)</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Turn timer"]
+                    <select @bind="turnSeconds">
+                        <option value="30">@L["{0} seconds", 30]</option>
+                        <option value="20">@L["{0} seconds", 20]</option>
+                        <option value="0">@L["No timer"]</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary" @onclick="CreateRoom" disabled="@busy">@L["Create room"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Join a room"]</h2>
+            <p>@L["Have a room code from a friend? Enter it here, or just open their link."]</p>
+            <form class="join-form" @onsubmit="Join" @onsubmit:preventDefault>
+                <input aria-label="@L["Room code"]" placeholder="@L["Code, e.g. K7Q2M"]" maxlength="5" @bind="joinCode" class="code-input" />
+                <button class="btn btn-ghost" type="submit">@L["Join"]</button>
+            </form>
+            @if (joinError is not null)
+            {
+                <p class="form-error">@joinError</p>
+            }
+        </article>
+    </div>
+
+    <section class="how">
+        <h2>@L["How a deal works"]</h2>
+        <ol class="how-steps">
+            <li><strong>@L["3♦ starts"]</strong> @L["the first deal: whoever holds it leads, and the play must include it. Cards run 3 up to A, then 2; suits ♦ ♣ ♥ ♠."]</li>
+            <li><strong>@L["Lead"]</strong> @L["a single, a pair, three of a kind, or five cards: straight, flush, full house, four of a kind with one card, or straight flush."]</li>
+            <li><strong>@L["Beat it"]</strong> @L["with a higher play of the same number of cards, or pass. When the others all pass, you lead again."]</li>
+            <li><strong>@L["Go out first"]</strong> @L["and everyone pays you a point per card left, double with 10 or more. Highest score after the last deal wins."] <a href="big-two/rules">@L["Read the full rules"]</a></li>
+        </ol>
+    </section>
+</div>
+
+@code {
+    string nickname = "";
+    GameWeb.Accounts.SignedInPlayer? account;
+    int deals = 8;
+    int turnSeconds = 30;
+    BtLevel quickLevel = BtLevel.Medium;
+    BtLevel roomLevel = BtLevel.Medium;
+    string joinCode = "";
+    string? joinError;
+    string? createError;
+    bool busy;
+
+    sealed record Identity(string Id, string Name);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var identity = await JS.InvokeAsync<Identity>("gameweb.identity", L["Guest"].Value);
+        nickname = identity.Name;
+        account = await Links.CurrentAsync();
+        StateHasChanged();
+    }
+
+    async Task SaveName(ChangeEventArgs e)
+    {
+        nickname = Room.CleanName(e.Value?.ToString());
+        await JS.InvokeVoidAsync("gameweb.setName", nickname);
+    }
+
+    void QuickPlay() => Open(new BtRoomSettings { QuickPlay = true, Deals = 8, TurnSeconds = 0, BotLevel = quickLevel });
+
+    void CreateRoom() => Open(new BtRoomSettings { Deals = deals, TurnSeconds = turnSeconds, BotLevel = roomLevel });
+
+    void Open(BtRoomSettings settings)
+    {
+        var room = Rooms.TryCreate(code => new BtRoom(code, settings));
+        if (room is null)
+        {
+            createError = L["The server is busy right now. Please try again in a few minutes."];
+            return;
+        }
+        busy = true;
+        Nav.NavigateTo(room.Url);
+    }
+
+    void Join()
+    {
+        var code = joinCode.Trim().ToUpperInvariant();
+        if (code.Length == 0) { joinError = L["Enter a room code."]; return; }
+        if (Rooms.Get(code) is not BtRoom) { joinError = L["No open room with code {0}.", code]; return; }
+        Nav.NavigateTo($"big-two/room/{code}");
+    }
+}

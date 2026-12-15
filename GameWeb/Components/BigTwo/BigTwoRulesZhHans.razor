@@ -1,0 +1,72 @@
+@* 简体中文锄大地规则，显示在 /zh-cn/big-two/rules。 *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">Big Two</p>
+    <h1>锄大地规则</h1>
+    <p class="lead">锄大地在广东、香港（鋤大D）和台湾（大老二）家喻户晓，在东南亚也很流行。四人各打各的，每人 13 张牌，谁先出完谁赢。因为 2 是最大的牌，所以英文叫 Big Two。</p>
+
+    <nav class="rules-toc" aria-label="本页内容">
+        <a href="#cards">牌和花色</a><a href="#plays">牌型</a><a href="#five">五张牌型</a><a href="#deal">一局怎么打</a><a href="#onecard">报单规则</a><a href="#scoring">计分</a><a href="#here">在玉桌上</a>
+    </nav>
+
+    <h2 id="cards">牌和花色</h2>
+    <ul>
+        <li>一副牌，不要大小王：52 张，<strong>每人 13 张</strong>。</li>
+        <li>从小到大：<BtCardRow Cards="3S 4S 5S 6S 7S 8S 9S 10S JS QS KS AS 2S" /></li>
+        <li>点数相同时比<strong>花色</strong>：<BtCardRow Cards="2D 2C 2H 2S" /> 方块 &lt; 梅花 &lt; 红桃 &lt; 黑桃。所以方块 3 最小，黑桃 2 最大。</li>
+    </ul>
+
+    <h2 id="plays">牌型</h2>
+    <table class="rules-table ddz-rules-table gd-rules-table">
+        <thead><tr><th>牌型</th><th>例子</th><th>说明</th></tr></thead>
+        <tbody>
+            <tr><td>单张</td><td><BtCardRow Cards="KH" /></td><td>任意一张。</td></tr>
+            <tr><td>对子</td><td><BtCardRow Cards="9C 9S" /></td><td>两张同点，比较大的那张：♠9 ♣9 大过 ♥9 ♦9。</td></tr>
+            <tr><td>三条</td><td><BtCardRow Cards="7D 7C 7H" /></td><td>比点数。</td></tr>
+            <tr><td>五张牌型</td><td><BtCardRow Cards="5D 6C 7S 8H 9D" /></td><td>见下文。</td></tr>
+        </tbody>
+    </table>
+    <p>要压过上家，必须出<strong>张数相同</strong>、更大的牌。单出四条或者两对都不行。</p>
+
+    <h2 id="five">五张牌型</h2>
+    <p>从小到大，牌型大的压牌型小的：</p>
+    <ol>
+        <li><strong>顺子</strong>：五张连续，<BtCardRow Cards="5D 6C 7S 8H 9D" />。从 3-4-5-6-7 到 10-J-Q-K-A，不能带 2。比最大的一张，包括花色。</li>
+        <li><strong>同花</strong>：五张同一花色，<BtCardRow Cards="3H 8H 9H JH KH" />。比最大的一张。</li>
+        <li><strong>葫芦</strong>（三带二）：<BtCardRow Cards="6D 6H 6S 9C 9D" />。比三条的点数。</li>
+        <li><strong>铁支</strong>（四条带一张）：<BtCardRow Cards="QD QC QH QS 4D" />。比四条的点数。</li>
+        <li><strong>同花顺</strong>：<BtCardRow Cards="5C 6C 7C 8C 9C" />。比最大的一张。</li>
+    </ol>
+
+    <h2 id="deal">一局怎么打</h2>
+    <ul>
+        <li>第一局由拿到<strong>方块 3</strong> 的人先出，第一手必须包含方块 3（单张、对子、顺子都可以）。</li>
+        <li>按顺序，每人要么压过上一手，要么不要。不要之后，同一轮里还可以再出。</li>
+        <li>其他三人连续不要，最后出牌的人重新出牌，出什么都可以。</li>
+        <li>最先出完手牌的人赢这一局，下一局由他先出。</li>
+    </ul>
+
+    <h2 id="onecard">报单规则</h2>
+    <p>下家只剩<strong>一张牌</strong>时，你如果出单张，必须出你<strong>最大的一张</strong>。你也可以不要，或者出对子、五张牌型。只剩一张牌的玩家会显示"最后一张！"。</p>
+
+    <h2 id="scoring">计分</h2>
+    <p>有人出完牌后，其他每人按手里剩下的牌给他分：</p>
+    <table class="rules-table">
+        <thead><tr><th>剩余张数</th><th class="num">付分</th></tr></thead>
+        <tbody>
+            <tr><td>1 到 9 张</td><td class="num">每张 1 分</td></tr>
+            <tr><td>10 到 12 张</td><td class="num">每张 2 分</td></tr>
+            <tr><td>13 张（一张没出）</td><td class="num">每张 3 分（39 分）</td></tr>
+        </tbody>
+    </table>
+    <p>最后一局打完，总分最高的人赢。</p>
+
+    <h2 id="here">在玉桌上</h2>
+    <ul>
+        <li>一场 8 局。私人房间也可以选 4 局或 16 局。</li>
+        <li>点牌选中，再按<strong>出牌</strong>。<strong>提示</strong>会选出一手能出的牌，从小的开始，再按一次换下一手。</li>
+        <li>各地规则不同。这里 2 不能组成顺子，铁支和同花顺也不能压单张的 2。</li>
+        <li>出牌时间用完时，自动不要；轮到你先出时，自动出最小的一张。空位由电脑玩家补上。</li>
+    </ul>
+    <p><a class="btn btn-primary" href="big-two">开始锄大地</a></p>
+</div>

@@ -1,0 +1,72 @@
+@* 繁體中文鋤大地規則，顯示在 /zh-hk/big-two/rules。 *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">Big Two</p>
+    <h1>鋤大地規則</h1>
+    <p class="lead">鋤大地在廣東、香港（鋤大D）和台灣（大老二）家喻戶曉，在東南亞也很流行。四人各打各的，每人 13 張牌，誰先出完誰贏。因為 2 是最大的牌，所以英文叫 Big Two。</p>
+
+    <nav class="rules-toc" aria-label="本頁內容">
+        <a href="#cards">牌和花色</a><a href="#plays">牌型</a><a href="#five">五張牌型</a><a href="#deal">一局怎麼打</a><a href="#onecard">報單規則</a><a href="#scoring">計分</a><a href="#here">在玉桌上</a>
+    </nav>
+
+    <h2 id="cards">牌和花色</h2>
+    <ul>
+        <li>一副牌，不要大小王：52 張，<strong>每人 13 張</strong>。</li>
+        <li>從小到大：<BtCardRow Cards="3S 4S 5S 6S 7S 8S 9S 10S JS QS KS AS 2S" /></li>
+        <li>點數相同時比<strong>花色</strong>：<BtCardRow Cards="2D 2C 2H 2S" /> 方塊 &lt; 梅花 &lt; 紅桃 &lt; 黑桃。所以方塊 3 最小，黑桃 2 最大。</li>
+    </ul>
+
+    <h2 id="plays">牌型</h2>
+    <table class="rules-table ddz-rules-table gd-rules-table">
+        <thead><tr><th>牌型</th><th>例子</th><th>說明</th></tr></thead>
+        <tbody>
+            <tr><td>單張</td><td><BtCardRow Cards="KH" /></td><td>任意一張。</td></tr>
+            <tr><td>對子</td><td><BtCardRow Cards="9C 9S" /></td><td>兩張同點，比較大的那張：♠9 ♣9 大過 ♥9 ♦9。</td></tr>
+            <tr><td>三條</td><td><BtCardRow Cards="7D 7C 7H" /></td><td>比點數。</td></tr>
+            <tr><td>五張牌型</td><td><BtCardRow Cards="5D 6C 7S 8H 9D" /></td><td>見下文。</td></tr>
+        </tbody>
+    </table>
+    <p>要壓過上家，必須出<strong>張數相同</strong>、更大的牌。單出四條或者兩對都不行。</p>
+
+    <h2 id="five">五張牌型</h2>
+    <p>從小到大，牌型大的壓牌型小的：</p>
+    <ol>
+        <li><strong>順子</strong>：五張連續，<BtCardRow Cards="5D 6C 7S 8H 9D" />。從 3-4-5-6-7 到 10-J-Q-K-A，不能帶 2。比最大的一張，包括花色。</li>
+        <li><strong>同花</strong>：五張同一花色，<BtCardRow Cards="3H 8H 9H JH KH" />。比最大的一張。</li>
+        <li><strong>葫蘆</strong>（三帶二）：<BtCardRow Cards="6D 6H 6S 9C 9D" />。比三條的點數。</li>
+        <li><strong>鐵支</strong>（四條帶一張）：<BtCardRow Cards="QD QC QH QS 4D" />。比四條的點數。</li>
+        <li><strong>同花順</strong>：<BtCardRow Cards="5C 6C 7C 8C 9C" />。比最大的一張。</li>
+    </ol>
+
+    <h2 id="deal">一局怎麼打</h2>
+    <ul>
+        <li>第一局由拿到<strong>方塊 3</strong> 的人先出，第一手必須包含方塊 3（單張、對子、順子都可以）。</li>
+        <li>按順序，每人要麼壓過上一手，要麼不要。不要之後，同一輪裏還可以再出。</li>
+        <li>其他三人連續不要，最後出牌的人重新出牌，出什麼都可以。</li>
+        <li>最先出完手牌的人贏這一局，下一局由他先出。</li>
+    </ul>
+
+    <h2 id="onecard">報單規則</h2>
+    <p>下家只剩<strong>一張牌</strong>時，你如果出單張，必須出你<strong>最大的一張</strong>。你也可以不要，或者出對子、五張牌型。只剩一張牌的玩家會顯示"最後一張！"。</p>
+
+    <h2 id="scoring">計分</h2>
+    <p>有人出完牌後，其他每人按手裏剩下的牌給他分：</p>
+    <table class="rules-table">
+        <thead><tr><th>剩餘張數</th><th class="num">付分</th></tr></thead>
+        <tbody>
+            <tr><td>1 到 9 張</td><td class="num">每張 1 分</td></tr>
+            <tr><td>10 到 12 張</td><td class="num">每張 2 分</td></tr>
+            <tr><td>13 張（一張沒出）</td><td class="num">每張 3 分（39 分）</td></tr>
+        </tbody>
+    </table>
+    <p>最後一局打完，總分最高的人贏。</p>
+
+    <h2 id="here">在玉桌上</h2>
+    <ul>
+        <li>一場 8 局。私人房間也可以選 4 局或 16 局。</li>
+        <li>點牌選中，再按<strong>出牌</strong>。<strong>提示</strong>會選出一手能出的牌，從小的開始，再按一次換下一手。</li>
+        <li>各地規則不同。這裏 2 不能組成順子，鐵支和同花順也不能壓單張的 2。</li>
+        <li>出牌時間用完時，自動不要；輪到你先出時，自動出最小的一張。空位由電腦玩家補上。</li>
+    </ul>
+    <p><a class="btn btn-primary" href="big-two">開始鋤大地</a></p>
+</div>

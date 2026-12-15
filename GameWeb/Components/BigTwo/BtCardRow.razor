@@ -1,0 +1,20 @@
+@* A row of example cards for the Big Two rules, suits included: Cards="3D 4S 10H" (S ♠, H ♥, C ♣, D ♦). *@
+
+<span class="ddz-example">
+    @foreach (var c in cards)
+    {
+        <DdzCard Card="c" Size="sm" />
+    }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public string Cards { get; set; } = "";
+
+    static readonly string[] Labels = ["3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A", "2"];
+    List<int> cards = [];
+
+    protected override void OnParametersSet() =>
+        cards = Cards.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Select(s => Array.IndexOf(Labels, s[..^1]) * 4 + "SHCD".IndexOf(s[^1]))
+            .ToList();
+}

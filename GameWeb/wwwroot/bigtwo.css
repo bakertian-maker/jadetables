@@ -1,0 +1,28 @@
+/* Big Two: the four-seat table reuses the Guandan layout (guandan.css); cards and plates come from doudizhu.css. */
+.bt-suits {
+    display: flex; gap: 6px; padding: 10px 14px; border-radius: 14px;
+    background: radial-gradient(circle, #0f4637 0%, #0b3529 100%); border: 1px solid rgba(255, 255, 255, .12);
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, .35);
+    font-size: 28px; line-height: 1; color: #f4efe2;
+}
+.bt-suits .is-red { color: #ff7a6b; }
+.bt-suits-note { font-size: .75rem; color: #cfd8d2; margin-top: -4px; }
+
+.mj-plate .mj-tag.bt-score { background: rgba(255, 255, 255, .14); color: #fff; font-variant-numeric: tabular-nums; }
+.mj-plate .mj-tag.bt-score.is-neg { color: #ffb3a8; }
+.mj-plate .mj-tag.bt-last-card { background: #e5533d; color: #fff; animation: bt-pulse 1.2s ease-in-out infinite; }
+@keyframes bt-pulse { 50% { opacity: .65; } }
+@media (prefers-reduced-motion: reduce) { .mj-plate .mj-tag.bt-last-card { animation: none; } }
+
+.bt-scores th, .bt-scores td { text-align: right; }
+.bt-scores th:first-child, .bt-scores td:first-child { text-align: left; }
+.bt-scores tr.is-me td { font-weight: 700; }
+.bt-scores .is-neg { color: #b3261e; }
+.bt-scores .is-pos { color: #1f7a4d; }
+.bt-left { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 4px 0 8px; }
+
+@media (max-width: 760px) {
+    .bt-suits { font-size: 20px; padding: 6px 10px; }
+    /* Phones hide most plate tags; scores and the last-card warning matter too much here. */
+    .mj-plate .mj-tag.bt-score, .mj-plate .mj-tag.bt-last-card { display: inline-flex; }
+}

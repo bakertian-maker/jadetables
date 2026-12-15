@@ -1,0 +1,16 @@
+@page "/big-two/rules"
+
+<PageMeta Title="@L["Big Two Rules: How to Play 锄大地 / 大老二 | Jade Tables"]" Description="@L["Big Two (锄大地, 大老二) rules: card and suit order, every play with examples, the five-card hands, the one-card rule and scoring."]" />
+
+@if (Languages.Current == Script.Traditional)
+{
+    <BigTwoRulesZhHant />
+}
+else if (Languages.Current == Script.Simplified)
+{
+    <BigTwoRulesZhHans />
+}
+else
+{
+    <BigTwoRulesEn />
+}
