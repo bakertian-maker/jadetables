@@ -262,3 +262,27 @@ public class XiangqiBotTests
         Assert.True(strongWins > weakWins, $"{stronger} won {strongWins}, {weaker} won {weakWins}");
     }
 }
+
+public class XiangqiOutOfTimeTests
+{
+    /// <summary>On a busy server the thinking time can run out before a single move has been looked at.</summary>
+    [Theory]
+    [InlineData(XqLevel.Beginner)]
+    [InlineData(XqLevel.Medium)]
+    [InlineData(XqLevel.Difficult)]
+    public void WithNoTimeAtAll_TheComputerStillPlaysALegalMove(XqLevel level)
+    {
+        for (int seed = 0; seed < 20; seed++)
+        {
+            var rng = new Random(seed);
+            var game = new XqGame();
+            for (int ply = 0; ply < 80 && !game.IsOver; ply++)
+            {
+                var move = XqBot.ChooseMove(game.Position, level, rng, TimeSpan.Zero);
+                var legal = game.Position.LegalMoves();
+                Assert.Contains(move, legal);
+                game.TryMove(legal[rng.Next(legal.Count)]);   // random moves reach the messy positions that take longest
+            }
+        }
+    }
+}

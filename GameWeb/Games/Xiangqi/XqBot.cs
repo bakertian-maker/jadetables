@@ -183,7 +183,13 @@ public static class XqBot
                     scores.Add(new RootScore(m, score));
                     alpha = Math.Max(alpha, score);
                 }
-                if (_stopped) break;
+                if (_stopped)
+                {
+                    // Out of time before even the first pass was done (a very busy server): use what it has,
+                    // or failing that the most promising move with the position's plain score.
+                    if (completed.Count == 0) completed = scores.Count > 0 ? scores : [new RootScore(root[0], eval.Evaluate(pos))];
+                    break;
+                }
                 completed = scores;
                 root = scores.OrderByDescending(s => s.Score).Select(s => s.Move).ToList();
                 if (Math.Abs(alpha) > Mate / 2) break; // a forced result is found; deeper search adds nothing
