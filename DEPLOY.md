@@ -41,10 +41,10 @@ The scripts in `Deploy/` do the work. Copy `install-release.ps1` and `backup-dat
 **1. On your PC:** build the release.
 
 ```
-powershell -ExecutionPolicy Bypass -File Deployuild-release.ps1
+powershell -ExecutionPolicy Bypass -File Deploy\build-release.ps1
 ```
 
-It runs the tests (and stops if any fail), publishes for IIS and writes `Deploy\out\jadetables-<date>-<commit>.zip`. It warns if you have uncommitted changes. Add `-CopyTo \your-server\deploy` to copy the zip to a shared folder.
+It runs the tests (and stops if any fail), publishes for IIS and writes `Deploy\out\jadetables-<date>-<commit>.zip`. It warns if you have uncommitted changes. Add `-CopyTo \\your-server\deploy` to copy the zip to a shared folder.
 
 **2. Copy the zip to the server**, for example into `C:\Deploy` through Remote Desktop.
 
@@ -76,7 +76,7 @@ Files that a new release no longer uses are left in place, which is harmless. Re
 Set up once, on the server in an administrator PowerShell:
 
 ```
-powershell -ExecutionPolicy Bypass -File C:\Deployackup-database.ps1 -Install
+powershell -ExecutionPolicy Bypass -File C:\Deploy\backup-database.ps1 -Install
 ```
 
 This does three things:

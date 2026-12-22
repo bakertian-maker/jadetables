@@ -1,0 +1,16 @@
+@page "/gomoku/rules"
+
+<PageMeta Title="@L["Gomoku Rules: How to Play Five in a Row (五子棋) | Jade Tables"]" Description="@L["Gomoku (五子棋) rules: the board, taking turns, winning with five in a row, and the shapes to know (open threes and fours), with tips for beginners."]" />
+
+@if (Languages.Current == Script.Traditional)
+{
+    <GomokuRulesZhHant />
+}
+else if (Languages.Current == Script.Simplified)
+{
+    <GomokuRulesZhHans />
+}
+else
+{
+    <GomokuRulesEn />
+}

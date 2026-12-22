@@ -1,0 +1,52 @@
+/* Gomoku (五子棋): board, stones and panel. The table frame, panel and dialogs come from junqi.css. */
+.gm-layout { grid-template-columns: minmax(0, 640px) minmax(240px, 300px); align-content: start; }
+.gm-board-wrap { width: 100%; }
+.gm-board { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+
+.gm-wood { fill: #e2b866; stroke: #b98a3a; stroke-width: 2; }
+.gm-grid { stroke: #6b4a1a; stroke-width: 1.1; }
+.gm-grid.is-edge { stroke-width: 2; }
+.gm-coord { font: 600 11px var(--font); fill: #7a5a26; text-anchor: middle; pointer-events: none; }
+.gm-star { fill: #6b4a1a; }
+
+.gm-stone { filter: drop-shadow(1px 2px 1.5px rgba(0, 0, 0, .45)); }
+.gm-stone.is-black { fill: #1c1c1e; stroke: #000; stroke-width: 1; }
+.gm-stone.is-white { fill: #f7f4ec; stroke: #a99f88; stroke-width: 1; }
+.gm-stone.is-win { stroke: #f2c94c; stroke-width: 3.5; }
+.gm-last { fill: #e5533d; pointer-events: none; }
+.gm-win-line { stroke: #e5533d; stroke-width: 4; stroke-linecap: round; opacity: .85; pointer-events: none; }
+
+/* Where my stone would go: shown on hover (mouse) or after a first tap (touch). */
+.gm-ghost { opacity: 0; pointer-events: none; }
+.me-black .gm-ghost { fill: #1c1c1e; }
+.me-white .gm-ghost { fill: #f7f4ec; stroke: #a99f88; }
+.gm-point.is-open { cursor: pointer; }
+@media (hover: hover) { .gm-point.is-open:hover .gm-ghost { opacity: .45; } }
+.gm-point.is-pending .gm-ghost { opacity: .7; }
+.gm-hint { fill: none; stroke: #2f8f5b; stroke-width: 3; stroke-dasharray: 5 3; pointer-events: none; }
+
+/* Top bar and panel */
+.gm-chip { display: inline-flex; align-items: center; gap: 6px; }
+.gm-chip::before { content: ""; width: 11px; height: 11px; border-radius: 50%; }
+.gm-chip.gm-black::before { background: #1c1c1e; box-shadow: 0 0 0 1px rgba(255, 255, 255, .5); }
+.gm-chip.gm-white::before { background: #f7f4ec; }
+.gm-chip.is-active { background: #f2c94c; color: #1d2422; }
+.gm-you { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.gm-dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+.gm-dot.is-black { background: #1c1c1e; box-shadow: 0 0 0 1px rgba(255, 255, 255, .5); }
+.gm-dot.is-white { background: #f7f4ec; }
+.gm-count { font-size: .85rem; color: #cfd8d2; }
+
+/* Rules page and lobby pictures */
+.gm-pattern { display: inline-block; vertical-align: middle; }
+.gm-mark { fill: none; stroke: #e5533d; stroke-width: 2; stroke-dasharray: 3 3; }
+.gm-hero svg { width: 240px; height: 120px; }
+
+@media (max-width: 860px) {
+    .gm-layout { grid-template-columns: minmax(0, 640px); }
+}
+
+/* Phones held sideways: the whole board fits the screen height, with the panel beside it. */
+@media (orientation: landscape) and (max-height: 520px) {
+    .gm-layout { grid-template-columns: min(calc(100svh - 52px), 58vw) minmax(200px, 300px); }
+}

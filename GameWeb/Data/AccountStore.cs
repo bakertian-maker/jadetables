@@ -28,7 +28,8 @@ public sealed record LeaderboardRow(int Rank, string DisplayName, int Rating, in
 
 public sealed record HistorySummary(int Games, int XiangqiWins, int XiangqiDraws, int XiangqiLosses, int MahjongMatches, int MahjongFirsts,
     int DouDizhuMatches = 0, int DouDizhuFirsts = 0, int JunqiWins = 0, int JunqiDraws = 0, int JunqiLosses = 0,
-    int GuandanMatches = 0, int GuandanWins = 0, int BigTwoMatches = 0, int BigTwoFirsts = 0);
+    int GuandanMatches = 0, int GuandanWins = 0, int BigTwoMatches = 0, int BigTwoFirsts = 0,
+    int GomokuWins = 0, int GomokuDraws = 0, int GomokuLosses = 0);
 
 /// <summary>Links browsers to accounts and reads a player's game history.</summary>
 public sealed class AccountStore(IDbContextFactory<GamesDbContext> factory, ILogger<AccountStore> logger)
@@ -138,6 +139,8 @@ public sealed class AccountStore(IDbContextFactory<GamesDbContext> factory, ILog
         return await db.PlayerRatings.AsNoTracking().FirstOrDefaultAsync(r => r.UserId == userId && r.GameType == type, ct);
     }
 
+    public const int LeaderboardPageSize = 50;
+
     /// <summary>The best-rated players who have played enough rated games and chose to be listed.</summary>
     public async Task<IReadOnlyList<LeaderboardRow>> LeaderboardAsync(GameType type, int take, string? myUserId, CancellationToken ct = default)
     {
@@ -224,7 +227,10 @@ public sealed class AccountStore(IDbContextFactory<GamesDbContext> factory, ILog
             all.Count(e => e.Type == GameType.Guandan),
             all.Count(e => e.Type == GameType.Guandan && e.Outcome == GameOutcome.Win),
             all.Count(e => e.Type == GameType.BigTwo),
-            all.Count(e => e.Type == GameType.BigTwo && e.Place == 1));
+            all.Count(e => e.Type == GameType.BigTwo && e.Place == 1),
+            all.Count(e => e.Type == GameType.Gomoku && e.Outcome == GameOutcome.Win),
+            all.Count(e => e.Type == GameType.Gomoku && e.Outcome == GameOutcome.Draw),
+            all.Count(e => e.Type == GameType.Gomoku && e.Outcome == GameOutcome.Loss));
     }
 
     /// <summary>Works out a game from the point of view of the seat whose player key is one of <paramref name="myKeys"/>.</summary>
@@ -235,7 +241,7 @@ public sealed class AccountStore(IDbContextFactory<GamesDbContext> factory, ILog
         var opponents = g.Players.Where(p => p.Seat != me.Seat).OrderBy(p => p.Seat)
             .Select(p => new HistoryOpponent(p.IsBot, p.BotLevel)).ToList();
 
-        if (g.GameType is GameType.Xiangqi or GameType.Junqi or GameType.Guandan)
+        if (g.GameType is GameType.Xiangqi or GameType.Junqi or GameType.Guandan or GameType.Gomoku)
         {
             // Result: 1 Red wins, 2 Black (Junqi: Blue) wins, 3 draw. Side: 0 Red, 1 Black (Blue).
             var outcome = g.Result switch

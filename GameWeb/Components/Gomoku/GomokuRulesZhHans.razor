@@ -1,0 +1,55 @@
+@* 简体中文五子棋规则，显示在 /zh-cn/gomoku/rules。 *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">Gomoku</p>
+    <h1>五子棋规则</h1>
+    <p class="lead">五子棋用围棋的棋盘和黑白棋子来下，一分钟就能学会：谁先把五颗自己的棋子连成一线，谁就赢。</p>
+
+    <nav class="rules-toc" aria-label="本页内容">
+        <a href="gomoku/rules#play">怎么下</a><a href="gomoku/rules#winning">胜负</a><a href="gomoku/rules#shapes">常见棋形</a><a href="gomoku/rules#tips">小技巧</a><a href="gomoku/rules#here">在玉桌上</a>
+    </nav>
+
+    <h2 id="play">怎么下</h2>
+    <ul>
+        <li>棋盘有 15 × 15 条线，棋子下在线的交叉点上，不是格子里。</li>
+        <li><strong>黑棋先下</strong>，之后双方轮流，每次在任意空点上放一颗棋子。</li>
+        <li>棋子下了就不动，也不会被吃掉。</li>
+    </ul>
+
+    <h2 id="winning">胜负</h2>
+    <ul>
+        <li>谁先在横、竖或斜方向上<strong>连成五颗</strong>，谁就赢。<GmPattern Pattern="xxxxx" Label="五连" /></li>
+        <li>这里六颗或更多连在一起也算赢（无禁手）。</li>
+        <li>棋盘下满还没有人连成五，就是和棋，这很少见。</li>
+    </ul>
+
+    <h2 id="shapes">常见棋形</h2>
+    <table class="rules-table">
+        <thead><tr><th>棋形</th><th>例子</th><th>说明</th></tr></thead>
+        <tbody>
+            <tr><td>活四</td><td><GmPattern Pattern=".xxxx." /></td><td>四颗连着，两头都空。有两个点能成五，对方挡不住，必胜。</td></tr>
+            <tr><td>冲四</td><td><GmPattern Pattern="oxxxx*" /></td><td>只差一个点就成五，对方必须马上挡住。</td></tr>
+            <tr><td>活三</td><td><GmPattern Pattern=".xxx.." /></td><td>下一步就能变成活四，必须现在就在一头挡住。</td></tr>
+            <tr><td>跳活三</td><td><GmPattern Pattern=".xx.x." /></td><td>也是活三：填上中间的空点就是活四。</td></tr>
+        </tbody>
+    </table>
+    <p>大多数棋局靠<strong>同时做出两个威胁</strong>取胜，比如冲四加活三（四三），或者两个活三（三三）：对方只能挡住一个。</p>
+
+    <h2 id="tips">小技巧</h2>
+    <ul>
+        <li>黑棋第一手通常下在天元（正中间）。</li>
+        <li>每下一步前先看：对方有没有冲四或活三？如果自己不能马上成五，就先挡住。</li>
+        <li>下在战斗附近，离得太远的棋子很少有用。</li>
+        <li>冲四对方必须应，所以连续冲四也能直接取胜（VCF）。</li>
+    </ul>
+
+    <h2 id="here">在玉桌上</h2>
+    <ul>
+        <li>无禁手规则：黑棋没有禁手，六颗以上连珠也算赢。</li>
+        <li>黑棋先下，占优势。和朋友下时随机分黑白，每次再来一局都会交换；和电脑下可以自己选。</li>
+        <li>用手机时，先点一个交叉点看看棋子会落在哪里，再点一次（或者按<strong>落子</strong>）就下在那里。用鼠标点一下就落子。</li>
+        <li>每步限时用完时，电脑会替你下一步。</li>
+        <li>登录账号下棋会计算等级分：去看看<a href="leaderboard/gomoku">排行榜</a>。</li>
+    </ul>
+    <p><a class="btn btn-primary" href="gomoku">开始五子棋</a></p>
+</div>

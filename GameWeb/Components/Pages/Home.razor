@@ -1,58 +1,67 @@
 @page "/"
 @inject GameCatalog Catalog
 
-<PageMeta Title="@L["Free Classic Chinese Games Online: Mahjong, Xiangqi, Guandan & More | Jade Tables"]" Description="@L["Play Hong Kong and Sichuan mahjong, Xiangqi (Chinese chess), Guandan, Big Two, Junqi (army chess) and Dou Dizhu free in your browser: no download, no account needed. Invite friends with a link or play the computer."]" />
+<PageMeta Title="@L["Free Classic Chinese Games Online: Mahjong, Xiangqi, Gomoku & More | Jade Tables"]" Description="@L["Play Hong Kong and Sichuan mahjong, Xiangqi (Chinese chess), Gomoku, Guandan, Big Two, Junqi (army chess) and Dou Dizhu free in your browser: no download, no account needed. Invite friends with a link or play the computer."]" />
 
-<section class="hero">
-    <div class="wrap hero-inner">
-        <div class="hero-copy">
-            <p class="eyebrow">@L["Mahjong · Xiangqi · Guandan · Big Two · Junqi"]</p>
-            <h1>@L["Free classic Chinese games: no download, no account, multiplayer."]</h1>
-            <p class="lead">@L["Open a private room, send the link to friends and play on any phone or laptop. Short a player? A computer player takes the empty seat."]</p>
-            <div class="hero-actions">
-                <a class="btn btn-primary btn-lg" href="mahjong">@L["Play Mahjong"]</a>
-                <a class="btn btn-primary btn-lg" href="xiangqi">@L["Play Xiangqi"]</a>
-                <a class="btn btn-primary btn-lg" href="doudizhu">@L["Play Dou Dizhu"]</a>
-            </div>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-            <div class="hero-fan">
-                <MjTile Kind="0" Size="lg" />
-                <MjTile Kind="10" Size="lg" />
-                <MjTile Kind="20" Size="lg" />
-                <MjTile Kind="Tiles.East" Size="lg" />
-                <MjTile Kind="Tiles.Red" Size="lg" />
-            </div>
-        </div>
+<section class="home-hero">
+    <div class="wrap home-hero-inner">
+        <h1>@L["Classic Chinese games, free to play"]</h1>
+        <p>@L["Play solo, against the computer, or in a private room with friends."]</p>
+        <a class="btn home-browse" href="#games">@L["Browse games"] <span aria-hidden="true">↓</span></a>
     </div>
 </section>
 
-<section class="wrap page-pad">
+<section class="wrap home-catalogue" id="games" aria-labelledby="games-heading">
     <ContinueGames @rendermode="InteractiveServer" />
-    <h2 class="section-title">@L["Games"]</h2>
-    <div class="game-grid">
-        @foreach (var g in Catalog.Games)
+    <h2 id="games-heading">@L["Games"]</h2>
+    <nav class="home-category-nav" aria-label="@L["Game categories"]">
+        @foreach (var category in GameCatalog.Categories)
         {
-            var playable = g.Status == GameStatus.Playable;
-            <article class="game-card @(playable ? "" : "is-soon")">
-                <div class="game-card-head">
-                    <span class="game-zh">@(Languages.Current == Script.Simplified ? g.SimplifiedName : g.ChineseName)</span>
-                    @if (!playable)
+            <a href="@($"#{category.Id}")">@L[category.Name]</a>
+        }
+    </nav>
+    <div class="home-categories">
+        @foreach (var category in GameCatalog.Categories)
+        {
+            var preview = PreviewGame(category.Category);
+            <section class="home-category" id="@category.Id" aria-labelledby="@($"{category.Id}-heading")">
+                <h3 id="@($"{category.Id}-heading")">@L[category.Name]</h3>
+                <div class="home-game-list">
+                    @foreach (var game in Catalog.Games.Where(g => g.Category == category.Category)
+                        .OrderByDescending(g => g.Key == preview))
                     {
-                        <span class="mj-tag">@L["In development"]</span>
+                        <article class="home-game">
+                            @if (game.Key == preview)
+                            {
+                                <HomeGamePreview GameKey="@game.Key" />
+                            }
+                            <div class="home-game-body">
+                                @if (game.Key != preview)
+                                {
+                                    <HomeGamePreview GameKey="@game.Key" Compact="true" />
+                                }
+                                <div class="home-game-copy">
+                                    @if (!Languages.IsChinese)
+                                    {
+                                        <span class="home-game-zh" lang="zh-Hant">@game.ChineseName</span>
+                                    }
+                                    <h4>@L[game.Name]</h4>
+                                    <p>@L[game.Tagline]</p>
+                                    <span class="home-game-players">@L[game.Players]</span>
+                                </div>
+                                @if (game.Status == GameStatus.Playable)
+                                {
+                                    <a class="btn home-play" href="@game.Url" aria-label="@L["Play {0}", L[game.Name]]">@L["Play"]</a>
+                                }
+                                else
+                                {
+                                    <span class="mj-tag">@L["In development"]</span>
+                                }
+                            </div>
+                        </article>
                     }
                 </div>
-                <h3>@L[g.Name]</h3>
-                <p class="game-tagline">@L[g.Tagline]</p>
-                <p>@L[g.Description]</p>
-                <div class="game-card-foot">
-                    <span class="mj-muted">@L[g.Players]</span>
-                    @if (playable)
-                    {
-                        <a class="btn btn-primary" href="@g.Url">@L["Play"]</a>
-                    }
-                </div>
-            </article>
+            </section>
         }
     </div>
 </section>
@@ -96,6 +105,13 @@
 </section>
 
 @code {
+    static string PreviewGame(GameCategory category) => category switch
+    {
+        GameCategory.MahjongAndTile => "mahjong-solitaire",
+        GameCategory.BoardAndStrategy => "gomoku",
+        _ => "big-two"
+    };
+
     // Each help page in the visitor's language.
     static string AppleHelp => Languages.Current switch
     {

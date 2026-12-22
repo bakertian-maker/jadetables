@@ -1,5 +1,6 @@
 @page "/leaderboard"
 @page "/leaderboard/junqi"
+@page "/leaderboard/gomoku"
 @using GameWeb.Accounts
 @using GameWeb.Data
 @using GameWeb.Games.Archive
@@ -7,32 +8,38 @@
 @inject IServiceProvider Services
 @inject NavigationManager Nav
 
-@if (IsJunqi)
+@if (Game == GameType.Junqi)
 {
-    <PageMeta Title="@L["Junqi leaderboard · Jade Tables"]" Description="@L["The best-rated Junqi (army chess) players on Jade Tables."]" />
+    <PageMeta Title="@L["Junqi leaderboard · Jade Tables"]" Description="@L["The best-rated Junqi (army chess) players on Jade Tables."]" NoIndex="@(rows.Count == 0)" />
+}
+else if (Game == GameType.Gomoku)
+{
+    <PageMeta Title="@L["Gomoku leaderboard · Jade Tables"]" Description="@L["The best-rated Gomoku (five in a row) players on Jade Tables."]" NoIndex="@(rows.Count == 0)" />
 }
 else
 {
-    <PageMeta Title="@L["Xiangqi leaderboard · Jade Tables"]" Description="@L["The best-rated Xiangqi (Chinese chess) players on Jade Tables."]" />
+    <PageMeta Title="@L["Xiangqi leaderboard · Jade Tables"]" Description="@L["The best-rated Xiangqi (Chinese chess) players on Jade Tables."]" NoIndex="@(rows.Count == 0)" />
 }
 
 <div class="wrap page-pad leaderboard-page">
     <nav class="leaderboard-tabs" aria-label="@L["Game"]">
-        <a href="leaderboard" class="@(IsJunqi ? "" : "is-current")" aria-current="@(IsJunqi ? null : "page")">@L["Xiangqi"]</a>
-        <a href="leaderboard/junqi" class="@(IsJunqi ? "is-current" : "")" aria-current="@(IsJunqi ? "page" : null)">@L["Junqi"]</a>
+        @foreach (var (type, path, name) in Tabs)
+        {
+            <a href="@path" class="@(Game == type ? "is-current" : "")" aria-current="@(Game == type ? "page" : null)">@L[name]</a>
+        }
     </nav>
     <h1>@L["Leaderboard"]</h1>
     <p class="lead">
-        @if (IsJunqi)
-        {
-            @L["Ratings start at {0}. Games against the computer count against a fixed rating for its level (Beginner {1}, Medium {2}, Difficult {3}), and games between players with accounts count too. Players appear here after {4} rated games.",
-                Ratings.Start, Ratings.BotRating(JqLevel.Beginner), Ratings.BotRating(JqLevel.Medium), Ratings.BotRating(JqLevel.Difficult), Ratings.LeaderboardMinGames]
+        @{
+            var (beginner, medium, difficult) = Game switch
+            {
+                GameType.Junqi => (Ratings.BotRating(JqLevel.Beginner), Ratings.BotRating(JqLevel.Medium), Ratings.BotRating(JqLevel.Difficult)),
+                GameType.Gomoku => (Ratings.BotRating(GmLevel.Beginner), Ratings.BotRating(GmLevel.Medium), Ratings.BotRating(GmLevel.Difficult)),
+                _ => (Ratings.BotRating(XqLevel.Beginner), Ratings.BotRating(XqLevel.Medium), Ratings.BotRating(XqLevel.Difficult)),
+            };
         }
-        else
-        {
-            @L["Ratings start at {0}. Games against the computer count against a fixed rating for its level (Beginner {1}, Medium {2}, Difficult {3}), and games between players with accounts count too. Players appear here after {4} rated games.",
-                Ratings.Start, Ratings.BotRating(XqLevel.Beginner), Ratings.BotRating(XqLevel.Medium), Ratings.BotRating(XqLevel.Difficult), Ratings.LeaderboardMinGames]
-        }
+        @L["Ratings start at {0}. Games against the computer count against a fixed rating for its level (Beginner {1}, Medium {2}, Difficult {3}), and games between players with accounts count too. Players appear here after {4} rated games.",
+            Ratings.Start, beginner, medium, difficult, Ratings.LeaderboardMinGames]
     </p>
 
     @if (!Features.Enabled)
@@ -43,9 +50,13 @@ else
     {
         <div class="card">
             <p>@L["Nobody is on the leaderboard yet. Create an account and play a few games to be the first."]</p>
-            @if (IsJunqi)
+            @if (Game == GameType.Junqi)
             {
                 <a class="btn btn-primary" href="junqi">@L["Play Junqi"]</a>
+            }
+            else if (Game == GameType.Gomoku)
+            {
+                <a class="btn btn-primary" href="gomoku">@L["Play Gomoku"]</a>
             }
             else
             {
@@ -75,7 +86,7 @@ else
     }
     @if (Features.Enabled && !signedIn)
     {
-        <p class="leaderboard-join"><a href="@($"account/register?returnUrl={Uri.EscapeDataString(IsJunqi ? "leaderboard/junqi" : "leaderboard")}")">@L["Create an account"]</a> @L["to get a rating."]</p>
+        <p class="leaderboard-join"><a href="@($"account/register?returnUrl={Uri.EscapeDataString(Tabs.First(t => t.Type == Game).Path)}")">@L["Create an account"]</a> @L["to get a rating."]</p>
     }
 </div>
 
@@ -83,18 +94,31 @@ else
     [CascadingParameter] HttpContext? HttpContext { get; set; }
 
     /// <summary>Older links name the game in the query (?game=junqi); they are sent on to /leaderboard/junqi.</summary>
-    [SupplyParameterFromQuery(Name = "game")] public string? Game { get; set; }
+    [SupplyParameterFromQuery(Name = "game")] public string? GameQuery { get; set; }
 
-    /// <summary>/leaderboard is Xiangqi, /leaderboard/junqi is Junqi: each has its own address for search engines.</summary>
-    bool IsJunqi => Nav.ToBaseRelativePath(Nav.Uri).Split('?')[0].TrimEnd('/')
-        .Equals("leaderboard/junqi", StringComparison.OrdinalIgnoreCase);
+    static readonly (GameType Type, string Path, string Name)[] Tabs =
+    [
+        (GameType.Xiangqi, "leaderboard", "Xiangqi"),
+        (GameType.Junqi, "leaderboard/junqi", "Junqi"),
+        (GameType.Gomoku, "leaderboard/gomoku", "Gomoku"),
+    ];
+
+    /// <summary>/leaderboard is Xiangqi; each other game has its own address for search engines.</summary>
+    GameType Game
+    {
+        get
+        {
+            var path = Nav.ToBaseRelativePath(Nav.Uri).Split('?')[0].TrimEnd('/');
+            return Tabs.FirstOrDefault(t => t.Path.Equals(path, StringComparison.OrdinalIgnoreCase)) is { Path: not null } tab ? tab.Type : GameType.Xiangqi;
+        }
+    }
 
     IReadOnlyList<LeaderboardRow> rows = [];
     bool signedIn;
 
     protected override async Task OnParametersSetAsync()
     {
-        if (!IsJunqi && string.Equals(Game, "junqi", StringComparison.OrdinalIgnoreCase))
+        if (Game == GameType.Xiangqi && string.Equals(GameQuery, "junqi", StringComparison.OrdinalIgnoreCase))
         {
             Nav.NavigateTo("leaderboard/junqi");
             return;
@@ -102,6 +126,6 @@ else
         if (!Features.Enabled || Services.GetService<AccountStore>() is not { } store) return;
         signedIn = HttpContext?.User.Identity?.IsAuthenticated == true;
         var me = HttpContext?.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-        rows = await store.LeaderboardAsync(IsJunqi ? GameType.Junqi : GameType.Xiangqi, 50, me);
+        rows = await store.LeaderboardAsync(Game, AccountStore.LeaderboardPageSize, me);
     }
 }

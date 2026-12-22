@@ -1,0 +1,103 @@
+@using GameWeb.Games.MahjongSolitaire
+
+<div class="home-preview home-preview-@GameKey @(Compact ? "home-preview-compact" : "")" aria-hidden="true">
+    @switch (GameKey)
+    {
+        case "mahjong-solitaire":
+            <div class="solitaire-board">
+                @for (var i = 0; i < Turtle.Positions.Count; i++)
+                {
+                    if (!Turtle.IsPresent(i)) continue;
+                    var p = Turtle.Positions[i];
+                    <div class="solitaire-slot @(Turtle.IsFree(i) ? "" : "is-blocked")"
+                         style="--x:@p.X;--y:@p.Y;--layer:@p.Layer">
+                        <MjTile Kind="@Turtle.KindAt(i)" ShowIndex="false" />
+                    </div>
+                }
+            </div>
+            break;
+        case "gomoku":
+            <svg class="home-gomoku-preview" viewBox="0 0 350 150" preserveAspectRatio="xMidYMid slice">
+                <rect width="350" height="150" class="gm-wood" />
+                @for (var i = 0; i <= 14; i++)
+                {
+                    <line x1="0" y1="@(i * 24 - 95)" x2="350" y2="@(i * 24 - 95)" class="gm-grid" />
+                    <line x1="@(i * 24 + 7)" y1="0" x2="@(i * 24 + 7)" y2="150" class="gm-grid" />
+                }
+                @foreach (var cell in Gomoku.History)
+                {
+                    var x = GmGame.Col(cell) * 24 + 7;
+                    var y = GmGame.Row(cell) * 24 - 95;
+                    <circle cx="@x" cy="@y" r="10" class="gm-stone @(Gomoku.At(cell) == 1 ? "is-black" : "is-white")" />
+                    @if (cell == Gomoku.LastMove)
+                    {
+                        <circle cx="@x" cy="@y" r="2.7" class="gm-last" />
+                    }
+                }
+            </svg>
+            break;
+        case "big-two":
+            <BtCardRow Cards="8S 8H 8D KS KC" />
+            break;
+        case "mahjong":
+            <div class="home-preview-pair">
+                <MjTile Kind="@Tiles.East" ShowIndex="false" />
+                <MjTile Kind="@Tiles.Red" ShowIndex="false" />
+            </div>
+            break;
+        case "sichuan":
+            <div class="home-preview-pair">
+                <MjTile Kind="10" ShowIndex="false" />
+                <MjTile Kind="11" ShowIndex="false" />
+                <MjTile Kind="12" ShowIndex="false" />
+            </div>
+            break;
+        case "xiangqi":
+            <div class="home-preview-pair">
+                <XqPiece Piece="@Pieces.Cannon" />
+                <XqPiece Piece="@(-Pieces.Horse)" />
+            </div>
+            break;
+        case "junqi":
+            <svg viewBox="0 0 80 70" width="80" height="70">
+                <path d="M0 15H80 M0 53H80 M20 0V70 M61 0V70" class="jq-road" />
+                <rect x="7" y="11" width="38" height="21" rx="4" class="jq-piece jq-blue is-hidden" />
+                <text x="26" y="27" class="jq-label jq-back">?</text>
+                <rect x="34" y="40" width="38" height="21" rx="4" class="jq-piece jq-red" />
+                <text x="53" y="55" class="jq-label zh">旗</text>
+            </svg>
+            break;
+        case "guandan":
+            <BtCardRow Cards="7H 7S 7D" />
+            break;
+        case "doudizhu":
+            <BtCardRow Cards="10S JH QD KC AS" />
+            break;
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string GameKey { get; set; } = "";
+    [Parameter] public bool Compact { get; set; }
+
+    static readonly SolitaireGame Turtle = CreateTurtle();
+    static readonly GmGame Gomoku = CreateGomoku();
+
+    static SolitaireGame CreateTurtle()
+    {
+        var game = SolitaireGame.Deal(new Random(18), out var solution);
+        foreach (var pair in solution.Take(7))
+            game.TryRemove(pair.First, pair.Second);
+        return game;
+    }
+
+    static GmGame CreateGomoku()
+    {
+        var game = new GmGame();
+        (int Row, int Column)[] moves =
+            [(7, 7), (7, 8), (8, 7), (6, 7), (8, 8), (8, 6), (8, 9), (8, 10), (6, 8), (5, 9), (9, 7)];
+        foreach (var (row, column) in moves)
+            game.Place(game.ToMove, GmGame.CellAt(row, column));
+        return game;
+    }
+}

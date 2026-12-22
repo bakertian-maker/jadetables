@@ -163,8 +163,12 @@ button.ddz-card:focus-visible { outline: 3px solid var(--focus, #e3b341); outlin
     .ddz-counter-cell { min-width: 16px; padding: 1px; }
     .ddz-counter-rank { font-size: .6rem; }
     .ddz-counter-left { font-size: .7rem; }
-    .ddz-me { gap: 4px; }
-    .ddz-me .mj-plate { display: none; }
+    /* My name, score and tags sit beside the action bar, above the hand. */
+    .ddz-me { gap: 4px 12px; flex-direction: row; flex-wrap: wrap; justify-content: center; }
+    .ddz-me .ddz-played.mine { flex: 0 0 100%; order: -2; }
+    .ddz-me .mj-plate { order: -1; flex: none; max-width: 40%; flex-direction: row; width: auto; border-radius: 999px; padding: 2px 8px 2px 2px; gap: 4px; font-size: .75rem; }
+    .ddz-me .ddz-hand { flex: 0 0 100%; order: 1; }
+    .ddz-me .mj-actions { flex: 1 1 0; width: auto; min-width: 0; }
     .mj-actions { min-height: 0; gap: 4px; }
     .mj-status { font-size: .85rem; }
     .ddz-hand { --cw: clamp(34px, 6.2vw, 48px); padding-top: 12px; }

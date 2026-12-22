@@ -1,0 +1,16 @@
+@page "/mahjong-solitaire"
+@using GameWeb.Components.MahjongSolitaire
+
+<PageMeta Title="@L["Mahjong Solitaire | Jade Tables"]"
+          Description="@L["Clear the turtle by matching free tiles in Shanghai-style Mahjong Solitaire."]" />
+
+<section class="wrap page-pad solitaire-page">
+    <header class="solitaire-heading">
+        <div>
+            <h1>@L["Mahjong Solitaire"]</h1>
+            <p>@L["Clear the turtle by matching free tiles in Shanghai-style Mahjong Solitaire."]</p>
+        </div>
+        <a href="mahjong-solitaire/rules">@L["How to play"]</a>
+    </header>
+    <SolitaireBoard @rendermode="InteractiveServer" />
+</section>

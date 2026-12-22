@@ -1,0 +1,55 @@
+@* English Gomoku rules, shown on /gomoku/rules. *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">五子棋</p>
+    <h1>Gomoku rules</h1>
+    <p class="lead">Gomoku, or Five in a Row (五子棋), is played on the lines of a Go board with black and white stones. It takes a minute to learn: get five of your stones in a row before your opponent does.</p>
+
+    <nav class="rules-toc" aria-label="On this page">
+        <a href="gomoku/rules#play">How to play</a><a href="gomoku/rules#winning">Winning</a><a href="gomoku/rules#shapes">Shapes to know</a><a href="gomoku/rules#tips">Tips</a><a href="gomoku/rules#here">On Jade Tables</a>
+    </nav>
+
+    <h2 id="play">How to play</h2>
+    <ul>
+        <li>The board has 15 × 15 lines. Stones go on the points where lines cross, not in the squares.</li>
+        <li><strong>Black moves first</strong>, then the players take turns placing one stone each on any empty point.</li>
+        <li>Stones never move and are never captured.</li>
+    </ul>
+
+    <h2 id="winning">Winning</h2>
+    <ul>
+        <li>The first player with <strong>five stones in an unbroken row</strong> wins: across, down or diagonally. <GmPattern Pattern="xxxxx" Label="Five in a row" /></li>
+        <li>Here six or more in a row also wins (freestyle rules).</li>
+        <li>If the board fills up with no five, the game is a draw. That's rare.</li>
+    </ul>
+
+    <h2 id="shapes">Shapes to know</h2>
+    <table class="rules-table">
+        <thead><tr><th>Shape</th><th>Example</th><th>What it means</th></tr></thead>
+        <tbody>
+            <tr><td>Open four (活四)</td><td><GmPattern Pattern=".xxxx." /></td><td>Four with both ends open. Two different points make five, so it can't be stopped: it wins.</td></tr>
+            <tr><td>Four (冲四)</td><td><GmPattern Pattern="oxxxx*" /></td><td>Four with one point left to make five. Your opponent must block it at once.</td></tr>
+            <tr><td>Open three (活三)</td><td><GmPattern Pattern=".xxx.." /></td><td>Three that becomes an open four next move. Block it now, at one of its ends.</td></tr>
+            <tr><td>Broken three</td><td><GmPattern Pattern=".xx.x." /></td><td>Also an open three: filling the gap makes an open four.</td></tr>
+        </tbody>
+    </table>
+    <p>Most games are won by making <strong>two threats at once</strong>, such as a four and an open three (四三), or two open threes (三三): your opponent can only block one.</p>
+
+    <h2 id="tips">Tips</h2>
+    <ul>
+        <li>Black's first move is usually the centre point.</li>
+        <li>Before every move, check: does your opponent have a four or an open three? Block it first, unless you can make five yourself.</li>
+        <li>Play close to the action. Stones far away rarely help.</li>
+        <li>A four forces a reply, so a chain of fours can win on its own (VCF, 连续冲四).</li>
+    </ul>
+
+    <h2 id="here">On Jade Tables</h2>
+    <ul>
+        <li>Freestyle rules: no forbidden moves for Black, and six or more in a row wins.</li>
+        <li>Black moves first, which is an advantage. Against a friend, colours are drawn at random and swap on every rematch. Against the computer you can pick.</li>
+        <li>On a phone, tap a point to see where your stone will go, then tap it again (or press <strong>Place stone</strong>) to place it. With a mouse, one click places it.</li>
+        <li>If your turn timer runs out, the computer plays a move for you.</li>
+        <li>Games are rated when you play with an account: see <a href="leaderboard/gomoku">the leaderboard</a>.</li>
+    </ul>
+    <p><a class="btn btn-primary" href="gomoku">Play Gomoku</a></p>
+</div>

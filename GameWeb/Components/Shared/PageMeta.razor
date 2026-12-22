@@ -5,6 +5,10 @@
 
 <PageTitle>@Title</PageTitle>
 <HeadContent>
+    @if (NoIndex)
+    {
+        <meta name="robots" content="noindex" />
+    }
     @if (Description is not null)
     {
         <meta name="description" content="@Description" />
@@ -29,6 +33,7 @@
     /// <summary>The browser tab and search-result title.</summary>
     [Parameter, EditorRequired] public string Title { get; set; } = "";
     [Parameter] public string? Description { get; set; }
+    [Parameter] public bool NoIndex { get; set; }
     /// <summary>A different title for link previews (e.g. "Join my game" on a room invite).</summary>
     [Parameter] public string? ShareTitle { get; set; }
     [Parameter] public string? ShareDescription { get; set; }

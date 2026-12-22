@@ -1,0 +1,47 @@
+@page "/mahjong-solitaire/rules"
+
+<PageMeta Title="@L["Mahjong Solitaire Rules | Jade Tables"]"
+          Description="@L["Learn Shanghai Mahjong Solitaire with illustrated examples of free tiles, matching pairs, and what to do when no moves remain."]" />
+
+<article class="wrap page-pad solitaire-rules">
+    <h1>@L["Mahjong Solitaire Rules"]</h1>
+    <p class="lead">@L["The goal is to clear all 136 tiles from the turtle layout."]</p>
+
+    <h2>@L["Which tiles are free?"]</h2>
+    <p>@L["A tile is free when nothing covers it and at least one side, left or right, is open."]</p>
+    <div class="solitaire-rule-examples">
+        <figure>
+            <div class="solitaire-rule-diagram" aria-hidden="true">
+                <MjTile Kind="@Tiles.East" Dim="true" ShowIndex="false" />
+                <MjTile Kind="@Tiles.Red" Extra="solitaire-rule-cover" ShowIndex="false" />
+            </div>
+            <figcaption>@L["Even a partial overlap blocks the East tile. Remove the tile above it first."]</figcaption>
+        </figure>
+        <figure>
+            <div class="solitaire-rule-diagram" aria-hidden="true">
+                <MjTile Kind="11" ShowIndex="false" />
+                <MjTile Kind="@Tiles.East" Dim="true" ShowIndex="false" />
+                <MjTile Kind="19" ShowIndex="false" />
+            </div>
+            <figcaption>@L["The East tile is blocked on both sides. Clearing either neighbour frees it."]</figcaption>
+        </figure>
+    </div>
+
+    <h2>@L["Remove a matching pair"]</h2>
+    <p>@L["Select two free tiles with the same face to remove them."] @L["The two tiles may be on different layers or on opposite sides of the board."]</p>
+    <div class="solitaire-rule-examples">
+        <figure>
+            <div class="solitaire-rule-diagram" aria-hidden="true">
+                <MjTile Kind="@Tiles.East" Highlight="true" ShowIndex="false" />
+                <MjTile Kind="11" ShowIndex="false" />
+                <MjTile Kind="@Tiles.East" Highlight="true" ShowIndex="false" />
+            </div>
+            <figcaption>@L["Both East tiles are uncovered and each has an open outer side. You can match them even with a tile between them."]</figcaption>
+        </figure>
+    </div>
+
+    <h2>@L["What if no pairs remain?"]</h2>
+    <p>@L["If you run out of pairs, undo a move or restart the deal. Every deal starts with a solution."]</p>
+    <p>@L["Hint highlights an available pair. When several pairs are open, look for a match that uncovers a tile or opens the side of a long row."]</p>
+    <a class="btn btn-primary" href="mahjong-solitaire">@L["Play Mahjong Solitaire"]</a>
+</article>

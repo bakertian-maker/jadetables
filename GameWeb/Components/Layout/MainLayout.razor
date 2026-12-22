@@ -12,22 +12,31 @@
                 <span class="brand-name">@L["Jade Tables"]</span>
             </a>
             <nav class="site-nav" aria-label="@L["Main"]">
-                <NavLink href="./" Match="NavLinkMatch.All" class="nav-home">@L["Home"]</NavLink>
-                @foreach (var g in Catalog.Playable)
+                @foreach (var category in GameCatalog.Categories)
                 {
-                    <NavLink href="@g.Url" Match="NavLinkMatch.Prefix" class="nav-game">@L[g.NavName]</NavLink>
+                    <details class="nav-category" name="desktop-game-categories">
+                        <summary>
+                            @L[category.Name]
+                            <span class="lang-menu-caret" aria-hidden="true">▾</span>
+                        </summary>
+                        <div class="nav-category-list">
+                            @GameLinks(category.Category)
+                        </div>
+                    </details>
                 }
-                @* Phones: the pages go in one drop-down, so the header keeps fitting as games are added. *@
+                <NavLink href="leaderboard" Match="NavLinkMatch.Prefix" class="nav-wide">@L["Leaderboard"]</NavLink>
                 <details class="nav-menu">
                     <summary aria-label="@L["Menu"]">
                         <span class="nav-menu-icon" aria-hidden="true">☰</span>
                         <span class="nav-menu-label">@L["Menu"]</span>
                     </summary>
                     <div class="nav-menu-list">
-                        <NavLink href="./" Match="NavLinkMatch.All" class="nav-menu-item">@L["Home"]</NavLink>
-                        @foreach (var g in Catalog.Playable)
+                        @foreach (var category in GameCatalog.Categories)
                         {
-                            <NavLink href="@g.Url" Match="NavLinkMatch.Prefix" class="nav-menu-item">@L[g.NavName]</NavLink>
+                            <div class="nav-mobile-category" role="group" aria-label="@L[category.Name]">
+                                <span class="nav-category-label">@L[category.Name]</span>
+                                @GameLinks(category.Category)
+                            </div>
                         }
                         <NavLink href="leaderboard" Match="NavLinkMatch.All" class="nav-menu-item">@L["Leaderboard"]</NavLink>
                     </div>
@@ -105,6 +114,14 @@
 
 @code {
     [CascadingParameter] HttpContext? HttpContext { get; set; }
+
+    RenderFragment GameLinks(GameCategory category) =>
+        @<text>
+            @foreach (var game in Catalog.Playable.Where(game => game.Category == category))
+            {
+                <NavLink href="@game.Url" Match="NavLinkMatch.Prefix" class="nav-menu-item">@L[game.Name]</NavLink>
+            }
+        </text>;
 
     string AccountName => HttpContext?.User.FindFirst(GameWeb.Accounts.AccountSetup.DisplayNameClaim)?.Value is { Length: > 0 } name
         ? name : L["My games"];

@@ -1,0 +1,28 @@
+@* A strip of board for the rules: "x" black, "o" white, "." empty, "*" where the next stone would make the point. *@
+
+<svg class="gm-pattern" viewBox="0 0 @(Pattern.Length * 28 + 8) 36" width="@(Pattern.Length * 28 + 8)" height="36" role="img" aria-label="@Label">
+    <rect x="0" y="0" width="@(Pattern.Length * 28 + 8)" height="36" rx="6" class="gm-wood" />
+    <line x1="4" y1="18" x2="@(Pattern.Length * 28 + 4)" y2="18" class="gm-grid" />
+    @for (int i = 0; i < Pattern.Length; i++)
+    {
+        int x = 18 + i * 28;
+        <line x1="@x" y1="4" x2="@x" y2="32" class="gm-grid" />
+        switch (Pattern[i])
+        {
+            case 'x':
+                <circle cx="@x" cy="18" r="11" class="gm-stone is-black" />
+                break;
+            case 'o':
+                <circle cx="@x" cy="18" r="11" class="gm-stone is-white" />
+                break;
+            case '*':
+                <circle cx="@x" cy="18" r="11" class="gm-mark" />
+                break;
+        }
+    }
+</svg>
+
+@code {
+    [Parameter, EditorRequired] public string Pattern { get; set; } = "";
+    [Parameter] public string? Label { get; set; }
+}

@@ -1,5 +1,7 @@
 using System.Text;
 using System.Xml.Linq;
+using GameWeb.Data;
+using GameWeb.Games.Archive;
 using GameWeb.Localization;
 
 namespace GameWeb.Seo;
@@ -11,10 +13,17 @@ namespace GameWeb.Seo;
 public static class SearchFiles
 {
     /// <summary>Public pages, in the order search engines should see them.</summary>
-    public static readonly string[] Pages = ["/", "/mahjong", "/mahjong/rules", "/xiangqi", "/xiangqi/rules", "/doudizhu", "/doudizhu/rules", "/sichuan", "/sichuan/rules", "/junqi", "/junqi/rules", "/guandan", "/guandan/rules", "/big-two", "/big-two/rules", "/leaderboard", "/leaderboard/junqi", "/privacy"];
+    public static readonly string[] Pages = ["/", "/mahjong", "/mahjong/rules", "/mahjong-solitaire", "/mahjong-solitaire/rules", "/xiangqi", "/xiangqi/rules", "/doudizhu", "/doudizhu/rules", "/sichuan", "/sichuan/rules", "/junqi", "/junqi/rules", "/gomoku", "/gomoku/rules", "/guandan", "/guandan/rules", "/big-two", "/big-two/rules", "/leaderboard", "/leaderboard/junqi", "/leaderboard/gomoku", "/privacy"];
+
+    static readonly IReadOnlyDictionary<string, GameType> Leaderboards = new Dictionary<string, GameType>
+    {
+        ["/leaderboard"] = GameType.Xiangqi,
+        ["/leaderboard/junqi"] = GameType.Junqi,
+        ["/leaderboard/gomoku"] = GameType.Gomoku
+    };
 
     /// <summary>Paths crawlers should skip, in every language: private rooms, Blazor's connection, the error page.</summary>
-    static readonly string[] BlockedInEachLanguage = ["/mahjong/room/", "/xiangqi/room/", "/doudizhu/room/", "/sichuan/room/", "/junqi/room/", "/guandan/room/", "/big-two/room/", "/_blazor", "/Error"];
+    static readonly string[] BlockedInEachLanguage = ["/mahjong/room/", "/xiangqi/room/", "/doudizhu/room/", "/sichuan/room/", "/junqi/room/", "/gomoku/room/", "/guandan/room/", "/big-two/room/", "/_blazor", "/Error"];
 
     /// <summary>Paths crawlers should skip: the above under each language prefix, and the language switch.</summary>
     public static readonly string[] Blocked =
@@ -52,9 +61,10 @@ public static class SearchFiles
     /// Every language version of every page as its own entry (/xiangqi, /zh-cn/xiangqi, /zh-hk/xiangqi),
     /// each listing all three versions as alternates and the English one as the default, as Google asks.
     /// </summary>
-    public static string SitemapXml(string baseUrl)
+    public static string SitemapXml(string baseUrl, IReadOnlySet<GameType> populatedLeaderboards)
     {
-        var urls = Pages.SelectMany(page => HrefLangs.Select(version =>
+        var indexable = Pages.Where(page => !Leaderboards.TryGetValue(page, out var game) || populatedLeaderboards.Contains(game));
+        var urls = indexable.SelectMany(page => HrefLangs.Select(version =>
         {
             var url = new XElement(Sm + "url", new XElement(Sm + "loc", Address(baseUrl, version.Culture, page)));
             foreach (var (culture, hreflang) in HrefLangs)
@@ -83,10 +93,19 @@ public static class SearchFiles
             http.Response.Headers.CacheControl = "public, max-age=86400";
             return Results.Text(RobotsTxt(BaseUrl(config, http.Request)), "text/plain; charset=utf-8");
         });
-        app.MapGet("/sitemap.xml", (IConfiguration config, HttpContext http) =>
+        app.MapGet("/sitemap.xml", async (IConfiguration config, HttpContext http) =>
         {
-            http.Response.Headers.CacheControl = "public, max-age=86400";
-            return Results.Text(SitemapXml(BaseUrl(config, http.Request)), "application/xml; charset=utf-8");
+            var populated = new HashSet<GameType>();
+            if (http.RequestServices.GetService<AccountStore>() is { } accounts)
+            {
+                foreach (var game in Leaderboards.Values)
+                {
+                    var rows = await accounts.LeaderboardAsync(game, AccountStore.LeaderboardPageSize, null, http.RequestAborted);
+                    if (rows.Count > 0) populated.Add(game);
+                }
+            }
+            http.Response.Headers.CacheControl = "public, max-age=60";
+            return Results.Text(SitemapXml(BaseUrl(config, http.Request), populated), "application/xml; charset=utf-8");
         });
     }
 

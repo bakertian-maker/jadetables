@@ -1,0 +1,235 @@
+@* The Gomoku board and side panel. On a touch screen the first tap shows where the stone would go and a second tap places it. *@
+@inject GmText G
+@inject GameText T
+
+<div class="jq-table gm-table">
+    <div class="mj-topbar">
+        <div class="mj-topbar-info">
+            <span class="mj-chip gm-chip gm-black @(IsActive(GmSide.Black) ? "is-active" : "")">@Name(GmSide.Black)</span>
+            <span class="mj-chip gm-chip gm-white @(IsActive(GmSide.White) ? "is-active" : "")">@Name(GmSide.White)</span>
+            @if (View.IsBot[0] || View.IsBot[1])
+            {
+                <span class="mj-chip mj-hide-sm">@L["Computer · {0}", G.LevelName(View.Settings.BotLevel)]</span>
+            }
+            <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
+        </div>
+        <div class="mj-topbar-links">
+            <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
+                    title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+            <a href="gomoku/rules" target="_blank">@L["Rules"]</a>
+            <a href="gomoku">@L["Leave"]</a>
+        </div>
+    </div>
+
+    <div class="jq-layout gm-layout">
+        <div class="gm-board-wrap">
+            <svg class="gm-board @(View.MyTurn ? "is-my-turn" : "") @(View.MySide == GmSide.White ? "me-white" : "me-black")"
+                 viewBox="0 0 @Full @Full" role="img" aria-label="@L["Gomoku board"]">
+                <rect x="0" y="0" width="@Full" height="@Full" rx="14" class="gm-wood" />
+                @for (int i = 0; i < GmGame.Size; i++)
+                {
+                    <line x1="@P(0)" y1="@P(i)" x2="@P(GmGame.Size - 1)" y2="@P(i)" class="gm-grid @(i is 0 or GmGame.Size - 1 ? "is-edge" : "")" />
+                    <line x1="@P(i)" y1="@P(0)" x2="@P(i)" y2="@P(GmGame.Size - 1)" class="gm-grid @(i is 0 or GmGame.Size - 1 ? "is-edge" : "")" />
+                    <g>
+                        <text x="@P(i)" y="@(Full - 8)" class="gm-coord">@((char)('A' + i))</text>
+                        <text x="14" y="@(P(i) + 4)" class="gm-coord">@(GmGame.Size - i)</text>
+                    </g>
+                }
+                @foreach (var (r, c) in Stars)
+                {
+                    <circle cx="@P(c)" cy="@P(r)" r="4" class="gm-star" />
+                }
+
+                @for (int cell = 0; cell < GmGame.Cells; cell++)
+                {
+                    var at = cell;
+                    int r = GmGame.Row(at), c = GmGame.Col(at);
+                    byte stone = View.Board.Length > at ? View.Board[at] : (byte)0;
+                    bool open = stone == 0 && View.MyTurn;
+                    <g class="gm-point @(open ? "is-open" : "") @(pending == at ? "is-pending" : "")" @key="at"
+                       @onpointerdown="e => pointerType = e.PointerType" @onclick="() => Click(at)">
+                        <rect x="@(P(c) - Step / 2)" y="@(P(r) - Step / 2)" width="@Step" height="@Step" fill="transparent" />
+                        @if (stone != 0)
+                        {
+                            <circle cx="@P(c)" cy="@P(r)" r="@StoneR" class="gm-stone @(stone == 1 ? "is-black" : "is-white") @(View.WinningLine.Contains(at) ? "is-win" : "")" />
+                            @if (View.LastMove == at)
+                            {
+                                <circle cx="@P(c)" cy="@P(r)" r="5" class="gm-last" />
+                            }
+                        }
+                        else if (open)
+                        {
+                            <circle cx="@P(c)" cy="@P(r)" r="@StoneR" class="gm-ghost" />
+                        }
+                        @if (hint == at)
+                        {
+                            <circle cx="@P(c)" cy="@P(r)" r="@(StoneR + 3)" class="gm-hint" />
+                        }
+                    </g>
+                }
+                @if (View.WinningLine.Count >= 2)
+                {
+                    var a = View.WinningLine[0];
+                    var b = View.WinningLine[^1];
+                    <line x1="@P(GmGame.Col(a))" y1="@P(GmGame.Row(a))" x2="@P(GmGame.Col(b))" y2="@P(GmGame.Row(b))" class="gm-win-line" />
+                }
+            </svg>
+        </div>
+
+        <aside class="jq-panel gm-panel" aria-live="polite">
+            @Status()
+            @if (View.SecondsLeft is not null && View.SecondsTotal > 0)
+            {
+                <div class="mj-timer jq-timer" @key="View.Version">
+                    <div class="mj-timer-fill" style="@timerStyle"></div>
+                </div>
+            }
+            <p class="gm-count">@L["Stones played: {0}", View.MoveCount]</p>
+        </aside>
+    </div>
+
+    @if (View.IsOver && !reviewing)
+    {
+        <div class="mj-overlay jq-overlay" role="dialog" aria-modal="true" aria-labelledby="gm-over-title">
+            <div class="mj-dialog">
+                <h2 id="gm-over-title">@Headline()</h2>
+                <p class="mj-dialog-sub">@G.EndText(View.Winner, View.End, Name)</p>
+                <div class="mj-dialog-actions">
+                    @if (View.MySide is not null)
+                    {
+                        <button class="btn btn-primary" @onclick="OnRematch">@L["Rematch"]</button>
+                    }
+                    <button class="btn btn-ghost" @onclick="() => reviewing = true">@L["See the board"]</button>
+                    <a class="btn btn-ghost" href="gomoku">@L["Back to lobby"]</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public GmView View { get; set; } = default!;
+    [Parameter] public EventCallback<int> OnPlace { get; set; }
+    [Parameter] public EventCallback OnResign { get; set; }
+    [Parameter] public EventCallback OnHint { get; set; }
+    [Parameter] public EventCallback OnRematch { get; set; }
+    [Parameter] public int? HintCell { get; set; }
+    [Parameter] public bool SoundOn { get; set; } = true;
+    [Parameter] public EventCallback OnToggleSound { get; set; }
+
+    const int Step = 40;
+    const int Margin = 36;
+    const int StoneR = 18;
+    static int Full => Margin * 2 + Step * (GmGame.Size - 1);
+    static int P(int i) => Margin + i * Step;
+    static readonly (int R, int C)[] Stars = [(3, 3), (3, 11), (7, 7), (11, 3), (11, 11)];
+
+    int? pending;
+    int? hint;
+    string pointerType = "mouse";
+    bool confirmResign;
+    bool reviewing;
+    int lastVersion = -1;
+    string timerStyle = "";
+
+    string Name(GmSide side)
+    {
+        int s = (int)side;
+        return View.IsBot[s] ? T.BotName(View.BotIndex[s]) : View.Names[s];
+    }
+
+    bool IsActive(GmSide side) => !View.IsOver && View.ToMove == side;
+
+    string Headline() =>
+        View.Winner is null ? L["It's a draw"]
+        : View.Winner == View.MySide ? L["You won the game!"]
+        : L["{0} won the game", Name(View.Winner.Value)];
+
+    protected override void OnParametersSet()
+    {
+        hint = HintCell;
+        if (View.Version != lastVersion)
+        {
+            lastVersion = View.Version;
+            pending = null;
+            confirmResign = false;
+            if (!View.IsOver) reviewing = false;
+            timerStyle = View.SecondsLeft is double left && View.SecondsTotal > 0
+                ? FormattableString.Invariant($"--from:{Math.Clamp(left / View.SecondsTotal * 100, 0, 100):0.#}%;animation-duration:{left:0.##}s")
+                : "";
+        }
+    }
+
+    /// <summary>A mouse click places at once; a tap first marks the point, and a second tap on it places.</summary>
+    async Task Click(int cell)
+    {
+        if (!View.MyTurn || View.Board[cell] != 0) return;
+        if (pointerType is "touch" or "pen" && pending != cell)
+        {
+            pending = cell;
+            return;
+        }
+        await Place(cell);
+    }
+
+    async Task Place(int cell)
+    {
+        pending = null;
+        hint = null;
+        await OnPlace.InvokeAsync(cell);
+    }
+
+    RenderFragment Status() => __builder =>
+    {
+        if (View.MySide is not GmSide me)
+        {
+            <p class="mj-status">@L["You're watching this game."]</p>
+            return;
+        }
+        <p class="gm-you">
+            @L["You play"] <span class="gm-dot @(me == GmSide.Black ? "is-black" : "is-white")"></span> <strong>@GmText.SideName(me)</strong>
+            @if (me == GmSide.Black)
+            {
+                <span class="mj-muted">@L["(Black moves first)"]</span>
+            }
+        </p>
+        if (View.IsOver)
+        {
+            <p class="mj-status"><strong>@Headline()</strong></p>
+            @if (reviewing)
+            {
+                <div class="mj-buttons jq-buttons">
+                    <button class="btn btn-primary" @onclick="OnRematch">@L["Rematch"]</button>
+                    <a class="btn btn-ghost" href="gomoku">@L["Back to lobby"]</a>
+                </div>
+            }
+            return;
+        }
+        if (View.MyTurn)
+        {
+            <p class="mj-status"><strong>@L["Your turn."]</strong>
+                @(pending is null ? L["Tap a point to place a stone."] : L["Tap it again to place it."])</p>
+        }
+        else
+        {
+            <p class="mj-status"><span class="mj-thinking">@L["{0} is thinking", Name(View.ToMove)]</span></p>
+        }
+        <div class="mj-buttons jq-buttons">
+            @if (View.MyTurn)
+            {
+                @* Always there on my turn (greyed out until a point is picked), so the board doesn't jump when it appears. *@
+                <button class="btn btn-primary" disabled="@(pending is null)" @onclick="() => pending is int p ? Place(p) : Task.CompletedTask">@L["Place stone"]</button>
+                <button class="btn btn-ghost" @onclick="OnHint">@L["Hint"]</button>
+            }
+            @if (confirmResign)
+            {
+                <button class="btn btn-danger" @onclick="OnResign">@L["Yes, resign"]</button>
+                <button class="btn btn-ghost" @onclick="() => confirmResign = false">@L["Keep playing"]</button>
+            }
+            else
+            {
+                <button class="btn btn-ghost" @onclick="() => confirmResign = true">@L["Resign"]</button>
+            }
+        </div>
+    };
+}

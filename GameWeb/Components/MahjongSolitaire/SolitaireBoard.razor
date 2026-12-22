@@ -1,0 +1,124 @@
+@using GameWeb.Games.MahjongSolitaire
+@using System.Globalization
+
+<div class="solitaire-play">
+    <div class="solitaire-toolbar">
+        <div class="solitaire-count">
+            <strong>@game.Remaining</strong>
+            <span>@L["Tiles remaining"]</span>
+        </div>
+        <div class="solitaire-actions">
+            <button type="button" class="btn btn-sm" @onclick="ShowHint" disabled="@(available is null)">@L["Hint"]</button>
+            <button type="button" class="btn btn-sm" @onclick="Undo" disabled="@(!game.CanUndo)">@L["Undo"]</button>
+            <button type="button" class="btn btn-sm" @onclick="Restart" disabled="@(!game.CanUndo)">@L["Restart deal"]</button>
+            <button type="button" class="btn btn-sm btn-primary" @onclick="NewDeal">@L["New deal"]</button>
+        </div>
+    </div>
+    <div class="solitaire-felt">
+        <div class="solitaire-board" role="group" aria-label="@L["Mahjong Solitaire board"]" tabindex="-1" @ref="board">
+            @for (var index = 0; index < game.Positions.Count; index++)
+            {
+                if (!game.IsPresent(index)) continue;
+                var tile = index;
+                var position = game.Positions[tile];
+                var free = game.IsFree(tile);
+                <div @key="tile" class="solitaire-slot @(free ? "" : "is-blocked")"
+                     style="@PositionStyle(position)" aria-hidden="@(free ? null : "true")">
+                    <MjTile Kind="@game.KindAt(tile)" ShowIndex="false"
+                            Selected="@(selected == tile)"
+                            Highlight="@(hint is { } pair && (pair.First == tile || pair.Second == tile))"
+                            OnClick="@(free ? EventCallback.Factory.Create<MouseEventArgs>(this, e => Select(tile, e)) : default)" />
+                </div>
+            }
+            @if (game.Remaining == 0)
+            {
+                <div class="solitaire-cleared" aria-hidden="true">
+                    <strong>@L["Board cleared!"]</strong>
+                </div>
+            }
+        </div>
+    </div>
+    <p class="solitaire-status" role="status">@Status</p>
+</div>
+
+@code {
+    [PersistentState] public int? DealSeed { get; set; }
+
+    SolitaireGame game = default!;
+    ElementReference board;
+    int? selected;
+    TilePair? available;
+    TilePair? hint;
+    bool mismatch;
+
+    protected override void OnInitialized()
+    {
+        DealSeed ??= Random.Shared.Next();
+        game = SolitaireGame.Deal(new Random(DealSeed.Value));
+        Refresh();
+    }
+
+    string Status => game.Remaining == 0 ? L["Board cleared!"]
+        : available is null ? L["No free pairs. Undo a move or start another deal."]
+        : mismatch ? L["Choose a tile with the same face."]
+        : hint is not null ? L["A free pair is highlighted."]
+        : L["Match two uncovered tiles with an open left or right side."];
+
+    static string PositionStyle(TilePosition position) => string.Create(CultureInfo.InvariantCulture,
+        $"--x:{position.X};--y:{position.Y};--layer:{position.Layer}");
+
+    async Task Select(int tile, MouseEventArgs args)
+    {
+        hint = null;
+        mismatch = false;
+        if (selected == tile)
+        {
+            selected = null;
+            return;
+        }
+        if (selected is { } first)
+        {
+            if (game.TryRemove(first, tile))
+            {
+                Refresh();
+                if (args.Detail == 0) await board.FocusAsync(preventScroll: true);
+                return;
+            }
+            mismatch = true;
+        }
+        selected = tile;
+    }
+
+    void Refresh()
+    {
+        selected = null;
+        hint = null;
+        mismatch = false;
+        available = game.FindMatch();
+    }
+
+    void ShowHint()
+    {
+        selected = null;
+        mismatch = false;
+        hint = available;
+    }
+
+    void Undo()
+    {
+        game.Undo();
+        Refresh();
+    }
+
+    void Restart()
+    {
+        game.Restart();
+        Refresh();
+    }
+
+    void NewDeal()
+    {
+        game = SolitaireGame.Deal(Random.Shared);
+        Refresh();
+    }
+}

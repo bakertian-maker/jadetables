@@ -89,5 +89,12 @@
     .jq-log { display: none; }
 }
 
+/* Phones held sideways: the panel stays beside the board. The board is twice as tall as it is wide,
+   so it keeps a playable size and scrolls; the panel stays in view. */
+@media (orientation: landscape) and (max-height: 520px) {
+    .jq-layout { grid-template-columns: minmax(0, 360px) minmax(200px, 300px); gap: 12px; padding: 6px 12px; }
+    .jq-panel { position: sticky; top: 6px; order: 0; padding: 10px; gap: 8px; max-height: calc(100svh - 12px); overflow: auto; }
+}
+
 /* Rules page piece table */
 .jq-rules-piece { display: inline-block; min-width: 64px; text-align: center; padding: 3px 8px; border-radius: 6px; background: #c23b22; color: #fff; font-weight: 700; font-family: var(--font-zh); }

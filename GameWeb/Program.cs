@@ -80,6 +80,7 @@ builder.Services.AddScoped<DdzText>();
 builder.Services.AddScoped<JqText>();
 builder.Services.AddScoped<GdText>();
 builder.Services.AddScoped<BtText>();
+builder.Services.AddScoped<GmText>();
 
 var app = builder.Build();
 
@@ -116,6 +117,12 @@ app.UseRewriter(new RewriteOptions()
 // Language from the address (/zh-cn/..., /zh-hk/...); see LanguagePaths. Routing must come after it,
 // so pages and files are matched on the address without the prefix.
 app.UseLanguagePaths();
+app.Use((http, next) =>
+{
+    if (http.Request.Path.StartsWithSegments("/account"))
+        http.Response.Headers["X-Robots-Tag"] = "noindex";
+    return next(http);
+});
 app.UseRouting();
 if (accounts)
 {

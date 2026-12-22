@@ -293,13 +293,16 @@ button.mj-tile:focus-visible { outline: 3px solid var(--focus, #e3b341); outline
     .mj-compass-round { font-size: 18px; }
     .mj-compass-wall { font-size: .55rem; }
     .mj-compass-wind { width: 15px; height: 15px; font-size: 10px; }
-    .mj-me { gap: 4px; }
+    /* My name, score and tags sit beside the action bar, above the hand. */
+    .mj-me { gap: 4px 12px; flex-direction: row; flex-wrap: wrap; justify-content: center; }
+    .mj-me .mj-myrow { flex: 0 0 100%; order: 1; }
+    .mj-me .mj-actions { flex: 1 1 0; width: auto; min-width: 0; }
+    .mj-me .mj-plate { order: -1; flex: none; max-width: 40%; padding: 2px 8px 2px 2px; }
     .mj-actions { min-height: 0; gap: 4px 10px; flex-direction: row; flex-wrap: wrap; justify-content: center; }
     .mj-status { font-size: .85rem; }
     .mj-myrow { gap: 8px; }
     .mj-hand { padding-top: 10px; }
     .mj-hand .mj-tile { --tw: clamp(24px, calc((100vw - 40px) / 15.5), 44px); }
-    .mj-me .mj-plate { display: none; }   /* my name and score are in the top bar's seat list on wide screens; here, space wins */
     .mj-log { display: none; }
     .btn { padding: 7px 12px; }
 }

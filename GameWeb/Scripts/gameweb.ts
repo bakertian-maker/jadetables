@@ -203,25 +203,58 @@ window.gameweb = {
     },
 };
 
-// ---- Header drop-downs (page menu and language on phones) ----------------------------
-// They are plain <details> elements, so they work before the page is live; this closes an open one
-// when the player taps elsewhere, picks an item, or presses Escape.
+// ---- Header drop-downs --------------------------------------------------------------
+// Native details provide click and keyboard activation. Mouse users can also hover over a game group.
+
+const headerMenu = "details.nav-category, details.nav-menu, details.lang-menu";
 
 function closeMenus(except?: Element | null): void {
-    document.querySelectorAll<HTMLDetailsElement>("details.nav-menu[open], details.lang-menu[open]").forEach((d) => {
-        if (d !== except) d.open = false;
+    document.querySelectorAll<HTMLDetailsElement>(headerMenu).forEach((menu) => {
+        if (menu !== except && menu.open) menu.open = false;
     });
 }
 
+// The game group that hovering opened: the first click on its title keeps it open instead of closing it.
+let hoverOpened: HTMLDetailsElement | null = null;
+
+document.addEventListener("pointerover", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const menu = (e.target as Element | null)?.closest<HTMLDetailsElement>("details.nav-category");
+    if (!menu || menu.contains(e.relatedTarget as Node | null)) return;
+    closeMenus(menu);
+    if (!menu.open) hoverOpened = menu;
+    menu.open = true;
+});
+
+document.addEventListener("pointerout", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const menu = (e.target as Element | null)?.closest<HTMLDetailsElement>("details.nav-category");
+    if (!menu || menu.contains(e.relatedTarget as Node | null)) return;
+    hoverOpened = null;
+    if (menu.contains(document.activeElement)) return;
+    menu.open = false;
+});
+
+document.addEventListener("focusout", (e) => {
+    const menu = (e.target as Element | null)?.closest<HTMLDetailsElement>(headerMenu);
+    if (menu && !menu.contains(e.relatedTarget as Node | null)) menu.open = false;
+});
+
 document.addEventListener("click", (e) => {
     const target = e.target as Element | null;
-    const menu = target?.closest("details.nav-menu, details.lang-menu") ?? null;
+    const menu = target?.closest<HTMLDetailsElement>(headerMenu) ?? null;
+    // detail is 0 for a click made with the keyboard, which should always open or close the group.
+    if (menu && menu === hoverOpened && menu.open && e.detail > 0 && target?.closest("summary")) e.preventDefault();
+    hoverOpened = null;
     if (menu && target?.closest("a")) closeMenus();   // an item was chosen
     else closeMenus(menu);                           // tapped elsewhere (or opened another menu)
 });
 
 document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeMenus();
+    if (e.key !== "Escape") return;
+    const menu = document.activeElement?.closest<HTMLDetailsElement>(headerMenu);
+    if (menu?.open) menu.querySelector("summary")?.focus();
+    closeMenus();
 });
 
 // ---- Swipe to select cards (Dou Dizhu) ------------------------------------------------
