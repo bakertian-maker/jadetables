@@ -1,4 +1,5 @@
 using GameWeb.Games.Archive;
+using GameWeb.Games.DarkChess;
 using GameWeb.Games.Gomoku;
 using GameWeb.Games.Junqi;
 using GameWeb.Games.Xiangqi;
@@ -7,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace GameWeb.Data;
 
 /// <summary>
-/// Xiangqi, Junqi and Gomoku ratings (Elo), one rating per game. After each saved game, every seat linked to an account is rated against its
+/// Xiangqi, Junqi, Gomoku and Dark Chess ratings (Elo), one rating per game. After each saved game, every seat linked to an account is rated against its
 /// opponent: the computer counts at a fixed rating for its level, another account at its current rating.
 /// Games against a guest aren't rated (a guest has no rating to play against).
 /// </summary>
@@ -49,13 +50,25 @@ public static class Ratings
         _ => 1580,
     };
 
+    /// <summary>
+    /// The Dark Chess computer's fixed rating at each level, set from bot-against-bot games: Medium scores
+    /// about 92% against Beginner and Difficult about 73% against Medium (luck and draws keep it closer).
+    /// </summary>
+    public static int BotRating(DcLevel level) => level switch
+    {
+        DcLevel.Beginner => 780,
+        DcLevel.Medium => 1200,
+        _ => 1370,
+    };
+
     /// <summary>The games that have ratings.</summary>
-    public static bool IsRated(GameType type) => type is GameType.Xiangqi or GameType.Junqi or GameType.Gomoku;
+    public static bool IsRated(GameType type) => type is GameType.Xiangqi or GameType.Junqi or GameType.Gomoku or GameType.DarkChess;
 
     static int BotRating(GameType type, byte? level) => type switch
     {
         GameType.Junqi => BotRating((JqLevel)(level ?? (byte)JqLevel.Medium)),
         GameType.Gomoku => BotRating((GmLevel)(level ?? (byte)GmLevel.Medium)),
+        GameType.DarkChess => BotRating((DcLevel)(level ?? (byte)DcLevel.Medium)),
         _ => BotRating((XqLevel)(level ?? (byte)XqLevel.Medium)),
     };
 
@@ -67,7 +80,7 @@ public static class Ratings
         return (int)Math.Round(rating + k * (score - expected));
     }
 
-    /// <summary>Rates a just-saved Xiangqi, Junqi or Gomoku game for the accounts that played it. Call with the game's players.</summary>
+    /// <summary>Rates a just-saved Xiangqi, Junqi, Gomoku or Dark Chess game for the accounts that played it. Call with the game's players.</summary>
     public static async Task ApplyAsync(GamesDbContext db, GameRecord game)
     {
         if (!IsRated(game.GameType) || game.Result is < 1 or > 3 || game.Players.Count != 2) return;

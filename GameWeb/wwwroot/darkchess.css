@@ -1,0 +1,72 @@
+/* Dark Chess (暗棋): board, pieces and captured tray. The table frame, panel and dialogs come from
+   junqi.css, the piece discs from xiangqi.css. */
+.dc-layout { grid-template-columns: minmax(0, 760px) minmax(240px, 300px); align-content: start; }
+.dc-board-wrap { width: 100%; display: grid; gap: 8px; }
+.dc-board {
+    display: grid; grid-template-columns: repeat(8, minmax(0, 1fr));
+    background: #e2b866; border: 3px solid #a87a30; border-radius: 10px; overflow: hidden;
+    user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+.dc-cell {
+    position: relative; aspect-ratio: 1; padding: 6%; margin: 0; border: 0; background: none; color: inherit; font: inherit;
+    box-shadow: inset 0 0 0 .75px #7a571f; cursor: default;
+}
+.dc-cell.is-usable { cursor: pointer; }
+.dc-cell:focus-visible { outline: 3px solid #17614a; outline-offset: -3px; z-index: 2; }
+.dc-cell.is-last { background: rgba(255, 244, 200, .55); }
+.dc-piece { display: block; width: 100%; height: 100%; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); transition: transform .12s; }
+@media (hover: hover) { .dc-cell.is-usable:hover .dc-piece { transform: translateY(-4%); } }
+.dc-cell.is-selected { background: #f6d98d; }
+.dc-cell.is-selected .dc-piece { transform: translateY(-5%) scale(1.06); }
+.dc-cell.is-target::after {
+    content: ""; position: absolute; inset: 36%; border-radius: 50%;
+    background: rgba(23, 97, 74, .85); box-shadow: 0 0 0 2px rgba(255, 255, 255, .55);
+}
+.dc-cell.is-capture::after {
+    content: ""; position: absolute; inset: 3%; border-radius: 50%; pointer-events: none;
+    box-shadow: inset 0 0 0 3px #17614a, 0 0 0 2px rgba(255, 255, 255, .6);
+}
+.dc-cell.is-hinted { box-shadow: inset 0 0 0 3px #2f8f5b; }
+
+.dc-back-face { fill: #2f6e58; }
+.dc-back-ring { fill: none; stroke: #d9c48c; stroke-width: 1.5; }
+
+.dc-piece.is-turned { animation: dc-turn .35s ease-out; }
+.dc-piece.is-moved { animation: dc-slide .4s cubic-bezier(.25, .8, .25, 1); }
+@keyframes dc-turn { from { transform: scaleX(0); } }
+/* One square is 100% of the button; the piece fills 88% of it. */
+@keyframes dc-slide { from { transform: translate(calc(var(--dx) * 113.6%), calc(var(--dy) * 113.6%)); } }
+.dc-cell:has(.is-moved) { z-index: 1; }
+.dc-board:has(.is-moved) { overflow: visible; }
+@media (prefers-reduced-motion: reduce) { .dc-piece.is-turned, .dc-piece.is-moved { animation: none; } }
+
+.dc-captured { display: grid; gap: 4px; min-height: 60px; align-content: start; }
+.dc-captured-row { display: flex; gap: 2px; min-height: 28px; }
+.dc-captured-row span { width: clamp(18px, 5.6%, 28px); aspect-ratio: 1; }
+
+.dc-chip { display: inline-flex; align-items: center; gap: 6px; }
+.dc-chip::before { content: ""; width: 11px; height: 11px; border-radius: 50%; border: 1px dashed currentColor; }
+.dc-chip.dc-red::before { border: 0; background: #d9452c; }
+.dc-chip.dc-black::before { border: 0; background: #1c1c1e; box-shadow: 0 0 0 1px rgba(255, 255, 255, .5); }
+.dc-chip.is-active { background: #f2c94c; color: #1d2422; }
+.dc-dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+.dc-dot.dc-red { background: #d9452c; }
+.dc-dot.dc-black { background: #1c1c1e; box-shadow: 0 0 0 1px rgba(255, 255, 255, .5); }
+.dc-count { font-size: .85rem; color: #cfd8d2; }
+
+.dc-hero .xq-disc { width: 62px; height: 62px; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .3)); }
+.dc-rules-piece { display: inline-flex; gap: 4px; vertical-align: middle; }
+.dc-rules-piece .xq-disc { width: 30px; height: 30px; }
+
+@media (max-width: 860px) {
+    .dc-layout { grid-template-columns: minmax(0, 760px); }
+    .dc-status { min-height: 3em; }   /* the board below doesn't jump as the text changes */
+}
+/* Phones held sideways: the board beside the panel, all on one screen. */
+@media (orientation: landscape) and (max-height: 520px) {
+    .dc-layout { grid-template-columns: min(calc((100svh - 116px) * 2), 66vw) minmax(190px, 260px); }
+    .dc-status { min-height: 0; }
+    .dc-captured { min-height: 0; }
+    .dc-captured-row { min-height: 24px; }
+    .dc-captured-row span { width: 24px; }
+}

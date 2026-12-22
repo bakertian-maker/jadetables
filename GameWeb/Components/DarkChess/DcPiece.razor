@@ -1,0 +1,20 @@
+@* A Dark Chess piece: a Xiangqi disc, or its plain back while it is face down. *@
+
+@if (Piece == DcRules.Hidden)
+{
+    <svg class="xq-disc dc-back" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="21.5" r="18" class="xq-disc-edge" />
+        <circle cx="20" cy="20" r="18" class="dc-back-face" />
+        <circle cx="20" cy="20" r="14.5" class="dc-back-ring" />
+        <path d="M20 11 L29 20 L20 29 L11 20 Z" class="dc-back-ring" />
+    </svg>
+}
+else
+{
+    <XqPiece Piece="Piece" Letters="Letters" />
+}
+
+@code {
+    [Parameter] public int Piece { get; set; }
+    [Parameter] public bool Letters { get; set; }
+}

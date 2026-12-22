@@ -1,0 +1,247 @@
+@* The Dark Chess board (4 × 8 squares, each a button) and side panel. *@
+@inject XqText X
+@inject DcText D
+@inject GameText T
+
+<div class="jq-table dc-table">
+    <div class="mj-topbar">
+        <div class="mj-topbar-info">
+            @for (int i = 0; i < 2; i++)
+            {
+                var p = i;
+                <span class="mj-chip dc-chip @ColourCss(p) @(IsActive(p) ? "is-active" : "")">@Name(p)
+                    @if (View.Away[p])
+                    {
+                        <span class="mj-tag mj-tag-away">@L["Reconnecting"]</span>
+                    }
+                </span>
+            }
+            @if (View.IsBot[0] || View.IsBot[1])
+            {
+                <span class="mj-chip mj-hide-sm">@L["Computer · {0}", D.LevelName(View.Settings.BotLevel)]</span>
+            }
+            <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
+        </div>
+        <div class="mj-topbar-links">
+            <button type="button" class="mj-link-button" aria-pressed="@(Letters ? "true" : "false")" @onclick="OnToggleLetters"
+                    title="@L["Show letters instead of Chinese characters on the pieces"]">@(Letters ? L["Letters"] : L["Characters"])</button>
+            <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
+                    title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+            <a href="dark-chess/rules" target="_blank">@L["Rules"]</a>
+            <a href="dark-chess">@L["Leave"]</a>
+        </div>
+    </div>
+
+    <div class="jq-layout dc-layout">
+        <div class="dc-board-wrap">
+            <div class="dc-board" role="group" aria-label="@L["Dark Chess board"]">
+                @for (int c = 0; c < DcRules.Cells; c++)
+                {
+                    var cell = c;
+                    int piece = View.Board[cell];
+                    bool target = IsTarget(cell);
+                    <button type="button" class="dc-cell @CellCss(cell, piece, target)" aria-label="@CellLabel(cell, piece, target)"
+                            aria-pressed="@(selected == cell ? "true" : null)" @key="cell" @onclick="() => Click(cell)">
+                        @if (piece != 0)
+                        {
+                            <span class="dc-piece @(View.LastMove?.To == cell ? (View.LastMove.Value.IsFlip ? "is-turned" : "is-moved") : "")"
+                                  style="@SlideStyle(cell)" @key="@(View.LastMove?.To == cell ? View.Version : -1)">
+                                <DcPiece Piece="piece" Letters="Letters" />
+                            </span>
+                        }
+                    </button>
+                }
+            </div>
+            <div class="dc-captured" aria-label="@L["Captured pieces"]" role="group">
+                @foreach (var side in new[] { XqSide.Red, XqSide.Black })
+                {
+                    <div class="dc-captured-row">
+                        @foreach (var p in View.Captured.Where(p => Pieces.SideOf(p) == side).OrderBy(Pieces.Type))
+                        {
+                            <span role="img" aria-label="@PieceLabel(p)"><XqPiece Piece="p" Letters="Letters" /></span>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <aside class="jq-panel dc-panel" aria-live="polite">
+            @Status()
+            @if (View.SecondsLeft is not null && View.SecondsTotal > 0)
+            {
+                <div class="mj-timer jq-timer" @key="View.Version">
+                    <div class="mj-timer-fill" style="@timerStyle"></div>
+                </div>
+            }
+            <p class="dc-count">@L["Face down: {0}", View.FaceDown]
+                @if (!View.IsOver && View.MovesToDraw <= 20)
+                {
+                    <text> · </text>@L["Draw in {0} moves unless a piece is captured or turned over", View.MovesToDraw]
+                }
+            </p>
+        </aside>
+    </div>
+
+    @if (View.IsOver && !reviewing)
+    {
+        <div class="mj-overlay jq-overlay" role="dialog" aria-modal="true" aria-labelledby="dc-over-title">
+            <div class="mj-dialog">
+                <h2 id="dc-over-title">@Headline()</h2>
+                <p class="mj-dialog-sub">@D.EndText(View.Winner, View.End, Name)</p>
+                <div class="mj-dialog-actions">
+                    @if (View.MyPlayer is not null)
+                    {
+                        <button class="btn btn-primary" @onclick="OnRematch">@L["Rematch"]</button>
+                    }
+                    <button class="btn btn-ghost" @onclick="() => reviewing = true">@L["See the board"]</button>
+                    <a class="btn btn-ghost" href="dark-chess">@L["Back to lobby"]</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public DcView View { get; set; } = default!;
+    [Parameter] public EventCallback<DcMove> OnPlay { get; set; }
+    [Parameter] public EventCallback OnResign { get; set; }
+    [Parameter] public EventCallback OnHint { get; set; }
+    [Parameter] public EventCallback OnRematch { get; set; }
+    [Parameter] public DcMove? HintMove { get; set; }
+    [Parameter] public bool Letters { get; set; }
+    [Parameter] public EventCallback OnToggleLetters { get; set; }
+    [Parameter] public bool SoundOn { get; set; } = true;
+    [Parameter] public EventCallback OnToggleSound { get; set; }
+
+    int? selected;
+    bool confirmResign;
+    bool reviewing;
+    int lastVersion = -1;
+    string timerStyle = "";
+
+    string Name(int player) => View.IsBot[player] ? T.BotName(View.BotIndex[player]) : View.Names[player];
+
+    bool IsActive(int player) => !View.IsOver && View.ToMove == player;
+
+    string ColourCss(int player) => View.Colours[player] switch { XqSide.Red => "dc-red", XqSide.Black => "dc-black", _ => "" };
+
+    bool IsTarget(int cell) => selected is int s && View.Moves.TryGetValue(s, out var to) && to.Contains(cell);
+
+    bool IsHinted(int cell) => HintMove is DcMove h && (h.From == cell || h.To == cell);
+
+    string CellCss(int cell, int piece, bool target)
+    {
+        bool usable = target || (View.MyTurn && (piece == DcRules.Hidden || View.Moves.ContainsKey(cell)));
+        return string.Join(' ', new[]
+        {
+            usable ? "is-usable" : "",
+            selected == cell ? "is-selected" : "",
+            target ? (piece == 0 ? "is-target" : "is-capture") : "",
+            IsHinted(cell) ? "is-hinted" : "",
+            View.LastMove is DcMove m && (m.From == cell || m.To == cell) ? "is-last" : "",
+        }.Where(c => c.Length > 0));
+    }
+
+    string PieceLabel(int piece) => $"{X.SideName(Pieces.SideOf(piece))} {X.PieceName(piece)}";
+
+    string CellLabel(int cell, int piece, bool target)
+    {
+        string what = piece == 0 ? L["empty"] : piece == DcRules.Hidden ? L["face down"] : PieceLabel(piece);
+        string label = $"{DcGame.Name(cell)}: {what}";
+        return target ? $"{label} ({(piece == 0 ? L["move here"] : L["capture"])})" : label;
+    }
+
+    string? SlideStyle(int cell) => View.LastMove is { IsFlip: false } m && m.To == cell
+        ? $"--dx:{DcRules.Col(m.From) - DcRules.Col(cell)};--dy:{DcRules.Row(m.From) - DcRules.Row(cell)}"
+        : null;
+
+    string Headline() =>
+        View.Winner is null ? L["It's a draw"]
+        : View.Winner == View.MyPlayer ? L["You won the game!"]
+        : L["{0} won the game", Name(View.Winner.Value)];
+
+    protected override void OnParametersSet()
+    {
+        if (View.Version == lastVersion) return;
+        lastVersion = View.Version;
+        selected = null;
+        confirmResign = false;
+        if (!View.IsOver) reviewing = false;
+        timerStyle = View.SecondsLeft is double left && View.SecondsTotal > 0
+            ? FormattableString.Invariant($"--from:{Math.Clamp(left / View.SecondsTotal * 100, 0, 100):0.#}%;animation-duration:{left:0.##}s")
+            : "";
+    }
+
+    /// <summary>
+    /// A face-down piece turns over at once; one of mine is picked up, then goes to the next square chosen.
+    /// With a piece picked up, any other square just puts it down, so a slip never turns a piece over.
+    /// </summary>
+    async Task Click(int cell)
+    {
+        if (!View.MyTurn) return;
+        if (IsTarget(cell))
+        {
+            var move = new DcMove(selected!.Value, cell);
+            selected = null;
+            await OnPlay.InvokeAsync(move);
+        }
+        else if (View.Moves.ContainsKey(cell)) selected = selected == cell ? null : cell;
+        else if (selected is not null) selected = null;
+        else if (View.Board[cell] == DcRules.Hidden) await OnPlay.InvokeAsync(DcMove.Flip(cell));
+    }
+
+    RenderFragment Status() => __builder =>
+    {
+        if (View.MyPlayer is not int me)
+        {
+            <p class="mj-status">@L["You're watching this game."]</p>
+            return;
+        }
+        <p class="gm-you">
+            @if (View.Colours[me] is XqSide colour)
+            {
+                <text>@L["You play"] </text><span class="dc-dot @ColourCss(me)"></span> <strong>@X.SideName(colour)</strong>
+            }
+            else
+            {
+                <span class="mj-muted">@L["The first piece turned over decides the colours."]</span>
+            }
+        </p>
+        if (View.IsOver)
+        {
+            <p class="mj-status"><strong>@Headline()</strong></p>
+            @if (reviewing)
+            {
+                <div class="mj-buttons jq-buttons">
+                    <button class="btn btn-primary" @onclick="OnRematch">@L["Rematch"]</button>
+                    <a class="btn btn-ghost" href="dark-chess">@L["Back to lobby"]</a>
+                </div>
+            }
+            return;
+        }
+        if (View.MyTurn)
+        {
+            <p class="mj-status dc-status"><strong>@L["Your turn."]</strong>
+                @(selected is not null ? L["Choose a marked square."]
+                  : View.Colours[me] is null ? L["Tap any piece to turn it over."]
+                  : View.FaceDown == 0 ? L["Tap one of your pieces to move it."]
+                  : L["Turn over a piece, or tap one of yours to move it."])</p>
+        }
+        else
+        {
+            <p class="mj-status dc-status"><span class="mj-thinking">@L["{0} is thinking", Name(View.ToMove)]</span></p>
+        }
+        <div class="mj-buttons jq-buttons">
+            <button class="btn btn-ghost" disabled="@(!View.MyTurn)" @onclick="OnHint">@L["Hint"]</button>
+            @if (confirmResign)
+            {
+                <button class="btn btn-danger" @onclick="OnResign">@L["Yes, resign"]</button>
+                <button class="btn btn-ghost" @onclick="() => confirmResign = false">@L["Keep playing"]</button>
+            }
+            else
+            {
+                <button class="btn btn-ghost" @onclick="() => confirmResign = true">@L["Resign"]</button>
+            }
+        </div>
+    };
+}

@@ -7,6 +7,7 @@
 @inject GdText Gd
 @inject BtText Bt
 @inject GmText Gm
+@inject DcText Dc
 
 <PageTitle>@L["My games · Jade Tables"]</PageTitle>
 
@@ -65,6 +66,20 @@
                 </span>
             </div>
             <div><strong>@summary.GomokuWins – @summary.GomokuDraws – @summary.GomokuLosses</strong><span>@L["Gomoku: won – drawn – lost"]</span></div>
+            <div>
+                <strong>@(darkChessRating?.Rating.ToString() ?? "–")</strong>
+                <span>@L["Dark Chess rating"]
+                    @if (darkChessRank is int darkChessPlace)
+                    {
+                        <text> · </text><a href="leaderboard/dark-chess">@L["#{0} on the leaderboard", darkChessPlace]</a>
+                    }
+                    else
+                    {
+                        <text> · </text><a href="leaderboard/dark-chess">@L["Leaderboard"]</a>
+                    }
+                </span>
+            </div>
+            <div><strong>@summary.DarkChessWins – @summary.DarkChessDraws – @summary.DarkChessLosses</strong><span>@L["Dark Chess: won – drawn – lost"]</span></div>
             <div><strong>@summary.MahjongFirsts / @summary.MahjongMatches</strong><span>@L["Mahjong: matches won / played"]</span></div>
             <div><strong>@summary.DouDizhuFirsts / @summary.DouDizhuMatches</strong><span>@L["Dou Dizhu: matches won / played"]</span></div>
             <div><strong>@summary.GuandanWins / @summary.GuandanMatches</strong><span>@L["Guandan: matches won / played"]</span></div>
@@ -104,7 +119,7 @@
                                     }
                                 </td>
                                 <td>@Opponents(g)</td>
-                                <td>@(g.Type is GameType.Xiangqi or GameType.Junqi ? L["{0} moves", (g.Length + 1) / 2] : g.Type == GameType.Guandan ? L["{0} rounds", g.Length] : g.Type == GameType.BigTwo ? L["{0} deals", g.Length] : g.Type == GameType.Gomoku ? L["{0} stones", g.Length] : L["{0} hands", g.Length])
+                                <td>@(g.Type is GameType.Xiangqi or GameType.Junqi or GameType.DarkChess ? L["{0} moves", (g.Length + 1) / 2] : g.Type == GameType.Guandan ? L["{0} rounds", g.Length] : g.Type == GameType.BigTwo ? L["{0} deals", g.Length] : g.Type == GameType.Gomoku ? L["{0} stones", g.Length] : L["{0} hands", g.Length])
                                     @if (g.Type == GameType.Xiangqi && g.Length > 0)
                                     {
                                         <a class="history-replay" href="@($"account/game/{g.Id}")">@L["Replay"]</a>
@@ -233,6 +248,8 @@
     int? junqiRank;
     PlayerRating? gomokuRating;
     int? gomokuRank;
+    PlayerRating? darkChessRating;
+    int? darkChessRank;
     readonly List<string> passwordErrors = [], deleteErrors = [];
 
     protected override async Task OnInitializedAsync()
@@ -261,6 +278,8 @@
         junqiRank = await Store.RankAsync(user.Id, GameType.Junqi);
         gomokuRating = await Store.RatingAsync(user.Id, GameType.Gomoku);
         gomokuRank = await Store.RankAsync(user.Id, GameType.Gomoku);
+        darkChessRating = await Store.RatingAsync(user.Id, GameType.DarkChess);
+        darkChessRank = await Store.RankAsync(user.Id, GameType.DarkChess);
     }
 
     async Task SaveBoard()
@@ -325,10 +344,11 @@
         GameType.Guandan => L["Guandan"],
         GameType.BigTwo => L["Big Two"],
         GameType.Gomoku => L["Gomoku"],
+        GameType.DarkChess => L["Chinese Dark Chess"],
         _ => L["Mahjong"],
     };
 
-    string ResultText(HistoryEntry g) => g.Type is not (GameType.Xiangqi or GameType.Junqi or GameType.Guandan or GameType.Gomoku)
+    string ResultText(HistoryEntry g) => g.Type is not (GameType.Xiangqi or GameType.Junqi or GameType.Guandan or GameType.Gomoku or GameType.DarkChess)
         ? (g.Place is int place ? L["Place {0} · {1} points", place, g.Score ?? 0] : L["Played"])
         : g.Outcome switch
         {
@@ -349,6 +369,7 @@
                 : g.Type == GameType.Guandan && grp.Key.BotLevel is byte gdLevel ? L["Computer · {0}", Gd.LevelName((GdLevel)gdLevel)]
                 : g.Type == GameType.BigTwo && grp.Key.BotLevel is byte btLevel ? L["Computer · {0}", Bt.LevelName((BtLevel)btLevel)]
                 : g.Type == GameType.Gomoku && grp.Key.BotLevel is byte gmLevel ? L["Computer · {0}", Gm.LevelName((GmLevel)gmLevel)]
+                : g.Type == GameType.DarkChess && grp.Key.BotLevel is byte dcLevel ? L["Computer · {0}", Dc.LevelName((DcLevel)dcLevel)]
                 : L["Computer"];
             return grp.Count() > 1 ? $"{name} ×{grp.Count()}" : name;
         }));

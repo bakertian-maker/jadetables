@@ -1,0 +1,16 @@
+@page "/dark-chess/rules"
+
+<PageMeta Title="@L["Chinese Dark Chess Rules: How to Play Banqi (暗棋) | Jade Tables"]" Description="@L["Chinese Dark Chess (暗棋, Banqi) rules: turning pieces over, which piece captures which, how cannons jump, winning and draws, with tips for beginners."]" />
+
+@if (Languages.Current == Script.Traditional)
+{
+    <DarkChessRulesZhHant />
+}
+else if (Languages.Current == Script.Simplified)
+{
+    <DarkChessRulesZhHans />
+}
+else
+{
+    <DarkChessRulesEn />
+}

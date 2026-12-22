@@ -1,0 +1,77 @@
+@* English Dark Chess rules, shown on /dark-chess/rules. *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">暗棋</p>
+    <h1>Chinese Dark Chess rules</h1>
+    <p class="lead">Chinese Dark Chess (暗棋), also called Banqi or Half Chess, uses a Xiangqi set on half the board. Every piece starts face down, so nobody knows who has what until it is turned over.</p>
+
+    <nav class="rules-toc" aria-label="On this page">
+        <a href="dark-chess/rules#setup">Setup</a><a href="dark-chess/rules#turn">Your turn</a><a href="dark-chess/rules#capture">Who captures whom</a><a href="dark-chess/rules#cannon">The cannon</a><a href="dark-chess/rules#end">Winning and draws</a><a href="dark-chess/rules#tips">Tips</a><a href="dark-chess/rules#here">On Jade Tables</a>
+    </nav>
+
+    <h2 id="setup">Setup</h2>
+    <ul>
+        <li>The 32 Xiangqi pieces are shuffled and laid face down on a board of 4 × 8 squares. Pieces stand in the squares, not on the lines.</li>
+        <li>The first player turns over any piece. <strong>Its colour is theirs</strong> for the whole game, and the other player takes the other colour.</li>
+    </ul>
+
+    <h2 id="turn">Your turn</h2>
+    <p>Do one of these:</p>
+    <ul>
+        <li><strong>Turn over</strong> any face-down piece, whoever it belongs to.</li>
+        <li><strong>Move</strong> one of your face-up pieces one square up, down, left or right to an empty square.</li>
+        <li><strong>Capture</strong> a face-up enemy piece. Face-down pieces can't be moved or captured.</li>
+    </ul>
+
+    <h2 id="capture">Who captures whom</h2>
+    <p>A piece captures an enemy on the next square if that enemy has the same rank or a lower one. From high to low:</p>
+    <table class="rules-table">
+        <thead><tr><th>Piece</th><th>Each side has</th><th>Captures</th></tr></thead>
+        <tbody>
+            <tr><td><span class="dc-rules-piece"><DcPiece Piece="@Pieces.General" /><DcPiece Piece="@(-Pieces.General)" /></span> General</td><td>1</td><td>Everything except soldiers</td></tr>
+            <tr><td><span class="dc-rules-piece"><DcPiece Piece="@Pieces.Advisor" /><DcPiece Piece="@(-Pieces.Advisor)" /></span> Advisor</td><td>2</td><td>Everything except the general</td></tr>
+            <tr><td><span class="dc-rules-piece"><DcPiece Piece="@Pieces.Elephant" /><DcPiece Piece="@(-Pieces.Elephant)" /></span> Elephant</td><td>2</td><td>Elephant and below</td></tr>
+            <tr><td><span class="dc-rules-piece"><DcPiece Piece="@Pieces.Chariot" /><DcPiece Piece="@(-Pieces.Chariot)" /></span> Chariot</td><td>2</td><td>Chariot and below</td></tr>
+            <tr><td><span class="dc-rules-piece"><DcPiece Piece="@Pieces.Horse" /><DcPiece Piece="@(-Pieces.Horse)" /></span> Horse</td><td>2</td><td>Horse and below</td></tr>
+            <tr><td><span class="dc-rules-piece"><DcPiece Piece="@Pieces.Cannon" /><DcPiece Piece="@(-Pieces.Cannon)" /></span> Cannon</td><td>2</td><td>Anything, but only by jumping</td></tr>
+            <tr><td><span class="dc-rules-piece"><DcPiece Piece="@Pieces.Soldier" /><DcPiece Piece="@(-Pieces.Soldier)" /></span> Soldier</td><td>5</td><td>Soldiers and the general</td></tr>
+        </tbody>
+    </table>
+    <ul>
+        <li><strong>Soldiers capture the general, and the general can't capture soldiers.</strong> This is the one break in the order.</li>
+        <li>A cannon counts as sixth when it is attacked: every piece except a soldier (or another cannon beside it) can capture it from the next square.</li>
+    </ul>
+
+    <h2 id="cannon">The cannon</h2>
+    <ul>
+        <li>A cannon moves one square like any other piece.</li>
+        <li>To capture, it jumps over <strong>exactly one</strong> piece in a straight line and takes the next piece along. The piece it jumps can be yours, your opponent's or face down, and there can be empty squares on either side of it.</li>
+        <li>It can take a piece of any rank this way, even the general. It can't capture a piece right next to it.</li>
+    </ul>
+
+    <h2 id="end">Winning and draws</h2>
+    <ul>
+        <li><strong>You win</strong> when you have captured all 16 enemy pieces, or when your opponent has no move on their turn.</li>
+        <li><strong>It's a draw</strong> if the same position comes up three times, or if both players make 25 moves in a row with nothing captured or turned over.</li>
+    </ul>
+
+    <h2 id="tips">Tips</h2>
+    <ul>
+        <li>Keep your general away from face-down pieces while enemy soldiers are still hidden: a neighbour may turn out to be one.</li>
+        <li>Advisors are very strong. Only the general, the other advisors and cannons can take them.</li>
+        <li>Before you turn a piece over, look at what stands beside it. It may be captured at once, or capture your neighbour.</li>
+        <li>Near the end, being ahead isn't enough: use two pieces together to corner one that runs away.</li>
+    </ul>
+
+    <h2 id="here">On Jade Tables</h2>
+    <ul>
+        <li>We play the common Taiwanese rules above. Rules differ by region, so your family may play it another way.</li>
+        <li>Against a friend, who goes first is drawn at random and swaps on every rematch. Against the computer you can choose.</li>
+        <li>Tap a face-down piece to turn it over. Tap one of your own to pick it up, then tap a marked square.</li>
+        <li>The computer plays fair: it knows which pieces are still hidden, as you can, but never where they are.</li>
+        <li>New to the characters? Press <strong>Characters</strong> at the top of the table to switch to letters.</li>
+        <li>If your turn timer runs out, the computer plays a move for you.</li>
+        <li>Games are rated when you play with an account: see <a href="leaderboard/dark-chess">the leaderboard</a>.</li>
+    </ul>
+    <p><a class="btn btn-primary" href="dark-chess">Play Chinese Dark Chess</a></p>
+</div>

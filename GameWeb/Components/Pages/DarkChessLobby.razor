@@ -1,0 +1,174 @@
+@page "/dark-chess"
+@rendermode InteractiveServer
+@inject RoomService Rooms
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject GameWeb.Accounts.PlayerAccountLinker Links
+@inject DcText J
+
+<PageMeta Title="@L["Play Chinese Dark Chess (暗棋, Banqi) Online Free | Jade Tables"]" Description="@L["Play Chinese Dark Chess (暗棋, Banqi or Half Chess) online for free. Turn over the pieces, capture by rank and beat the computer or a friend. No download or account needed."]" />
+
+<section class="lobby-hero">
+    <div class="wrap lobby-hero-inner">
+        <div>
+            <p class="eyebrow">@L["暗棋 · Banqi"]</p>
+            <h1>@L["Chinese Dark Chess"]</h1>
+            <p class="lead">@L["All 32 Xiangqi pieces start face down on half a board. Turn them over, move your own colour and capture every enemy piece. Part luck, part tactics, and quick to learn."]</p>
+        </div>
+        <div class="lobby-hero-tiles dc-hero" aria-hidden="true">
+            <DcPiece Piece="@Pieces.General" />
+            <DcPiece Piece="@DcRules.Hidden" />
+            <DcPiece Piece="@(-Pieces.Cannon)" />
+        </div>
+    </div>
+</section>
+
+<div class="wrap page-pad">
+    <ContinueGames GameKey="dark-chess" />
+
+    <div class="name-row">
+        <label for="nickname">@L["Your name at the table"]</label>
+        @if (account is not null)
+        {
+            <input id="nickname" value="@account.DisplayName" readonly aria-describedby="nickname-hint" />
+            <a id="nickname-hint" class="name-hint" href="account">@L["Change it in My games"]</a>
+        }
+        else
+        {
+            <input id="nickname" maxlength="20" value="@nickname" @onchange="SaveName" placeholder="@L["Guest"]" />
+        }
+    </div>
+
+    @if (createError is not null)
+    {
+        <p class="form-error" role="alert">@createError</p>
+    }
+
+    <div class="lobby-grid">
+        <article class="card card-feature">
+            <h2>@L["Play the computer"]</h2>
+            <p>@L["You against the computer, no time limit. Starts straight away."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Who goes first"]
+                    <select @bind="quickFirst">
+                        <option value="">@L["Random"]</option>
+                        <option value="first">@L["You"]</option>
+                        <option value="second">@L["The computer"]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Level"]
+                    <select @bind="quickLevel">
+                        <option value="@DcLevel.Beginner">@J.LevelName(DcLevel.Beginner)</option>
+                        <option value="@DcLevel.Medium">@J.LevelName(DcLevel.Medium)</option>
+                        <option value="@DcLevel.Difficult">@J.LevelName(DcLevel.Difficult)</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary btn-lg" @onclick="QuickPlay" disabled="@busy">@L["Play now"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Private room"]</h2>
+            <p>@L["Get a link to send to a friend. If nobody joins, the computer plays."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Turn timer"]
+                    <select @bind="turnSeconds">
+                        <option value="30">@L["{0} seconds", 30]</option>
+                        <option value="60">@L["{0} seconds", 60]</option>
+                        <option value="0">@L["No timer"]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Computer level (if a seat stays empty)"]
+                    <select @bind="roomLevel">
+                        <option value="@DcLevel.Beginner">@J.LevelName(DcLevel.Beginner)</option>
+                        <option value="@DcLevel.Medium">@J.LevelName(DcLevel.Medium)</option>
+                        <option value="@DcLevel.Difficult">@J.LevelName(DcLevel.Difficult)</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary" @onclick="CreateRoom" disabled="@busy">@L["Create room"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Join a room"]</h2>
+            <p>@L["Have a room code from a friend? Enter it here, or just open their link."]</p>
+            <form class="join-form" @onsubmit="Join" @onsubmit:preventDefault>
+                <input aria-label="@L["Room code"]" placeholder="@L["Code, e.g. K7Q2M"]" maxlength="5" @bind="joinCode" class="code-input" />
+                <button class="btn btn-ghost" type="submit">@L["Join"]</button>
+            </form>
+            @if (joinError is not null)
+            {
+                <p class="form-error">@joinError</p>
+            }
+        </article>
+    </div>
+
+    <section class="how">
+        <h2>@L["How a game works"]</h2>
+        <ol class="how-steps">
+            <li><strong>@L["Turn over a piece"]</strong> @L["to start. Its colour is the first player's; the other player gets the other colour."]</li>
+            <li><strong>@L["Take turns:"]</strong> @L["turn over another piece, or move one of yours one square across or down."]</li>
+            <li><strong>@L["Capture by rank"]</strong> @L["general, advisor, elephant, chariot, horse, cannon, soldier. But soldiers take the general, and cannons jump over a piece to take anything."] <a href="dark-chess/rules">@L["Read the full rules"]</a></li>
+            <li><strong>@L["Win the game"]</strong> @L["by capturing every enemy piece, or leaving your opponent with no move."]</li>
+            <li><strong>@L["Get a rating"]</strong> @L["by playing with an account, and see the best players on"] <a href="leaderboard/dark-chess">@L["the leaderboard"]</a>.</li>
+        </ol>
+    </section>
+</div>
+
+@code {
+    string nickname = "";
+    GameWeb.Accounts.SignedInPlayer? account;
+    int turnSeconds = 30;
+    DcLevel quickLevel = DcLevel.Beginner;
+    string quickFirst = "";
+    DcLevel roomLevel = DcLevel.Medium;
+    string joinCode = "";
+    string? joinError;
+    string? createError;
+    bool busy;
+
+    sealed record Identity(string Id, string Name);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var identity = await JS.InvokeAsync<Identity>("gameweb.identity", L["Guest"].Value);
+        nickname = identity.Name;
+        account = await Links.CurrentAsync();
+        StateHasChanged();
+    }
+
+    async Task SaveName(ChangeEventArgs e)
+    {
+        nickname = Room.CleanName(e.Value?.ToString());
+        await JS.InvokeVoidAsync("gameweb.setName", nickname);
+    }
+
+    void QuickPlay() => Open(new DcRoomSettings { QuickPlay = true, TurnSeconds = 0, BotLevel = quickLevel, PlayerFirst = quickFirst switch { "first" => true, "second" => false, _ => null } });
+
+    void CreateRoom() => Open(new DcRoomSettings { TurnSeconds = turnSeconds, BotLevel = roomLevel });
+
+    void Open(DcRoomSettings settings)
+    {
+        var room = Rooms.TryCreate(code => new DcRoom(code, settings));
+        if (room is null)
+        {
+            createError = L["The server is busy right now. Please try again in a few minutes."];
+            return;
+        }
+        busy = true;
+        Nav.NavigateTo($"dark-chess/room/{room.Code}");
+    }
+
+    void Join()
+    {
+        var code = joinCode.Trim().ToUpperInvariant();
+        if (code.Length == 0) { joinError = L["Enter a room code."]; return; }
+        if (Rooms.Get(code) is not DcRoom) { joinError = L["No open room with code {0}.", code]; return; }
+        Nav.NavigateTo($"dark-chess/room/{code}");
+    }
+}

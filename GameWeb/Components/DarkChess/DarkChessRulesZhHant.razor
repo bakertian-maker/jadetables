@@ -1,0 +1,76 @@
+@* 繁體中文暗棋規則，顯示在 /zh-hk/dark-chess/rules。 *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">Chinese Dark Chess</p>
+    <h1>暗棋規則</h1>
+    <p class="lead">暗棋又叫半棋、盲棋，用一副象棋在半個棋盤上玩。所有棋子一開始都蓋着，翻開之前誰也不知道下面是甚麼。</p>
+
+    <nav class="rules-toc" aria-label="本頁內容">
+        <a href="dark-chess/rules#setup">開局</a><a href="dark-chess/rules#turn">輪到你時</a><a href="dark-chess/rules#capture">誰吃誰</a><a href="dark-chess/rules#cannon">炮</a><a href="dark-chess/rules#end">勝負與和棋</a><a href="dark-chess/rules#tips">小技巧</a><a href="dark-chess/rules#here">在玉桌上</a>
+    </nav>
+
+    <h2 id="setup">開局</h2>
+    <ul>
+        <li>把 32 顆象棋棋子洗亂，蓋着放在 4 × 8 的格子裏。棋子放在格子裏，不是放在線上。</li>
+        <li>先手任意翻開一顆棋子，<strong>翻出甚麼顏色，這一局就執甚麼顏色</strong>，對手執另一種顏色。</li>
+    </ul>
+
+    <h2 id="turn">輪到你時</h2>
+    <p>每次任選一種走法：</p>
+    <ul>
+        <li><strong>翻棋</strong>：翻開任意一顆蓋着的棋子，不管是誰的。</li>
+        <li><strong>走棋</strong>：把自己一顆已翻開的棋子向上、下、左、右走一格，走到空格裏。</li>
+        <li><strong>吃棋</strong>：吃掉對方一顆已翻開的棋子。蓋着的棋子不能走，也不能吃。</li>
+    </ul>
+
+    <h2 id="capture">誰吃誰</h2>
+    <p>棋子可以吃掉相鄰一格中等級相同或更低的敵方棋子。從大到小：</p>
+    <table class="rules-table">
+        <thead><tr><th>棋子</th><th>每方數量</th><th>能吃</th></tr></thead>
+        <tbody>
+            <tr><td><span class="dc-rules-piece"><DcPiece Piece="@Pieces.General" /><DcPiece Piece="@(-Pieces.General)" /></span> 帥 / 將</td><td>1</td><td>除兵、卒以外的所有棋子</td></tr>
+            <tr><td><span class="dc-rules-piece"><DcPiece Piece="@Pieces.Advisor" /><DcPiece Piece="@(-Pieces.Advisor)" /></span> 仕 / 士</td><td>2</td><td>除帥、將以外的所有棋子</td></tr>
+            <tr><td><span class="dc-rules-piece"><DcPiece Piece="@Pieces.Elephant" /><DcPiece Piece="@(-Pieces.Elephant)" /></span> 相 / 象</td><td>2</td><td>象及以下</td></tr>
+            <tr><td><span class="dc-rules-piece"><DcPiece Piece="@Pieces.Chariot" /><DcPiece Piece="@(-Pieces.Chariot)" /></span> 俥 / 車</td><td>2</td><td>車及以下</td></tr>
+            <tr><td><span class="dc-rules-piece"><DcPiece Piece="@Pieces.Horse" /><DcPiece Piece="@(-Pieces.Horse)" /></span> 傌 / 馬</td><td>2</td><td>馬及以下</td></tr>
+            <tr><td><span class="dc-rules-piece"><DcPiece Piece="@Pieces.Cannon" /><DcPiece Piece="@(-Pieces.Cannon)" /></span> 炮 / 砲</td><td>2</td><td>任何棋子，但必須隔一顆棋子吃</td></tr>
+            <tr><td><span class="dc-rules-piece"><DcPiece Piece="@Pieces.Soldier" /><DcPiece Piece="@(-Pieces.Soldier)" /></span> 兵 / 卒</td><td>5</td><td>兵、卒和帥、將</td></tr>
+        </tbody>
+    </table>
+    <ul>
+        <li><strong>兵、卒能吃帥、將，帥、將不能吃兵、卒。</strong>這是大小順序中唯一的例外。</li>
+        <li>炮被攻擊時排在第六位：除了兵、卒（以及緊挨着的炮），其他棋子都能從相鄰一格吃掉它。</li>
+    </ul>
+
+    <h2 id="cannon">炮</h2>
+    <ul>
+        <li>炮走棋和其他棋子一樣，每次一格。</li>
+        <li>吃棋時要沿直線跳過<strong>正好一顆</strong>棋子，吃掉後面遇到的下一顆。中間那顆可以是自己的、對方的，也可以是蓋着的，前後可以有空格。</li>
+        <li>這樣可以吃任何等級的棋子，包括帥、將。緊挨着的棋子不能直接吃。</li>
+    </ul>
+
+    <h2 id="end">勝負與和棋</h2>
+    <ul>
+        <li>吃光對方 16 顆棋子，或者輪到對方時對方無棋可走，<strong>你就贏了</strong>。</li>
+        <li>同一局面出現三次，或者雙方連續各走 25 步都沒有吃棋或翻棋，就是<strong>和棋</strong>。</li>
+    </ul>
+
+    <h2 id="tips">小技巧</h2>
+    <ul>
+        <li>對方的兵、卒還沒翻出來時，別讓帥、將靠近蓋着的棋子，旁邊可能就是一顆兵、卒。</li>
+        <li>士很強，只有帥、將、對方的士和炮能吃它。</li>
+        <li>翻棋之前先看看旁邊是甚麼：翻出來的棋子可能馬上被吃，也可能威脅到你旁邊的棋子。</li>
+        <li>到了殘局，光有優勢還不夠，要用兩顆棋子配合，把逃跑的棋子逼到角落。</li>
+    </ul>
+
+    <h2 id="here">在玉桌上</h2>
+    <ul>
+        <li>這裏採用上面這種常見的台灣規則。各地規則不同，你家裏的玩法可能不一樣。</li>
+        <li>和朋友下時隨機決定誰先手，每次再來一局都會交換；和電腦下可以自己選。</li>
+        <li>點一下蓋着的棋子就能翻開。點一下自己的棋子拿起來，再點有標記的格子。</li>
+        <li>電腦不會作弊：它和你一樣知道還有哪些棋子沒翻開，但不知道它們在哪裏。</li>
+        <li>每步限時用完時，電腦會替你走一步。</li>
+        <li>登入帳戶下棋會計算等級分：去看看<a href="leaderboard/dark-chess">排行榜</a>。</li>
+    </ul>
+    <p><a class="btn btn-primary" href="dark-chess">開始下暗棋</a></p>
+</div>

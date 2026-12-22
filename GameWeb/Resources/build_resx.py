@@ -32,6 +32,8 @@ DYNAMIC_KEYS = [
     "Guandan", "Two teams, two packs, wild hearts.",
     "Big Two", "Thirteen cards each, and the 2s are top.",
     "Gomoku", "Five in a row wins.",
+    "Chinese Dark Chess", "Dark Chess", "Flip, chase and capture on half a board.",
+    "All 32 Xiangqi pieces start face down. Turn them over, find out which side is yours and capture every enemy piece.",
     "Mahjong Solitaire", "Solitaire", "Match free tiles in a stacked turtle.", "1 player",
     "Mahjong & Tile", "Board & Strategy", "Card Games",
     "Take turns placing black and white stones: the first to line up five wins. Quick to learn, with a computer opponent from beginner to strong.",
