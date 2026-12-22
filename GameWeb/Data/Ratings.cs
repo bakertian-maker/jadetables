@@ -1,5 +1,6 @@
 using GameWeb.Games.Archive;
 using GameWeb.Games.DarkChess;
+using GameWeb.Games.Jungle;
 using GameWeb.Games.Gomoku;
 using GameWeb.Games.Junqi;
 using GameWeb.Games.Xiangqi;
@@ -8,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace GameWeb.Data;
 
 /// <summary>
-/// Xiangqi, Junqi, Gomoku and Dark Chess ratings (Elo), one rating per game. After each saved game, every seat linked to an account is rated against its
+/// Xiangqi, Junqi, Gomoku, Dark Chess and Jungle Chess ratings (Elo), one rating per game. After each saved game, every seat linked to an account is rated against its
 /// opponent: the computer counts at a fixed rating for its level, another account at its current rating.
 /// Games against a guest aren't rated (a guest has no rating to play against).
 /// </summary>
@@ -61,14 +62,26 @@ public static class Ratings
         _ => 1370,
     };
 
+    /// <summary>
+    /// The Jungle Chess computer's fixed rating at each level, set from bot-against-bot games: Medium scores
+    /// about 87% against Beginner and Difficult about 82% against Medium.
+    /// </summary>
+    public static int BotRating(JgLevel level) => level switch
+    {
+        JgLevel.Beginner => 870,
+        JgLevel.Medium => 1200,
+        _ => 1460,
+    };
+
     /// <summary>The games that have ratings.</summary>
-    public static bool IsRated(GameType type) => type is GameType.Xiangqi or GameType.Junqi or GameType.Gomoku or GameType.DarkChess;
+    public static bool IsRated(GameType type) => type is GameType.Xiangqi or GameType.Junqi or GameType.Gomoku or GameType.DarkChess or GameType.Jungle;
 
     static int BotRating(GameType type, byte? level) => type switch
     {
         GameType.Junqi => BotRating((JqLevel)(level ?? (byte)JqLevel.Medium)),
         GameType.Gomoku => BotRating((GmLevel)(level ?? (byte)GmLevel.Medium)),
         GameType.DarkChess => BotRating((DcLevel)(level ?? (byte)DcLevel.Medium)),
+        GameType.Jungle => BotRating((JgLevel)(level ?? (byte)JgLevel.Medium)),
         _ => BotRating((XqLevel)(level ?? (byte)XqLevel.Medium)),
     };
 
@@ -80,7 +93,7 @@ public static class Ratings
         return (int)Math.Round(rating + k * (score - expected));
     }
 
-    /// <summary>Rates a just-saved Xiangqi, Junqi, Gomoku or Dark Chess game for the accounts that played it. Call with the game's players.</summary>
+    /// <summary>Rates a just-saved Xiangqi, Junqi, Gomoku, Dark Chess or Jungle Chess game for the accounts that played it. Call with the game's players.</summary>
     public static async Task ApplyAsync(GamesDbContext db, GameRecord game)
     {
         if (!IsRated(game.GameType) || game.Result is < 1 or > 3 || game.Players.Count != 2) return;

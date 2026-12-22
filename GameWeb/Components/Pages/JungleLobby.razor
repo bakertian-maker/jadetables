@@ -1,0 +1,174 @@
+@page "/jungle-chess"
+@rendermode InteractiveServer
+@inject RoomService Rooms
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject GameWeb.Accounts.PlayerAccountLinker Links
+@inject JgText J
+
+<PageMeta Title="@L["Play Jungle Chess (鬥獸棋, Dou Shou Qi) Online Free | Jade Tables"]" Description="@L["Play Jungle Chess (鬥獸棋, Dou Shou Qi or Animal Chess) online for free. March your animals into the enemy den against the computer or a friend. No download or account needed."]" />
+
+<section class="lobby-hero">
+    <div class="wrap lobby-hero-inner">
+        <div>
+            <p class="eyebrow">@L["鬥獸棋 · Dou Shou Qi"]</p>
+            <h1>@L["Jungle Chess"]</h1>
+            <p class="lead">@L["Eight animals a side, from the rat to the elephant. Cross the river, dodge the traps and walk into the enemy den to win. You can learn it in a minute."]</p>
+        </div>
+        <div class="lobby-hero-tiles jg-hero" aria-hidden="true">
+            <JgPiece Piece="8" />
+            <JgPiece Piece="-7" />
+            <JgPiece Piece="1" />
+        </div>
+    </div>
+</section>
+
+<div class="wrap page-pad">
+    <ContinueGames GameKey="jungle-chess" />
+
+    <div class="name-row">
+        <label for="nickname">@L["Your name at the table"]</label>
+        @if (account is not null)
+        {
+            <input id="nickname" value="@account.DisplayName" readonly aria-describedby="nickname-hint" />
+            <a id="nickname-hint" class="name-hint" href="account">@L["Change it in My games"]</a>
+        }
+        else
+        {
+            <input id="nickname" maxlength="20" value="@nickname" @onchange="SaveName" placeholder="@L["Guest"]" />
+        }
+    </div>
+
+    @if (createError is not null)
+    {
+        <p class="form-error" role="alert">@createError</p>
+    }
+
+    <div class="lobby-grid">
+        <article class="card card-feature">
+            <h2>@L["Play the computer"]</h2>
+            <p>@L["You against the computer, no time limit. Starts straight away."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Your side"]
+                    <select @bind="quickSide">
+                        <option value="">@L["Random"]</option>
+                        <option value="Red">@L["Red (goes first)"]</option>
+                        <option value="Blue">@L["Blue"]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Level"]
+                    <select @bind="quickLevel">
+                        <option value="@JgLevel.Beginner">@J.LevelName(JgLevel.Beginner)</option>
+                        <option value="@JgLevel.Medium">@J.LevelName(JgLevel.Medium)</option>
+                        <option value="@JgLevel.Difficult">@J.LevelName(JgLevel.Difficult)</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary btn-lg" @onclick="QuickPlay" disabled="@busy">@L["Play now"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Private room"]</h2>
+            <p>@L["Get a link to send to a friend. If nobody joins, the computer plays."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Turn timer"]
+                    <select @bind="turnSeconds">
+                        <option value="30">@L["{0} seconds", 30]</option>
+                        <option value="60">@L["{0} seconds", 60]</option>
+                        <option value="0">@L["No timer"]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Computer level (if a seat stays empty)"]
+                    <select @bind="roomLevel">
+                        <option value="@JgLevel.Beginner">@J.LevelName(JgLevel.Beginner)</option>
+                        <option value="@JgLevel.Medium">@J.LevelName(JgLevel.Medium)</option>
+                        <option value="@JgLevel.Difficult">@J.LevelName(JgLevel.Difficult)</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary" @onclick="CreateRoom" disabled="@busy">@L["Create room"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Join a room"]</h2>
+            <p>@L["Have a room code from a friend? Enter it here, or just open their link."]</p>
+            <form class="join-form" @onsubmit="Join" @onsubmit:preventDefault>
+                <input aria-label="@L["Room code"]" placeholder="@L["Code, e.g. K7Q2M"]" maxlength="5" @bind="joinCode" class="code-input" />
+                <button class="btn btn-ghost" type="submit">@L["Join"]</button>
+            </form>
+            @if (joinError is not null)
+            {
+                <p class="form-error">@joinError</p>
+            }
+        </article>
+    </div>
+
+    <section class="how">
+        <h2>@L["How a game works"]</h2>
+        <ol class="how-steps">
+            <li><strong>@L["Move one square"]</strong> @L["up, down, left or right. Red goes first."]</li>
+            <li><strong>@L["Capture by rank"]</strong> @L["your animal takes any animal of the same rank or lower. The rat also takes the elephant."]</li>
+            <li><strong>@L["Use the river"]</strong> @L["only the rat can swim, and lions and tigers jump right across."] <a href="jungle-chess/rules">@L["Read the full rules"]</a></li>
+            <li><strong>@L["Win the game"]</strong> @L["by walking into the enemy den or capturing every enemy animal."]</li>
+            <li><strong>@L["Get a rating"]</strong> @L["by playing with an account, and see the best players on"] <a href="leaderboard/jungle-chess">@L["the leaderboard"]</a>.</li>
+        </ol>
+    </section>
+</div>
+
+@code {
+    string nickname = "";
+    GameWeb.Accounts.SignedInPlayer? account;
+    int turnSeconds = 30;
+    JgLevel quickLevel = JgLevel.Beginner;
+    string quickSide = "";
+    JgLevel roomLevel = JgLevel.Medium;
+    string joinCode = "";
+    string? joinError;
+    string? createError;
+    bool busy;
+
+    sealed record Identity(string Id, string Name);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var identity = await JS.InvokeAsync<Identity>("gameweb.identity", L["Guest"].Value);
+        nickname = identity.Name;
+        account = await Links.CurrentAsync();
+        StateHasChanged();
+    }
+
+    async Task SaveName(ChangeEventArgs e)
+    {
+        nickname = Room.CleanName(e.Value?.ToString());
+        await JS.InvokeVoidAsync("gameweb.setName", nickname);
+    }
+
+    void QuickPlay() => Open(new JgRoomSettings { QuickPlay = true, TurnSeconds = 0, BotLevel = quickLevel, PlayerSide = Enum.TryParse<JgSide>(quickSide, out var side) ? side : null });
+
+    void CreateRoom() => Open(new JgRoomSettings { TurnSeconds = turnSeconds, BotLevel = roomLevel });
+
+    void Open(JgRoomSettings settings)
+    {
+        var room = Rooms.TryCreate(code => new JgRoom(code, settings));
+        if (room is null)
+        {
+            createError = L["The server is busy right now. Please try again in a few minutes."];
+            return;
+        }
+        busy = true;
+        Nav.NavigateTo($"jungle-chess/room/{room.Code}");
+    }
+
+    void Join()
+    {
+        var code = joinCode.Trim().ToUpperInvariant();
+        if (code.Length == 0) { joinError = L["Enter a room code."]; return; }
+        if (Rooms.Get(code) is not JgRoom) { joinError = L["No open room with code {0}.", code]; return; }
+        Nav.NavigateTo($"jungle-chess/room/{code}");
+    }
+}

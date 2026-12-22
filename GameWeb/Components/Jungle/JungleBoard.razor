@@ -1,0 +1,235 @@
+@* The Jungle Chess board (7 × 9 squares, each a button, my own side at the bottom) and side panel. *@
+@inject JgText J
+@inject GameText T
+
+<div class="jq-table jg-table">
+    <div class="mj-topbar">
+        <div class="mj-topbar-info">
+            @foreach (var s in Sides)
+            {
+                <span class="mj-chip dc-chip @ColourCss(s) @(!View.IsOver && View.ToMove == s ? "is-active" : "")">@Name(s)
+                    @if (View.Away[(int)s])
+                    {
+                        <span class="mj-tag mj-tag-away">@L["Reconnecting"]</span>
+                    }
+                </span>
+            }
+            @if (View.IsBot[0] || View.IsBot[1])
+            {
+                <span class="mj-chip mj-hide-sm">@L["Computer · {0}", J.LevelName(View.Settings.BotLevel)]</span>
+            }
+            <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
+        </div>
+        <div class="mj-topbar-links">
+            <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
+                    title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+            <a href="jungle-chess/rules" target="_blank">@L["Rules"]</a>
+            <a href="jungle-chess">@L["Leave"]</a>
+        </div>
+    </div>
+
+    <div class="jq-layout jg-layout">
+        <div class="jg-board-wrap">
+            <div class="dc-board jg-board" role="group" aria-label="@L["Jungle Chess board"]">
+                @for (int i = 0; i < JgRules.Cells; i++)
+                {
+                    int cell = Shown(i);
+                    int piece = View.Board[cell];
+                    bool target = IsTarget(cell);
+                    <button type="button" class="dc-cell @CellCss(cell, piece, target)" aria-label="@CellLabel(cell, piece, target)"
+                            aria-pressed="@(selected == cell ? "true" : null)" @key="cell" @onclick="() => Click(cell)">
+                        @if (piece != 0)
+                        {
+                            <span class="dc-piece @(View.LastMove?.To == cell ? "is-moved" : "")" style="@SlideStyle(cell)"
+                                  @key="@(View.LastMove?.To == cell ? View.Version : -1)">
+                                <JgPiece Piece="piece" />
+                            </span>
+                        }
+                        else if (Terrain(cell) is { } mark)
+                        {
+                            <span class="jg-mark-cell" aria-hidden="true">@mark</span>
+                        }
+                    </button>
+                }
+            </div>
+            <div class="dc-captured jg-captured" aria-label="@L["Captured pieces"]" role="group">
+                @foreach (var sign in new[] { 1, -1 })
+                {
+                    <div class="dc-captured-row">
+                        @foreach (var p in View.Captured.Where(p => p * sign > 0).OrderByDescending(Math.Abs))
+                        {
+                            <span role="img" aria-label="@PieceLabel(p)"><JgPiece Piece="p" /></span>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <aside class="jq-panel jg-panel" aria-live="polite">
+            @Status()
+            @if (View.SecondsLeft is not null && View.SecondsTotal > 0)
+            {
+                <div class="mj-timer jq-timer" @key="View.Version">
+                    <div class="mj-timer-fill" style="@timerStyle"></div>
+                </div>
+            }
+            <p class="dc-count jg-order">@L["Strongest to weakest: elephant 8, lion 7, tiger 6, leopard 5, wolf 4, dog 3, cat 2, rat 1. The rat takes the elephant."]</p>
+            @if (!View.IsOver && View.MovesToDraw <= 20)
+            {
+                <p class="dc-count">@L["Draw in {0} moves unless a piece is captured", View.MovesToDraw]</p>
+            }
+        </aside>
+    </div>
+
+    @if (View.IsOver && !reviewing)
+    {
+        <div class="mj-overlay jq-overlay" role="dialog" aria-modal="true" aria-labelledby="jg-over-title">
+            <div class="mj-dialog">
+                <h2 id="jg-over-title">@Headline()</h2>
+                <p class="mj-dialog-sub">@J.EndText(View.Winner, View.End, Name)</p>
+                <div class="mj-dialog-actions">
+                    @if (View.MySide is not null)
+                    {
+                        <button class="btn btn-primary" @onclick="OnRematch">@L["Rematch"]</button>
+                    }
+                    <button class="btn btn-ghost" @onclick="() => reviewing = true">@L["See the board"]</button>
+                    <a class="btn btn-ghost" href="jungle-chess">@L["Back to lobby"]</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public JgView View { get; set; } = default!;
+    [Parameter] public EventCallback<JgMove> OnPlay { get; set; }
+    [Parameter] public EventCallback OnResign { get; set; }
+    [Parameter] public EventCallback OnHint { get; set; }
+    [Parameter] public EventCallback OnRematch { get; set; }
+    [Parameter] public JgMove? HintMove { get; set; }
+    [Parameter] public bool SoundOn { get; set; } = true;
+    [Parameter] public EventCallback OnToggleSound { get; set; }
+
+    static readonly JgSide[] Sides = [JgSide.Red, JgSide.Blue];
+
+    int? selected;
+    bool confirmResign;
+    bool reviewing;
+    int lastVersion = -1;
+    string timerStyle = "";
+
+    /// <summary>The board turns round for Blue. The same sum works both ways.</summary>
+    int Shown(int cell) => View.MySide == JgSide.Blue ? JgRules.Cells - 1 - cell : cell;
+
+    string Name(JgSide side) => View.IsBot[(int)side] ? T.BotName(View.BotIndex[(int)side]) : View.Names[(int)side];
+
+    static string ColourCss(JgSide side) => side == JgSide.Red ? "dc-red" : "jg-blue";
+
+    bool IsTarget(int cell) => selected is int s && View.Moves.TryGetValue(s, out var to) && to.Contains(cell);
+
+    static bool IsDen(int cell) => cell == JgRules.DenOf(1) || cell == JgRules.DenOf(-1);
+
+    string? Terrain(int cell) =>
+        IsDen(cell) ? L["Den"]
+        : JgRules.TrapOf[cell] != 0 ? L["Trap"]
+        : null;
+
+    string CellCss(int cell, int piece, bool target) => string.Join(' ', new[]
+    {
+        JgRules.Water[cell] ? "jg-water" : IsDen(cell) ? "jg-den" : JgRules.TrapOf[cell] != 0 ? "jg-trap" : "",
+        target || View.Moves.ContainsKey(cell) ? "is-usable" : "",
+        selected == cell ? "is-selected" : "",
+        target ? (piece == 0 ? "is-target" : "is-capture") : "",
+        HintMove is JgMove h && (h.From == cell || h.To == cell) ? "is-hinted" : "",
+        View.LastMove is JgMove m && (m.From == cell || m.To == cell) ? "is-last" : "",
+    }.Where(c => c.Length > 0));
+
+    string PieceLabel(int piece) => $"{J.SideName(piece > 0 ? JgSide.Red : JgSide.Blue)} {J.AnimalName((JgAnimal)Math.Abs(piece))}";
+
+    string CellLabel(int cell, int piece, bool target)
+    {
+        string? ground = JgRules.Water[cell] ? L["river"] : IsDen(cell) ? L["den"] : JgRules.TrapOf[cell] != 0 ? L["trap"] : null;
+        string label = $"{JgGame.Name(cell)}: {(piece == 0 ? ground ?? L["empty"] : PieceLabel(piece))}";
+        if (piece != 0 && ground is not null) label += $", {ground}";
+        return target ? $"{label} ({(piece == 0 ? L["move here"] : L["capture"])})" : label;
+    }
+
+    string? SlideStyle(int cell)
+    {
+        if (View.LastMove is not JgMove m || m.To != cell) return null;
+        int from = Shown(m.From), to = Shown(cell);
+        return $"--dx:{JgRules.Col(from) - JgRules.Col(to)};--dy:{JgRules.Row(from) - JgRules.Row(to)}";
+    }
+
+    string Headline() =>
+        View.Winner is null ? L["It's a draw"]
+        : View.Winner == View.MySide ? L["You won the game!"]
+        : L["{0} won the game", Name(View.Winner.Value)];
+
+    protected override void OnParametersSet()
+    {
+        if (View.Version == lastVersion) return;
+        lastVersion = View.Version;
+        selected = null;
+        confirmResign = false;
+        if (!View.IsOver) reviewing = false;
+        timerStyle = View.SecondsLeft is double left && View.SecondsTotal > 0
+            ? FormattableString.Invariant($"--from:{Math.Clamp(left / View.SecondsTotal * 100, 0, 100):0.#}%;animation-duration:{left:0.##}s")
+            : "";
+    }
+
+    async Task Click(int cell)
+    {
+        if (!View.MyTurn) return;
+        if (IsTarget(cell))
+        {
+            var move = new JgMove(selected!.Value, cell);
+            selected = null;
+            await OnPlay.InvokeAsync(move);
+        }
+        else selected = View.Moves.ContainsKey(cell) && selected != cell ? cell : null;
+    }
+
+    RenderFragment Status() => __builder =>
+    {
+        if (View.MySide is not JgSide me)
+        {
+            <p class="mj-status">@L["You're watching this game."]</p>
+            return;
+        }
+        <p class="gm-you">@L["You play"] <span class="dc-dot @ColourCss(me)"></span> <strong>@J.SideName(me)</strong></p>
+        if (View.IsOver)
+        {
+            <p class="mj-status"><strong>@Headline()</strong></p>
+            @if (reviewing)
+            {
+                <div class="mj-buttons jq-buttons">
+                    <button class="btn btn-primary" @onclick="OnRematch">@L["Rematch"]</button>
+                    <a class="btn btn-ghost" href="jungle-chess">@L["Back to lobby"]</a>
+                </div>
+            }
+            return;
+        }
+        if (View.MyTurn)
+        {
+            <p class="mj-status dc-status"><strong>@L["Your turn."]</strong>
+                @(selected is null ? L["Tap one of your pieces to move it."] : L["Choose a marked square."])</p>
+        }
+        else
+        {
+            <p class="mj-status dc-status"><span class="mj-thinking">@L["{0} is thinking", Name(View.ToMove)]</span></p>
+        }
+        <div class="mj-buttons jq-buttons">
+            <button class="btn btn-ghost" disabled="@(!View.MyTurn)" @onclick="OnHint">@L["Hint"]</button>
+            @if (confirmResign)
+            {
+                <button class="btn btn-danger" @onclick="OnResign">@L["Yes, resign"]</button>
+                <button class="btn btn-ghost" @onclick="() => confirmResign = false">@L["Keep playing"]</button>
+            }
+            else
+            {
+                <button class="btn btn-ghost" @onclick="() => confirmResign = true">@L["Resign"]</button>
+            }
+        </div>
+    };
+}

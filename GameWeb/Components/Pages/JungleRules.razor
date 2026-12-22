@@ -1,0 +1,16 @@
+@page "/jungle-chess/rules"
+
+<PageMeta Title="@L["Jungle Chess Rules: How to Play Dou Shou Qi (鬥獸棋) | Jade Tables"]" Description="@L["Jungle Chess (鬥獸棋, Dou Shou Qi) rules: the board, which animal captures which, the river, traps and dens, winning and draws, with tips for beginners."]" />
+
+@if (Languages.Current == Script.Traditional)
+{
+    <JungleRulesZhHant />
+}
+else if (Languages.Current == Script.Simplified)
+{
+    <JungleRulesZhHans />
+}
+else
+{
+    <JungleRulesEn />
+}

@@ -82,6 +82,7 @@ builder.Services.AddScoped<GdText>();
 builder.Services.AddScoped<BtText>();
 builder.Services.AddScoped<GmText>();
 builder.Services.AddScoped<DcText>();
+builder.Services.AddScoped<JgText>();
 
 var app = builder.Build();
 

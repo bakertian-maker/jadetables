@@ -1,0 +1,88 @@
+@* 繁體中文鬥獸棋規則，顯示在 /zh-hk/jungle-chess/rules。 *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">Jungle Chess</p>
+    <h1>鬥獸棋規則</h1>
+    <p class="lead">鬥獸棋雙方各有八隻動物，規則簡單，一分鐘就能學會，一局也很快。</p>
+
+    <nav class="rules-toc" aria-label="本頁內容">
+        <a href="jungle-chess/rules#goal">目標</a><a href="jungle-chess/rules#board">棋盤</a><a href="jungle-chess/rules#move">走法</a><a href="jungle-chess/rules#capture">誰吃誰</a><a href="jungle-chess/rules#river">小河</a><a href="jungle-chess/rules#traps">陷阱和獸穴</a><a href="jungle-chess/rules#end">勝負與和棋</a><a href="jungle-chess/rules#tips">小技巧</a><a href="jungle-chess/rules#here">在玉桌上</a>
+    </nav>
+
+    <h2 id="goal">目標</h2>
+    <ul>
+        <li>把自己任意一隻動物走進對方的<strong>獸穴</strong>，或者吃光對方八隻動物。</li>
+    </ul>
+
+    <h2 id="board">棋盤</h2>
+    <ul>
+        <li>棋盤有 7 × 9 個格子。雙方底線正中是自己的獸穴，周圍有三個陷阱。</li>
+        <li>棋盤中間有兩片小河，兩片河之間和兩旁都是陸地。</li>
+        <li>每隻動物的起始位置固定，所有棋子從一開始就看得見。</li>
+    </ul>
+
+    <h2 id="move">走法</h2>
+    <ul>
+        <li>紅方先走，之後雙方輪流，每次必須走一隻動物。</li>
+        <li>動物每次向上、下、左、右走一格，不能斜走。</li>
+        <li>不能走進自己的獸穴。</li>
+    </ul>
+
+    <h2 id="capture">誰吃誰</h2>
+    <table class="rules-table">
+        <thead><tr><th>動物</th><th>等級</th><th>能吃</th></tr></thead>
+        <tbody>
+            <tr><td><span class="jg-rules-piece"><JgPiece Piece="8" /><JgPiece Piece="-8" /></span> 象</td><td>8</td><td>除鼠以外的所有動物</td></tr>
+            <tr><td><span class="jg-rules-piece"><JgPiece Piece="7" /><JgPiece Piece="-7" /></span> 獅</td><td>7</td><td>獅及以下</td></tr>
+            <tr><td><span class="jg-rules-piece"><JgPiece Piece="6" /><JgPiece Piece="-6" /></span> 虎</td><td>6</td><td>虎及以下</td></tr>
+            <tr><td><span class="jg-rules-piece"><JgPiece Piece="5" /><JgPiece Piece="-5" /></span> 豹</td><td>5</td><td>豹及以下</td></tr>
+            <tr><td><span class="jg-rules-piece"><JgPiece Piece="4" /><JgPiece Piece="-4" /></span> 狼</td><td>4</td><td>狼及以下</td></tr>
+            <tr><td><span class="jg-rules-piece"><JgPiece Piece="3" /><JgPiece Piece="-3" /></span> 狗</td><td>3</td><td>狗及以下</td></tr>
+            <tr><td><span class="jg-rules-piece"><JgPiece Piece="2" /><JgPiece Piece="-2" /></span> 貓</td><td>2</td><td>貓和鼠</td></tr>
+            <tr><td><span class="jg-rules-piece"><JgPiece Piece="1" /><JgPiece Piece="-1" /></span> 鼠</td><td>1</td><td>鼠和象</td></tr>
+        </tbody>
+    </table>
+    <ul>
+        <li>走到敵方動物所在的格子就能吃掉牠，條件是對方<strong>等級相同或更低</strong>。</li>
+        <li><strong>鼠能吃象，象不能吃鼠。</strong></li>
+    </ul>
+
+    <h2 id="river">小河</h2>
+    <ul>
+        <li><strong>只有鼠能下水</strong>，其他動物都不能進入河裏。</li>
+        <li><strong>獅、虎可以跳河</strong>，沿直線橫跳或豎跳到對岸第一格。對岸有等級相同或更低的敵方動物時，可以直接吃掉。</li>
+        <li>跳躍路線的河裏有鼠（不管是哪一方的）時，不能跳。</li>
+        <li>鼠不能從水裏吃岸上的動物，也不能從岸上吃水裏的鼠。兩隻鼠都在水裏時可以互吃。</li>
+    </ul>
+
+    <h2 id="traps">陷阱和獸穴</h2>
+    <ul>
+        <li>動物走進<strong>對方</strong>的陷阱就失去等級，對方任何動物都能吃掉牠。</li>
+        <li>自己的陷阱對自己的動物沒有影響。</li>
+        <li>動物走進對方獸穴，立即獲勝。</li>
+    </ul>
+
+    <h2 id="end">勝負與和棋</h2>
+    <ul>
+        <li>走進對方獸穴、吃光對方動物，或者讓對方無棋可走，<strong>你就贏了</strong>。</li>
+        <li>同一局面出現三次，或者雙方連續各走 40 步沒有吃子，就是<strong>和棋</strong>。</li>
+    </ul>
+
+    <h2 id="tips">小技巧</h2>
+    <ul>
+        <li>獸穴附近留一隻動物防守。守在陷阱旁邊，就能吃掉踏進陷阱的對手。</li>
+        <li>鼠留在河裏可以阻止獅、虎跳河，也能讓象不敢靠近岸邊。</li>
+        <li>對方的鼠沒了以後，在陷阱以外只有對方的象能吃你的象。</li>
+        <li>換子之前先數一數離獸穴還有幾步，快一步就能贏。</li>
+    </ul>
+
+    <h2 id="here">在玉桌上</h2>
+    <ul>
+        <li>這裏採用最常見的規則。有些人玩的時候象可以吃鼠，或者狗比狼大。</li>
+        <li>每顆棋子上都標着等級，從 8（象）到 1（鼠）。自己的一方總是在下面。</li>
+        <li>和朋友下時隨機決定紅藍，每次再來一局都會交換；和電腦下可以自己選。</li>
+        <li>每步限時用完時，電腦會替你走一步。</li>
+        <li>登入帳戶下棋會計算等級分：去看看<a href="leaderboard/jungle-chess">排行榜</a>。</li>
+    </ul>
+    <p><a class="btn btn-primary" href="jungle-chess">開始下鬥獸棋</a></p>
+</div>

@@ -2,6 +2,7 @@
 @page "/leaderboard/junqi"
 @page "/leaderboard/gomoku"
 @page "/leaderboard/dark-chess"
+@page "/leaderboard/jungle-chess"
 @using GameWeb.Accounts
 @using GameWeb.Data
 @using GameWeb.Games.Archive
@@ -20,6 +21,10 @@ else if (Game == GameType.Gomoku)
 else if (Game == GameType.DarkChess)
 {
     <PageMeta Title="@L["Dark Chess leaderboard · Jade Tables"]" Description="@L["The best-rated Chinese Dark Chess (Banqi) players on Jade Tables."]" NoIndex="@(rows.Count == 0)" />
+}
+else if (Game == GameType.Jungle)
+{
+    <PageMeta Title="@L["Jungle Chess leaderboard · Jade Tables"]" Description="@L["The best-rated Jungle Chess (Dou Shou Qi) players on Jade Tables."]" NoIndex="@(rows.Count == 0)" />
 }
 else
 {
@@ -41,6 +46,7 @@ else
                 GameType.Junqi => (Ratings.BotRating(JqLevel.Beginner), Ratings.BotRating(JqLevel.Medium), Ratings.BotRating(JqLevel.Difficult)),
                 GameType.Gomoku => (Ratings.BotRating(GmLevel.Beginner), Ratings.BotRating(GmLevel.Medium), Ratings.BotRating(GmLevel.Difficult)),
                 GameType.DarkChess => (Ratings.BotRating(DcLevel.Beginner), Ratings.BotRating(DcLevel.Medium), Ratings.BotRating(DcLevel.Difficult)),
+                GameType.Jungle => (Ratings.BotRating(JgLevel.Beginner), Ratings.BotRating(JgLevel.Medium), Ratings.BotRating(JgLevel.Difficult)),
                 _ => (Ratings.BotRating(XqLevel.Beginner), Ratings.BotRating(XqLevel.Medium), Ratings.BotRating(XqLevel.Difficult)),
             };
         }
@@ -67,6 +73,10 @@ else
             else if (Game == GameType.DarkChess)
             {
                 <a class="btn btn-primary" href="dark-chess">@L["Play Dark Chess"]</a>
+            }
+            else if (Game == GameType.Jungle)
+            {
+                <a class="btn btn-primary" href="jungle-chess">@L["Play Jungle Chess"]</a>
             }
             else
             {
@@ -112,6 +122,7 @@ else
         (GameType.Junqi, "leaderboard/junqi", "Junqi"),
         (GameType.Gomoku, "leaderboard/gomoku", "Gomoku"),
         (GameType.DarkChess, "leaderboard/dark-chess", "Dark Chess"),
+        (GameType.Jungle, "leaderboard/jungle-chess", "Jungle Chess"),
     ];
 
     /// <summary>/leaderboard is Xiangqi; each other game has its own address for search engines.</summary>

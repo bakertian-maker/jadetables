@@ -1,0 +1,55 @@
+/* Jungle Chess (鬥獸棋): board, terrain and animal pieces. The squares, move marks, chips and captured
+   tray come from darkchess.css, the table frame, panel and dialogs from junqi.css. */
+.jg-layout { grid-template-columns: min(560px, calc((100vh - 170px) * 7 / 9)) minmax(240px, 300px); align-content: start; }
+.jg-board-wrap { width: 100%; display: grid; gap: 8px; }
+.jg-board { grid-template-columns: repeat(7, minmax(0, 1fr)); background: #a9c77f; border-color: #55752f; }
+.jg-board .dc-cell { box-shadow: inset 0 0 0 .75px #6b8a45; padding: 4%; display: grid; place-items: center; }
+.jg-board .jg-water { background: #6fb3d2; box-shadow: inset 0 0 0 .75px #5a9dbd; }
+.jg-board .jg-trap { background: #d9b26f; }
+.jg-board .jg-den { background: #8a5a34; }
+.jg-mark-cell { font-size: clamp(.6rem, 2.6vw, .95rem); font-weight: 700; color: #6d4a17; white-space: nowrap; }
+.jg-den .jg-mark-cell { color: #f7e6c4; }
+.jg-board .dc-cell.is-last { box-shadow: inset 0 0 0 3px #fff3c4; }
+.jg-board .dc-cell.is-selected { background: #f6d98d; }
+.jg-board .dc-cell.is-hinted { box-shadow: inset 0 0 0 4px #e0a100; }
+
+.jg-disc { display: block; width: 100%; height: 100%; }
+.jg-disc-face { fill: #fdf6e6; stroke-width: 2.2; }
+.jg-disc text { text-anchor: middle; }
+.jg-animal { font-size: 19px; font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; }
+.jg-mark { font-size: 9.5px; font-weight: 800; }
+.jg-disc.is-red .jg-disc-face { stroke: #c93a22; fill: #ffe9e0; }
+.jg-disc.is-red .jg-disc-edge { fill: #8c2413; }
+.jg-disc.is-red .jg-mark { fill: #a82a14; }
+.jg-disc.is-blue .jg-disc-face { stroke: #2463b8; fill: #e3efff; }
+.jg-disc.is-blue .jg-disc-edge { fill: #163f78; }
+.jg-disc.is-blue .jg-mark { fill: #174a90; }
+.dc-chip.jg-blue::before { border: 0; background: #3b82e0; }
+.dc-dot.jg-blue { background: #3b82e0; }
+
+.jg-captured { min-height: 0; }
+.jg-captured .dc-captured-row { min-height: 0; }
+.jg-captured .dc-captured-row span { width: 30px; }
+
+.jg-hero .jg-disc { width: 66px; height: 66px; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .3)); }
+.home-preview-jungle-chess { background: #4f7a43; }
+.home-preview-pair .jg-disc { width: 58px; height: 58px; }
+.home-preview-compact .jg-disc { width: 31px; height: 31px; }
+.jg-rules-piece { display: inline-flex; gap: 4px; vertical-align: middle; }
+.jg-rules-piece .jg-disc { width: 34px; height: 34px; }
+
+@media (max-width: 860px) {
+    .jg-layout { grid-template-columns: min(100%, 560px); }
+    .jg-panel { gap: 8px; }
+    .jg-panel .dc-status { min-height: 0; }
+}
+@media (max-width: 860px) and (orientation: portrait) { .jg-order { display: none; } }
+/* Phones held sideways: the board beside the panel, all on one screen. */
+@media (orientation: landscape) and (max-height: 520px) {
+    .jg-layout { grid-template-columns: calc((100svh - 52px) * 7 / 9) minmax(240px, 420px); }
+    .jg-board-wrap { position: relative; }
+    .jg-captured { position: absolute; left: calc(100% + 12px); bottom: 0; width: 280px; }
+    .jg-captured .dc-captured-row span { width: 24px; }
+    .jg-order { display: none; }
+    .jg-mark-cell { font-size: .7rem; }
+}
