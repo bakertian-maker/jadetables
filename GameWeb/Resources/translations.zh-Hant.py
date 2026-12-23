@@ -232,6 +232,8 @@ ZH_HANT = {
     "The wall is empty: the hand is a draw": "牌牆已摸完：流局",
 
     # Lobby busy message and error page
+    "The site is about to update. Please start your game in a few minutes.": "網站即將更新，請過幾分鐘再開始遊戲。",
+    "The site will update soon. You can finish your game; new games start again afterwards.": "網站即將更新。你可以先完成這一局，更新後就可以開新局。",
     "The server is busy right now. Please try again in a few minutes.": "伺服器現在較忙，請過幾分鐘再試。",
     "Page not found · Jade Tables": "找不到頁面 · 玉桌",
     "Something went wrong · Jade Tables": "出現錯誤 · 玉桌",

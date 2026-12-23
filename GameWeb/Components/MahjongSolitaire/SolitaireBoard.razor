@@ -1,5 +1,9 @@
 @using GameWeb.Games.MahjongSolitaire
 @using System.Globalization
+@implements IDisposable
+@inject UpdateMode Update
+
+<UpdateNotice />
 
 <div class="solitaire-play">
     <div class="solitaire-toolbar">
@@ -80,6 +84,8 @@
         {
             if (game.TryRemove(first, tile))
             {
+                if (game.Remaining == 0) Update.SoloOver(this);
+                else Update.SoloMove(this);
                 Refresh();
                 if (args.Detail == 0) await board.FocusAsync(preventScroll: true);
                 return;
@@ -113,12 +119,16 @@
     void Restart()
     {
         game.Restart();
+        Update.SoloOver(this);
         Refresh();
     }
 
     void NewDeal()
     {
         game = SolitaireGame.Deal(Random.Shared);
+        Update.SoloOver(this);
         Refresh();
     }
+
+    public void Dispose() => Update.SoloOver(this);
 }

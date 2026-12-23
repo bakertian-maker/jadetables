@@ -84,6 +84,7 @@ public sealed class ScRoom : Room
 
     public override bool Start(string playerId)
     {
+        if (NewGamesClosed()) return false;
         lock (Sync)
         {
             if (Started || playerId != HostId) return false;
@@ -129,6 +130,7 @@ public sealed class ScRoom : Room
 
     public bool PlayAgain(string playerId)
     {
+        if (NewGamesClosed()) return false;
         lock (Sync)
         {
             if (_game is not { Phase: ScPhase.MatchOver } || playerId != HostId) return false;

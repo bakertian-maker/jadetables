@@ -3,6 +3,7 @@
 @inject GameCatalog Catalog
 @inject Microsoft.Extensions.Configuration.IConfiguration Config
 @inject GameWeb.Accounts.AccountFeatures Accounts
+@inject UpdateMode Update
 
 <div class="site">
     <header class="site-header">
@@ -88,6 +89,11 @@
             </nav>
         </div>
     </header>
+
+    @if (Update.Pending)
+    {
+        <div class="update-notice update-static" role="status">@L[UpdateNotice.Text]</div>
+    }
 
     <main class="site-main">
         @Body

@@ -678,6 +678,8 @@
   <data name="The same position came up three times: a draw." xml:space="preserve"><value>同一局面出现了三次：和棋。</value></data>
   <data name="The same position came up three times: the game is drawn." xml:space="preserve"><value>同一局面重复出现三次：判和。</value></data>
   <data name="The server is busy right now. Please try again in a few minutes." xml:space="preserve"><value>服务器现在比较忙，请几分钟后再试。</value></data>
+  <data name="The site is about to update. Please start your game in a few minutes." xml:space="preserve"><value>网站即将更新，请过几分钟再开始游戏。</value></data>
+  <data name="The site will update soon. You can finish your game; new games start again afterwards." xml:space="preserve"><value>网站即将更新。你可以先完成这一局，更新后就可以开新局。</value></data>
   <data name="The two passwords don't match." xml:space="preserve"><value>两次输入的密码不一致。</value></data>
   <data name="The two tiles may be on different layers or on opposite sides of the board." xml:space="preserve"><value>两张牌可以在不同层，也可以分居牌堆两端。</value></data>
   <data name="The wall is empty: the hand is a draw" xml:space="preserve"><value>牌墙已摸完：流局</value></data>

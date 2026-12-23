@@ -43,6 +43,7 @@ if (args.Length > 0 && args[0] == XiangqiTuningCommands.Match)
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddSingleton<GameCatalog>();
+builder.Services.AddSingleton<UpdateMode>();
 builder.Services.AddSingleton<RoomService>();
 builder.Services.AddScoped<PlayerAccountLinker>();
 builder.Services.AddScoped<AccountPrefs>();
@@ -163,6 +164,14 @@ app.MapGet("/culture/set", async (string culture, string? redirectUri, HttpConte
 });
 
 if (accounts) app.MapAccountEndpoints();
+
+// How many games an update is waiting for. Only for Deploy/install-release.ps1, which knows the token.
+app.MapGet("/update-status", (HttpContext http, UpdateMode update, RoomService rooms) =>
+{
+    if (!update.IsToken(http.Request.Headers["X-Update-Token"])) return Results.NotFound();
+    http.Response.Headers.CacheControl = "no-store";
+    return Results.Json(new { games = rooms.GamesBeingPlayed(DateTime.UtcNow) });
+});
 
 // robots.txt and sitemap.xml for search engines.
 app.MapSearchFiles();

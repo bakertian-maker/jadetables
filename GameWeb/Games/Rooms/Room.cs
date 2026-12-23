@@ -50,6 +50,12 @@ public abstract class Room : IDisposable
     /// <summary>The opening book (Xiangqi). Set by <see cref="RoomService"/>; empty in tests.</summary>
     public IOpeningBook Book { get; internal set; } = NullGameStore.Instance;
 
+    /// <summary>
+    /// True while the site is about to update, when no new game or rematch may start.
+    /// Set by <see cref="RoomService"/>; always false in tests.
+    /// </summary>
+    internal Func<bool> NewGamesClosed { get; set; } = () => false;
+
     /// <summary>The room's page, e.g. /mahjong/room/K7Q2M.</summary>
     public string Url => $"{GameKey}/room/{Code}";
     public Seat[] Seats { get; }
@@ -62,7 +68,21 @@ public abstract class Room : IDisposable
     /// <summary>Raised (outside the lock) whenever anything visible changes.</summary>
     public event Action? Changed;
 
-    protected void NotifyChanged() => Changed?.Invoke();
+    protected void NotifyChanged()
+    {
+        Interlocked.Exchange(ref _lastChange, DateTime.UtcNow.Ticks);
+        Changed?.Invoke();
+    }
+
+    long _lastChange = DateTime.UtcNow.Ticks;
+
+    /// <summary>
+    /// True if somebody is in the middle of a game here. A game left open without a move for
+    /// <see cref="UpdateMode.Abandoned"/> doesn't count.
+    /// </summary>
+    public bool IsBeingPlayed(DateTime now) =>
+        Started && !IsFinished && HasConnectedHumans
+        && now - new DateTime(Interlocked.Read(ref _lastChange), DateTimeKind.Utc) < UpdateMode.Abandoned;
 
     /// <summary>True if this player (by their browser identity) holds a seat here.</summary>
     public bool HasSeat(string playerId)

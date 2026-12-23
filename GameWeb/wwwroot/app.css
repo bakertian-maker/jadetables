@@ -609,4 +609,6 @@ input:focus, select:focus { outline: 3px solid color-mix(in srgb, var(--focus) 6
 
 .site-nav a { white-space: nowrap; }
 
-/* Release 2026-12-23b: changed so browsers fetch this file again. */
+/* "The site will update soon" */
+.update-notice { padding: 10px 16px; background: #f4e1ad; color: #143b2f; text-align: center; font-weight: 600; font-size: .95rem; }
+.site:has(.update-live) .update-static { display: none; }

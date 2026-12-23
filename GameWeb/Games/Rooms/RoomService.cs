@@ -19,23 +19,34 @@ public sealed class RoomService : IDisposable
     readonly ILogger<RoomService> _logger;
     readonly IGameArchive _archive;
     readonly IOpeningBook _book;
+    readonly UpdateMode? _update;
 
-    public RoomService(ILogger<RoomService> logger, IGameArchive? archive = null, IOpeningBook? book = null)
+    public RoomService(ILogger<RoomService> logger, IGameArchive? archive = null, IOpeningBook? book = null, UpdateMode? update = null)
     {
         _logger = logger;
         _archive = archive ?? NullGameStore.Instance;
         _book = book ?? NullGameStore.Instance;
+        _update = update;
         _cleanup = new Timer(_ => Cleanup(), null, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1));
     }
 
     public int Count => _rooms.Count;
 
+    bool Closed => _update is { Pending: true };
+
+    /// <summary>Why <see cref="TryCreate"/> made no room, for the lobby to show (translated by the page).</summary>
+    public string Refusal => Closed ? UpdateMode.Refusal : "The server is busy right now. Please try again in a few minutes.";
+
+    /// <summary>Games somebody is playing right now, in rooms and on their own. An update waits for these.</summary>
+    public int GamesBeingPlayed(DateTime now) => _rooms.Values.Count(r => r.IsBeingPlayed(now)) + (_update?.ActiveSoloGames(now) ?? 0);
+
     /// <summary>
     /// Creates a room with a fresh code, or returns null when the server already has
-    /// <see cref="MaxRooms"/> open. <paramref name="create"/> builds the room for a given code.
+    /// <see cref="MaxRooms"/> open or is about to update. <paramref name="create"/> builds the room for a given code.
     /// </summary>
     public T? TryCreate<T>(Func<string, T> create) where T : Room
     {
+        if (Closed) return null;
         if (_rooms.Count >= MaxRooms) Cleanup();
         if (_rooms.Count >= MaxRooms)
         {
@@ -48,6 +59,7 @@ public sealed class RoomService : IDisposable
             var room = create(code);
             room.Archive = _archive;
             room.Book = _book;
+            room.NewGamesClosed = () => Closed;
             if (_rooms.TryAdd(code, room))
             {
                 _logger.LogInformation("Created {Game} room {Code}", room.GameKey, code);

@@ -167,7 +167,7 @@
         var room = Rooms.TryCreate(code => new CcRoom(code, settings));
         if (room is null)
         {
-            createError = L["The server is busy right now. Please try again in a few minutes."];
+            createError = L[Rooms.Refusal];
             return;
         }
         busy = true;

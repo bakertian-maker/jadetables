@@ -56,12 +56,13 @@ powershell -ExecutionPolicy Bypass -File C:\Deploy\install-release.ps1
 
 It installs the newest zip in `C:\Deploy` (or the one given with `-Zip`):
 - Keeps a copy of the current version in `C:\Websites\_releases` (the last 5 are kept).
-- Shows a short "back in a moment" page while it copies the files.
+- Tells the site an update is coming: players see a notice, no new games start, and the script waits until nobody is playing. It waits at most 15 minutes (`-MaxWait 30` for longer, `-Now` for not at all). A game left open without a move for 5 minutes doesn't count.
+- Shows a short "back in a moment" page while it copies the files. If the old process doesn't let go of the files, the script ends it.
 - Checks that https://www.jadetables.com/ answers afterwards.
 
-If the defaults don't match your server, pass `-Site <site folder>` or `-Url <address>`.
+To install a published folder instead of a zip, use `-Folder <folder with GameWeb.dll>`. If the defaults don't match your server, pass `-Site <site folder>`, `-AppPool <application pool>` or `-Url <address>`.
 
-Games in progress end when the site restarts, because rooms are kept in memory. Install when it's quiet.
+Games still in progress when the wait is over end when the site restarts, because rooms are kept in memory. Mahjong Solitaire boards end too.
 
 **If something is wrong**, put the previous version back:
 

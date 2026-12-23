@@ -86,6 +86,7 @@ public sealed class GdRoom : Room
 
     public override bool Start(string playerId)
     {
+        if (NewGamesClosed()) return false;
         lock (Sync)
         {
             if (Started || playerId != HostId) return false;
@@ -131,6 +132,7 @@ public sealed class GdRoom : Room
 
     public bool PlayAgain(string playerId)
     {
+        if (NewGamesClosed()) return false;
         lock (Sync)
         {
             if (_game is not { Phase: GdPhase.MatchOver } || Array.FindIndex(Seats, s => s.PlayerId == playerId) < 0) return false;

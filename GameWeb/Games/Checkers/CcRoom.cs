@@ -79,6 +79,7 @@ public sealed class CcRoom : Room
 
     public override bool Start(string playerId)
     {
+        if (NewGamesClosed()) return false;
         lock (Sync)
         {
             if (Started || playerId != HostId) return false;
@@ -140,6 +141,7 @@ public sealed class CcRoom : Room
 
     public bool Rematch(string playerId)
     {
+        if (NewGamesClosed()) return false;
         lock (Sync)
         {
             if (_game is not { IsOver: true } || SeatOf(playerId) < 0) return false;

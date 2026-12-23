@@ -22,6 +22,9 @@ LANGUAGES = {
 
 # Keys used through variables rather than literals (catalog entries, wind names).
 DYNAMIC_KEYS = [
+    "The server is busy right now. Please try again in a few minutes.",
+    "The site is about to update. Please start your game in a few minutes.",
+    "The site will update soon. You can finish your game; new games start again afterwards.",
     "Hong Kong Mahjong", "Four players, 136 tiles, one winning hand.",
     "Classic Cantonese rules with faan scoring. Play the computer straight away, or open a private room and send the link to three friends.",
     "4 players", "Xiangqi", "Chinese chess on the river board.",

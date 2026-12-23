@@ -1,0 +1,35 @@
+@* "The site will update soon", shown live on pages where a game is being played. The layout shows the same
+   words on every other page when it loads. *@
+@implements IDisposable
+@inject UpdateMode Update
+
+@if (Update.Pending)
+{
+    <div class="update-notice update-live" role="status">@L[Text]</div>
+}
+
+@code {
+    public const string Text = "The site will update soon. You can finish your game; new games start again afterwards.";
+
+    readonly ViewerCulture culture = ViewerCulture.Capture();
+    volatile bool disposed;
+
+    protected override void OnInitialized() => Update.Changed += OnChanged;
+
+    void OnChanged()
+    {
+        if (disposed) return;
+        _ = InvokeAsync(() =>
+        {
+            if (disposed) return;
+            culture.Apply();
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        disposed = true;
+        Update.Changed -= OnChanged;
+    }
+}

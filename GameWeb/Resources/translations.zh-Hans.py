@@ -233,6 +233,8 @@ ZH_HANS = {
     "Match over": "对局结束",
 
     # Lobby busy message and error page
+    "The site is about to update. Please start your game in a few minutes.": "网站即将更新，请过几分钟再开始游戏。",
+    "The site will update soon. You can finish your game; new games start again afterwards.": "网站即将更新。你可以先完成这一局，更新后就可以开新局。",
     "The server is busy right now. Please try again in a few minutes.": "服务器现在比较忙，请几分钟后再试。",
     "Page not found · Jade Tables": "找不到页面 · 玉桌",
     "Something went wrong · Jade Tables": "出错了 · 玉桌",

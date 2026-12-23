@@ -109,6 +109,7 @@ public sealed class XiangqiRoom : Room
 
     public override bool Start(string playerId)
     {
+        if (NewGamesClosed()) return false;
         lock (Sync)
         {
             if (Started || playerId != HostId) return false;
@@ -319,6 +320,7 @@ public sealed class XiangqiRoom : Room
     /// <summary>After a game ends, either player starts a new one with the sides swapped.</summary>
     public bool Rematch(string playerId)
     {
+        if (NewGamesClosed()) return false;
         lock (Sync)
         {
             if (_game is not { IsOver: true } || SeatOfPlayer(playerId) < 0) return false;
