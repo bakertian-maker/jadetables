@@ -1,0 +1,184 @@
+@page "/chinese-checkers"
+@rendermode InteractiveServer
+@inject RoomService Rooms
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject GameWeb.Accounts.PlayerAccountLinker Links
+@inject CcText J
+
+<PageMeta Title="@L["Play Chinese Checkers (跳棋) Online Free: 2 to 6 Players | Jade Tables"]" Description="@L["Play Chinese Checkers (跳棋) online for free with 2, 3, 4 or 6 players. Hop across the star against the computer or your friends. No download or account needed."]" />
+
+<section class="lobby-hero">
+    <div class="wrap lobby-hero-inner">
+        <div>
+            <p class="eyebrow">@L["跳棋 · Star board"]</p>
+            <h1>@L["Chinese Checkers"]</h1>
+            <p class="lead">@L["Hop your ten marbles across the star and be the first to fill the point on the far side. For two, three, four or six players."]</p>
+        </div>
+        <div class="cc-hero" aria-hidden="true">
+            <span class="cc-marble cc-ball cc-c0"></span>
+            <span class="cc-marble cc-ball cc-c1"></span>
+            <span class="cc-marble cc-ball cc-c3"></span>
+        </div>
+    </div>
+</section>
+
+<div class="wrap page-pad">
+    <ContinueGames GameKey="chinese-checkers" />
+
+    <div class="name-row">
+        <label for="nickname">@L["Your name at the table"]</label>
+        @if (account is not null)
+        {
+            <input id="nickname" value="@account.DisplayName" readonly aria-describedby="nickname-hint" />
+            <a id="nickname-hint" class="name-hint" href="account">@L["Change it in My games"]</a>
+        }
+        else
+        {
+            <input id="nickname" maxlength="20" value="@nickname" @onchange="SaveName" placeholder="@L["Guest"]" />
+        }
+    </div>
+
+    @if (createError is not null)
+    {
+        <p class="form-error" role="alert">@createError</p>
+    }
+
+    <div class="lobby-grid">
+        <article class="card card-feature">
+            <h2>@L["Play the computer"]</h2>
+            <p>@L["You against one to five computer players, no time limit. Starts straight away."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Players"]
+                    <select @bind="quickPlayers">
+                        <option value="2">@L["2 players"]</option>
+                        <option value="3">@L["3 players"]</option>
+                        <option value="4">@L["4 players"]</option>
+                        <option value="6">@L["6 players"]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Level"]
+                    <select @bind="quickLevel">
+                        <option value="@CcLevel.Beginner">@J.LevelName(CcLevel.Beginner)</option>
+                        <option value="@CcLevel.Medium">@J.LevelName(CcLevel.Medium)</option>
+                        <option value="@CcLevel.Difficult">@J.LevelName(CcLevel.Difficult)</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary btn-lg" @onclick="QuickPlay" disabled="@busy">@L["Play now"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Private room"]</h2>
+            <p>@L["Get a link to send to your friends. Empty seats get computer players."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Players"]
+                    <select @bind="roomPlayers">
+                        <option value="2">@L["2 players"]</option>
+                        <option value="3">@L["3 players"]</option>
+                        <option value="4">@L["4 players"]</option>
+                        <option value="6">@L["6 players"]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Turn timer"]
+                    <select @bind="turnSeconds">
+                        <option value="30">@L["{0} seconds", 30]</option>
+                        <option value="60">@L["{0} seconds", 60]</option>
+                        <option value="0">@L["No timer"]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Computer level (if a seat stays empty)"]
+                    <select @bind="roomLevel">
+                        <option value="@CcLevel.Beginner">@J.LevelName(CcLevel.Beginner)</option>
+                        <option value="@CcLevel.Medium">@J.LevelName(CcLevel.Medium)</option>
+                        <option value="@CcLevel.Difficult">@J.LevelName(CcLevel.Difficult)</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary" @onclick="CreateRoom" disabled="@busy">@L["Create room"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Join a room"]</h2>
+            <p>@L["Have a room code from a friend? Enter it here, or just open their link."]</p>
+            <form class="join-form" @onsubmit="Join" @onsubmit:preventDefault>
+                <input aria-label="@L["Room code"]" placeholder="@L["Code, e.g. K7Q2M"]" maxlength="5" @bind="joinCode" class="code-input" />
+                <button class="btn btn-ghost" type="submit">@L["Join"]</button>
+            </form>
+            @if (joinError is not null)
+            {
+                <p class="form-error">@joinError</p>
+            }
+        </article>
+    </div>
+
+    <section class="how">
+        <h2>@L["How a game works"]</h2>
+        <ol class="how-steps">
+            <li><strong>@L["Take a step"]</strong> @L["to any empty hole next to your marble,"]</li>
+            <li><strong>@L["or jump"]</strong> @L["over a marble next to yours, whoever it belongs to, into the empty hole behind it. Keep jumping as long as you can. Nothing is captured."] <a href="chinese-checkers/rules">@L["Read the full rules"]</a></li>
+            <li><strong>@L["Win the game"]</strong> @L["by being the first to fill the point opposite yours."]</li>
+            <li><strong>@L["Get a rating"]</strong> @L["by playing two-player games with an account, and see the best players on"] <a href="leaderboard/chinese-checkers">@L["the leaderboard"]</a>.</li>
+        </ol>
+    </section>
+</div>
+
+@code {
+    string nickname = "";
+    GameWeb.Accounts.SignedInPlayer? account;
+    int turnSeconds = 30;
+    CcLevel quickLevel = CcLevel.Beginner;
+    int quickPlayers = 2;
+    int roomPlayers = 2;
+    CcLevel roomLevel = CcLevel.Medium;
+    string joinCode = "";
+    string? joinError;
+    string? createError;
+    bool busy;
+
+    sealed record Identity(string Id, string Name);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var identity = await JS.InvokeAsync<Identity>("gameweb.identity", L["Guest"].Value);
+        nickname = identity.Name;
+        account = await Links.CurrentAsync();
+        StateHasChanged();
+    }
+
+    async Task SaveName(ChangeEventArgs e)
+    {
+        nickname = Room.CleanName(e.Value?.ToString());
+        await JS.InvokeVoidAsync("gameweb.setName", nickname);
+    }
+
+    void QuickPlay() => Open(new CcRoomSettings { QuickPlay = true, TurnSeconds = 0, BotLevel = quickLevel, Players = quickPlayers });
+
+    void CreateRoom() => Open(new CcRoomSettings { Players = roomPlayers, TurnSeconds = turnSeconds, BotLevel = roomLevel });
+
+    void Open(CcRoomSettings settings)
+    {
+        var room = Rooms.TryCreate(code => new CcRoom(code, settings));
+        if (room is null)
+        {
+            createError = L["The server is busy right now. Please try again in a few minutes."];
+            return;
+        }
+        busy = true;
+        Nav.NavigateTo($"chinese-checkers/room/{room.Code}");
+    }
+
+    void Join()
+    {
+        var code = joinCode.Trim().ToUpperInvariant();
+        if (code.Length == 0) { joinError = L["Enter a room code."]; return; }
+        if (Rooms.Get(code) is not CcRoom) { joinError = L["No open room with code {0}.", code]; return; }
+        Nav.NavigateTo($"chinese-checkers/room/{code}");
+    }
+}

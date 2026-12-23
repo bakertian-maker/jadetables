@@ -9,6 +9,7 @@
 @inject GmText Gm
 @inject DcText Dc
 @inject JgText Jg
+@inject CcText Cc
 
 <PageTitle>@L["My games · Jade Tables"]</PageTitle>
 
@@ -95,6 +96,20 @@
                 </span>
             </div>
             <div><strong>@summary.JungleWins – @summary.JungleDraws – @summary.JungleLosses</strong><span>@L["Jungle Chess: won – drawn – lost"]</span></div>
+            <div>
+                <strong>@(checkersRating?.Rating.ToString() ?? "–")</strong>
+                <span>@L["Chinese Checkers rating"]
+                    @if (checkersRank is int checkersPlace)
+                    {
+                        <text> · </text><a href="leaderboard/chinese-checkers">@L["#{0} on the leaderboard", checkersPlace]</a>
+                    }
+                    else
+                    {
+                        <text> · </text><a href="leaderboard/chinese-checkers">@L["Leaderboard"]</a>
+                    }
+                </span>
+            </div>
+            <div><strong>@summary.CheckersWins / @summary.CheckersMatches</strong><span>@L["Chinese Checkers: won / played"]</span></div>
             <div><strong>@summary.MahjongFirsts / @summary.MahjongMatches</strong><span>@L["Mahjong: matches won / played"]</span></div>
             <div><strong>@summary.DouDizhuFirsts / @summary.DouDizhuMatches</strong><span>@L["Dou Dizhu: matches won / played"]</span></div>
             <div><strong>@summary.GuandanWins / @summary.GuandanMatches</strong><span>@L["Guandan: matches won / played"]</span></div>
@@ -124,7 +139,7 @@
                                 <td>@GameName(g.Type)
                                     @if (g.Side is byte side && g.Type != GameType.Guandan)
                                     {
-                                        <span class="history-side">@(g.Type is GameType.Junqi or GameType.Jungle ? (side == 0 ? L["Red"] : L["Blue"]) : g.Type == GameType.Gomoku ? GmText.SideName((GmSide)side) : X.SideName(side == 0 ? XqSide.Red : XqSide.Black))</span>
+                                        <span class="history-side">@(g.Type is GameType.Junqi or GameType.Jungle or GameType.Checkers ? (side == 0 ? L["Red"] : L["Blue"]) : g.Type == GameType.Gomoku ? GmText.SideName((GmSide)side) : X.SideName(side == 0 ? XqSide.Red : XqSide.Black))</span>
                                     }
                                 </td>
                                 <td><span class="history-result is-@g.Outcome.ToString().ToLowerInvariant()">@ResultText(g)</span>
@@ -134,7 +149,7 @@
                                     }
                                 </td>
                                 <td>@Opponents(g)</td>
-                                <td>@(g.Type is GameType.Xiangqi or GameType.Junqi or GameType.DarkChess or GameType.Jungle ? L["{0} moves", (g.Length + 1) / 2] : g.Type == GameType.Guandan ? L["{0} rounds", g.Length] : g.Type == GameType.BigTwo ? L["{0} deals", g.Length] : g.Type == GameType.Gomoku ? L["{0} stones", g.Length] : L["{0} hands", g.Length])
+                                <td>@(g.Type is GameType.Xiangqi or GameType.Junqi or GameType.DarkChess or GameType.Jungle ? L["{0} moves", (g.Length + 1) / 2] : g.Type == GameType.Checkers ? L["{0} moves", (g.Length + g.Opponents.Count) / (g.Opponents.Count + 1)] : g.Type == GameType.Guandan ? L["{0} rounds", g.Length] : g.Type == GameType.BigTwo ? L["{0} deals", g.Length] : g.Type == GameType.Gomoku ? L["{0} stones", g.Length] : L["{0} hands", g.Length])
                                     @if (g.Type == GameType.Xiangqi && g.Length > 0)
                                     {
                                         <a class="history-replay" href="@($"account/game/{g.Id}")">@L["Replay"]</a>
@@ -267,6 +282,8 @@
     int? darkChessRank;
     PlayerRating? jungleRating;
     int? jungleRank;
+    PlayerRating? checkersRating;
+    int? checkersRank;
     readonly List<string> passwordErrors = [], deleteErrors = [];
 
     protected override async Task OnInitializedAsync()
@@ -299,6 +316,8 @@
         darkChessRank = await Store.RankAsync(user.Id, GameType.DarkChess);
         jungleRating = await Store.RatingAsync(user.Id, GameType.Jungle);
         jungleRank = await Store.RankAsync(user.Id, GameType.Jungle);
+        checkersRating = await Store.RatingAsync(user.Id, GameType.Checkers);
+        checkersRank = await Store.RankAsync(user.Id, GameType.Checkers);
     }
 
     async Task SaveBoard()
@@ -365,10 +384,12 @@
         GameType.Gomoku => L["Gomoku"],
         GameType.DarkChess => L["Chinese Dark Chess"],
         GameType.Jungle => L["Jungle Chess"],
+        GameType.Checkers => L["Chinese Checkers"],
         _ => L["Mahjong"],
     };
 
-    string ResultText(HistoryEntry g) => g.Type is not (GameType.Xiangqi or GameType.Junqi or GameType.Guandan or GameType.Gomoku or GameType.DarkChess or GameType.Jungle)
+    string ResultText(HistoryEntry g) => g.Type == GameType.Checkers && g.Place is int checkersPlace ? L["Place {0}", checkersPlace]
+        : g.Type is not (GameType.Xiangqi or GameType.Junqi or GameType.Guandan or GameType.Gomoku or GameType.DarkChess or GameType.Jungle or GameType.Checkers)
         ? (g.Place is int place ? L["Place {0} · {1} points", place, g.Score ?? 0] : L["Played"])
         : g.Outcome switch
         {
@@ -391,6 +412,7 @@
                 : g.Type == GameType.Gomoku && grp.Key.BotLevel is byte gmLevel ? L["Computer · {0}", Gm.LevelName((GmLevel)gmLevel)]
                 : g.Type == GameType.DarkChess && grp.Key.BotLevel is byte dcLevel ? L["Computer · {0}", Dc.LevelName((DcLevel)dcLevel)]
                 : g.Type == GameType.Jungle && grp.Key.BotLevel is byte jgLevel ? L["Computer · {0}", Jg.LevelName((JgLevel)jgLevel)]
+                : g.Type == GameType.Checkers && grp.Key.BotLevel is byte ccLevel ? L["Computer · {0}", Cc.LevelName((CcLevel)ccLevel)]
                 : L["Computer"];
             return grp.Count() > 1 ? $"{name} ×{grp.Count()}" : name;
         }));

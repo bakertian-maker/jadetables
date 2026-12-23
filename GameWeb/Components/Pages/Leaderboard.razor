@@ -3,6 +3,7 @@
 @page "/leaderboard/gomoku"
 @page "/leaderboard/dark-chess"
 @page "/leaderboard/jungle-chess"
+@page "/leaderboard/chinese-checkers"
 @using GameWeb.Accounts
 @using GameWeb.Data
 @using GameWeb.Games.Archive
@@ -26,6 +27,10 @@ else if (Game == GameType.Jungle)
 {
     <PageMeta Title="@L["Jungle Chess leaderboard · Jade Tables"]" Description="@L["The best-rated Jungle Chess (Dou Shou Qi) players on Jade Tables."]" NoIndex="@(rows.Count == 0)" />
 }
+else if (Game == GameType.Checkers)
+{
+    <PageMeta Title="@L["Chinese Checkers leaderboard · Jade Tables"]" Description="@L["The best-rated Chinese Checkers players on Jade Tables."]" NoIndex="@(rows.Count == 0)" />
+}
 else
 {
     <PageMeta Title="@L["Xiangqi leaderboard · Jade Tables"]" Description="@L["The best-rated Xiangqi (Chinese chess) players on Jade Tables."]" NoIndex="@(rows.Count == 0)" />
@@ -47,6 +52,7 @@ else
                 GameType.Gomoku => (Ratings.BotRating(GmLevel.Beginner), Ratings.BotRating(GmLevel.Medium), Ratings.BotRating(GmLevel.Difficult)),
                 GameType.DarkChess => (Ratings.BotRating(DcLevel.Beginner), Ratings.BotRating(DcLevel.Medium), Ratings.BotRating(DcLevel.Difficult)),
                 GameType.Jungle => (Ratings.BotRating(JgLevel.Beginner), Ratings.BotRating(JgLevel.Medium), Ratings.BotRating(JgLevel.Difficult)),
+                GameType.Checkers => (Ratings.BotRating(CcLevel.Beginner), Ratings.BotRating(CcLevel.Medium), Ratings.BotRating(CcLevel.Difficult)),
                 _ => (Ratings.BotRating(XqLevel.Beginner), Ratings.BotRating(XqLevel.Medium), Ratings.BotRating(XqLevel.Difficult)),
             };
         }
@@ -77,6 +83,10 @@ else
             else if (Game == GameType.Jungle)
             {
                 <a class="btn btn-primary" href="jungle-chess">@L["Play Jungle Chess"]</a>
+            }
+            else if (Game == GameType.Checkers)
+            {
+                <a class="btn btn-primary" href="chinese-checkers">@L["Play Chinese Checkers"]</a>
             }
             else
             {
@@ -123,6 +133,7 @@ else
         (GameType.Gomoku, "leaderboard/gomoku", "Gomoku"),
         (GameType.DarkChess, "leaderboard/dark-chess", "Dark Chess"),
         (GameType.Jungle, "leaderboard/jungle-chess", "Jungle Chess"),
+        (GameType.Checkers, "leaderboard/chinese-checkers", "Chinese Checkers"),
     ];
 
     /// <summary>/leaderboard is Xiangqi; each other game has its own address for search engines.</summary>

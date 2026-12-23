@@ -31,7 +31,7 @@ public class SearchFilesTests
     {
         var doc = XDocument.Parse(SearchFiles.SitemapXml(Base, new HashSet<GameType>
         {
-            GameType.Xiangqi, GameType.Junqi, GameType.Gomoku, GameType.DarkChess, GameType.Jungle
+            GameType.Xiangqi, GameType.Junqi, GameType.Gomoku, GameType.DarkChess, GameType.Jungle, GameType.Checkers
         }));
         XNamespace sm = "http://www.sitemaps.org/schemas/sitemap/0.9";
         XNamespace xhtml = "http://www.w3.org/1999/xhtml";

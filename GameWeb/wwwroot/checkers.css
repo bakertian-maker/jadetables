@@ -1,0 +1,78 @@
+/* Chinese Checkers (跳棋): star board and marbles. The table frame, panel and dialogs come from junqi.css. */
+.cc-c0 { --cc: #d8402c; --cc-dark: #8e1f10; }
+.cc-c1 { --cc: #f2c230; --cc-dark: #a87a08; }
+.cc-c2 { --cc: #35a853; --cc-dark: #146a2c; }
+.cc-c3 { --cc: #2f7fe0; --cc-dark: #124a94; }
+.cc-c4 { --cc: #9a52d0; --cc-dark: #5b2388; }
+.cc-c5 { --cc: #f4f4f4; --cc-dark: #8d9499; }
+
+.cc-layout { grid-template-columns: min(640px, calc((100vh - 130px) * 13 / 14.86)) minmax(240px, 300px); align-content: start; }
+.cc-board {
+    position: relative; width: 100%; aspect-ratio: 13 / 14.856; container-type: inline-size;
+    user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+.cc-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cc-star { fill: #e8c98f; stroke: #e8c98f; stroke-width: 1.1; stroke-linejoin: round; }
+.cc-point { fill: var(--cc); stroke: var(--cc); stroke-width: .9; stroke-linejoin: round; opacity: .3; }
+.cc-trail { fill: none; stroke: #17614a; stroke-width: .16; stroke-linejoin: round; stroke-linecap: round; opacity: .65; stroke-dasharray: .3 .22; }
+
+.cc-hole {
+    position: absolute; width: calc(100% / 13); aspect-ratio: 1; transform: translate(-50%, -50%);
+    padding: 0; border: 0; background: none; border-radius: 50%; cursor: default; font: inherit; color: inherit;
+}
+.cc-hole::before {
+    content: ""; position: absolute; inset: 27%; border-radius: 50%;
+    background: #a47a3e; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .45);
+}
+.cc-hole.is-usable { cursor: pointer; }
+.cc-hole:focus-visible { outline: 3px solid #17614a; outline-offset: -1px; z-index: 3; }
+.cc-marble {
+    position: absolute; inset: 9%; border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #fff 0 6%, color-mix(in srgb, var(--cc) 72%, #fff) 20%, var(--cc) 52%, var(--cc-dark) 100%);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .45); transition: transform .12s;
+}
+@media (hover: hover) { .cc-hole.is-usable:hover .cc-marble { transform: scale(1.08); } }
+.cc-hole.is-selected { z-index: 2; box-shadow: 0 0 0 3px #17614a; background: rgba(255, 255, 255, .6); }
+.cc-hole.is-target::after {
+    content: ""; position: absolute; inset: 14%; border-radius: 50%;
+    background: rgba(23, 97, 74, .35); border: 2.5px solid #17614a; box-sizing: border-box;
+}
+.cc-hole.is-hinted { box-shadow: 0 0 0 3px #b3261e; z-index: 2; }
+.cc-hole.is-last { z-index: 2; }
+.cc-marble.is-moved { animation: cc-slide .45s cubic-bezier(.25, .8, .25, 1); }
+/* One hole is a thirteenth of the board's width. */
+@keyframes cc-slide { from { transform: translate(calc(var(--dx) * 100cqw / 13), calc(var(--dy) * 100cqw / 13)); } }
+@media (prefers-reduced-motion: reduce) { .cc-marble.is-moved { animation: none; } }
+
+.cc-players, .cc-places { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.cc-players li { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 9px; }
+.cc-players li.is-active { background: rgba(242, 201, 76, .2); box-shadow: inset 0 0 0 1.5px #f2c94c; }
+.cc-players .mj-tag { flex: none; margin: 0; }
+.cc-players .cc-home { margin-left: auto; }
+.cc-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-home { font-variant-numeric: tabular-nums; color: #cfd8d2; }
+.cc-dot {
+    width: 16px; height: 16px; border-radius: 50%; flex: none; display: inline-block; vertical-align: -2px;
+    background: var(--cc); box-shadow: inset 0 0 0 1.5px var(--cc-dark);
+}
+.cc-places { margin: 12px 0; }
+.cc-places li { display: flex; align-items: center; gap: 8px; }
+.cc-left { margin-left: auto; opacity: .75; font-size: .9em; }
+
+.cc-hero { display: flex; gap: 10px; }
+.cc-hero .cc-ball, .home-preview .cc-ball { position: static; display: block; width: 54px; height: 54px; }
+.home-preview-chinese-checkers { background: #c99b55; }
+.home-preview-compact .cc-ball { width: 21px; height: 21px; }
+
+@media (max-width: 860px) {
+    .cc-layout { grid-template-columns: min(100%, 640px); }
+    .cc-panel { gap: 8px; }
+    .cc-players { grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: .9rem; }
+    /* No room for both: your own row just says "You". */
+    .cc-players li:has(.mj-tag:not(.mj-tag-away)) .cc-name { display: none; }
+}
+@media (max-width: 760px) { .cc-hero { display: none; } }
+/* Phones held sideways: the board beside the panel, all on one screen. */
+@media (orientation: landscape) and (max-height: 520px) {
+    .cc-layout { grid-template-columns: calc((100svh - 50px) * 13 / 14.86) minmax(240px, 420px); }
+}

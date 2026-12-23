@@ -1,0 +1,272 @@
+@* The Chinese Checkers star (121 holes, each a button, my own point at the bottom) and side panel. *@
+@inject CcText C
+@inject GameText T
+
+<div class="jq-table cc-table">
+    <div class="mj-topbar">
+        <div class="mj-topbar-info">
+            @if (View.Players.Any(p => p.IsBot))
+            {
+                <span class="mj-chip">@L["Computer · {0}", C.LevelName(View.Settings.BotLevel)]</span>
+            }
+            <span class="mj-chip">@L["Room"] @View.Code</span>
+        </div>
+        <div class="mj-topbar-links">
+            <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
+                    title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+            <a href="chinese-checkers/rules" target="_blank">@L["Rules"]</a>
+            <a href="chinese-checkers">@L["Leave"]</a>
+        </div>
+    </div>
+
+    <div class="jq-layout cc-layout">
+        <div class="cc-board" role="group" aria-label="@L["Chinese Checkers board"]">
+            <svg class="cc-lines" viewBox="0 0 @N(Width) @N(Height)" aria-hidden="true">
+                <polygon points="@Triangle(false)" class="cc-star" />
+                <polygon points="@Triangle(true)" class="cc-star" />
+                @foreach (var p in View.Players)
+                {
+                    <polygon points="@PointOutline(p.Point)" class="cc-point cc-c@(p.Point)" />
+                }
+                @if (View.LastPath.Count > 1)
+                {
+                    <polyline points="@string.Join(' ', View.LastPath.Select(c => $"{N(X(c))},{N(Y(c))}"))" class="cc-trail" />
+                }
+            </svg>
+            @for (int i = 0; i < CcBoard.Cells; i++)
+            {
+                // In the order they appear on screen, so the Tab key goes row by row.
+                int cell = CcBoard.Turn(i, MyPoint);
+                int owner = View.Board[cell] - 1;
+                bool target = IsTarget(cell);
+                <button type="button" class="cc-hole @CellCss(cell, target)" style="left:@N(X(cell) / Width * 100)%;top:@N(Y(cell) / Height * 100)%"
+                        aria-label="@CellLabel(cell, owner, target)" aria-pressed="@(selected == cell ? "true" : null)"
+                        tabindex="@(target || View.Moves.ContainsKey(cell) ? 0 : -1)" @key="cell" @onclick="() => Click(cell)">
+                    @if (owner >= 0)
+                    {
+                        <span class="cc-marble cc-c@(View.Players[owner].Point) @(IsLast(cell) ? "is-moved" : "")" style="@SlideStyle(cell)"
+                              @key="@(IsLast(cell) ? View.Version : -1)"></span>
+                    }
+                </button>
+            }
+        </div>
+
+        <aside class="jq-panel cc-panel" aria-live="polite">
+            @Status()
+            @if (View.SecondsLeft is not null && View.SecondsTotal > 0)
+            {
+                <div class="mj-timer jq-timer" @key="View.Version">
+                    <div class="mj-timer-fill" style="@timerStyle"></div>
+                </div>
+            }
+            <ol class="cc-players" aria-label="@L["Marbles home"]">
+                @for (int i = 0; i < View.Players.Count; i++)
+                {
+                    var p = View.Players[i];
+                    <li class="@(!View.IsOver && View.ToMove == i ? "is-active" : "")">
+                        <span class="cc-dot cc-c@(p.Point)" aria-hidden="true"></span>
+                        <span class="cc-name">@Name(i)</span>
+                        @if (i == View.Me)
+                        {
+                            <span class="mj-tag">@L["You"]</span>
+                        }
+                        @if (p.Away)
+                        {
+                            <span class="mj-tag mj-tag-away">@L["Reconnecting"]</span>
+                        }
+                        <span class="cc-home" title="@L["Marbles home"]">@p.Home/@CcBoard.Marbles</span>
+                    </li>
+                }
+            </ol>
+        </aside>
+    </div>
+
+    @if (View.IsOver && !reviewing)
+    {
+        <div class="mj-overlay jq-overlay" role="dialog" aria-modal="true" aria-labelledby="cc-over-title">
+            <div class="mj-dialog">
+                <h2 id="cc-over-title">@Headline()</h2>
+                <p class="mj-dialog-sub">@C.EndText(View.Winner, View.End, Name)</p>
+                @if (View.Players.Count > 2)
+                {
+                    <ol class="cc-places">
+                        @foreach (var (p, i) in View.Players.Select((p, i) => (p, i)).OrderBy(x => x.p.Place))
+                        {
+                            <li><span>@p.Place</span> <span class="cc-dot cc-c@(p.Point)" aria-hidden="true"></span> @Name(i)
+                                @if (i != View.Winner)
+                                {
+                                    <span class="cc-left">@L["{0} steps to go", p.StepsLeft]</span>
+                                }
+                            </li>
+                        }
+                    </ol>
+                }
+                <div class="mj-dialog-actions">
+                    @if (View.Me is not null)
+                    {
+                        <button class="btn btn-primary" @onclick="OnRematch">@L["Rematch"]</button>
+                    }
+                    <button class="btn btn-ghost" @onclick="() => reviewing = true">@L["See the board"]</button>
+                    <a class="btn btn-ghost" href="chinese-checkers">@L["Back to lobby"]</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public CcView View { get; set; } = default!;
+    [Parameter] public EventCallback<CcMove> OnPlay { get; set; }
+    [Parameter] public EventCallback OnResign { get; set; }
+    [Parameter] public EventCallback OnHint { get; set; }
+    [Parameter] public EventCallback OnRematch { get; set; }
+    [Parameter] public CcMove? HintMove { get; set; }
+    [Parameter] public bool SoundOn { get; set; } = true;
+    [Parameter] public EventCallback OnToggleSound { get; set; }
+
+    // The board in units of the distance between two holes: 13 across, 17 rows.
+    const double RowHeight = 0.8660254, Width = 13, Height = 16 * RowHeight + 1;
+
+    int? selected;
+    bool confirmResign;
+    bool reviewing;
+    int lastVersion = -1;
+    string timerStyle = "";
+
+    int MyPoint => View.Me is int me ? View.Players[me].Point : 0;
+
+    /// <summary>The board turned so that my point is at the bottom.</summary>
+    CcBoard.Hole Shown(int cell) => CcBoard.Holes[CcBoard.Turn(cell, (CcBoard.Points - MyPoint) % CcBoard.Points)];
+
+    static double X(CcBoard.Hole h) => Width / 2 + h.X + h.Z / 2.0;
+    static double Y(CcBoard.Hole h) => Height / 2 + h.Z * RowHeight;
+    double X(int cell) => X(Shown(cell));
+    double Y(int cell) => Y(Shown(cell));
+    static string N(double v) => v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>One of the two big triangles that make the star.</summary>
+    static string Triangle(bool up)
+    {
+        int s = up ? 1 : -1;
+        return Corners((4 * s, 4 * s, -8 * s), (4 * s, -8 * s, 4 * s), (-8 * s, 4 * s, 4 * s));
+    }
+
+    string PointOutline(int point)
+    {
+        var cells = CcBoard.PointCells[point];
+        // The three corners: the tip has two neighbours in all, and the others are as far from it as can be.
+        int tip = cells.Single(c => CcBoard.Next[c].Count(n => n < 0) == 4);
+        var ends = cells.Where(c => CcBoard.Distance(c, tip) == 3).ToArray();
+        int a = ends[0], b = ends.MaxBy(c => CcBoard.Distance(a, c));
+        a = ends.MaxBy(c => CcBoard.Distance(b, c));
+        return Corners(Tuple(tip), Tuple(a), Tuple(b));
+
+        (int, int, int) Tuple(int c) { var h = Shown(c); return (h.X, h.Y, h.Z); }
+    }
+
+    static string Corners(params (int X, int Y, int Z)[] corners) =>
+        string.Join(' ', corners.Select(c => { var h = new CcBoard.Hole(c.X, c.Y, c.Z); return $"{N(X(h))},{N(Y(h))}"; }));
+
+    string Name(int player) => View.Players[player].IsBot ? T.BotName(View.Players[player].BotIndex) : View.Players[player].Name;
+
+    bool IsTarget(int cell) => selected is int s && View.Moves.TryGetValue(s, out var to) && to.Contains(cell);
+
+    bool IsLast(int cell) => View.LastPath.Count > 1 && View.LastPath[^1] == cell;
+
+    string CellCss(int cell, bool target) => string.Join(' ', new[]
+    {
+        target || View.Moves.ContainsKey(cell) ? "is-usable" : "",
+        selected == cell ? "is-selected" : "",
+        target ? "is-target" : "",
+        HintMove is CcMove h && (h.From == cell || h.To == cell) ? "is-hinted" : "",
+        IsLast(cell) ? "is-last" : "",
+    }.Where(c => c.Length > 0));
+
+    string CellLabel(int cell, int owner, bool target)
+    {
+        var h = Shown(cell);
+        string label = L["Row {0}, hole {1}", 9 + h.Z, 1 + CcBoard.Holes.Count(o => o.Z == h.Z && o.X < h.X)];
+        label += ": " + (owner < 0 ? L["empty"] : L["{0} marble", C.ColourName(View.Players[owner].Point)]);
+        return target ? $"{label} ({L["move here"]})" : label;
+    }
+
+    /// <summary>Starts the marble where it came from; the numbers are in holes.</summary>
+    string? SlideStyle(int cell) => IsLast(cell)
+        ? $"--dx:{N(X(View.LastPath[0]) - X(cell))};--dy:{N(Y(View.LastPath[0]) - Y(cell))}"
+        : null;
+
+    string Headline() =>
+        View.Winner is null ? L["It's a draw"]
+        : View.Winner == View.Me ? L["You won the game!"]
+        : L["{0} won the game", Name(View.Winner.Value)];
+
+    protected override void OnParametersSet()
+    {
+        if (View.Version == lastVersion) return;
+        lastVersion = View.Version;
+        selected = null;
+        confirmResign = false;
+        if (!View.IsOver) reviewing = false;
+        timerStyle = View.SecondsLeft is double left && View.SecondsTotal > 0
+            ? FormattableString.Invariant($"--from:{Math.Clamp(left / View.SecondsTotal * 100, 0, 100):0.#}%;animation-duration:{left:0.##}s")
+            : "";
+    }
+
+    async Task Click(int cell)
+    {
+        if (!View.MyTurn) return;
+        if (IsTarget(cell))
+        {
+            var move = new CcMove(selected!.Value, cell);
+            selected = null;
+            await OnPlay.InvokeAsync(move);
+        }
+        else selected = View.Moves.ContainsKey(cell) && selected != cell ? cell : null;
+    }
+
+    RenderFragment Status() => __builder =>
+    {
+        if (View.Me is null)
+        {
+            <p class="mj-status">@L["You're watching this game."]</p>
+            return;
+        }
+        if (View.IsOver)
+        {
+            <p class="mj-status"><strong>@Headline()</strong></p>
+            @if (reviewing)
+            {
+                <div class="mj-buttons jq-buttons">
+                    <button class="btn btn-primary" @onclick="OnRematch">@L["Rematch"]</button>
+                    <a class="btn btn-ghost" href="chinese-checkers">@L["Back to lobby"]</a>
+                </div>
+            }
+            return;
+        }
+        if (View.MyTurn)
+        {
+            <p class="mj-status cc-status"><strong>@L["Your turn."]</strong>
+                @(selected is null ? L["Tap one of your marbles to move it."] : L["Choose a marked hole."])</p>
+        }
+        else
+        {
+            <p class="mj-status cc-status"><span class="mj-thinking">@L["{0} is thinking", Name(View.ToMove)]</span></p>
+        }
+        <div class="mj-buttons jq-buttons">
+            <button class="btn btn-ghost" disabled="@(!View.MyTurn)" @onclick="OnHint">@L["Hint"]</button>
+            @if (View.Players.Count > 2)
+            {
+                // With more than two, leaving hands the marbles to the computer instead.
+            }
+            else if (confirmResign)
+            {
+                <button class="btn btn-danger" @onclick="OnResign">@L["Yes, resign"]</button>
+                <button class="btn btn-ghost" @onclick="() => confirmResign = false">@L["Keep playing"]</button>
+            }
+            else
+            {
+                <button class="btn btn-ghost" @onclick="() => confirmResign = true">@L["Resign"]</button>
+            }
+        </div>
+    };
+}

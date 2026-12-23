@@ -1,0 +1,16 @@
+@page "/chinese-checkers/rules"
+
+<PageMeta Title="@L["Chinese Checkers Rules: How to Play (跳棋) | Jade Tables"]" Description="@L["Chinese Checkers (跳棋) rules: the star board, steps and chains of jumps, where a marble may stop, winning and places, with tips for beginners."]" />
+
+@if (Languages.Current == Script.Traditional)
+{
+    <CheckersRulesZhHant />
+}
+else if (Languages.Current == Script.Simplified)
+{
+    <CheckersRulesZhHans />
+}
+else
+{
+    <CheckersRulesEn />
+}

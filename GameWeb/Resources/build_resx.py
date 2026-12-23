@@ -32,6 +32,8 @@ DYNAMIC_KEYS = [
     "Guandan", "Two teams, two packs, wild hearts.",
     "Big Two", "Thirteen cards each, and the 2s are top.",
     "Gomoku", "Five in a row wins.",
+    "Chinese Checkers", "2–6 players", "Hop across the star and get home first.",
+    "A race for two to six players. Step or jump your ten marbles across the star and fill the point on the far side.",
     "Jungle Chess", "Lions leap, rats swim, elephants beware.",
     "Eight animals a side on a board with a river, traps and dens. Outrank your opponent, or slip into their den.",
     "Chinese Dark Chess", "Dark Chess", "Flip, chase and capture on half a board.",

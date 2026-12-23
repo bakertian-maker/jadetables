@@ -31,7 +31,8 @@ public sealed record HistorySummary(int Games, int XiangqiWins, int XiangqiDraws
     int GuandanMatches = 0, int GuandanWins = 0, int BigTwoMatches = 0, int BigTwoFirsts = 0,
     int GomokuWins = 0, int GomokuDraws = 0, int GomokuLosses = 0,
     int DarkChessWins = 0, int DarkChessDraws = 0, int DarkChessLosses = 0,
-    int JungleWins = 0, int JungleDraws = 0, int JungleLosses = 0);
+    int JungleWins = 0, int JungleDraws = 0, int JungleLosses = 0,
+    int CheckersMatches = 0, int CheckersWins = 0);
 
 /// <summary>Links browsers to accounts and reads a player's game history.</summary>
 public sealed class AccountStore(IDbContextFactory<GamesDbContext> factory, ILogger<AccountStore> logger)
@@ -238,7 +239,9 @@ public sealed class AccountStore(IDbContextFactory<GamesDbContext> factory, ILog
             all.Count(e => e.Type == GameType.DarkChess && e.Outcome == GameOutcome.Loss),
             all.Count(e => e.Type == GameType.Jungle && e.Outcome == GameOutcome.Win),
             all.Count(e => e.Type == GameType.Jungle && e.Outcome == GameOutcome.Draw),
-            all.Count(e => e.Type == GameType.Jungle && e.Outcome == GameOutcome.Loss));
+            all.Count(e => e.Type == GameType.Jungle && e.Outcome == GameOutcome.Loss),
+            all.Count(e => e.Type == GameType.Checkers),
+            all.Count(e => e.Type == GameType.Checkers && e.Outcome == GameOutcome.Win));
     }
 
     /// <summary>Works out a game from the point of view of the seat whose player key is one of <paramref name="myKeys"/>.</summary>
@@ -249,7 +252,8 @@ public sealed class AccountStore(IDbContextFactory<GamesDbContext> factory, ILog
         var opponents = g.Players.Where(p => p.Seat != me.Seat).OrderBy(p => p.Seat)
             .Select(p => new HistoryOpponent(p.IsBot, p.BotLevel)).ToList();
 
-        if (g.GameType is GameType.Xiangqi or GameType.Junqi or GameType.Guandan or GameType.Gomoku or GameType.DarkChess or GameType.Jungle)
+        if (g.GameType is GameType.Xiangqi or GameType.Junqi or GameType.Guandan or GameType.Gomoku or GameType.DarkChess or GameType.Jungle
+            || (g.GameType == GameType.Checkers && g.Players.Count == 2))
         {
             // Result: 1 Red wins, 2 Black (Junqi: Blue) wins, 3 draw. Side: 0 Red, 1 Black (Blue).
             var outcome = g.Result switch

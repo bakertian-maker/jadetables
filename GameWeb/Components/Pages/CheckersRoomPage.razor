@@ -1,0 +1,156 @@
+@page "/chinese-checkers/room/{Code}"
+@rendermode InteractiveServer
+@implements IDisposable
+@inject RoomService Rooms
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+@inject GameWeb.Accounts.PlayerAccountLinker Links
+@inject GameWeb.Accounts.AccountPrefs Prefs
+@inject CcText J
+
+<PageMeta Title="@L["Chinese Checkers room {0} · Jade Tables", Code.ToUpperInvariant()]" ShareTitle="@L["Play Chinese Checkers with me on Jade Tables"]" ShareDescription="@L["Room {0}: play Chinese Checkers with me in your browser. Free, no download or account needed.", Code.ToUpperInvariant()]" />
+
+@if (state == PageState.Loading)
+{
+    <div class="wrap page-pad"><p class="mj-muted">@L["Joining room…"]</p></div>
+}
+else if (state == PageState.NotFound)
+{
+    <div class="wrap page-pad narrow">
+        <h1>@L["Room not found"]</h1>
+        <p>@L["Room {0} doesn't exist or has closed. Rooms close after 10 minutes with nobody in them.", Code.ToUpperInvariant()]</p>
+        <a class="btn btn-primary" href="chinese-checkers">@L["Back to Chinese Checkers"]</a>
+    </div>
+}
+else if (state == PageState.Full)
+{
+    <div class="wrap page-pad narrow">
+        <h1>@L["This table is full"]</h1>
+        <p>@L["Every seat in room {0} is taken.", Code.ToUpperInvariant()]</p>
+        <a class="btn btn-primary" href="chinese-checkers">@L["Start your own room"]</a>
+    </div>
+}
+else if (view is { Started: false })
+{
+    <WaitingRoom Code="@view.Code" Seats="view.LobbySeats" MySeat="view.MySeat" IsHost="view.IsHost" InviteUrl="@inviteUrl"
+                 Lead="@L["Send the link to your friends. Empty seats are filled by computer players when the game starts."]"
+                 OnAddBot="() => room!.AddBot(identity.Id)" OnRemove="i => room!.RemoveSeat(identity.Id, i)" OnStart="() => room!.Start(identity.Id)">
+        <SeatBadge Context="i">
+            <span class="seat-wind">@(i + 1)</span>
+        </SeatBadge>
+        <Summary>
+            @L["{0} players", view.Settings.Players] ·
+            @(view.Settings.TurnSeconds == 0 ? L["no turn timer"] : L["{0}s per turn", view.Settings.TurnSeconds]) ·
+            @L["Computer: {0}", J.LevelName(view.Settings.BotLevel)]
+        </Summary>
+    </WaitingRoom>
+}
+else if (view is not null)
+{
+    <CheckersBoard View="view" OnPlay="Play" OnResign="() => room?.Resign(identity.Id)" OnHint="Hint" OnRematch="() => room?.Rematch(identity.Id)"
+                   HintMove="hint" SoundOn="soundOn" OnToggleSound="ToggleSound" />
+}
+
+@code {
+    enum PageState { Loading, NotFound, Full, Ready }
+
+    sealed record Identity(string Id, string Name);
+
+    [Parameter] public string Code { get; set; } = "";
+
+    PageState state = PageState.Loading;
+    CcRoom? room;
+    CcView? view;
+    Identity identity = new("", "");
+    string inviteUrl = "";
+    CcMove? hint;
+    bool connected;
+    volatile bool disposed;
+    readonly ViewerCulture culture = ViewerCulture.Capture();
+    bool soundOn = true;
+    bool needsMe;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        room = Rooms.Get(Code) as CcRoom;
+        if (room is null)
+        {
+            state = PageState.NotFound;
+            StateHasChanged();
+            return;
+        }
+        identity = await JS.InvokeAsync<Identity>("gameweb.identity", L["Guest"].Value);
+        if (await Links.CurrentAsync() is { DisplayName.Length: > 0 } me) identity = identity with { Name = me.DisplayName };
+        _ = Links.LinkCurrentAsync(identity.Id);
+        inviteUrl = Nav.BaseUri + room.Url;
+        soundOn = await JS.InvokeAsync<bool>("gameweb.soundEnabled");
+        if (await Links.CurrentAsync() is { } account && await Prefs.PrefsAsync(account.UserId) is { } prefs)
+        {
+            soundOn = prefs.SoundOn;
+            await JS.InvokeVoidAsync("gameweb.syncPrefs", soundOn, null);
+        }
+
+        room.Changed += OnRoomChanged;
+        var outcome = room.Connect(identity.Id, identity.Name);
+        connected = outcome is JoinOutcome.Seated or JoinOutcome.Rejoined;
+        state = outcome == JoinOutcome.Full ? PageState.Full : PageState.Ready;
+        view = room.GetView(identity.Id);
+        StateHasChanged();
+        await UpdateAttention();
+    }
+
+    void OnRoomChanged()
+    {
+        if (disposed) return;
+        _ = InvokeAsync(() =>
+        {
+            if (room is null || disposed) return Task.CompletedTask;
+            culture.Apply();
+            int version = view?.Version ?? -1;
+            view = room.GetView(identity.Id);
+            if (view.Version != version) hint = null;
+            StateHasChanged();
+            return UpdateAttention();
+        });
+    }
+
+    /// <summary>Tells the browser when it is this player's move, so a background tab can alert them.</summary>
+    async Task UpdateAttention()
+    {
+        bool now = view is { MyTurn: true };
+        if (now == needsMe) return;
+        needsMe = now;
+        try
+        {
+            await JS.InvokeVoidAsync("gameweb.attention", now, L["Your turn"].Value);
+        }
+        catch (JSDisconnectedException)
+        {
+            // The browser has gone; nothing to alert.
+        }
+    }
+
+    void Play(CcMove move)
+    {
+        hint = null;
+        room?.Play(identity.Id, move);
+    }
+
+    void Hint() => hint = room?.Hint(identity.Id);
+
+    async Task ToggleSound()
+    {
+        soundOn = !soundOn;
+        await JS.InvokeVoidAsync("gameweb.setSound", soundOn);
+        if (await Links.CurrentAsync() is { } me) await Prefs.SavePrefsAsync(me.UserId, soundOn: soundOn);
+    }
+
+    public void Dispose()
+    {
+        disposed = true;
+        if (room is null) return;
+        room.Changed -= OnRoomChanged;
+        if (connected) room.Disconnect(identity.Id);
+    }
+}
