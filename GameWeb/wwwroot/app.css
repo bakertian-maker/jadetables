@@ -608,3 +608,5 @@ input:focus, select:focus { outline: 3px solid color-mix(in srgb, var(--focus) 6
 .leaderboard-tabs a.is-current { background: var(--jade-800); border-color: var(--jade-800); color: #f3ead4; }
 
 .site-nav a { white-space: nowrap; }
+
+/* Release 2026-12-23b: changed so browsers fetch this file again. */

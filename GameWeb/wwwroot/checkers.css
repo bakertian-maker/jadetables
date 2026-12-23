@@ -76,3 +76,5 @@
 @media (orientation: landscape) and (max-height: 520px) {
     .cc-layout { grid-template-columns: calc((100svh - 50px) * 13 / 14.86) minmax(240px, 420px); }
 }
+
+/* Release 2026-12-23b: changed so browsers fetch this file again. */
