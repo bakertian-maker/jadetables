@@ -62,7 +62,7 @@
 .cc-hero { display: flex; gap: 10px; }
 .cc-hero .cc-ball, .home-preview .cc-ball { position: static; display: block; width: 54px; height: 54px; }
 .home-preview-chinese-checkers { background: #c99b55; }
-.home-preview-compact .cc-ball { width: 21px; height: 21px; }
+.home-preview .cc-ball { width: 21px; height: 21px; }
 
 @media (max-width: 860px) {
     .cc-layout { grid-template-columns: min(100%, 640px); }

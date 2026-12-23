@@ -33,8 +33,7 @@
 
 .jg-hero .jg-disc { width: 66px; height: 66px; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .3)); }
 .home-preview-jungle-chess { background: #4f7a43; }
-.home-preview-pair .jg-disc { width: 58px; height: 58px; }
-.home-preview-compact .jg-disc { width: 31px; height: 31px; }
+.home-preview .jg-disc { width: 31px; height: 31px; }
 .jg-rules-piece { display: inline-flex; gap: 4px; vertical-align: middle; }
 .jg-rules-piece .jg-disc { width: 34px; height: 34px; }
 

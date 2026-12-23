@@ -56,8 +56,7 @@
 
 .dc-hero .xq-disc { width: 62px; height: 62px; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .3)); }
 .home-preview-dark-chess { background: #b98a3e; }
-.home-preview-dark-chess .xq-disc { width: 58px; height: 58px; }
-.home-preview-compact.home-preview-dark-chess .xq-disc { width: 29px; height: 29px; }
+.home-preview-dark-chess .xq-disc { width: 29px; height: 29px; }
 .dc-rules-piece { display: inline-flex; gap: 4px; vertical-align: middle; }
 .dc-rules-piece .xq-disc { width: 30px; height: 30px; }
 

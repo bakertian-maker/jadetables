@@ -23,41 +23,30 @@
     <div class="home-categories">
         @foreach (var category in GameCatalog.Categories)
         {
-            var preview = PreviewGame(category.Category);
             <section class="home-category" id="@category.Id" aria-labelledby="@($"{category.Id}-heading")">
                 <h3 id="@($"{category.Id}-heading")">@L[category.Name]</h3>
                 <div class="home-game-list">
-                    @foreach (var game in Catalog.Games.Where(g => g.Category == category.Category)
-                        .OrderByDescending(g => g.Key == preview))
+                    @foreach (var game in Catalog.Games.Where(g => g.Category == category.Category))
                     {
                         <article class="home-game">
-                            @if (game.Key == preview)
-                            {
-                                <HomeGamePreview GameKey="@game.Key" />
-                            }
-                            <div class="home-game-body">
-                                @if (game.Key != preview)
+                            <HomeGamePreview GameKey="@game.Key" />
+                            <div class="home-game-copy">
+                                @if (!Languages.IsChinese)
                                 {
-                                    <HomeGamePreview GameKey="@game.Key" Compact="true" />
+                                    <span class="home-game-zh" lang="zh-Hant">@game.ChineseName</span>
                                 }
-                                <div class="home-game-copy">
-                                    @if (!Languages.IsChinese)
-                                    {
-                                        <span class="home-game-zh" lang="zh-Hant">@game.ChineseName</span>
-                                    }
-                                    <h4>@L[game.Name]</h4>
-                                    <p>@L[game.Tagline]</p>
-                                    <span class="home-game-players">@L[game.Players]</span>
-                                </div>
-                                @if (game.Status == GameStatus.Playable)
-                                {
-                                    <a class="btn home-play" href="@game.Url" aria-label="@L["Play {0}", L[game.Name]]">@L["Play"]</a>
-                                }
-                                else
-                                {
-                                    <span class="mj-tag">@L["In development"]</span>
-                                }
+                                <h4>@L[game.Name]</h4>
+                                <p>@L[game.Tagline]</p>
+                                <span class="home-game-players">@L[game.Players]</span>
                             </div>
+                            @if (game.Status == GameStatus.Playable)
+                            {
+                                <a class="btn home-play" href="@game.Url" aria-label="@L["Play {0}", L[game.Name]]">@L["Play"]</a>
+                            }
+                            else
+                            {
+                                <span class="mj-tag">@L["In development"]</span>
+                            }
                         </article>
                     }
                 </div>
@@ -105,13 +94,6 @@
 </section>
 
 @code {
-    static string PreviewGame(GameCategory category) => category switch
-    {
-        GameCategory.MahjongAndTile => "mahjong-solitaire",
-        GameCategory.BoardAndStrategy => "gomoku",
-        _ => "big-two"
-    };
-
     // Each help page in the visitor's language.
     static string AppleHelp => Languages.Current switch
     {
