@@ -250,8 +250,51 @@ Treat Jade Tables as a long-term digital asset. Each game adds a potential entry
 | Technical issues / feedback | |
 | Next week's priorities | |
 
+## 16. After the first 15 games
+
+*Added 24 December 2026.* Start once the collection is complete and the first round of individual improvements (section 9) is done.
+
+### One website or two
+
+Add new games to Jade Tables first: they share its visitors, accounts and search ranking from the first day. Widen the positioning from "Chinese games" to "table games from Asia" when the first non-Chinese game is released; the name does not need to change.
+
+A separate website is for games that need a different audience:
+
+- a whole Western collection (Bridge, Hearts, Spades, Cribbage, Backgammon);
+- a different style or audience, such as arcade or children's games;
+- a game here that has grown large enough to deserve its own name.
+
+It would be its own project, and could reuse the rooms, accounts, languages and update mode.
+
+### Candidate games
+
+| Order | Game | Why | Languages at release |
+|---|---|---|---|
+| 1 | Daily puzzle (Xiangqi or Mahjong) | Needs no opponent; a reason to come back each day | English, Chinese |
+| 2 | Go (圍棋) on a 9×9 board | Best-known missing game; a strong computer player is hard on larger boards | English, Chinese |
+| 3 | Tien Len ("Thirteen") | Close to Big Two, so much of its code may be reusable | English, Chinese, plus one Vietnamese rules page as a test |
+| Later | Sudoku and other solo puzzles | Playable while few people are online | English, Chinese |
+| Later | International Chess, Reversi | Small "More games" category; Chess with a "Chess and Xiangqi" comparison page | English, Chinese |
+| Later | Original games (quick Mahjong, Dou Dizhu variants) | Unique to the site, but nobody searches for them yet | English, Chinese |
+| On hold | Shogi, Janggi | Mainly played in Japan and Korea | Would need Japanese or Korean |
+
+Modern commercial games (Uno, Rummikub, Catan) have protected names and artwork. Avoid them, or use an original name and design after legal advice.
+
+### Languages
+
+- Release in English, Simplified Chinese and Traditional Chinese only.
+- To test another country, add one rules page in its language, linked to the game.
+- Translate the whole site only if that page brings steady visitors. Each language adds about 1,000 short texts plus rules, emails and search descriptions, a native speaker's check, and extra work for every later game.
+
+### How to decide what comes next
+
+- [ ] Release the daily puzzle and one new game.
+- [ ] Compare their visits and completed games with the existing games for about two months.
+- [ ] If they do well, continue down the list.
+- [ ] If they attract a clearly separate group of players, consider a second website.
+
 ## Planning assumptions and version notes
 
 This Markdown edition preserves the original 90-day plan, rather than silently replacing it with the later discussion about international games. The seven proposed additions, dates, branding and traffic targets are provisional; source code and development capacity have not been reviewed. Interactive trackers, images and charts from the conversation are represented as static tables or suggested Markdown checklists; missing tracker details have been reconstructed as practical suggestions rather than claimed as original content.
 
-A later discussion proposed testing international Chess, Reversi and Solitaire within the first 15 games and retaining a single domain. That proposal is not incorporated into the original schedule above and remains a decision for the owner.
+A later discussion proposed testing international Chess, Reversi and Solitaire within the first 15 games and retaining a single domain. That proposal is not incorporated into the original schedule above. Section 16 now covers expansion after the first 15 games, with international Chess and Reversi as later candidates.
