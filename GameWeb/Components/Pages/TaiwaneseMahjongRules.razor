@@ -1,0 +1,16 @@
+@page "/taiwanese-mahjong/rules"
+
+<PageMeta Title="@L["Taiwanese Mahjong Rules and Tai Scoring | Jade Tables"]" Description="@L["Taiwanese 16-tile mahjong rules as played on Jade Tables: flowers, claiming, winning hands, the tai table and dealer streaks."]" />
+
+@if (Languages.Current == Script.Traditional)
+{
+    <TaiwaneseRulesZhHant />
+}
+else if (Languages.Current == Script.Simplified)
+{
+    <TaiwaneseRulesZhHans />
+}
+else
+{
+    <TaiwaneseRulesEn />
+}

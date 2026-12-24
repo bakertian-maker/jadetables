@@ -10,6 +10,7 @@ using GameWeb.Games.Junqi;
 using GameWeb.Games.Mahjong;
 using GameWeb.Games.Rooms;
 using GameWeb.Games.Sichuan;
+using GameWeb.Games.Taiwanese;
 using GameWeb.Games.Xiangqi;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -55,6 +56,7 @@ public sealed class UpdateModeTests : IDisposable
         ["junqi"] = c => new JqRoom(c, new JqRoomSettings()),
         ["mahjong"] = c => new MahjongRoom(c, new MjRoomSettings()),
         ["sichuan"] = c => new ScRoom(c, new ScRoomSettings()),
+        ["taiwanese-mahjong"] = c => new TwRoom(c, new TwRoomSettings()),
         ["xiangqi"] = c => new XiangqiRoom(c, new XqRoomSettings()),
     };
 

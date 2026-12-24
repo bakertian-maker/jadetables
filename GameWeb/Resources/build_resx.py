@@ -30,6 +30,8 @@ DYNAMIC_KEYS = [
     "4 players", "Xiangqi", "Chinese chess on the river board.",
     "Two generals, one river. Play a friend or the computer, from beginner level up.", "2 players",
     "Dou Dizhu", "Fight the landlord.", "Three players, one landlord. Bid, team up and empty your hand first.", "3 players",
+    "Taiwanese Mahjong", "Taiwanese", "Sixteen tiles, flowers and dealer streaks.",
+    "Five sets and a pair instead of four. Flowers count, any finished hand wins, and the stakes grow while the dealer holds on.",
     "Sichuan Mahjong", "Sichuan", "Blood battle: play on until three players win.",
     "108 tiles, no chows and a suit you must throw away. A win doesn't end the hand, so everyone keeps playing for points.",
     "Guandan", "Two teams, two packs, wild hearts.",

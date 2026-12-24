@@ -1,4 +1,4 @@
-@* One mahjong tile drawn as SVG. Kind is 0..33 (see Tiles); Back shows the reverse. *@
+@* One mahjong tile drawn as SVG. Kind is 0..33 (see Tiles), or 34..41 for flowers (see TwTiles); Back shows the reverse. *@
 @inject GameText T
 @* Playable tiles are real buttons, so Enter and Space work and screen readers announce them. *@
 @if (OnClick.HasDelegate)
@@ -45,7 +45,17 @@ else
     @if (!Back)
     {
         <svg viewBox="0 0 60 80" aria-hidden="true">
-            @switch (Tiles.SuitOf(Kind))
+            @if (TwTiles.IsFlower(Kind))
+            {
+                var ink = TwTiles.FlowerSet(Kind) == 0 ? R : B;
+                @for (int i = 0; i < 5; i++)
+                {
+                    <circle cx="@(44 + 5 * Math.Sin(i * 1.2566))" cy="@(17 - 5 * Math.Cos(i * 1.2566))" r="3.6" fill="@ink" opacity="0.55" />
+                }
+                <circle cx="44" cy="17" r="2.6" fill="#c9a24a" />
+                <g><text x="30" y="61" class="t-flower" fill="@ink">@T.FlowerGlyph(Kind)</text></g>
+            }
+            else switch (Tiles.SuitOf(Kind))
             {
                 case Suit.Characters:
                     <g><text x="30" y="35" class="t-num">@Tiles.Numeral(Tiles.Rank(Kind))</text></g>
@@ -104,9 +114,9 @@ else
     }
     };
 
-    string TitleText => Languages.IsChinese ? T.TileName(Kind) : Tiles.Name(Kind) + " " + Tiles.ChineseName(Kind);
+    string TitleText => Languages.IsChinese ? T.TileName(Kind) : T.TileName(Kind) + " " + (TwTiles.IsFlower(Kind) ? TwTiles.FlowerChinese(Kind) : Tiles.ChineseName(Kind));
 
-    string IndexLabel => Tiles.SuitOf(Kind) switch
+    string IndexLabel => TwTiles.IsFlower(Kind) ? (TwTiles.FlowerSeat(Kind) + 1).ToString() : Tiles.SuitOf(Kind) switch
     {
         Suit.Characters or Suit.Dots or Suit.Bamboo => Tiles.Rank(Kind).ToString(),
         Suit.Wind => "ESWN"[Kind - Tiles.East].ToString(),

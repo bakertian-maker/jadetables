@@ -322,3 +322,36 @@ button.mj-tile:focus-visible { outline: 3px solid var(--focus, #e3b341); outline
 .sc-payments { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 4px; font-size: .92rem; }
 .sc-payments li { display: flex; gap: 8px; align-items: baseline; }
 .sc-payments li strong { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+/* ---------- Taiwanese (sixteen tiles, flowers) ---------- */
+.t-flower { font-family: var(--font-zh); text-anchor: middle; font-weight: 900; font-size: 36px; }
+.tw-flowers { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; }
+.tw-table .tw-flowers .mj-tile { --tw: 24px; }
+.tw-table .mj-opp .tw-flowers .mj-tile { --tw: 20px; }
+.mj-tile.tw-own { box-shadow: 0 0 0 2px #f2c94c, 0 calc(var(--tw) * .07) 0 #d6cba9; }
+.mj-dialog .tw-flowers { justify-content: flex-start; margin-bottom: 12px; }
+.tw-payment { font-size: .92rem; margin-bottom: 14px; }
+.tw-myplate { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.tw-table .mj-opp.pos-left .mj-backs, .tw-table .mj-opp.pos-right .mj-backs { max-width: 156px; }
+.tw-table .mj-hand .mj-tile { --tw: clamp(26px, calc((100vw - 90px) / 18.5), 54px); }
+/* The player opposite: name, tiles, flowers and sets side by side, so the hand below stays on screen. */
+@media (min-width: 861px) and (min-height: 521px) {
+    .tw-table .mj-opp.pos-top { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+}
+@media (max-width: 860px) {
+    .tw-table .mj-hand .mj-tile { --tw: clamp(20px, calc((100vw - 60px) / 18.5), 44px); }
+    .tw-table .tw-flowers .mj-tile { --tw: 20px; }
+    .tw-table .mj-opp .tw-flowers .mj-tile { --tw: 14px; }
+}
+/* Phones held upright: sixteen tiles in two rows, so each is still big enough to tap. */
+@media (max-width: 600px) {
+    .tw-table .mj-hand { flex-wrap: wrap; justify-content: center; row-gap: 10px; }
+    .tw-table .mj-hand .mj-tile { --tw: min(38px, calc((100vw - 48px) / 9)); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+    .tw-table .mj-hand .mj-tile { --tw: clamp(24px, calc((100vw - 70px) / 18.5), 42px); }
+    .tw-table .tw-flowers .mj-tile { --tw: 16px; }
+    .tw-table .mj-opp .tw-flowers .mj-tile { --tw: 13px; }
+    .tw-table .tw-myplate { order: -1; flex: none; max-width: 45%; flex-wrap: nowrap; }
+    .tw-table .tw-myplate .mj-plate { max-width: 100%; }
+}

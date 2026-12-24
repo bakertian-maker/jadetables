@@ -231,6 +231,7 @@ input:focus, select:focus { outline: 3px solid color-mix(in srgb, var(--focus) 6
 .home-preview-stack { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 1px; }
 .home-preview-stack .mj-tile:last-child { grid-area: 1 / 1 / 2 / 3; justify-self: center; align-self: center; z-index: 1; margin-bottom: -8px; }
 .home-preview-mahjong { background: #1d624b; }
+.home-preview-taiwanese-mahjong { background: #2f5a7a; }
 .home-preview-sichuan { background: #813b32; }
 .home-preview-xiangqi {
     background: repeating-linear-gradient(90deg, transparent 0 15px, #83531c60 15px 16px),

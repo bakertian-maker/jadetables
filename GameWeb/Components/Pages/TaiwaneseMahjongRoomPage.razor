@@ -1,0 +1,168 @@
+@page "/taiwanese-mahjong/room/{Code}"
+@rendermode InteractiveServer
+@implements IDisposable
+@inject RoomService Rooms
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+@inject GameWeb.Accounts.PlayerAccountLinker Links
+@inject GameWeb.Accounts.AccountPrefs Prefs
+@inject GameText T
+
+<PageMeta Title="@L["Taiwanese Mahjong room {0} · Jade Tables", Code.ToUpperInvariant()]" ShareTitle="@L["Join my Taiwanese Mahjong table on Jade Tables"]" ShareDescription="@L["Room {0}: play Taiwanese mahjong with me in your browser. Free, no download or account needed.", Code.ToUpperInvariant()]" />
+
+<UpdateNotice />
+
+@if (state == PageState.Loading)
+{
+    <div class="wrap page-pad"><p class="mj-muted">@L["Joining room…"]</p></div>
+}
+else if (state == PageState.NotFound)
+{
+    <div class="wrap page-pad narrow">
+        <h1>@L["Room not found"]</h1>
+        <p>@L["Room {0} doesn't exist or has closed. Rooms close after 10 minutes with nobody in them.", Code.ToUpperInvariant()]</p>
+        <a class="btn btn-primary" href="taiwanese-mahjong">@L["Back to Taiwanese Mahjong"]</a>
+    </div>
+}
+else if (state == PageState.Full)
+{
+    <div class="wrap page-pad narrow">
+        <h1>@L["This table is full"]</h1>
+        <p>@L["All four seats in room {0} are taken.", Code.ToUpperInvariant()]</p>
+        <a class="btn btn-primary" href="taiwanese-mahjong">@L["Start your own room"]</a>
+    </div>
+}
+else if (view is { Started: false })
+{
+    <WaitingRoom Code="@view.Code" Seats="view.LobbySeats" MySeat="view.MySeat" IsHost="view.IsHost" InviteUrl="@inviteUrl"
+                 Lead="@L["Send the link to up to three friends. Empty seats are filled by computer players when the game starts."]"
+                 OnAddBot="() => room!.AddBot(identity.Id)" OnRemove="i => room!.RemoveSeat(identity.Id, i)" OnStart="() => room!.Start(identity.Id)">
+        <SeatBadge Context="i">
+            <span class="seat-wind" title="@T.WindName(i)">@T.WindGlyph(i)</span>
+        </SeatBadge>
+        <Summary>
+            @L["Taiwanese rules · 16 tiles"] ·
+            @(view.Settings.Rounds == 1 ? L["East round"] : L["Full game, four rounds"]) ·
+            @(view.Settings.TurnSeconds == 0 ? L["no turn timer"] : L["{0}s per turn", view.Settings.TurnSeconds])
+        </Summary>
+    </WaitingRoom>
+}
+else if (view is not null)
+{
+    <TaiwaneseTable View="view" OnAction="Act" OnHint="Hint" HintTile="hint" OnPlayAgain="PlayAgain"
+                  SoundOn="soundOn" OnToggleSound="ToggleSound" />
+}
+
+@code {
+    enum PageState { Loading, NotFound, Full, Ready }
+
+    public sealed record Identity(string Id, string Name);
+
+    [Parameter] public string Code { get; set; } = "";
+
+    PageState state = PageState.Loading;
+    TwRoom? room;
+    TwView? view;
+    Identity identity = new("", "");
+    string inviteUrl = "";
+    int? hint;
+    int hintVersion = -1;
+    bool connected;
+    volatile bool disposed;
+    readonly ViewerCulture culture = ViewerCulture.Capture();
+    bool soundOn = true;
+    bool needsMe;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        room = Rooms.Get(Code) as TwRoom;
+        if (room is null)
+        {
+            state = PageState.NotFound;
+            StateHasChanged();
+            return;
+        }
+        identity = await JS.InvokeAsync<Identity>("gameweb.identity", L["Guest"].Value);
+        // Signed in: play under the account's name, and games played in this browser belong to the
+        // account (see AccountStore.LinkAsync).
+        if (await Links.CurrentAsync() is { DisplayName.Length: > 0 } me) identity = identity with { Name = me.DisplayName };
+        _ = Links.LinkCurrentAsync(identity.Id);
+        inviteUrl = Nav.BaseUri + room.Url;   // keeps the language: https://…/zh-hk/taiwanese-mahjong/room/ABCDE
+
+        room.Changed += OnRoomChanged;
+        var outcome = room.Connect(identity.Id, identity.Name);
+        connected = outcome is JoinOutcome.Seated or JoinOutcome.Rejoined;
+        state = outcome == JoinOutcome.Full ? PageState.Full : PageState.Ready;
+        view = room.GetView(identity.Id);
+        soundOn = await JS.InvokeAsync<bool>("gameweb.soundEnabled");
+        // Signed in: the account's chime setting wins, and this browser takes it on.
+        if (await Links.CurrentAsync() is { } account && await Prefs.PrefsAsync(account.UserId) is { } prefs)
+        {
+            soundOn = prefs.SoundOn;
+            await JS.InvokeVoidAsync("gameweb.syncPrefs", soundOn, null);
+        }
+        StateHasChanged();
+    }
+
+    /// <summary>Tells the browser when it is this player's move, so a background tab can alert them.</summary>
+    async Task UpdateAttention()
+    {
+        bool now = view is { Started: true, MySeat: >= 0 } v
+            && ((v.Phase == MjPhase.Turn && v.CurrentSeat == v.MySeat) || v.Claim is not null);
+        if (now == needsMe) return;
+        needsMe = now;
+        try
+        {
+            await JS.InvokeVoidAsync("gameweb.attention", now, L["Your turn"].Value);
+        }
+        catch (JSDisconnectedException)
+        {
+            // The browser has gone; nothing to alert.
+        }
+    }
+
+    async Task ToggleSound()
+    {
+        soundOn = !soundOn;
+        await JS.InvokeVoidAsync("gameweb.setSound", soundOn);
+        if (await Links.CurrentAsync() is { } me) await Prefs.SavePrefsAsync(me.UserId, soundOn: soundOn);
+    }
+
+    void OnRoomChanged()
+    {
+        if (disposed) return;
+        _ = InvokeAsync(() =>
+        {
+            if (room is null || disposed) return Task.CompletedTask;
+            culture.Apply();
+            view = room.GetView(identity.Id);
+            if (view.PhaseVersion != hintVersion) hint = null;
+            StateHasChanged();
+            return UpdateAttention();
+        });
+    }
+
+    void Act(MjAction action)
+    {
+        hint = null;
+        room?.Act(identity.Id, action);
+    }
+
+    void Hint()
+    {
+        if (room is null || view is null) return;
+        hint = room.Hint(identity.Id);
+        hintVersion = view.PhaseVersion;
+    }
+
+    void PlayAgain() => room?.PlayAgain(identity.Id);
+
+    public void Dispose()
+    {
+        disposed = true;
+        if (room is null) return;
+        room.Changed -= OnRoomChanged;
+        if (connected) room.Disconnect(identity.Id);
+    }
+}

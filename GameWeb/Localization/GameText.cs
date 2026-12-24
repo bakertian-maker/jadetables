@@ -1,6 +1,7 @@
 using GameWeb.Games.Mahjong;
 using GameWeb.Games.Rooms;
 using GameWeb.Games.Sichuan;
+using GameWeb.Games.Taiwanese;
 using Microsoft.Extensions.Localization;
 
 namespace GameWeb.Localization;
@@ -16,6 +17,7 @@ public sealed class GameText(IStringLocalizer<SharedResource> l)
     public string TileName(int k)
     {
         var script = Languages.Current;
+        if (TwTiles.IsFlower(k)) return script == Script.Latin ? TwTiles.FlowerName(k) + " (flower)" : "花牌 " + FlowerGlyph(k);
         if (script == Script.Latin) return Tiles.Name(k);
         bool hant = script == Script.Traditional;
         return Tiles.SuitOf(k) switch
@@ -65,6 +67,40 @@ public sealed class GameText(IStringLocalizer<SharedResource> l)
         MjLogKind.SelfDrawWin => l["{0} wins by self-draw with {1} faan", name(e.Seat), e.Value],
         MjLogKind.DiscardWin => l["{0} wins on {1}'s {2} with {3} faan", name(e.Seat), name(e.Other), TileName(e.Tile), e.Value],
         MjLogKind.WallEmpty => l["The wall is empty: the hand is a draw"],
+        _ => l["Match over"],
+    };
+
+    // ---------- Taiwanese mahjong ----------
+
+    /// <summary>The character on a flower tile.</summary>
+    public string FlowerGlyph(int k)
+    {
+        var glyph = TwTiles.FlowerChinese(k);
+        return Languages.Current == Script.Simplified && glyph == "蘭" ? "兰" : glyph;
+    }
+
+    public string SeatName(TwSeatView s) => s.IsBot ? BotName(s.BotIndex) : s.Name;
+
+    public string TaiName(TwItem i) => Languages.Current switch
+    {
+        Script.Simplified => i.Hans,
+        Script.Traditional => i.Hant,
+        _ => i.Name,
+    };
+
+    public string TwLogLine(TwLogEntry e, Func<int, string> name) => e.Kind switch
+    {
+        TwLogKind.HandStart => l["Hand {0}: {1} round, {2} deals", e.Value, WindName(e.Other), name(e.Seat)],
+        TwLogKind.Flower => l["{0} lays out a flower: {1}", name(e.Seat), TileName(e.Tile)],
+        TwLogKind.ConcealedKong => l["{0} declares a concealed kong", name(e.Seat)],
+        TwLogKind.AddKong => l["{0} adds to a kong of {1}", name(e.Seat), TileName(e.Tile)],
+        TwLogKind.Pung => l["{0} pungs {1}", name(e.Seat), TileName(e.Tile)],
+        TwLogKind.Kong => l["{0} kongs {1}", name(e.Seat), TileName(e.Tile)],
+        TwLogKind.Chow => l["{0} chows {1}", name(e.Seat), TileName(e.Tile)],
+        TwLogKind.SelfDrawWin => l["{0} wins by self-draw with {1} tai", name(e.Seat), e.Value],
+        TwLogKind.DiscardWin => l["{0} wins on {1}'s {2} with {3} tai", name(e.Seat), name(e.Other), TileName(e.Tile), e.Value],
+        TwLogKind.FlowerWin => l["{0} wins with flowers: {1} tai", name(e.Seat), e.Value],
+        TwLogKind.WallEmpty => l["Only the last 16 tiles are left: the hand is a draw"],
         _ => l["Match over"],
     };
 

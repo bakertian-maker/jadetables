@@ -1,0 +1,111 @@
+@* 繁體中文規則，顯示在 /zh-hk/taiwanese-mahjong/rules。 *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">台灣麻將 · 十六張</p>
+    <h1>台灣麻將規則</h1>
+    <p class="lead">每人手牌十六張，最先湊成五組牌加一對眼就胡牌。沒有起胡限制，台數越多，得分越高。</p>
+
+    <nav class="rules-toc" aria-label="本頁目錄">
+        <a href="taiwanese-mahjong/rules#tiles">牌張</a><a href="taiwanese-mahjong/rules#play">打法</a><a href="taiwanese-mahjong/rules#claims">吃碰槓</a><a href="taiwanese-mahjong/rules#winning">胡牌</a><a href="taiwanese-mahjong/rules#tai">台數表</a><a href="taiwanese-mahjong/rules#points">計分</a><a href="taiwanese-mahjong/rules#house">本站規則</a>
+    </nav>
+
+    <h2 id="tiles">牌張</h2>
+    <p>共 144 張：34 種牌各 4 張，另加 8 張花牌。</p>
+    <div class="tile-groups">
+        <div class="tile-group">
+            <h3>萬子</h3>
+            <div class="tile-row">@for (int k = 0; k < 9; k++) { <MjTile Kind="k" Size="sm" /> }</div>
+        </div>
+        <div class="tile-group">
+            <h3>筒子</h3>
+            <div class="tile-row">@for (int k = 9; k < 18; k++) { <MjTile Kind="k" Size="sm" /> }</div>
+        </div>
+        <div class="tile-group">
+            <h3>索子</h3>
+            <div class="tile-row">@for (int k = 18; k < 27; k++) { <MjTile Kind="k" Size="sm" /> }</div>
+        </div>
+        <div class="tile-group">
+            <h3>風牌和三元牌</h3>
+            <div class="tile-row">@for (int k = 27; k < 34; k++) { <MjTile Kind="k" Size="sm" /> }</div>
+        </div>
+        <div class="tile-group">
+            <h3>花牌</h3>
+            <div class="tile-row">@for (int k = 34; k < 42; k++) { <MjTile Kind="k" Size="sm" /> }</div>
+            <p class="mj-muted">每張花牌屬於一個座位：1 東、2 南、3 西、4 北。摸到自己座位的花（正花），每張 1 台。</p>
+        </div>
+    </div>
+
+    <h2 id="play">打法</h2>
+    <ol>
+        <li>每人 16 張牌，莊家（東）多摸一張，先打牌。</li>
+        <li>花牌不留在手上，摸到就攤開，並從牌牆尾補一張；玉桌會自動補花。</li>
+        <li>輪到你時，摸一張、打一張，按東、南、西、北的次序輪流。</li>
+        <li>手上有四張相同的牌可以暗槓；已碰的牌再摸到第四張可以加槓。槓後要補一張牌。</li>
+        <li>牌牆最後 16 張不摸（鐵八墩）。只剩這 16 張時就是流局。</li>
+        <li>莊家胡牌或流局都會連莊，否則由下家做莊。四家都做過莊，就換下一圈風。</li>
+    </ol>
+
+    <h2 id="claims">吃、碰、槓、胡</h2>
+    <p>有人打出牌後，其他玩家有幾秒時間決定要不要：</p>
+    <table class="rules-table">
+        <thead><tr><th>動作</th><th>誰可以</th><th>優先次序</th></tr></thead>
+        <tbody>
+            <tr><td>胡</td><td>這張牌能令手牌胡牌的玩家</td><td>最優先。兩家都能胡時，只有順位在前的一家胡（攔胡）。</td></tr>
+            <tr><td>槓 / 碰</td><td>手上有三張 / 兩張相同牌的玩家</td><td>先於吃</td></tr>
+            <tr><td>吃</td><td>只限下家</td><td>最後</td></tr>
+        </tbody>
+    </table>
+    <p>加槓時可以被搶槓：能胡這張牌的玩家可以胡。</p>
+
+    <h2 id="winning">胡牌</h2>
+    <p>胡牌的牌型是五組牌加一對眼。一組牌可以是順子（同門三張連續）、刻子（三張相同）或槓（四張相同）。沒有最低台數，七對等特殊牌型不算胡牌。</p>
+    <div class="example-hand" aria-label="胡牌示例">
+        <span class="mj-meld"><MjTile Kind="1" Size="sm" /><MjTile Kind="2" Size="sm" /><MjTile Kind="3" Size="sm" /></span>
+        <span class="mj-meld"><MjTile Kind="13" Size="sm" /><MjTile Kind="14" Size="sm" /><MjTile Kind="15" Size="sm" /></span>
+        <span class="mj-meld"><MjTile Kind="3" Size="sm" /><MjTile Kind="4" Size="sm" /><MjTile Kind="5" Size="sm" /></span>
+        <span class="mj-meld"><MjTile Kind="24" Size="sm" /><MjTile Kind="24" Size="sm" /><MjTile Kind="24" Size="sm" /></span>
+        <span class="mj-meld"><MjTile Kind="Tiles.Red" Size="sm" /><MjTile Kind="Tiles.Red" Size="sm" /><MjTile Kind="Tiles.Red" Size="sm" /></span>
+        <span class="mj-meld"><MjTile Kind="Tiles.East" Size="sm" /><MjTile Kind="Tiles.East" Size="sm" /></span>
+    </div>
+    <p class="mj-muted">三組順子、七索刻子、紅中刻子，加一對東風。</p>
+    <p>花牌也可以直接胡：集齊八張花立即胡牌（八仙過海）；手上有七張花，而第八張在別家手上，也立即胡牌（七搶一），由那一家付分。</p>
+
+    <h2 id="tai">台數表</h2>
+    <p>台數可以累加，沒有上限。</p>
+    <table class="rules-table faan-table">
+        <thead><tr><th>牌型</th><th class="num">台</th></tr></thead>
+        <tbody>
+            @foreach (var f in TwScoring.AllPatterns)
+            {
+                <tr>
+                    <td>@f.Hant</td>
+                    <td class="num">@f.Tai</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <ul class="rules-notes">
+        <li><strong>門清</strong>：沒有吃、碰或明槓，暗槓不影響。門清又自摸，合共 3 台。</li>
+        <li><strong>平胡</strong>：五組順子加一對不是字牌的眼，胡別人打出的牌，聽兩張或以上，而且沒有任何花牌。</li>
+        <li><strong>獨聽</strong>：只有一種牌能胡，例如四六等五，或單吊眼牌。</li>
+        <li><strong>暗刻</strong>：靠別人打出的牌湊成的刻子不算暗刻，暗槓算。</li>
+        <li><strong>花槓</strong>：集齊春夏秋冬或梅蘭菊竹，2 台，不再另計其中的正花。</li>
+        <li><strong>三元牌、風牌</strong>：小三元、大三元、小四喜、大四喜已包含其中的刻子，不再另計。字一色不再另計碰碰胡。</li>
+        <li><strong>槓上開花</strong>：槓牌或補花後補進的牌自摸。</li>
+        <li><strong>天胡、地胡、人胡</strong>：天胡：莊家一開局就胡。地胡：閒家第一次摸牌就自摸。人胡：閒家未摸牌前胡別人打出的牌。之前不能有人吃、碰或槓。</li>
+    </ul>
+
+    <h2 id="points">計分與莊家</h2>
+    <p>分數只供娛樂，不涉及金錢。</p>
+    <ul>
+        <li>每次付分是 3 分底，另加每台 1 分。</li>
+        <li>胡別人打出的牌，由打牌的人付；自摸則其他三家都付。</li>
+        <li>凡是莊家付出或收取的分數，都多 1 台；每連莊一次，再多 2 台。</li>
+    </ul>
+    <p>例子：莊家已連莊兩次，莊家台是 1 + 2 × 2 = 5 台。一位閒家以 4 台自摸，莊家付 3 + 4 + 5 = 12 分，另外兩家各付 7 分。</p>
+
+    <h2 id="house">本站規則</h2>
+    <p>台灣各地打法略有不同。本站不設報聽加台；放過的牌之後仍可以胡；一張牌只有一家胡。</p>
+
+    <p><a class="btn btn-primary" href="taiwanese-mahjong">開始打台灣麻將</a></p>
+</div>

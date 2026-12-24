@@ -21,6 +21,8 @@ public sealed record Decomposition(int Pair, IReadOnlyList<SetInfo> Sets);
 
 public static class HandAnalyzer
 {
+    const int MaxSets = 5;
+
     /// <summary>All ways to split concealed tiles into sets plus one pair. Counts must total 3n+2.</summary>
     public static List<Decomposition> Decompose(int[] counts)
     {
@@ -84,26 +86,27 @@ public static class HandAnalyzer
     /// Shanten number for a standard hand: tiles away from ready (0 = ready, -1 = complete).
     /// Counts should hold 13 - 3*meldCount (or one more) concealed tiles.
     /// </summary>
-    public static int Shanten(int[] counts, int meldCount)
+    /// <param name="setCount">Sets in a full hand: 4, or 5 for sixteen-tile (Taiwanese) mahjong.</param>
+    public static int Shanten(int[] counts, int meldCount, int setCount = 4)
     {
-        int need = 4 - meldCount;
+        int need = setCount - meldCount;
         // Combine per-group tables: best[p][m] = most partial sets with m sets and p pairs.
-        var acc = new int[2, 5];
-        for (int p = 0; p < 2; p++) for (int m = 0; m < 5; m++) acc[p, m] = -1;
+        var acc = new int[2, MaxSets + 1];
+        for (int p = 0; p < 2; p++) for (int m = 0; m <= MaxSets; m++) acc[p, m] = -1;
         acc[0, 0] = 0;
         for (int g = 0; g < 4; g++)
         {
             var table = GroupTable(counts, g);
-            var next = new int[2, 5];
-            for (int p = 0; p < 2; p++) for (int m = 0; m < 5; m++) next[p, m] = -1;
+            var next = new int[2, MaxSets + 1];
+            for (int p = 0; p < 2; p++) for (int m = 0; m <= MaxSets; m++) next[p, m] = -1;
             for (int p1 = 0; p1 < 2; p1++)
-                for (int m1 = 0; m1 < 5; m1++)
+                for (int m1 = 0; m1 <= MaxSets; m1++)
                 {
                     if (acc[p1, m1] < 0) continue;
                     for (int p2 = 0; p1 + p2 < 2; p2++)
-                        for (int m2 = 0; m1 + m2 < 5; m2++)
+                        for (int m2 = 0; m1 + m2 <= MaxSets; m2++)
                         {
-                            int t2 = table[p2 * 5 + m2];
+                            int t2 = table[p2 * (MaxSets + 1) + m2];
                             if (t2 < 0) continue;
                             int t = acc[p1, m1] + t2;
                             if (t > next[p1 + p2, m1 + m2]) next[p1 + p2, m1 + m2] = t;
@@ -119,7 +122,7 @@ public static class HandAnalyzer
                 int s = 2 * need - 2 * m - Math.Min(acc[p, m], need - m) - p;
                 if (s < best) best = s;
             }
-        return Math.Min(best, OrphansShanten(counts, meldCount));
+        return setCount == 4 ? Math.Min(best, OrphansShanten(counts, meldCount)) : best;
     }
 
     static readonly System.Collections.Concurrent.ConcurrentDictionary<int, sbyte[]> GroupCache = new();
@@ -135,7 +138,7 @@ public static class HandAnalyzer
         {
             var c = new int[len];
             Array.Copy(counts, start, c, 0, len);
-            var table = new sbyte[10];
+            var table = new sbyte[2 * (MaxSets + 1)];
             Array.Fill(table, (sbyte)-1);
             GroupWalk(c, 0, 0, 0, 0, g == 3, table);
             return table;
@@ -147,7 +150,7 @@ public static class HandAnalyzer
         while (i < c.Length && c[i] == 0) i++;
         if (i == c.Length)
         {
-            int idx = p * 5 + Math.Min(m, 4);
+            int idx = p * (MaxSets + 1) + Math.Min(m, MaxSets);
             if (t > table[idx]) table[idx] = (sbyte)Math.Min(t, 8);
             return;
         }
@@ -189,13 +192,13 @@ public static class HandAnalyzer
     }
 
     /// <summary>Straightforward whole-hand search; kept to cross-check the fast version in tests.</summary>
-    internal static int ShantenReference(int[] counts, int meldCount)
+    internal static int ShantenReference(int[] counts, int meldCount, int setCount = 4)
     {
-        int need = 4 - meldCount;
+        int need = setCount - meldCount;
         var c = (int[])counts.Clone();
         int best = 2 * need;
         Walk(c, 0, 0, 0, false, need, ref best);
-        if (meldCount == 0)
+        if (meldCount == 0 && setCount == 4)
         {
             int distinct = 0; bool pair = false;
             foreach (var o in Tiles.Orphans)
