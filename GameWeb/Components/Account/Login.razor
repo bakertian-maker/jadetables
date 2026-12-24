@@ -27,7 +27,7 @@
                 <PlayerIdField />
                 <label>
                     @L["Email"]
-                    <InputText @bind-Value="Input.Email" type="email" autocomplete="email" required />
+                    <InputText @bind-Value="Input.Email" type="email" maxlength="@MaxEmailLength" autocomplete="email" required />
                 </label>
                 <label>
                     @L["Password"]
@@ -74,7 +74,8 @@
 
     async Task Submit()
     {
-        var user = await Users.FindByEmailAsync((Input.Email ?? "").Trim());
+        var email = CleanEmail(Input.Email);
+        var user = email.Length > 0 ? await Users.FindByEmailAsync(email) : null;
         if (user is null)
         {
             Errors.Add(L["Wrong email or password."]);

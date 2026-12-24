@@ -1,4 +1,5 @@
 using GameWeb.Accounts;
+using GameWeb.Components.Account;
 using GameWeb.Data;
 using GameWeb.Games.Archive;
 using Microsoft.Extensions.Localization;
@@ -98,5 +99,14 @@ public class AccountTests
         public LocalizedString this[string name] => new(name, name);
         public LocalizedString this[string name, params object[] arguments] => new(name, string.Format(name, arguments));
         public IEnumerable<LocalizedString> GetAllStrings(bool includeParentCultures) => [];
+    }
+
+    [Fact]
+    public void An_email_too_long_to_be_real_is_dropped_before_the_lookup()
+    {
+        var longest = new string('a', AccountPageBase.MaxEmailLength - 4) + "@b.c";
+        Assert.Equal(longest, AccountPageBase.CleanEmail($"  {longest} "));
+        Assert.Equal("", AccountPageBase.CleanEmail("a" + longest));
+        Assert.Equal("", AccountPageBase.CleanEmail(null));
     }
 }

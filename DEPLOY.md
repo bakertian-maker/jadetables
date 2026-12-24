@@ -7,6 +7,7 @@ The steps below are for a Windows server running IIS, with SQL Server Express on
 ## One-time server setup
 
 1. **Install the .NET 10 Hosting Bundle** (ASP.NET Core Runtime 10.x, "Hosting Bundle" link) from https://dotnet.microsoft.com/download/dotnet/10.0. Restart IIS afterwards (`iisreset`).
+   - **Security updates:** the site uses the server's shared .NET runtime, so updating the packages in the project is not enough. Keep the server on the newest 10.0.x (`dotnet --list-runtimes`; at least 10.0.16, December 2026). A running site only picks up a new runtime when its application pool is recycled.
 2. **Turn on WebSockets.** Server Manager → Add Roles and Features → Web Server (IIS) → Web Server → Application Development → **WebSocket Protocol**. The games use a live connection; without WebSockets they fall back to slower polling.
 3. **SQL Server Express.** Create the `Games` database and a SQL login that is `db_owner` on it. The tables are created on the first start (`Database:MigrateOnStartup` is on in production).
 4. **Certificate.** Import the certificate (with its private key) into *Local Computer → Personal*. It must cover both `www.jadetables.com` and `jadetables.com`; the redirect from `jadetables.com` happens over HTTPS, so that name needs the certificate too.

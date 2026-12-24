@@ -63,6 +63,19 @@ public abstract class AccountPageBase : ComponentBase
         return SearchFiles.BaseUrl(Config, request) + request.PathBase + "/" + relative;
     }
 
+    /// <summary>The longest email address there is (RFC 5321); the database column holds 256.</summary>
+    internal const int MaxEmailLength = 254;
+
+    /// <summary>
+    /// The typed address without spaces around it, or "" if it is too long to be one. Looking an address
+    /// up costs more the longer it is, so a huge one must not get that far (CVE-2026-133289).
+    /// </summary>
+    internal static string CleanEmail(string? typed)
+    {
+        var email = (typed ?? "").Trim();
+        return email.Length <= MaxEmailLength ? email : "";
+    }
+
     protected static string EncodeToken(string token) => WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
 
     protected static string? DecodeToken(string? code)

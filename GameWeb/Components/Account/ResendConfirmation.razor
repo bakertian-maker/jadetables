@@ -22,7 +22,7 @@
                 <EditForm Model="Input" FormName="resend" OnSubmit="Submit" class="auth-form" method="post">
                     <label>
                         @L["Email"]
-                        <InputText @bind-Value="Input.Email" type="email" autocomplete="email" required />
+                        <InputText @bind-Value="Input.Email" type="email" maxlength="@MaxEmailLength" autocomplete="email" required />
                     </label>
                     <button type="submit" class="btn btn-primary">@L["Send link"]</button>
                 </EditForm>
@@ -38,7 +38,7 @@
 
     async Task Submit()
     {
-        var email = (Input.Email ?? "").Trim();
+        var email = CleanEmail(Input.Email);
         var user = email.Length > 0 ? await Users.FindByEmailAsync(email) : null;
         // Same answer whether or not the account exists, so the form can't be used to find out who has one.
         if (user is { EmailConfirmed: false } && Emails.TryReserve(user.Id)) await SendConfirmationAsync(user);

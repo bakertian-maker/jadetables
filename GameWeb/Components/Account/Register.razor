@@ -32,7 +32,7 @@
                 </label>
                 <label>
                     @L["Email"]
-                    <InputText @bind-Value="Input.Email" type="email" autocomplete="email" required />
+                    <InputText @bind-Value="Input.Email" type="email" maxlength="@MaxEmailLength" autocomplete="email" required />
                 </label>
                 <label>
                     @L["Password"]
@@ -65,7 +65,7 @@
 
     async Task Submit()
     {
-        var email = (Input.Email ?? "").Trim();
+        var email = CleanEmail(Input.Email);
         if (email.Length == 0) Errors.Add(L["Please enter your email address."]);
         if ((Input.Password ?? "") != (Input.ConfirmPassword ?? "")) Errors.Add(L["The two passwords don't match."]);
         if (Errors.Count > 0) return;
