@@ -148,10 +148,10 @@
 
     string CellLabel(int cell, int piece, bool target)
     {
-        string? ground = JgRules.Water[cell] ? L["river"] : IsDen(cell) ? L["den"] : JgRules.TrapOf[cell] != 0 ? L["trap"] : null;
+        string? ground = JgRules.Water[cell] ? L["river"] : IsDen(cell) ? L["Den"] : JgRules.TrapOf[cell] != 0 ? L["Trap"] : null;
         string label = $"{JgGame.Name(cell)}: {(piece == 0 ? ground ?? L["empty"] : PieceLabel(piece))}";
         if (piece != 0 && ground is not null) label += $", {ground}";
-        return target ? $"{label} ({(piece == 0 ? L["move here"] : L["capture"])})" : label;
+        return target ? $"{label} ({(piece == 0 ? L["move here"] : L["capture it"])})" : label;
     }
 
     string? SlideStyle(int cell)

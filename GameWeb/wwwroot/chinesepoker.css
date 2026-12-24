@@ -1,0 +1,124 @@
+/* Chinese Poker (十三張). The table frame comes from mahjong.css, cards and plates from doudizhu.css, score tags from bigtwo.css. */
+.cp-board { flex: 1; display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 1080px; margin: 0 auto; padding: 12px 16px 16px; }
+.cp-others { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.cp-seat { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.cp-me { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-width: 0; }
+
+/* A player's rows, face down or shown */
+.cp-shown { display: grid; gap: 5px; justify-items: center; }
+.cp-shown .ddz-card { --cw: 32px; }
+.cp-mine .cp-shown .ddz-card { --cw: 40px; }
+/* Face-down cards say nothing, so they stay small and leave the room to my own. */
+.cp-others .cp-shown.is-down { gap: 3px; }
+.cp-others .cp-shown.is-down .ddz-card { --cw: 18px; }
+.cp-shown-row { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.cp-shown-cards { display: flex; gap: 2px; }
+.cp-shown-kind { display: flex; gap: 5px; font-size: .78rem; color: #f2e7c4; white-space: nowrap; }
+/* My own hand names stand beside the cards, with the same width left free on the other side. */
+.cp-mine .cp-shown-row { display: grid; grid-template-columns: 105px auto 105px; gap: 10px; }
+.cp-mine .cp-shown-cards { grid-column: 2; }
+.cp-mine .cp-shown-kind { font-size: .85rem; white-space: normal; }
+.cp-verdict { min-height: 26px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px; font-size: .9rem; }
+.cp-table .is-pos { color: #8fe3b4; }
+.cp-table .is-neg { color: #ffb3a8; }
+.cp-total { font-weight: 700; }
+.cp-done { color: #8fe3b4; font-weight: 600; }
+.mj-tag.cp-sweep { background: #c9a24a; color: #2a1d00; }
+.mj-tag.cp-special-tag { background: #6b4fa0; color: #fff; }
+
+.cp-mine .cp-plate { flex-direction: row; width: auto; border-radius: 999px; gap: 8px; }
+
+/* The showdown: front, middle, back, then the points. */
+.cp-shown.is-reveal .cp-shown-row { animation: cp-reveal .35s ease-out backwards; animation-delay: calc(var(--r) * .7s + .1s); }
+.cp-verdict.is-reveal, .cp-next { animation: cp-reveal .35s ease-out 2.1s backwards; }
+@keyframes cp-reveal { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+    .cp-shown.is-reveal .cp-shown-row, .cp-verdict.is-reveal, .cp-next { animation: none; }
+}
+.cp-next { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 20px; }
+.cp-changes { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 0; padding: 0; color: #f4efe2; }
+.cp-changes .is-me { font-weight: 700; }
+
+/* Arranging */
+.cp-rows { display: grid; gap: 6px; width: 100%; max-width: 640px; }
+.cp-row {
+    display: grid; grid-template-columns: 64px minmax(0, 1fr) 110px; align-items: center; gap: 10px;
+    padding: 4px 10px; border-radius: 12px; background: rgba(0, 0, 0, .16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+}
+.cp-row.is-open { background: rgba(242, 201, 76, .14); box-shadow: inset 0 0 0 1px rgba(242, 201, 76, .55); cursor: pointer; }
+.cp-row.is-bad { background: rgba(194, 59, 34, .25); box-shadow: inset 0 0 0 1px #ff8a73; }
+.cp-row-name { font-weight: 700; color: #f3ead4; }
+.cp-row-cards { display: flex; justify-content: center; gap: 5px; }
+.cp-row-kind { font-size: .85rem; color: #f2e7c4; display: flex; flex-direction: column; align-items: flex-start; }
+.cp-bonus { font-weight: 700; color: #f2c94c; }
+.cp-card { display: inline-flex; flex: none; }
+.cp-row .ddz-lg, .cp-slot { --cw: 46px; }
+.cp-row .ddz-card.is-selected { transform: translateY(-7px) !important; }
+.cp-slot { width: var(--cw); aspect-ratio: 5 / 7; padding: 0; border-radius: 6px; border: 1.5px dashed rgba(255, 255, 255, .28); background: transparent; cursor: inherit; }
+.cp-tray { width: 100%; min-height: 104px; display: flex; justify-content: center; align-items: center; }
+.cp-tray .cp-card + .cp-card { margin-left: min(2px, calc((100% - var(--n) * var(--cw)) / (var(--n) - 1))); }
+.cp-warn { color: #ffb3a8; }
+.cp-special {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 14px; max-width: 640px;
+    padding: 8px 14px; border-radius: 12px; background: #4a3a68; color: #fff; font-size: .9rem;
+}
+.cp-rules-table td.num, .cp-rules-table th.num { white-space: nowrap; }
+
+@media (max-width: 760px) {
+    .cp-board { gap: 8px; padding: 8px 8px 12px; }
+    .cp-others { gap: 6px; }
+    .cp-shown .ddz-card { --cw: 24px; }
+    .cp-others .cp-shown-cards { gap: 0; }
+    .cp-others .cp-shown-cards .ddz-card + .ddz-card { margin-left: -3px; }
+    .cp-others .cp-plate { flex-direction: row; flex-wrap: wrap; justify-content: center; width: auto; max-width: 100%; border-radius: 12px; padding: 3px 8px; font-size: .78rem; gap: 2px 4px; }
+    .cp-shown-kind { font-size: .7rem; gap: 3px; }
+    .cp-mine .cp-shown-row { grid-template-columns: 90px auto 90px; gap: 6px; }
+    .cp-mine .cp-shown-kind { font-size: .78rem; }
+    .cp-mine .cp-shown .ddz-card { --cw: 32px; }
+    .cp-verdict { font-size: .8rem; }
+    .cp-row { grid-template-columns: 44px minmax(0, 1fr) 62px; gap: 6px; padding: 5px 7px; }
+    .cp-row-name { font-size: .8rem; }
+    .cp-row-kind { font-size: .72rem; }
+    .cp-row-cards { gap: 3px; }
+    .cp-row .ddz-lg, .cp-slot { --cw: clamp(32px, 10.4vw, 46px); }
+    .cp-tray { min-height: 84px; }
+}
+
+/* Low windows, such as small laptops: names only while arranging. */
+@media (min-width: 761px) and (min-height: 521px) and (max-height: 800px) {
+    .cp-others .cp-shown.is-down { display: none; }
+    .cp-board { gap: 8px; padding-top: 8px; }
+    .cp-me { gap: 6px; }
+    .cp-shown { gap: 3px; }
+    .cp-others .cp-shown .ddz-card { --cw: 27px; }
+    .cp-mine .cp-shown .ddz-card { --cw: 34px; }
+    .cp-row .ddz-lg, .cp-slot { --cw: 42px; }
+    .cp-tray { min-height: 92px; }
+    .cp-tray .ddz-hand, .cp-tray .ddz-lg { --cw: 52px; }
+}
+
+/* Phones held sideways: the others down the left, my cards on the right. */
+@media (orientation: landscape) and (max-height: 520px) {
+    .cp-board { flex-direction: row; gap: 10px; padding: 4px 8px 6px; max-width: none; }
+    .cp-others { flex: 0 0 auto; gap: 8px; align-content: start; }
+    .cp-shown { gap: 3px; }
+    .cp-shown .ddz-card { --cw: 20px; }
+    .cp-mine .cp-shown .ddz-card { --cw: 32px; }
+    .cp-others .cp-shown-cards { gap: 0; }
+    .cp-others .cp-shown-cards .ddz-card + .ddz-card { margin-left: -4px; }
+    .cp-others .cp-plate { flex-direction: row; flex-wrap: wrap; justify-content: center; width: auto; max-width: 100px; border-radius: 12px; padding: 2px 6px; font-size: .72rem; gap: 2px 4px; }
+    .cp-shown-kind { font-size: .66rem; }
+    .cp-verdict { font-size: .75rem; }
+    .cp-me { gap: 4px; justify-content: flex-start; }
+    .cp-rows { gap: 3px; }
+    .cp-row { grid-template-columns: 44px minmax(0, 1fr) 90px; padding: 2px 8px; }
+    .cp-row-name { font-size: .8rem; }
+    .cp-row-kind { font-size: .72rem; }
+    .cp-row .ddz-lg, .cp-slot { --cw: 32px; }
+    .cp-table .mj-plate .mj-tag.bt-score { display: inline-flex; }
+    .cp-special { padding: 3px 10px; font-size: .78rem; flex-wrap: nowrap; max-width: none; }
+    .cp-special .btn { flex: none; padding: 5px 12px; }
+    .cp-tray { min-height: 0; }
+    .cp-tray .ddz-hand { padding-top: 8px; }
+    .cp-tray .ddz-hand, .cp-tray .ddz-lg { --cw: 34px; }
+}

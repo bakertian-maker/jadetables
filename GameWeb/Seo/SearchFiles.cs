@@ -13,7 +13,7 @@ namespace GameWeb.Seo;
 public static class SearchFiles
 {
     /// <summary>Public pages, in the order search engines should see them.</summary>
-    public static readonly string[] Pages = ["/", "/mahjong", "/mahjong/rules", "/mahjong-solitaire", "/mahjong-solitaire/rules", "/xiangqi", "/xiangqi/rules", "/doudizhu", "/doudizhu/rules", "/sichuan", "/sichuan/rules", "/junqi", "/junqi/rules", "/gomoku", "/gomoku/rules", "/dark-chess", "/dark-chess/rules", "/jungle-chess", "/jungle-chess/rules", "/chinese-checkers", "/chinese-checkers/rules", "/guandan", "/guandan/rules", "/big-two", "/big-two/rules", "/leaderboard", "/leaderboard/junqi", "/leaderboard/gomoku", "/leaderboard/dark-chess", "/leaderboard/jungle-chess", "/leaderboard/chinese-checkers", "/privacy"];
+    public static readonly string[] Pages = ["/", "/mahjong", "/mahjong/rules", "/mahjong-solitaire", "/mahjong-solitaire/rules", "/xiangqi", "/xiangqi/rules", "/doudizhu", "/doudizhu/rules", "/sichuan", "/sichuan/rules", "/junqi", "/junqi/rules", "/gomoku", "/gomoku/rules", "/dark-chess", "/dark-chess/rules", "/jungle-chess", "/jungle-chess/rules", "/chinese-checkers", "/chinese-checkers/rules", "/guandan", "/guandan/rules", "/big-two", "/big-two/rules", "/chinese-poker", "/chinese-poker/rules", "/leaderboard", "/leaderboard/junqi", "/leaderboard/gomoku", "/leaderboard/dark-chess", "/leaderboard/jungle-chess", "/leaderboard/chinese-checkers", "/privacy"];
 
     static readonly IReadOnlyDictionary<string, GameType> Leaderboards = new Dictionary<string, GameType>
     {
@@ -26,7 +26,7 @@ public static class SearchFiles
     };
 
     /// <summary>Paths crawlers should skip, in every language: private rooms, Blazor's connection, the error page.</summary>
-    static readonly string[] BlockedInEachLanguage = ["/mahjong/room/", "/xiangqi/room/", "/doudizhu/room/", "/sichuan/room/", "/junqi/room/", "/gomoku/room/", "/dark-chess/room/", "/jungle-chess/room/", "/chinese-checkers/room/", "/guandan/room/", "/big-two/room/", "/_blazor", "/Error"];
+    static readonly string[] BlockedInEachLanguage = ["/mahjong/room/", "/xiangqi/room/", "/doudizhu/room/", "/sichuan/room/", "/junqi/room/", "/gomoku/room/", "/dark-chess/room/", "/jungle-chess/room/", "/chinese-checkers/room/", "/guandan/room/", "/big-two/room/", "/chinese-poker/room/", "/_blazor", "/Error"];
 
     /// <summary>Paths crawlers should skip: the above under each language prefix, and the language switch.</summary>
     public static readonly string[] Blocked =

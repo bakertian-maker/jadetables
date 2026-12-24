@@ -1,5 +1,6 @@
 using GameWeb.Games.BigTwo;
 using GameWeb.Games.Checkers;
+using GameWeb.Games.ChinesePoker;
 using GameWeb.Games.DarkChess;
 using GameWeb.Games.DouDizhu;
 using GameWeb.Games.Gomoku;
@@ -44,6 +45,7 @@ public sealed class UpdateModeTests : IDisposable
     static readonly Dictionary<string, Func<string, Room>> Games = new()
     {
         ["big-two"] = c => new BtRoom(c, new BtRoomSettings()),
+        ["chinese-poker"] = c => new CpRoom(c, new CpRoomSettings()),
         ["checkers"] = c => new CcRoom(c, new CcRoomSettings()),
         ["dark-chess"] = c => new DcRoom(c, new DcRoomSettings()),
         ["doudizhu"] = c => new DdzRoom(c, new DdzRoomSettings()),

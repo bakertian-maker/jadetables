@@ -1,0 +1,182 @@
+@page "/chinese-poker"
+@rendermode InteractiveServer
+@using GameWeb.Games.ChinesePoker
+@using DdzCardFaces = GameWeb.Games.DouDizhu.Cards
+@inject RoomService Rooms
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject GameWeb.Accounts.PlayerAccountLinker Links
+@inject CpText D
+
+<PageMeta Title="@L["Play Chinese Poker (十三张) Online Free – 13 Cards, with Friends or the Computer | Jade Tables"]" Description="@L["Play Chinese Poker (十三张) online for free: split 13 cards into three poker hands and compare row by row. Play the computer straight away or invite three friends."]" />
+
+<section class="lobby-hero">
+    <div class="wrap lobby-hero-inner">
+        <div>
+            <p class="eyebrow">@L["十三张 · 13 cards, three hands"]</p>
+            <h1>@L["Chinese Poker"]</h1>
+            <p class="lead">@L["Split your 13 cards into three poker hands: three cards in front, five in the middle, five at the back, each at least as strong as the one before it. Then compare with everyone, row by row."]</p>
+        </div>
+        <div class="lobby-hero-cards" aria-hidden="true">
+            <DdzCard Card="@(DdzCardFaces.RankAce * 4)" Size="lg" />
+            <DdzCard Card="@(DdzCardFaces.RankAce * 4 + 1)" Size="lg" />
+            <DdzCard Card="@(DdzCardFaces.RankAce * 4 + 2)" Size="lg" />
+        </div>
+    </div>
+</section>
+
+<div class="wrap page-pad">
+    <ContinueGames GameKey="chinese-poker" />
+
+    <div class="name-row">
+        <label for="nickname">@L["Your name at the table"]</label>
+        @if (account is not null)
+        {
+            <input id="nickname" value="@account.DisplayName" readonly aria-describedby="nickname-hint" />
+            <a id="nickname-hint" class="name-hint" href="account">@L["Change it in My games"]</a>
+        }
+        else
+        {
+            <input id="nickname" maxlength="20" value="@nickname" @onchange="SaveName" placeholder="@L["Guest"]" />
+        }
+    </div>
+
+    @if (createError is not null)
+    {
+        <p class="form-error" role="alert">@createError</p>
+    }
+
+    <div class="lobby-grid">
+        <article class="card card-feature">
+            <h2>@L["Play the computer"]</h2>
+            <p>@L["You against three computer players, over 5 rounds. Starts straight away. No timer."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Level"]
+                    <select @bind="quickLevel">
+                        <option value="@CpLevel.Beginner">@D.LevelName(CpLevel.Beginner)</option>
+                        <option value="@CpLevel.Medium">@D.LevelName(CpLevel.Medium)</option>
+                        <option value="@CpLevel.Difficult">@D.LevelName(CpLevel.Difficult)</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary btn-lg" @onclick="QuickPlay" disabled="@busy">@L["Play now"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Private room"]</h2>
+            <p>@L["Get a link for up to three friends. Empty seats get computer players."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Length"]
+                    <select @bind="rounds">
+                        <option value="5">@L["{0} rounds", 5]</option>
+                        <option value="10">@L["{0} rounds", 10]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Computer level (if a seat stays empty)"]
+                    <select @bind="roomLevel">
+                        <option value="@CpLevel.Beginner">@D.LevelName(CpLevel.Beginner)</option>
+                        <option value="@CpLevel.Medium">@D.LevelName(CpLevel.Medium)</option>
+                        <option value="@CpLevel.Difficult">@D.LevelName(CpLevel.Difficult)</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Time to arrange"]
+                    <select @bind="turnSeconds">
+                        <option value="90">@L["{0} seconds", 90]</option>
+                        <option value="60">@L["{0} seconds", 60]</option>
+                        <option value="0">@L["No timer"]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Special 13-card hands"]
+                    <select @bind="specials">
+                        <option value="true">@L["On"]</option>
+                        <option value="false">@L["Off"]</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary" @onclick="CreateRoom" disabled="@busy">@L["Create room"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Join a room"]</h2>
+            <p>@L["Have a room code from a friend? Enter it here, or just open their link."]</p>
+            <form class="join-form" @onsubmit="Join" @onsubmit:preventDefault>
+                <input aria-label="@L["Room code"]" placeholder="@L["Code, e.g. K7Q2M"]" maxlength="5" @bind="joinCode" class="code-input" />
+                <button class="btn btn-ghost" type="submit">@L["Join"]</button>
+            </form>
+            @if (joinError is not null)
+            {
+                <p class="form-error">@joinError</p>
+            }
+        </article>
+    </div>
+
+    <section class="how">
+        <h2>@L["How a round works"]</h2>
+        <ol class="how-steps">
+            <li><strong>@L["Arrange"]</strong> @L["your 13 cards in three rows: 3 in front, 5 in the middle, 5 at the back. No row may be stronger than the one behind it."]</li>
+            <li><strong>@L["Compare"]</strong> @L["row by row with each of the other three players. Each row you win is a point, and strong hands win more."]</li>
+            <li><strong>@L["Sweep"]</strong> @L["a player by beating all three of their rows, for 3 extra points."]</li>
+            <li><strong>@L["Look for special hands"]</strong> @L["such as six pairs or a card of every rank: declare one to collect from everybody at once."] <a href="chinese-poker/rules">@L["Read the full rules"]</a></li>
+        </ol>
+    </section>
+</div>
+
+@code {
+    string nickname = "";
+    GameWeb.Accounts.SignedInPlayer? account;
+    int rounds = 5;
+    int turnSeconds = 90;
+    bool specials = true;
+    CpLevel quickLevel = CpLevel.Medium;
+    CpLevel roomLevel = CpLevel.Medium;
+    string joinCode = "";
+    string? joinError;
+    string? createError;
+    bool busy;
+
+    sealed record Identity(string Id, string Name);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var identity = await JS.InvokeAsync<Identity>("gameweb.identity", L["Guest"].Value);
+        nickname = identity.Name;
+        account = await Links.CurrentAsync();
+        StateHasChanged();
+    }
+
+    async Task SaveName(ChangeEventArgs e)
+    {
+        nickname = Room.CleanName(e.Value?.ToString());
+        await JS.InvokeVoidAsync("gameweb.setName", nickname);
+    }
+
+    void QuickPlay() => Open(new CpRoomSettings { QuickPlay = true, Rounds = 5, TurnSeconds = 0, BotLevel = quickLevel });
+
+    void CreateRoom() => Open(new CpRoomSettings { Rounds = rounds, TurnSeconds = turnSeconds, Specials = specials, BotLevel = roomLevel });
+
+    void Open(CpRoomSettings settings)
+    {
+        var room = Rooms.TryCreate(code => new CpRoom(code, settings));
+        if (room is null)
+        {
+            createError = L[Rooms.Refusal];
+            return;
+        }
+        busy = true;
+        Nav.NavigateTo(room.Url);
+    }
+
+    void Join()
+    {
+        var code = joinCode.Trim().ToUpperInvariant();
+        if (code.Length == 0) { joinError = L["Enter a room code."]; return; }
+        if (Rooms.Get(code) is not CpRoom) { joinError = L["No open room with code {0}.", code]; return; }
+        Nav.NavigateTo($"chinese-poker/room/{code}");
+    }
+}

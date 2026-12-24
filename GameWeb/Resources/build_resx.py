@@ -34,6 +34,8 @@ DYNAMIC_KEYS = [
     "108 tiles, no chows and a suit you must throw away. A win doesn't end the hand, so everyone keeps playing for points.",
     "Guandan", "Two teams, two packs, wild hearts.",
     "Big Two", "Thirteen cards each, and the 2s are top.",
+    "Chinese Poker", "Thirteen cards, three hands, one showdown.",
+    "Split 13 cards into three poker hands, each at least as strong as the one in front. Then everyone compares, row by row.",
     "Gomoku", "Five in a row wins.",
     "Chinese Checkers", "2–6 players", "Hop across the star and get home first.",
     "A race for two to six players. Step or jump your ten marbles across the star and fill the point on the far side.",
@@ -110,6 +112,13 @@ for culture, (file_name, var) in LANGUAGES.items():
     unused = [k for k in table if k not in keys]
     if missing:
         say("%s: missing translations:\n%s" % (culture, "\n".join("  " + k for k in missing)))
+        failed = True
+        continue
+    # .NET ignores a name that differs from an earlier one only in capitals.
+    seen = {}
+    clashes = [(seen[k.lower()], k) for k in table if seen.setdefault(k.lower(), k) != k]
+    if clashes:
+        say("%s: names that differ only in capitals:\n%s" % (culture, "\n".join("  %s / %s" % c for c in clashes)))
         failed = True
         continue
     if unused:

@@ -1,0 +1,93 @@
+@* English Chinese Poker rules, shown on /chinese-poker/rules. *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">十三张 · 十三張</p>
+    <h1>Chinese Poker rules</h1>
+    <p class="lead">Chinese Poker, or Thirteen Cards (十三張), is a favourite in Hong Kong and Taiwan and played across Southeast Asia. There is no bidding and no taking turns. Everyone splits 13 cards into three poker hands, turns them over together, and compares.</p>
+
+    <nav class="rules-toc" aria-label="On this page">
+        <a href="chinese-poker/rules#arrange">Arranging your cards</a><a href="chinese-poker/rules#hands">The poker hands</a><a href="chinese-poker/rules#compare">Comparing and points</a><a href="chinese-poker/rules#special">Special hands</a><a href="chinese-poker/rules#tips">Tips</a><a href="chinese-poker/rules#here">On Jade Tables</a>
+    </nav>
+
+    <h2 id="arrange">Arranging your cards</h2>
+    <p>Four players get 13 cards each from one pack without jokers. Each player sets out three rows:</p>
+    <table class="rules-table ddz-rules-table cp-rules-table">
+        <thead><tr><th>Row</th><th>Example</th><th>Hand</th></tr></thead>
+        <tbody>
+            <tr><td>Front: 3 cards</td><td><BtCardRow Cards="QS QH 7D" /></td><td>Pair</td></tr>
+            <tr><td>Middle: 5 cards</td><td><BtCardRow Cards="AS AC 9H 9D 4S" /></td><td>Two pairs</td></tr>
+            <tr><td>Back: 5 cards</td><td><BtCardRow Cards="KH JH 8H 5H 2H" /></td><td>Flush</td></tr>
+        </tbody>
+    </table>
+    <p><strong>No row may be stronger than the one behind it.</strong> The back must be at least as strong as the middle, and the middle at least as strong as the front.</p>
+
+    <h2 id="hands">The poker hands</h2>
+    <p>From weakest to strongest:</p>
+    <ol>
+        <li><strong>High card</strong>: <BtCardRow Cards="KS JH 9D 5C 2S" /></li>
+        <li><strong>Pair</strong>: <BtCardRow Cards="9S 9H KD 6C 3S" /></li>
+        <li><strong>Two pairs</strong>: <BtCardRow Cards="JS JD 4H 4C AS" /></li>
+        <li><strong>Three of a kind</strong>: <BtCardRow Cards="7S 7H 7D QC 5S" /></li>
+        <li><strong>Straight</strong>: <BtCardRow Cards="9D 8S 7H 6C 5D" /> The ace can be high (10-J-Q-K-A) or low (A-2-3-4-5, the lowest straight).</li>
+        <li><strong>Flush</strong>: <BtCardRow Cards="KH JH 8H 5H 2H" /></li>
+        <li><strong>Full house</strong>: <BtCardRow Cards="6S 6H 6D KC KD" /></li>
+        <li><strong>Four of a kind</strong>: <BtCardRow Cards="8S 8H 8C 8D 3S" /></li>
+        <li><strong>Straight flush</strong>: <BtCardRow Cards="9C 8C 7C 6C 5C" /></li>
+    </ol>
+    <ul>
+        <li>Aces are high and 2s are low, unlike in Big Two.</li>
+        <li>Between two hands of the same kind, compare the cards that make it, then the odd cards from the highest down. Suits never matter, so rows can be equal.</li>
+        <li>The front has only three cards, so it can only be a high card, a pair or three of a kind. Three in a row or three of a suit count for nothing there.</li>
+    </ul>
+
+    <h2 id="compare">Comparing and points</h2>
+    <p>You compare with each of the other three players separately, front with front, middle with middle and back with back. The winner of a row takes points from the loser:</p>
+    <table class="rules-table cp-rules-table">
+        <thead><tr><th>Row won with</th><th class="num">Points</th></tr></thead>
+        <tbody>
+            <tr><td>Any other hand</td><td class="num">1</td></tr>
+            <tr><td>Three of a kind in front</td><td class="num">3</td></tr>
+            <tr><td>Full house in the middle</td><td class="num">2</td></tr>
+            <tr><td>Four of a kind at the back</td><td class="num">4</td></tr>
+            <tr><td>Straight flush at the back</td><td class="num">5</td></tr>
+            <tr><td>Four of a kind in the middle</td><td class="num">8</td></tr>
+            <tr><td>Straight flush in the middle</td><td class="num">10</td></tr>
+        </tbody>
+    </table>
+    <ul>
+        <li>Only the winner’s hand counts for the points. If your full house in the middle loses, it earns nothing.</li>
+        <li>Equal rows are worth nothing to either player.</li>
+        <li><strong>Sweep</strong> (打槍): beat all three of a player’s rows and they pay you <strong>3 more points</strong>. If any row is equal, it isn’t a sweep.</li>
+    </ul>
+
+    <h2 id="special">Special hands</h2>
+    <p>Now and then all 13 cards together make a special hand. You can declare it instead of arranging rows. It isn’t compared: it collects its points from every other player.</p>
+    <table class="rules-table cp-rules-table">
+        <thead><tr><th>Hand</th><th class="num">From each player</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Six pairs</strong><br />and one odd card. Four of a kind counts as two pairs.<br /><BtCardRow Cards="KS KH JD JC 9S 9D 7H 7C 5S 5D 3H 3C AS" /></td><td class="num">3</td></tr>
+            <tr><td><strong>Three straights</strong><br />of 3, 5 and 5 cards.<br /><BtCardRow Cards="4S 3H 2D 8C 7S 6H 5D 4C KS QH JD 10C 9S" /></td><td class="num">3</td></tr>
+            <tr><td><strong>Three flushes</strong><br />of 3, 5 and 5 cards.<br /><BtCardRow Cards="9S 6S 2S KH 10H 7H 4H 3H AD QD 8D 6D 5D" /></td><td class="num">3</td></tr>
+            <tr><td><strong>Dragon (一條龍)</strong><br />one card of every rank.<br /><BtCardRow Cards="AS KH QD JC 10S 9H 8D 7C 6S 5H 4D 3C 2S" /></td><td class="num">13</td></tr>
+            <tr><td><strong>One-suit dragon</strong><br />every rank, all in one suit.<br /><BtCardRow Cards="AS KS QS JS 10S 9S 8S 7S 6S 5S 4S 3S 2S" /></td><td class="num">26</td></tr>
+        </tbody>
+    </table>
+    <p>If two players declare, the hand worth more collects from the other. If they are worth the same, neither pays. You don’t have to declare: four of a kind and a full house may earn more in rows.</p>
+
+    <h2 id="tips">Tips</h2>
+    <ul>
+        <li>Don’t spend everything on the back. A strong back with a weak front and middle wins one row and loses two.</li>
+        <li>Any pair in front wins more often than not, so look for one before settling for high cards.</li>
+        <li>Avoid being swept. One row you are sure to win saves you 3 points.</li>
+    </ul>
+
+    <h2 id="here">On Jade Tables</h2>
+    <ul>
+        <li>A match is 5 rounds. Private rooms can also play 10, and can turn special hands off.</li>
+        <li>Tap cards to pick them, then tap a row. To swap two cards, tap one and then the other. With a mouse you can drag them.</li>
+        <li><strong>Arrange for me</strong> sets out a good arrangement. Press it again for another.</li>
+        <li>You can’t confirm rows in the wrong order, so nobody loses a round by mistake. If time runs out, your last complete arrangement is used, or one is made for you.</li>
+        <li>Scoring differs from place to place. We use common Hong Kong points, and play for points only.</li>
+    </ul>
+    <p><a class="btn btn-primary" href="chinese-poker">Play Chinese Poker</a></p>
+</div>

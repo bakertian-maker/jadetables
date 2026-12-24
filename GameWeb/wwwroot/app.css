@@ -221,6 +221,10 @@ input:focus, select:focus { outline: 3px solid color-mix(in srgb, var(--focus) 6
 }
 .home-preview-mahjong-solitaire { background: #2c785c; }
 .home-preview-big-two { background: #7d2f31; }
+.home-preview-chinese-poker { background: #4a3a68; }
+.home-preview-rows { display: grid; justify-items: center; gap: 2px; }
+.home-preview-rows .ddz-example { transform: none; }
+.home-preview .home-preview-rows .ddz-card { --cw: 20px; }
 .home-preview-pair { display: flex; align-items: center; justify-content: center; gap: 1px; }
 .home-preview .mj-tile { --tw: 20px; }
 /* One tile resting on two others. */

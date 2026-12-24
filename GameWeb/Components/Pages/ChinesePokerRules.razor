@@ -1,0 +1,16 @@
+@page "/chinese-poker/rules"
+
+<PageMeta Title="@L["Chinese Poker Rules: How to Play 十三张 (13 Cards) | Jade Tables"]" Description="@L["Chinese Poker (十三张) rules: how to arrange 13 cards in three rows, poker hands in order, points for each row, sweeps and special hands."]" />
+
+@if (Languages.Current == Script.Traditional)
+{
+    <ChinesePokerRulesZhHant />
+}
+else if (Languages.Current == Script.Simplified)
+{
+    <ChinesePokerRulesZhHans />
+}
+else
+{
+    <ChinesePokerRulesEn />
+}

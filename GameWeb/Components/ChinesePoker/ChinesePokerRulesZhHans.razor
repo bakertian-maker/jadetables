@@ -1,0 +1,93 @@
+@* 简体中文十三张规则，显示在 /zh-cn/chinese-poker/rules。 *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">Chinese Poker</p>
+    <h1>十三张规则</h1>
+    <p class="lead">十三张在香港、台湾和东南亚都很流行。不用叫牌，也不用轮流出牌：每人把 13 张牌分成三墩，一起摊开，逐墩比大小。</p>
+
+    <nav class="rules-toc" aria-label="本页内容">
+        <a href="chinese-poker/rules#arrange">怎么理牌</a><a href="chinese-poker/rules#hands">牌型大小</a><a href="chinese-poker/rules#compare">比牌和计分</a><a href="chinese-poker/rules#special">特殊牌型</a><a href="chinese-poker/rules#tips">小技巧</a><a href="chinese-poker/rules#here">在玉桌上</a>
+    </nav>
+
+    <h2 id="arrange">怎么理牌</h2>
+    <p>一副牌，不要大小王，四人每人 13 张。每人把牌分成三墩：</p>
+    <table class="rules-table ddz-rules-table cp-rules-table">
+        <thead><tr><th>墩</th><th>例子</th><th>牌型</th></tr></thead>
+        <tbody>
+            <tr><td>头墩：3 张</td><td><BtCardRow Cards="QS QH 7D" /></td><td>对子</td></tr>
+            <tr><td>中墩：5 张</td><td><BtCardRow Cards="AS AC 9H 9D 4S" /></td><td>两对</td></tr>
+            <tr><td>尾墩：5 张</td><td><BtCardRow Cards="KH JH 8H 5H 2H" /></td><td>同花</td></tr>
+        </tbody>
+    </table>
+    <p><strong>前面的墩不能比后面的大。</strong>尾墩不能小于中墩，中墩不能小于头墩。</p>
+
+    <h2 id="hands">牌型大小</h2>
+    <p>从小到大：</p>
+    <ol>
+        <li><strong>散牌</strong>: <BtCardRow Cards="KS JH 9D 5C 2S" /></li>
+        <li><strong>对子</strong>: <BtCardRow Cards="9S 9H KD 6C 3S" /></li>
+        <li><strong>两对</strong>: <BtCardRow Cards="JS JD 4H 4C AS" /></li>
+        <li><strong>三条</strong>: <BtCardRow Cards="7S 7H 7D QC 5S" /></li>
+        <li><strong>顺子</strong>: <BtCardRow Cards="9D 8S 7H 6C 5D" /> A 可以当最大（10-J-Q-K-A），也可以当最小（A-2-3-4-5，最小的顺子）。</li>
+        <li><strong>同花</strong>: <BtCardRow Cards="KH JH 8H 5H 2H" /></li>
+        <li><strong>葫芦</strong>: <BtCardRow Cards="6S 6H 6D KC KD" /></li>
+        <li><strong>铁支</strong>: <BtCardRow Cards="8S 8H 8C 8D 3S" /></li>
+        <li><strong>同花顺</strong>: <BtCardRow Cards="9C 8C 7C 6C 5C" /></li>
+    </ol>
+    <ul>
+        <li>A 最大，2 最小，和锄大地不一样。</li>
+        <li>牌型相同时，先比组成牌型的牌，再从大到小比剩下的单张。不比花色，所以可能打平。</li>
+        <li>头墩只有三张，只能是散牌、对子或三条。三张连续或三张同花在头墩不算牌型。</li>
+    </ul>
+
+    <h2 id="compare">比牌和计分</h2>
+    <p>你要和其他三人分别比牌：头墩比头墩，中墩比中墩，尾墩比尾墩。赢的一方向输的一方收分：</p>
+    <table class="rules-table cp-rules-table">
+        <thead><tr><th>赢这一墩的牌</th><th class="num">分数</th></tr></thead>
+        <tbody>
+            <tr><td>其他牌型</td><td class="num">1</td></tr>
+            <tr><td>头墩三条</td><td class="num">3</td></tr>
+            <tr><td>中墩葫芦</td><td class="num">2</td></tr>
+            <tr><td>尾墩铁支</td><td class="num">4</td></tr>
+            <tr><td>尾墩同花顺</td><td class="num">5</td></tr>
+            <tr><td>中墩铁支</td><td class="num">8</td></tr>
+            <tr><td>中墩同花顺</td><td class="num">10</td></tr>
+        </tbody>
+    </table>
+    <ul>
+        <li>只按赢家的牌型计分。中墩葫芦如果输了，就没有加分。</li>
+        <li>打平的墩双方都不得分。</li>
+        <li><strong>打枪</strong>：三墩全赢同一个人，对方<strong>再付 3 分</strong>。只要有一墩打平，就不算打枪。</li>
+    </ul>
+
+    <h2 id="special">特殊牌型</h2>
+    <p>有时 13 张牌合起来就是一副特殊牌型。你可以直接报到，不用分墩，也不用比牌，直接向其他每人收分。</p>
+    <table class="rules-table cp-rules-table">
+        <thead><tr><th>牌型</th><th class="num">每人付</th></tr></thead>
+        <tbody>
+            <tr><td><strong>六对半</strong><br />六个对子加一张单牌。四张相同的算两对。<br /><BtCardRow Cards="KS KH JD JC 9S 9D 7H 7C 5S 5D 3H 3C AS" /></td><td class="num">3</td></tr>
+            <tr><td><strong>三顺子</strong><br />3 张、5 张、5 张各成顺子。<br /><BtCardRow Cards="4S 3H 2D 8C 7S 6H 5D 4C KS QH JD 10C 9S" /></td><td class="num">3</td></tr>
+            <tr><td><strong>三同花</strong><br />3 张、5 张、5 张各成同花。<br /><BtCardRow Cards="9S 6S 2S KH 10H 7H 4H 3H AD QD 8D 6D 5D" /></td><td class="num">3</td></tr>
+            <tr><td><strong>一条龙</strong><br />从 A 到 2 每个点数一张。<br /><BtCardRow Cards="AS KH QD JC 10S 9H 8D 7C 6S 5H 4D 3C 2S" /></td><td class="num">13</td></tr>
+            <tr><td><strong>清龙</strong><br />同一花色的一条龙。<br /><BtCardRow Cards="AS KS QS JS 10S 9S 8S 7S 6S 5S 4S 3S 2S" /></td><td class="num">26</td></tr>
+        </tbody>
+    </table>
+    <p>如果两人都报到，分数高的向另一人收分；分数相同则互不付分。你也可以不报：有铁支、葫芦时，分墩比牌可能赢得更多。</p>
+
+    <h2 id="tips">小技巧</h2>
+    <ul>
+        <li>别把好牌全放在尾墩。尾墩很强，头墩和中墩很弱，就是赢一墩输两墩。</li>
+        <li>头墩只要有一对，多半能赢，所以别轻易在头墩放散牌。</li>
+        <li>小心被打枪。保住一墩必赢的牌，就能少输 3 分。</li>
+    </ul>
+
+    <h2 id="here">在玉桌上</h2>
+    <ul>
+        <li>一场 5 局。私人房间也可以选 10 局，还可以关掉特殊牌型。</li>
+        <li>点牌选中，再点要放的那一墩。想交换两张牌，先点一张，再点另一张。用鼠标也可以拖动。</li>
+        <li><strong>帮我理牌</strong>会摆出一种不错的理法，再按一次换一种。</li>
+        <li>顺序不对时不能确认，所以不会有人因为"倒水"输掉一局。时间用完时，会用你最后一次摆好的牌；没摆好就自动理牌。</li>
+        <li>各地计分不同。这里采用常见的香港计分，只计分数。</li>
+    </ul>
+    <p><a class="btn btn-primary" href="chinese-poker">开始玩十三张</a></p>
+</div>

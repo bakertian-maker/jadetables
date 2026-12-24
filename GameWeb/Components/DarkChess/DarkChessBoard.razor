@@ -148,7 +148,7 @@
     {
         string what = piece == 0 ? L["empty"] : piece == DcRules.Hidden ? L["face down"] : PieceLabel(piece);
         string label = $"{DcGame.Name(cell)}: {what}";
-        return target ? $"{label} ({(piece == 0 ? L["move here"] : L["capture"])})" : label;
+        return target ? $"{label} ({(piece == 0 ? L["move here"] : L["capture it"])})" : label;
     }
 
     string? SlideStyle(int cell) => View.LastMove is { IsFlip: false } m && m.To == cell

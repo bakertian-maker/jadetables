@@ -1,0 +1,485 @@
+@* The Chinese Poker table: the three others across the top, my three rows and cards below. *@
+@using GameWeb.Games.ChinesePoker
+@inject GameText T
+@inject CpText C
+
+<div class="mj-table ddz-table cp-table">
+    <div class="mj-topbar">
+        <div class="mj-topbar-info">
+            <span class="mj-chip">@L["Round {0} of {1}", View.RoundNumber, View.Settings.Rounds]</span>
+            @if (Me is not null)
+            {
+                <span class="mj-chip">@L["Your score: {0}", Signed(Me.Score)]</span>
+            }
+            @if (View.Seats.Any(s => s.IsBot))
+            {
+                <span class="mj-chip mj-hide-sm">@L["Computer · {0}", C.LevelName(View.Settings.BotLevel)]</span>
+            }
+            <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
+        </div>
+        <div class="mj-topbar-links">
+            <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
+                    title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+            <a href="chinese-poker/rules" target="_blank">@L["Rules"]</a>
+            <a href="chinese-poker">@L["Leave"]</a>
+        </div>
+    </div>
+
+    <div class="cp-board">
+        <div class="cp-others">
+            @for (int i = 1; i < CpGame.Players; i++)
+            {
+                int seat = (Viewer + i) % CpGame.Players;
+                <div class="cp-seat" @key="seat">@SeatPanel(seat)</div>
+            }
+        </div>
+
+        <div class="cp-me">
+            @if (Arranging)
+            {
+                @ArrangeArea()
+            }
+            else
+            {
+                <div class="cp-seat cp-mine">@SeatPanel(Viewer)</div>
+                @StatusBar()
+            }
+        </div>
+    </div>
+
+    @if (View.Phase == CpPhase.MatchOver)
+    {
+        @MatchOverDialog()
+    }
+</div>
+
+@code {
+    const int Tray = 3;
+
+    [Parameter, EditorRequired] public CpView View { get; set; } = default!;
+    [Parameter] public EventCallback<CpAction> OnAction { get; set; }
+    [Parameter] public EventCallback OnPlayAgain { get; set; }
+    [Parameter] public bool SoundOn { get; set; } = true;
+    [Parameter] public EventCallback OnToggleSound { get; set; }
+
+    /// <summary>My cards while arranging: front, middle, back, and the tray of cards not placed yet.</summary>
+    readonly List<int>[] places = [[], [], [], []];
+    readonly HashSet<int> selected = [];
+    IReadOnlyList<CpLayout>? suggestions;
+    int suggestionIndex = -1;
+    bool bySuit;
+    int? dragged;
+    int lastPhaseVersion = -1;
+    string timerStyle = "";
+
+    int Viewer => View.MySeat >= 0 ? View.MySeat : 0;
+    CpSeatView? Me => View.Me;
+    bool Arranging => View.Arranging;
+    string NameOf(int seat) => SeatName(View.Seats[seat]);
+    string SeatName(CpSeatView s) => s.IsBot ? T.BotName(s.BotIndex) : s.Name;
+    static string Signed(int n) => n > 0 ? "+" + n : n.ToString();
+    static string Tone(int n) => n > 0 ? "is-pos" : n < 0 ? "is-neg" : "";
+
+    protected override void OnParametersSet()
+    {
+        if (View.PhaseVersion == lastPhaseVersion) return;
+        lastPhaseVersion = View.PhaseVersion;
+        timerStyle = View.SecondsLeft is double left && View.SecondsTotal > 0
+            ? FormattableString.Invariant($"--from:{Math.Clamp(left / View.SecondsTotal * 100, 0, 100):0.#}%;animation-duration:{left:0.##}s")
+            : "";
+        selected.Clear();
+        dragged = null;
+        suggestions = null;
+        suggestionIndex = -1;
+        ClearRows();
+        if (View.MyDraft is { } draft) SetRows(draft);
+    }
+
+    // ---------- Arranging ----------
+
+    void ClearRows()
+    {
+        for (int r = 0; r < Tray; r++) places[r].Clear();
+        places[Tray].Clear();
+        places[Tray].AddRange(View.MyHand);
+        SortTray();
+        selected.Clear();
+    }
+
+    void SetRows(CpLayout layout)
+    {
+        for (int r = 0; r < Tray; r++)
+        {
+            places[r].Clear();
+            places[r].AddRange(layout.Row(r));
+        }
+        places[Tray].Clear();
+        selected.Clear();
+    }
+
+    void SortTray()
+    {
+        var sorted = bySuit ? CpHands.SortBySuit(places[Tray]) : CpHands.SortByRank(places[Tray]);
+        places[Tray].Clear();
+        places[Tray].AddRange(sorted);
+    }
+
+    void ToggleSort()
+    {
+        bySuit = !bySuit;
+        SortTray();
+    }
+
+    int PlaceOf(int card) => Array.FindIndex(places, p => p.Contains(card));
+    int Room(int place) => place == Tray ? int.MaxValue : CpHands.RowSize(place) - places[place].Count;
+
+    /// <summary>
+    /// Tapping a card: picks it, or, with cards picked elsewhere, moves them to its row if they fit and
+    /// otherwise swaps the picked card with it.
+    /// </summary>
+    Task TapCard(int card)
+    {
+        int place = PlaceOf(card);
+        if (selected.Count == 0 || selected.Any(c => PlaceOf(c) == place))
+        {
+            if (!selected.Remove(card)) selected.Add(card);
+            return Task.CompletedTask;
+        }
+        if (place != Tray && Room(place) >= selected.Count) return MoveSelected(place);
+        if (selected.Count == 1) return Swap(selected.First(), card);
+        selected.Clear();
+        selected.Add(card);
+        return Task.CompletedTask;
+    }
+
+    Task TapPlace(int place) => selected.Count == 0 || selected.All(c => PlaceOf(c) == place) ? Task.CompletedTask : MoveSelected(place);
+
+    Task MoveSelected(int place)
+    {
+        var moving = selected.Where(c => PlaceOf(c) != place).ToList();
+        if (moving.Count == 0 || moving.Count > Room(place)) return Task.CompletedTask;
+        foreach (var c in moving) places[PlaceOf(c)].Remove(c);
+        places[place].AddRange(moving);
+        selected.Clear();
+        // Two rows done: the cards left over can only go in the third.
+        if (place != Tray && Room(place) == 0)
+        {
+            var open = Enumerable.Range(0, Tray).Where(r => Room(r) > 0).ToList();
+            if (open.Count == 1 && places[Tray].Count == Room(open[0]))
+            {
+                places[open[0]].AddRange(places[Tray]);
+                places[Tray].Clear();
+            }
+        }
+        return Changed();
+    }
+
+    Task Swap(int a, int b)
+    {
+        int pa = PlaceOf(a), pb = PlaceOf(b);
+        places[pa][places[pa].IndexOf(a)] = b;
+        places[pb][places[pb].IndexOf(b)] = a;
+        selected.Clear();
+        return Changed();
+    }
+
+    void DragStart(int card) => dragged = card;
+
+    Task DropOnCard(int card)
+    {
+        if (dragged is not int from || from == card) return Task.CompletedTask;
+        dragged = null;
+        int place = PlaceOf(card);
+        if (PlaceOf(from) == place) return Task.CompletedTask;
+        selected.Clear();
+        selected.Add(from);
+        return Room(place) >= 1 ? MoveSelected(place) : Swap(from, card);
+    }
+
+    Task DropOnPlace(int place)
+    {
+        if (dragged is not int from) return Task.CompletedTask;
+        dragged = null;
+        if (PlaceOf(from) == place || Room(place) < 1) return Task.CompletedTask;
+        selected.Clear();
+        selected.Add(from);
+        return MoveSelected(place);
+    }
+
+    Task Suggest()
+    {
+        suggestions ??= CpBot.Suggest(View.MyHand);
+        suggestionIndex = (suggestionIndex + 1) % suggestions.Count;
+        SetRows(suggestions[suggestionIndex]);
+        return Changed();
+    }
+
+    /// <summary>Tidies full rows and keeps a legal arrangement on the server, in case the time runs out.</summary>
+    Task Changed()
+    {
+        for (int r = 0; r < Tray; r++)
+        {
+            var sorted = CpHands.SortForRow(places[r]);
+            places[r].Clear();
+            places[r].AddRange(sorted);
+        }
+        SortTray();
+        return Layout is { IsValid: true } layout ? OnAction.InvokeAsync(new CpAction(CpActionType.Draft, layout)) : Task.CompletedTask;
+    }
+
+    CpLayout? Layout => places[Tray].Count == 0 ? new CpLayout(places[0].ToList(), places[1].ToList(), places[2].ToList()) : null;
+
+    Task Confirm() => Layout is { IsValid: true } layout ? OnAction.InvokeAsync(new CpAction(CpActionType.Confirm, layout)) : Task.CompletedTask;
+
+    /// <summary>Is this full row stronger than the full row behind it?</summary>
+    bool TooStrong(int row) => row < 2 && Room(row) == 0 && Room(row + 1) == 0 && CpHands.Value(places[row]) > CpHands.Value(places[row + 1]);
+
+    RenderFragment ArrangeArea() => __builder =>
+    {
+        @if (View.MySpecial != CpSpecial.None)
+        {
+            <div class="cp-special">
+                <span>@L["Your 13 cards are a special hand: {0}. Declare it to collect {1} from each player, or arrange your cards as usual.", C.SpecialName(View.MySpecial), CpHands.SpecialPoints(View.MySpecial)]</span>
+                <button class="btn btn-primary" @onclick="() => OnAction.InvokeAsync(new CpAction(CpActionType.Declare))">@L["Declare it"]</button>
+            </div>
+        }
+        <div class="cp-rows">
+            @for (int r = 0; r < Tray; r++)
+            {
+                int row = r;
+                bool full = Room(row) == 0;
+                <div class="cp-row @(TooStrong(row) ? "is-bad" : "") @(selected.Count > 0 && Room(row) > 0 ? "is-open" : "")"
+                     @onclick="() => TapPlace(row)" @ondragover:preventDefault="true" @ondrop="() => DropOnPlace(row)" @ondrop:preventDefault="true">
+                    <span class="cp-row-name">@C.RowName(row)</span>
+                    <div class="cp-row-cards">
+                        @foreach (var c in places[row])
+                        {
+                            @CardButton(c)
+                        }
+                        @for (int e = 0; e < Room(row); e++)
+                        {
+                            <button type="button" class="cp-slot" aria-label="@L["Put the picked cards here: {0}", C.RowName(row)]" disabled="@(selected.Count == 0)"></button>
+                        }
+                    </div>
+                    <span class="cp-row-kind">
+                        @if (full)
+                        {
+                            int value = CpHands.Value(places[row]), points = CpHands.RowPoints(row, value);
+                            @C.KindName(CpHands.Kind(value))
+                            @if (points > 1)
+                            {
+                                <span class="cp-bonus">@L["{0} points", points]</span>
+                            }
+                        }
+                    </span>
+                </div>
+            }
+        </div>
+        <div class="cp-tray @(places[Tray].Count == 0 ? "is-empty" : "")" @onclick="() => TapPlace(Tray)"
+             @ondragover:preventDefault="true" @ondrop="() => DropOnPlace(Tray)" @ondrop:preventDefault="true">
+            @if (places[Tray].Count > 0)
+            {
+                <div class="ddz-hand" style="--n:@places[Tray].Count">
+                    @foreach (var c in places[Tray])
+                    {
+                        @CardButton(c)
+                    }
+                </div>
+            }
+            else if (selected.Count > 0)
+            {
+                <span class="mj-muted">@L["Tap here to take the picked cards out"]</span>
+            }
+        </div>
+        <div class="mj-actions" aria-live="polite">
+            <p class="mj-status">@Prompt()</p>
+            <div class="mj-buttons">
+                <button class="btn btn-ghost" @onclick="ToggleSort">@(bySuit ? L["Sort by rank"] : L["Sort by suit"])</button>
+                <button class="btn btn-ghost" @onclick="ClearRows" disabled="@(places[Tray].Count == CpGame.HandSize)">@L["Start over"]</button>
+                <button class="btn btn-ghost" @onclick="Suggest">@(suggestionIndex < 0 ? L["Arrange for me"] : L["Another way"])</button>
+                <button class="btn btn-primary" @onclick="Confirm" disabled="@(Layout is not { IsValid: true })">@L["Confirm"]</button>
+            </div>
+            @if (timerStyle.Length > 0)
+            {
+                <div class="mj-timer" @key="View.PhaseVersion">
+                    <div class="mj-timer-fill" style="@timerStyle"></div>
+                </div>
+            }
+        </div>
+    };
+
+    /// <summary>Stops the tap reaching the row, which has its own.</summary>
+    RenderFragment CardButton(int card) => __builder =>
+    {
+        <span class="cp-card" @key="card" draggable="true" @onclick:stopPropagation="true"
+              @ondragstart="() => DragStart(card)" @ondrop="() => DropOnCard(card)" @ondrop:stopPropagation="true" @ondrop:preventDefault="true">
+            <DdzCard Card="card" Size="lg" Selected="selected.Contains(card)" OnClick="() => TapCard(card)" />
+        </span>
+    };
+
+    RenderFragment Prompt() => __builder =>
+    {
+        if (TooStrong(0))
+        {
+            <strong class="cp-warn">@L["The front can't be stronger than the middle."]</strong>
+        }
+        else if (TooStrong(1))
+        {
+            <strong class="cp-warn">@L["The middle can't be stronger than the back."]</strong>
+        }
+        else if (Layout is not null)
+        {
+            <strong>@L["Ready. Confirm, or swap cards by tapping two of them."]</strong>
+        }
+        else if (selected.Count > 0)
+        {
+            <strong>@L["Now tap the row to put them in."]</strong>
+        }
+        else
+        {
+            <strong>@L["Pick cards, then tap a row. The strongest hand goes at the back."]</strong>
+        }
+    };
+
+    // ---------- Everyone's rows ----------
+
+    CpShown? ShownBy(int seat) => View.Result?.Shown[seat] ?? (seat == View.MySeat ? View.MyShown : null);
+
+    RenderFragment SeatPanel(int seat) => __builder =>
+    {
+        var s = View.Seats[seat];
+        var shown = ShownBy(seat);
+        var duel = View.MySeat >= 0 && seat != View.MySeat ? View.Result?.Duels[View.MySeat][seat] : null;
+        bool reveal = View.Result is not null;
+        <div class="mj-plate ddz-plate cp-plate">
+            <span class="mj-plate-name">@SeatName(s)</span>
+            @if (seat == View.MySeat)
+            {
+                <span class="mj-tag">@L["You"]</span>
+            }
+            @if (s.Away)
+            {
+                <span class="mj-tag mj-tag-away">@L["Away"]</span>
+            }
+            <span class="mj-tag bt-score @(s.Score < 0 ? "is-neg" : "")">@Signed(s.Score)</span>
+        </div>
+        <div class="cp-shown @(reveal ? "is-reveal" : shown is null ? "is-down" : "")" @key="@($"{View.RoundNumber}-{reveal}")">
+            @for (int r = 0; r < CpHands.Rows; r++)
+            {
+                <div class="cp-shown-row" style="--r:@r">
+                    <div class="cp-shown-cards">
+                        @for (int i = 0; i < CpHands.RowSize(r); i++)
+                        {
+                            if (shown is null)
+                            {
+                                <DdzCard Back="true" Size="sm" />
+                            }
+                            else
+                            {
+                                <DdzCard Card="shown.Layout.Row(r)[i]" Size="sm" />
+                            }
+                        }
+                    </div>
+                    @if (shown is { Special: CpSpecial.None })
+                    {
+                        <span class="cp-shown-kind">
+                            @C.KindName(CpHands.Kind(shown.Values[r]))
+                            @if (duel is not null && View.Result!.Shown[View.MySeat].Special == CpSpecial.None)
+                            {
+                                <b class="@Tone(duel.Rows[r])">@(duel.Rows[r] == 0 ? "=" : Signed(duel.Rows[r]))</b>
+                            }
+                        </span>
+                    }
+                </div>
+            }
+        </div>
+        <div class="cp-verdict @(reveal ? "is-reveal" : "")" @key="@($"v{View.RoundNumber}-{reveal}")">
+            @if (shown is not null && shown.Special != CpSpecial.None)
+            {
+                <span class="mj-tag cp-special-tag">@C.SpecialName(shown.Special)</span>
+            }
+            @if (duel is not null)
+            {
+                @if (duel.Sweep != 0)
+                {
+                    <span class="mj-tag cp-sweep">@L["Sweep {0}", Signed(duel.Sweep * CpGame.SweepBonus)]</span>
+                }
+                <span class="cp-total @Tone(duel.Points)">@L["You {0}", Signed(duel.Points)]</span>
+            }
+            else if (View.Result is { } result)
+            {
+                <span class="cp-total @Tone(result.Changes[seat])">@L["This round: {0}", Signed(result.Changes[seat])]</span>
+            }
+            else if (s.Arranged)
+            {
+                <span class="cp-done">✓ @L["Arranged"]</span>
+            }
+            else
+            {
+                <span class="mj-thinking">@L["Arranging"]</span>
+            }
+        </div>
+    };
+
+    RenderFragment StatusBar() => __builder =>
+    {
+        <div class="mj-actions" aria-live="polite">
+            @if (View.Phase == CpPhase.Arranging)
+            {
+                <p class="mj-status">@(Me is null ? L["You're watching this game."] : L["Waiting for the others…"])</p>
+            }
+            else if (View.Phase == CpPhase.Showdown && View.Result is { } r)
+            {
+                <div class="cp-next" @key="View.PhaseVersion">
+                    <ul class="cp-changes">
+                        @foreach (var seat in Enumerable.Range(0, CpGame.Players).OrderByDescending(x => r.Changes[x]))
+                        {
+                            <li class="@(seat == View.MySeat ? "is-me" : "")">@NameOf(seat) <b class="@Tone(r.Changes[seat])">@Signed(r.Changes[seat])</b></li>
+                        }
+                    </ul>
+                    @if (Me is { Ready: false })
+                    {
+                        <button class="btn btn-primary" @onclick="() => OnAction.InvokeAsync(new CpAction(CpActionType.Ready))">
+                            @(r.MatchOver ? L["See the result"] : L["Next round"])
+                        </button>
+                    }
+                    else
+                    {
+                        <span class="mj-status">@L["Waiting for the others…"]</span>
+                    }
+                </div>
+            }
+        </div>
+    };
+
+    RenderFragment MatchOverDialog() => __builder =>
+    {
+        var standings = Enumerable.Range(0, CpGame.Players).OrderByDescending(s => View.Seats[s].Score).ToList();
+        bool iWon = View.Winners.Contains(View.MySeat);
+        <div class="mj-overlay" role="dialog" aria-modal="true" aria-labelledby="cp-final-title">
+            <div class="mj-dialog">
+                <h2 id="cp-final-title">
+                    @(iWon ? (View.Winners.Count > 1 ? L["You share first place!"] : L["You win the match!"])
+                           : L["{0} wins the match.", string.Join(", ", View.Winners.Select(NameOf))])
+                </h2>
+                <p class="mj-dialog-sub">@L["{0} rounds played.", View.RoundNumber]</p>
+                <ol class="mj-standings">
+                    @foreach (var seat in standings)
+                    {
+                        <li class="@(seat == View.MySeat ? "is-me" : "")">
+                            <span>@NameOf(seat)</span>
+                            <strong>@Signed(View.Seats[seat].Score)</strong>
+                        </li>
+                    }
+                </ol>
+                <div class="mj-dialog-actions">
+                    <a class="btn btn-ghost" href="chinese-poker">@L["Back to lobby"]</a>
+                    @if (View.MySeat >= 0)
+                    {
+                        <button class="btn btn-primary" @onclick="OnPlayAgain">@L["Play again"]</button>
+                    }
+                </div>
+            </div>
+        </div>
+    };
+}

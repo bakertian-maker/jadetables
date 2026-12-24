@@ -6,6 +6,7 @@
 @inject JqText J
 @inject GdText Gd
 @inject BtText Bt
+@inject CpText Cp
 @inject GmText Gm
 @inject DcText Dc
 @inject JgText Jg
@@ -114,6 +115,7 @@
             <div><strong>@summary.DouDizhuFirsts / @summary.DouDizhuMatches</strong><span>@L["Dou Dizhu: matches won / played"]</span></div>
             <div><strong>@summary.GuandanWins / @summary.GuandanMatches</strong><span>@L["Guandan: matches won / played"]</span></div>
             <div><strong>@summary.BigTwoFirsts / @summary.BigTwoMatches</strong><span>@L["Big Two: matches won / played"]</span></div>
+            <div><strong>@summary.ChinesePokerFirsts / @summary.ChinesePokerMatches</strong><span>@L["Chinese Poker: matches won / played"]</span></div>
         </div>
 
         @if (history.Count == 0)
@@ -149,7 +151,7 @@
                                     }
                                 </td>
                                 <td>@Opponents(g)</td>
-                                <td>@(g.Type is GameType.Xiangqi or GameType.Junqi or GameType.DarkChess or GameType.Jungle ? L["{0} moves", (g.Length + 1) / 2] : g.Type == GameType.Checkers ? L["{0} moves", (g.Length + g.Opponents.Count) / (g.Opponents.Count + 1)] : g.Type == GameType.Guandan ? L["{0} rounds", g.Length] : g.Type == GameType.BigTwo ? L["{0} deals", g.Length] : g.Type == GameType.Gomoku ? L["{0} stones", g.Length] : L["{0} hands", g.Length])
+                                <td>@(g.Type is GameType.Xiangqi or GameType.Junqi or GameType.DarkChess or GameType.Jungle ? L["{0} moves", (g.Length + 1) / 2] : g.Type == GameType.Checkers ? L["{0} moves", (g.Length + g.Opponents.Count) / (g.Opponents.Count + 1)] : g.Type is GameType.Guandan or GameType.ChinesePoker ? L["{0} rounds", g.Length] : g.Type == GameType.BigTwo ? L["{0} deals", g.Length] : g.Type == GameType.Gomoku ? L["{0} stones", g.Length] : L["{0} hands", g.Length])
                                     @if (g.Type == GameType.Xiangqi && g.Length > 0)
                                     {
                                         <a class="history-replay" href="@($"account/game/{g.Id}")">@L["Replay"]</a>
@@ -381,6 +383,7 @@
         GameType.Junqi => L["Junqi"],
         GameType.Guandan => L["Guandan"],
         GameType.BigTwo => L["Big Two"],
+        GameType.ChinesePoker => L["Chinese Poker"],
         GameType.Gomoku => L["Gomoku"],
         GameType.DarkChess => L["Chinese Dark Chess"],
         GameType.Jungle => L["Jungle Chess"],
@@ -409,6 +412,7 @@
                 : g.Type == GameType.Junqi && grp.Key.BotLevel is byte jqLevel ? L["Computer · {0}", J.LevelName((JqLevel)jqLevel)]
                 : g.Type == GameType.Guandan && grp.Key.BotLevel is byte gdLevel ? L["Computer · {0}", Gd.LevelName((GdLevel)gdLevel)]
                 : g.Type == GameType.BigTwo && grp.Key.BotLevel is byte btLevel ? L["Computer · {0}", Bt.LevelName((BtLevel)btLevel)]
+                : g.Type == GameType.ChinesePoker && grp.Key.BotLevel is byte cpLevel ? L["Computer · {0}", Cp.LevelName((CpLevel)cpLevel)]
                 : g.Type == GameType.Gomoku && grp.Key.BotLevel is byte gmLevel ? L["Computer · {0}", Gm.LevelName((GmLevel)gmLevel)]
                 : g.Type == GameType.DarkChess && grp.Key.BotLevel is byte dcLevel ? L["Computer · {0}", Dc.LevelName((DcLevel)dcLevel)]
                 : g.Type == GameType.Jungle && grp.Key.BotLevel is byte jgLevel ? L["Computer · {0}", Jg.LevelName((JgLevel)jgLevel)]

@@ -186,7 +186,7 @@
     {
         var h = Shown(cell);
         string label = L["Row {0}, hole {1}", 9 + h.Z, 1 + CcBoard.Holes.Count(o => o.Z == h.Z && o.X < h.X)];
-        label += ": " + (owner < 0 ? L["empty"] : L["{0} marble", C.ColourName(View.Players[owner].Point)]);
+        label += ": " + (owner < 0 ? L["empty"] : C.MarbleName(View.Players[owner].Point));
         return target ? $"{label} ({L["move here"]})" : label;
     }
 
