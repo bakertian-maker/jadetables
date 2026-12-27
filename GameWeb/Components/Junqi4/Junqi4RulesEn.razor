@@ -1,0 +1,91 @@
+@* English rules text, shown on /junqi-4/rules. *@
+@using GameWeb.Games.Junqi
+@using GameWeb.Games.Junqi4
+@inject JqText J
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">四国军棋 · Four-player hidden army chess</p>
+    <h1>Four-player Junqi rules</h1>
+    <p class="lead">Four players, two teams. Partners sit opposite each other: South and North against East and West. Each player has 25 pieces that nobody else can see, not even their partner. When two pieces meet, the referee (the server) removes the loser. Knock out both opponents to win.</p>
+
+    <nav class="rules-toc" aria-label="On this page">
+        <a href="junqi-4/rules#pieces">Pieces</a><a href="junqi-4/rules#board">Board</a><a href="junqi-4/rules#setup">Setting up</a><a href="junqi-4/rules#moving">Moving</a><a href="junqi-4/rules#battles">Battles</a><a href="junqi-4/rules#out">Going out</a><a href="junqi-4/rules#winning">Winning</a>
+    </nav>
+
+    <h2 id="pieces">The pieces</h2>
+    <p>Everyone has the same 25 pieces as in two-player Junqi.</p>
+    <table class="rules-table">
+        <thead><tr><th>Piece</th><th>Chinese</th><th class="num">Each player</th><th>Notes</th></tr></thead>
+        <tbody>
+            @foreach (var t in Order)
+            {
+                <tr>
+                    <td>@J.PieceName(t)</td>
+                    <td class="zh">@JqText.ChineseName(t)</td>
+                    <td class="num">@JqBoard.StartCount(t)</td>
+                    <td>@Note(t)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h2 id="board">The board</h2>
+    <ul class="rules-notes">
+        <li>The board is a cross. Each player has an <strong>arm</strong> of 30 posts: 25 to set up on and 5 camps. Your arm is always drawn at the bottom.</li>
+        <li>The <strong>centre</strong> has nine stations where the four arms meet. All of them are on the railway.</li>
+        <li><strong>Posts</strong> are joined by roads (thin lines). Along a road a piece moves one post at a time.</li>
+        <li><strong>Railways</strong> (thick striped lines) run round the edge of every arm, through the centre, and round the corners between neighbouring arms. A piece may travel any distance along one railway line as long as nothing is in the way, including round the curved corners. Only an <strong>Engineer</strong> may turn from one line onto another.</li>
+        <li><strong>Camps</strong> (circles) are safe: a piece in a camp can't be attacked.</li>
+        <li><strong>Headquarters</strong> are the two posts in each back row. A piece that enters one can never move again.</li>
+    </ul>
+
+    <h2 id="setup">Setting up</h2>
+    <p>Before play, everyone arranges their pieces on their own arm (camps start empty). The table gives you a ready-made arrangement. Tap two pieces to swap them, or press Shuffle for a new one. Three rules apply:</p>
+    <ul class="rules-notes">
+        <li>The <strong>Flag</strong> goes in one of your headquarters.</li>
+        <li><strong>Landmines</strong> go in your back two rows.</li>
+        <li><strong>Bombs</strong> may not go in your front row.</li>
+    </ul>
+    <p>When all four players are ready, South moves first, then East, North and West in turn.</p>
+
+    <h2 id="moving">Moving</h2>
+    <p>On your turn, move one piece. Landmines, the flag and any piece in a headquarters can't move. Moving onto an enemy piece is an attack. You can't move onto your partner's pieces, and you can pass through any arm, including your partner's.</p>
+
+    <h2 id="battles">Battles</h2>
+    <ul class="rules-notes">
+        <li>The higher rank wins and stays; the loser is removed. Equal ranks are both removed.</li>
+        <li>A <strong>Bomb</strong> and whatever it meets are both removed, attacking or defending.</li>
+        <li>A <strong>Landmine</strong> removes any attacker except an Engineer, who clears it. A bomb and a landmine remove each other.</li>
+        <li>When a player's <strong>Field Marshal</strong> is lost, that player's flag is shown to everyone.</li>
+        <li>Only the two players in a battle learn the result. Everyone else just sees which pieces were removed.</li>
+    </ul>
+
+    <h2 id="out">Going out</h2>
+    <ul class="rules-notes">
+        <li>A player whose <strong>Flag</strong> is captured is out. All their remaining pieces leave the board.</li>
+        <li>A player who has no piece left that can move, or who resigns, is also out.</li>
+        <li>When one player is out, their partner plays on alone against both opponents. Turns skip players who are out.</li>
+    </ul>
+
+    <h2 id="winning">Winning</h2>
+    <ul class="rules-notes">
+        <li>Your team wins when both opponents are out.</li>
+        <li>The game is a draw after @J4Game.NoBattleLimit moves in a row without a battle, or after @J4Game.MoveLimit moves in all.</li>
+    </ul>
+
+    <p><a class="btn btn-primary" href="junqi-4">Play four-player Junqi</a></p>
+</div>
+
+@code {
+    static readonly JqType[] Order = Enumerable.Reverse(JqBoard.Types).ToArray();
+
+    static string Note(JqType t) => t switch
+    {
+        JqType.Marshal => "Beats everything below it. Losing it shows your flag to everyone.",
+        JqType.Engineer => "Lowest rank, but turns from one railway line to another and clears landmines.",
+        JqType.Bomb => "Removes itself and whatever it meets. Not in the front row.",
+        JqType.Mine => "Never moves. Removes attackers except Engineers. Back two rows only.",
+        JqType.Flag => "Never moves. Lose it and you're out. Starts in a headquarters.",
+        _ => "",
+    };
+}

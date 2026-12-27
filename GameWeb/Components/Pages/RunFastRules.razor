@@ -1,0 +1,16 @@
+@page "/run-fast/rules"
+
+<PageMeta Title="@L["Run Fast Rules: How to Play 跑得快 | Jade Tables"]" Description="@L["Run Fast (跑得快) rules: the 48-card pack, every play with examples, must beat if you can, the one-card rule, bombs and scoring."]" />
+
+@if (Languages.Current == Script.Traditional)
+{
+    <RunFastRulesZhHant />
+}
+else if (Languages.Current == Script.Simplified)
+{
+    <RunFastRulesZhHans />
+}
+else
+{
+    <RunFastRulesEn />
+}

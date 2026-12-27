@@ -1,0 +1,16 @@
+@page "/go/rules"
+
+<PageMeta Title="@L["Go Rules: How to Play Go (圍棋) – Capturing, Ko and Counting | Jade Tables"]" Description="@L["Go (Weiqi, 圍棋) rules as played on Jade Tables: placing stones, liberties and capture, ko, passing and counting under Chinese rules, komi and handicap, with tips for beginners."]" />
+
+@if (Languages.Current == Script.Traditional)
+{
+    <GoRulesZhHant />
+}
+else if (Languages.Current == Script.Simplified)
+{
+    <GoRulesZhHans />
+}
+else
+{
+    <GoRulesEn />
+}

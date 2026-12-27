@@ -1,0 +1,571 @@
+@* The four-seat Riichi mahjong table, drawn from the viewer's seat (their hand at the bottom). *@
+@inject GameText T
+@inject RcText R
+
+<div class="mj-table rc-table">
+    <div class="mj-topbar">
+        <div class="mj-topbar-info">
+            <span class="mj-chip">@R.HandLabel(View.RoundWind, View.DealerNumber, View.Honba)</span>
+            <span class="mj-chip">@L["Wall"] <strong>@View.WallCount</strong></span>
+            @if (View.RiichiSticks > 0)
+            {
+                <span class="mj-chip rc-sticks-chip" title="@L["Riichi sticks on the table"]"><span class="rc-stick" aria-hidden="true"></span> ×@View.RiichiSticks</span>
+            }
+            @if (View.Seats.Any(s => s.IsBot))
+            {
+                <span class="mj-chip mj-hide-sm">@L["Computer · {0}", R.LevelName(View.Settings.BotLevel)]</span>
+            }
+            <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
+        </div>
+        <div class="mj-topbar-links">
+            <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
+                    title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+            <a href="riichi-mahjong/rules" target="_blank">@L["Rules"]</a>
+            <a href="riichi-mahjong">@L["Leave"]</a>
+        </div>
+    </div>
+
+    <div class="mj-board">
+        @Opponent(SeatAt(2), "top")
+        @Opponent(SeatAt(3), "left")
+        @Opponent(SeatAt(1), "right")
+
+        <div class="mj-center">
+            @Pond(SeatAt(2), "top")
+            @Pond(SeatAt(3), "left")
+            <div class="mj-compass rc-compass" aria-label="@L["Table centre"]">
+                @for (int p = 0; p < 4; p++)
+                {
+                    var s = SeatAt(p);
+                    <span class="mj-compass-wind pos-@PosName(p) @(View.CurrentSeat == s && IsActivePhase ? "is-active" : "") @(View.Seats[s].Riichi ? "is-riichi" : "")">@T.WindGlyph(View.Seats[s].Wind)</span>
+                }
+                <div class="mj-compass-core">
+                    <span class="mj-compass-round">@T.WindGlyph(View.RoundWind)@View.DealerNumber</span>
+                    <div class="rc-dora" title="@L["Dora indicators: the next tile in order is dora"]">
+                        @foreach (var d in View.DoraIndicators)
+                        {
+                            <MjTile Kind="RcTiles.Kind(d)" Size="xs" ShowIndex="false" Extra="@Red(d)" />
+                        }
+                    </div>
+                    <span class="mj-compass-wall">@L["{0} left", View.WallCount]</span>
+                </div>
+            </div>
+            @Pond(SeatAt(1), "right")
+            @Pond(SeatAt(0), "bottom")
+        </div>
+
+        <div class="mj-me">
+            <div class="mj-actions" aria-live="polite">
+                @ActionBar()
+                @if (View.SecondsLeft is not null && View.SecondsTotal > 0)
+                {
+                    <div class="mj-timer" @key="View.PhaseVersion">
+                        <div class="mj-timer-fill" style="@timerStyle"></div>
+                    </div>
+                }
+            </div>
+
+            @if (Me is not null)
+            {
+                <div class="mj-myrow">
+                    @if (Me.Melds.Count > 0)
+                    {
+                        <div class="mj-melds mine">
+                            @foreach (var m in Me.Melds)
+                            {
+                                @MeldView(m, "sm")
+                            }
+                        </div>
+                    }
+                    <div class="mj-hand @(CanDiscard ? "can-discard" : "")">
+                        @for (int i = 0; i < HandItems.Count; i++)
+                        {
+                            var idx = i;
+                            var (tile, drawn) = HandItems[i];
+                            var extra = string.Join(' ', new[] { drawn ? "is-drawn" : null, Red(tile) }.Where(x => x is not null));
+                            @if (CanDiscard && Playable(tile))
+                            {
+                                <MjTile Kind="RcTiles.Kind(tile)" Size="lg" Selected="selected == idx" Hinted="HintTile == tile" Extra="@extra"
+                                        OnClick="() => ClickTile(idx)" />
+                            }
+                            else
+                            {
+                                <MjTile Kind="RcTiles.Kind(tile)" Size="lg" Dim="CanDiscard" Extra="@extra" />
+                            }
+                        }
+                    </div>
+                </div>
+                <div class="rc-myplate">
+                    @Plate(Me.Seat)
+                    @if (View.MyWaits.Count > 0)
+                    {
+                        <span class="rc-waits">
+                            @L["Waiting on"]
+                            @foreach (var k in View.MyWaits)
+                            {
+                                <MjTile Kind="k" Size="xs" ShowIndex="false" />
+                            }
+                            @if (View.MyFuriten)
+                            {
+                                <span class="mj-tag rc-furiten" title="@L["You can't win on a discard: a winning tile is in your discards, or you passed one."]">@L["Furiten"]</span>
+                            }
+                        </span>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (View.Log.Count > 0)
+    {
+        <details class="mj-log">
+            <summary>@L["Game log"]</summary>
+            <ol>
+                @foreach (var line in View.Log.Reverse())
+                {
+                    <li>@R.LogLine(line, NameOf)</li>
+                }
+            </ol>
+        </details>
+    }
+
+    @if (View.Phase == MjPhase.HandOver && View.Result is { } result)
+    {
+        @ResultDialog(result)
+    }
+    @if (View.Phase == MjPhase.MatchOver)
+    {
+        @MatchOverDialog()
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public RcView View { get; set; } = default!;
+    [Parameter] public EventCallback<RcAction> OnAction { get; set; }
+    [Parameter] public EventCallback OnHint { get; set; }
+    [Parameter] public EventCallback OnPlayAgain { get; set; }
+    [Parameter] public int? HintTile { get; set; }
+    [Parameter] public bool SoundOn { get; set; } = true;
+    [Parameter] public EventCallback OnToggleSound { get; set; }
+
+    int? selected;
+    bool riichiMode;
+    int lastPhaseVersion = -1;
+    string timerStyle = "";
+
+    int Viewer => View.MySeat >= 0 ? View.MySeat : 0;
+    string NameOf(int seat) => seat >= 0 && seat < View.Seats.Count ? SeatName(View.Seats[seat]) : "";
+    string SeatName(RcSeatView s) => s.IsBot ? T.BotName(s.BotIndex) : s.Name;
+    int SeatAt(int pos) => (Viewer + pos) % 4;
+    static string PosName(int pos) => pos switch { 0 => "bottom", 1 => "right", 2 => "top", _ => "left" };
+    RcSeatView? Me => View.MySeat >= 0 ? View.Seats[View.MySeat] : null;
+    bool IsActivePhase => View.Phase is MjPhase.Turn or MjPhase.Claim or MjPhase.RobKong;
+    bool CanDiscard => Me is not null && View.Phase == MjPhase.Turn && View.CurrentSeat == View.MySeat && View.Turn is not null;
+    static string? Red(int id) => RcTiles.IsRed(id) ? "rc-aka" : null;
+
+    /// <summary>Can this tile be discarded now? In riichi only the tile drawn; while choosing a riichi tile only those that keep the hand ready; never a kind just called.</summary>
+    bool Playable(int tile)
+    {
+        var turn = View.Turn!;
+        if (turn.MustDiscardDrawn) return tile == View.DrawnTile;
+        if (riichiMode) return turn.RiichiDiscards.Any(r => RcTiles.Kind(r) == RcTiles.Kind(tile));
+        return !turn.Forbidden.Contains(RcTiles.Kind(tile)) || Me!.Hand!.All(h => turn.Forbidden.Contains(RcTiles.Kind(h)));
+    }
+
+    List<(int Tile, bool Drawn)> HandItems = [];
+
+    protected override void OnParametersSet()
+    {
+        var items = new List<(int, bool)>();
+        if (Me?.Hand is { } hand)
+        {
+            var main = hand.OrderBy(t => t).ToList();
+            if (View.DrawnTile is int d && main.Remove(d)) { items.AddRange(main.Select(t => (t, false))); items.Add((d, true)); }
+            else items.AddRange(main.Select(t => (t, false)));
+        }
+        HandItems = items;
+        if (View.PhaseVersion != lastPhaseVersion)
+        {
+            lastPhaseVersion = View.PhaseVersion;
+            selected = null;
+            riichiMode = false;
+            timerStyle = View.SecondsLeft is double left && View.SecondsTotal > 0
+                ? FormattableString.Invariant($"--from:{Math.Clamp(left / View.SecondsTotal * 100, 0, 100):0.#}%;animation-duration:{left:0.##}s")
+                : "";
+        }
+    }
+
+    async Task ClickTile(int idx)
+    {
+        if (selected == idx) await Discard(HandItems[idx].Tile);
+        else selected = idx;
+    }
+
+    async Task Discard(int tile)
+    {
+        var type = riichiMode ? RcActionType.Riichi : RcActionType.Discard;
+        selected = null;
+        riichiMode = false;
+        await OnAction.InvokeAsync(new RcAction(type, tile));
+    }
+
+    Task Do(RcActionType type, int tile = -1) => OnAction.InvokeAsync(new RcAction(type, tile));
+
+    string ScoreLine(RcScore s, int points) =>
+        s.Yakuman > 0 ? (s.Yakuman > 1 ? L["{0}× yakuman · {1} points", s.Yakuman, points.ToString("N0")] : L["Yakuman · {0} points", points.ToString("N0")])
+        : s.Limit != RcLimit.None ? L["{0} han · {1} · {2} points", s.Han, R.LimitName(s.Limit), points.ToString("N0")]
+        : L["{0} han {1} fu · {2} points", s.Han, s.Fu, points.ToString("N0")];
+
+    RenderFragment ActionBar() => __builder =>
+    {
+        if (Me is null)
+        {
+            <p class="mj-status">@L["You're watching this game."]</p>
+            return;
+        }
+        if (CanDiscard && View.Turn is { } turn)
+        {
+            <p class="mj-status">
+                @if (turn.MustDiscardDrawn)
+                {
+                    <strong>@L["Riichi."]</strong> @L["The tile you drew is discarded for you unless you can win."]
+                }
+                else if (riichiMode)
+                {
+                    <strong>@L["Riichi:"]</strong> @L["choose the tile to turn sideways. Your hand then stays as it is."]
+                }
+                else
+                {
+                    <strong>@L["Your turn."]</strong> @(selected is null ? L["Tap a tile to pick it, tap it again to discard."] : L["Tap again, or press Discard."])
+                }
+            </p>
+            <div class="mj-buttons">
+                @if (turn.CanTsumo)
+                {
+                    <button class="btn btn-win" @onclick="() => Do(RcActionType.Tsumo)">@L["Tsumo!"] <small>@ScoreLine(turn.TsumoScore!, TsumoTotal(turn.TsumoScore!))</small></button>
+                }
+                @if (turn.RiichiDiscards.Count > 0 && !riichiMode)
+                {
+                    <button class="btn btn-claim" @onclick="() => { riichiMode = true; selected = null; }">@L["Riichi 立直"]</button>
+                }
+                @if (riichiMode)
+                {
+                    <button class="btn btn-ghost" @onclick="() => riichiMode = false">@L["Cancel riichi"]</button>
+                }
+                @foreach (var k in turn.ConcealedKongs)
+                {
+                    var kk = k;
+                    <button class="btn btn-claim" @onclick="() => Do(RcActionType.ConcealedKong, kk)">@L["Kan"] <MjTile Kind="kk" Size="xs" ShowIndex="false" /></button>
+                }
+                @foreach (var k in turn.AddKongs)
+                {
+                    var kk = k;
+                    <button class="btn btn-claim" @onclick="() => Do(RcActionType.AddKong, kk)">@L["Add kan"] <MjTile Kind="kk" Size="xs" ShowIndex="false" /></button>
+                }
+                @if (turn.CanAbandon)
+                {
+                    <button class="btn btn-ghost" @onclick="() => Do(RcActionType.NineTerminals)" title="@L["Nine or more different terminals and honours on your first draw: you may abandon the hand."]">@L["Abandon hand (nine terminals)"]</button>
+                }
+                @if (selected is int sIdx && sIdx < HandItems.Count)
+                {
+                    <button class="btn btn-primary" @onclick="() => Discard(HandItems[sIdx].Tile)">@(riichiMode ? L["Declare riichi"] : L["Discard"])</button>
+                }
+                @if (!turn.MustDiscardDrawn)
+                {
+                    <button class="btn btn-ghost" @onclick="OnHint">@L["Hint"]</button>
+                }
+            </div>
+            return;
+        }
+        if (View.Claim is { } c)
+        {
+            <p class="mj-status">
+                @(View.Phase == MjPhase.RobKong ? L["{0} is adding to a kan with", NameOf(c.FromSeat)] : L["{0} discarded", NameOf(c.FromSeat)])
+                <MjTile Kind="RcTiles.Kind(c.Tile)" Size="sm" Highlight="true" Extra="@Red(c.Tile)" />
+            </p>
+            <div class="mj-buttons">
+                @if (c.Ron)
+                {
+                    <button class="btn btn-win" @onclick="() => Do(RcActionType.Ron)">@L["Ron!"] <small>@ScoreLine(c.RonScore!, RcScoring.RonPoints(c.RonScore!.Basic, Me.IsDealer))</small></button>
+                }
+                @if (c.Kong)
+                {
+                    <button class="btn btn-claim" @onclick="() => Do(RcActionType.Kong)">@L["Kan 槓"]</button>
+                }
+                @if (c.Pon)
+                {
+                    <button class="btn btn-claim" @onclick="() => Do(RcActionType.Pon)">@L["Pon 碰"]</button>
+                }
+                @foreach (var start in c.Chis)
+                {
+                    var st = start;
+                    <button class="btn btn-claim btn-chow" @onclick="() => Do(RcActionType.Chi, st)">
+                        @L["Chi 吃"]
+                        <span class="mj-mini-run">
+                            @for (int k = st; k < st + 3; k++)
+                            {
+                                <MjTile Kind="k" Size="xs" ShowIndex="false" Highlight="k == RcTiles.Kind(c.Tile)" />
+                            }
+                        </span>
+                    </button>
+                }
+                <button class="btn btn-ghost" @onclick="() => Do(RcActionType.Pass)">@L["Pass"]</button>
+            </div>
+            return;
+        }
+        if (View.Phase is MjPhase.Claim or MjPhase.RobKong)
+        {
+            <p class="mj-status">@(View.Responded ? L["Waiting for the other players…"] : L["{0} discarded. Others may claim it…", NameOf(View.LastDiscarder)])</p>
+            return;
+        }
+        if (View.Phase == MjPhase.Turn)
+        {
+            <p class="mj-status"><span class="mj-thinking">@L["{0} is playing", NameOf(View.CurrentSeat)]</span></p>
+            return;
+        }
+        <p class="mj-status">&nbsp;</p>
+    };
+
+    int TsumoTotal(RcScore s)
+    {
+        var (fromDealer, fromOthers) = RcScoring.TsumoPoints(s.Basic, Me!.IsDealer);
+        return Me.IsDealer ? fromOthers * 3 : fromDealer + fromOthers * 2;
+    }
+
+    RenderFragment Plate(int seat) => __builder =>
+    {
+        var s = View.Seats[seat];
+        bool active = View.CurrentSeat == seat && IsActivePhase;
+        <div class="mj-plate @(active ? "is-active" : "") @(s.IsDealer ? "is-dealer" : "")">
+            <span class="mj-plate-wind" title="@L["{0} seat", T.WindName(s.Wind)]">@T.WindGlyph(s.Wind)</span>
+            <span class="mj-plate-name">@SeatName(s)</span>
+            @if (s.IsBot)
+            {
+                <span class="mj-tag rc-bot-tag">@L["Bot"]</span>
+            }
+            else if (s.Away)
+            {
+                <span class="mj-tag mj-tag-away">@L["Away"]</span>
+            }
+            @if (s.IsDealer)
+            {
+                <span class="mj-tag mj-tag-dealer">@L["Dealer"]</span>
+            }
+            @if (s.Riichi)
+            {
+                <span class="mj-tag rc-riichi-tag" title="@L["In riichi"]"><span class="rc-stick" aria-hidden="true"></span> @L["Riichi"]</span>
+            }
+            <span class="mj-plate-score">@s.Score.ToString("N0")</span>
+        </div>
+    };
+
+    RenderFragment Opponent(int seat, string pos) => __builder =>
+    {
+        var s = View.Seats[seat];
+        <div class="mj-opp pos-@pos">
+            @Plate(seat)
+            <div class="mj-backs" aria-label="@L["{0} tiles", s.HandCount]">
+                @if (s.Hand is not null)
+                {
+                    @foreach (var t in s.Hand)
+                    {
+                        <MjTile Kind="RcTiles.Kind(t)" Size="xs" ShowIndex="false" Extra="@Red(t)" />
+                    }
+                }
+                else
+                {
+                    @for (int i = 0; i < s.HandCount; i++)
+                    {
+                        <MjTile Back="true" Size="xs" />
+                    }
+                    <span class="mj-count">@s.HandCount</span>
+                }
+            </div>
+            @if (s.Melds.Count > 0)
+            {
+                <div class="mj-melds">
+                    @foreach (var m in s.Melds)
+                    {
+                        @MeldView(m, "xs")
+                    }
+                </div>
+            }
+        </div>
+    };
+
+    RenderFragment Pond(int seat, string pos) => __builder =>
+    {
+        var s = View.Seats[seat];
+        <div class="mj-pond pond-@pos" aria-label="@L["{0}'s discards", SeatName(s)]">
+            @for (int i = 0; i < s.Discards.Count; i++)
+            {
+                var d = s.Discards[i];
+                bool last = seat == View.LastDiscarder && i == s.Discards.Count - 1 && View.Phase is MjPhase.Claim or MjPhase.RobKong or MjPhase.Turn;
+                var extra = string.Join(' ', new[] { d.Riichi ? "rc-sideways" : null, d.Tsumogiri ? "rc-tsumogiri" : null, Red(d.Tile) }.Where(x => x is not null));
+                <MjTile Kind="RcTiles.Kind(d.Tile)" Size="sm" ShowIndex="false" Dim="d.Claimed" Highlight="last && !d.Claimed" Extra="@extra" />
+            }
+        </div>
+    };
+
+    RenderFragment MeldView(RcMeld m, string size) => __builder =>
+    {
+        var tiles = m.Tiles.ToList();
+        <span class="mj-meld">
+            @for (int i = 0; i < tiles.Count; i++)
+            {
+                bool back = m.Type == MeldType.Kong && m.Concealed && (i == 0 || i == 3);
+                bool claimed = tiles[i] == m.ClaimedTile;
+                var extra = string.Join(' ', new[] { claimed ? "is-claimed" : null, Red(tiles[i]) }.Where(x => x is not null));
+                <MjTile Kind="RcTiles.Kind(tiles[i])" Back="back" Size="@size" ShowIndex="false" Extra="@extra" />
+            }
+        </span>
+    };
+
+    RenderFragment HandRow(int seat, int winTile, bool win) => __builder =>
+    {
+        var r = View.Result!;
+        <div class="mj-winhand">
+            @foreach (var m in View.Seats[seat].Melds)
+            {
+                @MeldView(m, "sm")
+            }
+            <span class="mj-meld">
+                @foreach (var t in r.Hands[seat].OrderBy(x => x == winTile && win ? int.MaxValue : x))
+                {
+                    <MjTile Kind="RcTiles.Kind(t)" Size="sm" Highlight="win && t == winTile" Extra="@Red(t)" />
+                }
+            </span>
+        </div>
+    };
+
+    RenderFragment ResultDialog(RcHandResult r) => __builder =>
+    {
+        int me = View.MySeat;
+        int readyCount = View.Seats.Count(s => s.Ready);
+        <div class="mj-overlay" role="dialog" aria-modal="true" aria-labelledby="rc-result-title">
+            <div class="mj-dialog rc-dialog">
+                @if (r.IsDraw)
+                {
+                    <h2 id="rc-result-title">@L["Draw"]</h2>
+                    <p class="mj-dialog-sub">@R.DrawName(r.Draw)</p>
+                    @if (r.Draw == RcDrawKind.Exhaustive)
+                    {
+                        @for (int s = 0; s < 4; s++)
+                        {
+                            if (!r.Tenpai[s]) continue;
+                            <p class="rc-tenpai"><strong>@NameOf(s)</strong> @L["was ready"]</p>
+                            @HandRow(s, -1, false)
+                        }
+                        @if (!r.Tenpai.Any(t => t))
+                        {
+                            <p class="mj-muted">@L["Nobody was ready."]</p>
+                        }
+                    }
+                }
+                else
+                {
+                    foreach (var w in r.Wins)
+                    {
+                        <h2 id="rc-result-title">@(w.Winner == me ? L["You win!"] : L["{0} wins", NameOf(w.Winner)])</h2>
+                        <p class="mj-dialog-sub">@(w.SelfDrawn ? L["Tsumo (self-drawn)"] : L["Ron on {0}'s discard", NameOf(w.Discarder)])</p>
+                        @HandRow(w.Winner, w.WinTile, true)
+                        <table class="mj-faan rc-yaku">
+                            <tbody>
+                                @foreach (var item in w.Score.Items)
+                                {
+                                    <tr>
+                                        <td>@RcText.YakuName(item.Yaku)</td>
+                                        @if (!Languages.IsChinese)
+                                        {
+                                            <td class="zh">@item.Yaku.Romaji</td>
+                                        }
+                                        <td class="num">@(item.Yaku.Yakuman ? L["Yakuman"] : L["{0} han", item.Han])</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="@(Languages.IsChinese ? 2 : 3)">@ScoreLine(w.Score, w.Points)</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    }
+                    @if (r.Honba > 0 || r.RiichiSticks > 0)
+                    {
+                        <p class="mj-muted rc-extras">@L["Points include {0} honba and {1} riichi sticks.", r.Honba, r.RiichiSticks]</p>
+                    }
+                }
+                <div class="rc-indicators">
+                    <span>@L["Dora indicators"]</span>
+                    @foreach (var d in r.DoraIndicators)
+                    {
+                        <MjTile Kind="RcTiles.Kind(d)" Size="xs" ShowIndex="false" Extra="@Red(d)" />
+                    }
+                    @if (r.UraIndicators.Count > 0)
+                    {
+                        <span>@L["Ura dora indicators"]</span>
+                        @foreach (var d in r.UraIndicators)
+                        {
+                            <MjTile Kind="RcTiles.Kind(d)" Size="xs" ShowIndex="false" Extra="@Red(d)" />
+                        }
+                    }
+                </div>
+                <table class="mj-scores">
+                    <thead><tr><th>@L["Player"]</th><th class="num">@L["This hand"]</th><th class="num">@L["Total"]</th></tr></thead>
+                    <tbody>
+                        @for (int s = 0; s < 4; s++)
+                        {
+                            var seat = View.Seats[s];
+                            <tr class="@(s == me ? "is-me" : "")">
+                                <td>
+                                    <span class="mj-ready-dot @(seat.Ready ? "on" : "")" title="@(seat.Ready ? L["Ready"] : L["Not ready"])"></span>
+                                    @SeatName(seat)
+                                </td>
+                                <td class="num @(r.Delta[s] > 0 ? "pos" : r.Delta[s] < 0 ? "neg" : "")">@r.Delta[s].ToString("+#,0;-#,0;0")</td>
+                                <td class="num">@seat.Score.ToString("N0")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <div class="mj-dialog-actions">
+                    @if (me >= 0 && !View.Seats[me].Ready)
+                    {
+                        <button class="btn btn-primary" @onclick="() => Do(RcActionType.Ready)">@L["Next hand"]</button>
+                    }
+                    else
+                    {
+                        <span class="mj-muted">@L["Waiting for players · {0}/4 ready", readyCount]</span>
+                    }
+                </div>
+            </div>
+        </div>
+    };
+
+    RenderFragment MatchOverDialog() => __builder =>
+    {
+        var standings = View.Seats.OrderByDescending(s => s.Score).ToList();
+        <div class="mj-overlay" role="dialog" aria-modal="true" aria-labelledby="rc-final-title">
+            <div class="mj-dialog">
+                <h2 id="rc-final-title">@L["Match over"]</h2>
+                <p class="mj-dialog-sub">@(standings[0].Seat == View.MySeat ? L["You finished first. 恭喜!"] : L["{0} finished first.", SeatName(standings[0])])</p>
+                <ol class="mj-standings">
+                    @foreach (var s in standings)
+                    {
+                        <li class="@(s.Seat == View.MySeat ? "is-me" : "")"><span>@SeatName(s)</span><strong>@s.Score.ToString("N0")</strong></li>
+                    }
+                </ol>
+                <div class="mj-dialog-actions">
+                    @if (View.IsHost)
+                    {
+                        <button class="btn btn-primary" @onclick="OnPlayAgain">@L["Play again"]</button>
+                    }
+                    else
+                    {
+                        <span class="mj-muted">@L["The host can start another match."]</span>
+                    }
+                    <a class="btn btn-ghost" href="riichi-mahjong">@L["Back to lobby"]</a>
+                </div>
+            </div>
+        </div>
+    };
+}

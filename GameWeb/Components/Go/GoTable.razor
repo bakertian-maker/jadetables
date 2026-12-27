@@ -1,0 +1,318 @@
+@* The Go board and side panel. On a touch screen the first tap shows where the stone would go and a second tap places it. While counting, tapping a stone marks its chain dead or alive. *@
+@inject GoText G
+@inject GameText T
+
+<div class="jq-table gm-table go-table">
+    <div class="mj-topbar">
+        <div class="mj-topbar-info">
+            <span class="mj-chip gm-chip gm-black @(IsActive(GoSide.Black) ? "is-active" : "")">@Name(GoSide.Black)</span>
+            <span class="mj-chip gm-chip gm-white @(IsActive(GoSide.White) ? "is-active" : "")">@Name(GoSide.White)</span>
+            <span class="mj-chip mj-hide-sm">@($"{View.Size}×{View.Size}") · @L["Komi {0}", GoText.Points(View.Komi)]@(View.Handicap >= 2 ? $" · {L["Handicap {0}", View.Handicap]}" : "")</span>
+            @if (View.IsBot[0] || View.IsBot[1])
+            {
+                <span class="mj-chip mj-hide-sm">@L["Computer · {0}", G.LevelName(View.Settings.BotLevel)]</span>
+            }
+            <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
+        </div>
+        <div class="mj-topbar-links">
+            <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
+                    title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+            <a href="go/rules" target="_blank">@L["Rules"]</a>
+            <a href="go">@L["Leave"]</a>
+        </div>
+    </div>
+
+    <div class="jq-layout gm-layout go-layout">
+        <div class="gm-board-wrap">
+            <svg class="gm-board go-board go-size-@N @(View.MyTurn ? "is-my-turn" : "") @(View.MySide == GoSide.White ? "me-white" : "me-black") @(Counting ? "is-counting" : "")"
+                 viewBox="0 0 @Full @Full" role="img" aria-label="@L["Go board"]">
+                <rect x="0" y="0" width="@Full" height="@Full" rx="14" class="gm-wood" />
+                @for (int i = 0; i < N; i++)
+                {
+                    <line x1="@P(0)" y1="@P(i)" x2="@P(N - 1)" y2="@P(i)" class="gm-grid @(i == 0 || i == N - 1 ? "is-edge" : "")" />
+                    <line x1="@P(i)" y1="@P(0)" x2="@P(i)" y2="@P(N - 1)" class="gm-grid @(i == 0 || i == N - 1 ? "is-edge" : "")" />
+                    <g>
+                        <text x="@P(i)" y="@(Full - 8)" class="gm-coord">@GoGame.ColumnLetter(i)</text>
+                        <text x="14" y="@(P(i) + 4)" class="gm-coord">@(N - i)</text>
+                    </g>
+                }
+                @foreach (var s in GoGame.StarPoints(N))
+                {
+                    <circle cx="@P(s % N)" cy="@P(s / N)" r="4" class="gm-star" />
+                }
+
+                @for (int point = 0; point < N * N; point++)
+                {
+                    var at = point;
+                    int r = at / N, c = at % N;
+                    byte stone = View.Board.Length > at ? View.Board[at] : (byte)0;
+                    bool open = stone == 0 && View.MyTurn;
+                    bool canMark = stone != 0 && CanMark;
+                    bool dead = stone != 0 && View.Dead.Contains(at);
+                    byte owner = ShowOwners && View.Score!.Owner.Length > at ? View.Score.Owner[at] : (byte)0;
+                    <g class="gm-point @(open || canMark ? "is-open" : "") @(pending == at ? "is-pending" : "")" @key="at"
+                       @onpointerdown="e => pointerType = e.PointerType" @onclick="() => Click(at)">
+                        <rect x="@(P(c) - Step / 2)" y="@(P(r) - Step / 2)" width="@Step" height="@Step" fill="transparent" />
+                        @if (stone != 0)
+                        {
+                            <circle cx="@P(c)" cy="@P(r)" r="@StoneR" class="gm-stone @(stone == 1 ? "is-black" : "is-white") @(dead ? "is-dead" : "")" />
+                            @if (View.LastMove == at && !Counting)
+                            {
+                                <circle cx="@P(c)" cy="@P(r)" r="6" class="go-last @(stone == 1 ? "on-black" : "on-white")" />
+                            }
+                        }
+                        else if (open)
+                        {
+                            <circle cx="@P(c)" cy="@P(r)" r="@StoneR" class="gm-ghost" />
+                        }
+                        @if (owner != 0 && (stone == 0 || dead))
+                        {
+                            <rect x="@(P(c) - 7)" y="@(P(r) - 7)" width="14" height="14" rx="2" class="go-area @(owner == 1 ? "is-black" : "is-white")" />
+                        }
+                        @if (hint == at)
+                        {
+                            <circle cx="@P(c)" cy="@P(r)" r="@(StoneR + 3)" class="gm-hint" />
+                        }
+                    </g>
+                }
+            </svg>
+        </div>
+
+        <aside class="jq-panel gm-panel go-panel" aria-live="polite">
+            @Status()
+            @if (View.SecondsLeft is not null && View.SecondsTotal > 0)
+            {
+                <div class="mj-timer jq-timer" @key="View.Version">
+                    <div class="mj-timer-fill" style="@timerStyle"></div>
+                </div>
+            }
+            <dl class="go-facts">
+                <div><dt>@L["Captured by {0}", GoText.SideName(GoSide.Black)]</dt><dd>@View.Captures[0]</dd></div>
+                <div><dt>@L["Captured by {0}", GoText.SideName(GoSide.White)]</dt><dd>@View.Captures[1]</dd></div>
+                <div><dt>@L["Moves played"]</dt><dd>@View.MoveCount</dd></div>
+            </dl>
+            @if (View.Score is { } sc && (Counting || View.IsOver))
+            {
+                @ScoreTable(sc)
+            }
+        </aside>
+    </div>
+
+    @if (View.IsOver && !reviewing)
+    {
+        <div class="mj-overlay jq-overlay" role="dialog" aria-modal="true" aria-labelledby="go-over-title">
+            <div class="mj-dialog">
+                <h2 id="go-over-title">@Headline()</h2>
+                <p class="mj-dialog-sub">@G.EndText(View.Winner, View.End, View.Score, Name)</p>
+                @if (View.End == GoEnd.Score && View.Score is { } final)
+                {
+                    @ScoreTable(final)
+                }
+                <div class="mj-dialog-actions">
+                    @if (View.MySide is not null)
+                    {
+                        <button class="btn btn-primary" @onclick="OnRematch">@L["Rematch"]</button>
+                    }
+                    <button class="btn btn-ghost" @onclick="() => reviewing = true">@L["See the board"]</button>
+                    <a class="btn btn-ghost" href="go">@L["Back to lobby"]</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public GoView View { get; set; } = default!;
+    [Parameter] public EventCallback<int> OnPlace { get; set; }
+    [Parameter] public EventCallback OnPass { get; set; }
+    [Parameter] public EventCallback<int> OnMark { get; set; }
+    [Parameter] public EventCallback OnAccept { get; set; }
+    [Parameter] public EventCallback OnResume { get; set; }
+    [Parameter] public EventCallback OnResign { get; set; }
+    [Parameter] public EventCallback OnHint { get; set; }
+    [Parameter] public EventCallback OnRematch { get; set; }
+    [Parameter] public int? HintCell { get; set; }
+    [Parameter] public bool HintBusy { get; set; }
+    /// <summary>Shown under the status, e.g. "That move isn't allowed".</summary>
+    [Parameter] public string? Notice { get; set; }
+    [Parameter] public bool SoundOn { get; set; } = true;
+    [Parameter] public EventCallback OnToggleSound { get; set; }
+
+    const int Step = 40;
+    const int Margin = 46;
+    const int StoneR = 19;
+    int N => View.Size;
+    int Full => Margin * 2 + Step * (N - 1);
+    static int P(int i) => Margin + i * Step;
+
+    bool Counting => View.Phase == GoPhase.Scoring;
+    bool CanMark => Counting && !View.Estimating && View.MySide is not null;
+    bool ShowOwners => View.Score is not null && (Counting || (View.IsOver && View.End == GoEnd.Score));
+
+    int? pending;
+    int? hint;
+    string pointerType = "mouse";
+    bool confirmResign;
+    bool reviewing;
+    int lastVersion = -1;
+    string timerStyle = "";
+
+    string Name(GoSide side)
+    {
+        int s = (int)side;
+        return View.IsBot[s] ? T.BotName(View.BotIndex[s]) : View.Names[s];
+    }
+
+    bool IsActive(GoSide side) => View.Phase == GoPhase.Playing && View.ToMove == side;
+
+    string Headline() =>
+        View.Winner is null ? L["Game over"]
+        : View.Winner == View.MySide ? L["You won the game!"]
+        : L["{0} won the game", Name(View.Winner.Value)];
+
+    protected override void OnParametersSet()
+    {
+        hint = HintCell;
+        if (View.Version != lastVersion)
+        {
+            lastVersion = View.Version;
+            pending = null;
+            confirmResign = false;
+            if (!View.IsOver) reviewing = false;
+            timerStyle = View.SecondsLeft is double left && View.SecondsTotal > 0
+                ? FormattableString.Invariant($"--from:{Math.Clamp(left / View.SecondsTotal * 100, 0, 100):0.#}%;animation-duration:{left:0.##}s")
+                : "";
+        }
+    }
+
+    /// <summary>A mouse click places at once; a tap first marks the point, and a second tap on it places. While counting, a click marks a chain dead or alive.</summary>
+    async Task Click(int point)
+    {
+        if (CanMark && View.Board[point] != 0)
+        {
+            await OnMark.InvokeAsync(point);
+            return;
+        }
+        if (!View.MyTurn || View.Board[point] != 0) return;
+        if (pointerType is "touch" or "pen" && pending != point)
+        {
+            pending = point;
+            return;
+        }
+        await Place(point);
+    }
+
+    async Task Place(int point)
+    {
+        pending = null;
+        hint = null;
+        await OnPlace.InvokeAsync(point);
+    }
+
+    RenderFragment ScoreTable(GoScore s) => __builder =>
+    {
+        <table class="go-score">
+            <thead><tr><th></th><th>@GoText.SideName(GoSide.Black)</th><th>@GoText.SideName(GoSide.White)</th></tr></thead>
+            <tbody>
+                <tr><th>@L["Stones on the board"]</th><td>@s.BlackStones</td><td>@s.WhiteStones</td></tr>
+                <tr><th>@L["Surrounded points"]</th><td>@s.BlackTerritory</td><td>@s.WhiteTerritory</td></tr>
+                <tr><th>@L["Komi"]</th><td>–</td><td>@GoText.Points(s.Komi)</td></tr>
+                <tr class="go-score-total"><th>@L["Total"]</th><td>@s.BlackArea</td><td>@GoText.Points(s.WhiteArea)</td></tr>
+            </tbody>
+        </table>
+    };
+
+    RenderFragment Status() => __builder =>
+    {
+        if (View.MySide is not GoSide me)
+        {
+            <p class="mj-status">@L["You're watching this game."]</p>
+        }
+        else
+        {
+            <p class="gm-you">
+                @L["You play"] <span class="gm-dot @(me == GoSide.Black ? "is-black" : "is-white")"></span> <strong>@GoText.SideName(me)</strong>
+            </p>
+        }
+        if (View.IsOver)
+        {
+            <p class="mj-status"><strong>@Headline()</strong> @G.EndText(View.Winner, View.End, View.Score, Name)</p>
+            @if (reviewing && View.MySide is not null)
+            {
+                <div class="mj-buttons jq-buttons">
+                    <button class="btn btn-primary" @onclick="OnRematch">@L["Rematch"]</button>
+                    <a class="btn btn-ghost" href="go">@L["Back to lobby"]</a>
+                </div>
+            }
+            return;
+        }
+        if (Counting)
+        {
+            if (View.Estimating)
+            {
+                <p class="mj-status"><span class="mj-thinking">@L["Both passed. Looking for dead stones…"]</span></p>
+                return;
+            }
+            <p class="mj-status"><strong>@L["Counting."]</strong> @L["Tap a chain to mark it dead or alive again. Dead stones are taken off and the points go to the other side."]</p>
+            <p class="go-lead">@LeadText()</p>
+            @if (View.MySide is GoSide mine)
+            {
+                bool iAgreed = View.Accepted[(int)mine], theyAgreed = View.Accepted[1 - (int)mine];
+                <p class="mj-muted">
+                    @(iAgreed ? L["You agreed."] : "")
+                    @(theyAgreed ? L["{0} agrees.", Name(GoGame.Other(mine))] : L["Waiting for {0} to agree.", Name(GoGame.Other(mine))])
+                </p>
+                <div class="mj-buttons jq-buttons">
+                    <button class="btn btn-primary" disabled="@iAgreed" @onclick="OnAccept">@L["Agree and count"]</button>
+                    <button class="btn btn-ghost" @onclick="OnResume">@L["Keep playing"]</button>
+                </div>
+            }
+            return;
+        }
+        if (View.BotDisagreed)
+        {
+            <p class="go-notice">@L["The computer doesn't agree that those stones are dead, so play goes on. Capture them to prove it."]</p>
+        }
+        if (View.LastPassBy is GoSide passer)
+        {
+            <p class="go-notice">@(View.MyTurn ? L["{0} passed. Pass too to end the game and count.", Name(passer)] : L["{0} passed.", Name(passer)])</p>
+        }
+        if (View.MyTurn)
+        {
+            <p class="mj-status"><strong>@L["Your turn."]</strong>
+                @(pending is null ? L["Tap a point to place a stone."] : L["Tap it again to place it."])</p>
+        }
+        else
+        {
+            <p class="mj-status"><span class="mj-thinking">@L["{0} is thinking", Name(View.ToMove)]</span></p>
+        }
+        @if (!string.IsNullOrEmpty(Notice))
+        {
+            <p class="go-notice is-warn" role="alert">@Notice</p>
+        }
+        <div class="mj-buttons jq-buttons">
+            @if (View.MyTurn)
+            {
+                <button class="btn btn-primary" disabled="@(pending is null)" @onclick="() => pending is int p ? Place(p) : Task.CompletedTask">@L["Place stone"]</button>
+                <button class="btn btn-ghost" @onclick="OnPass">@GoText.PassLabel</button>
+                <button class="btn btn-ghost" disabled="@HintBusy" @onclick="OnHint">@(HintBusy ? L["Thinking…"] : L["Hint"])</button>
+            }
+            @if (confirmResign)
+            {
+                <button class="btn btn-danger" @onclick="OnResign">@L["Yes, resign"]</button>
+                <button class="btn btn-ghost" @onclick="() => confirmResign = false">@L["Keep playing"]</button>
+            }
+            else
+            {
+                <button class="btn btn-ghost" @onclick="() => confirmResign = true">@L["Resign"]</button>
+            }
+        </div>
+    };
+
+    string LeadText()
+    {
+        if (View.Score is not { } s) return "";
+        var leader = s.Winner;
+        return L["{0} leads by {1} points as marked.", Name(leader), GoText.Points(s.Margin)];
+    }
+}

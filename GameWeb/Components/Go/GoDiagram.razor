@@ -1,0 +1,37 @@
+@* A small board picture for the rules: rows of '.' empty, 'X' black, 'O' white, 'x' / 'o' a stone about to be captured, '*' a point to look at. *@
+<svg class="go-diagram" viewBox="0 0 @W @H" width="@W" height="@H" role="img" aria-label="@Label">
+    <rect x="0" y="0" width="@W" height="@H" rx="8" class="gm-wood" />
+    @for (int r = 0; r < Rows.Length; r++)
+    {
+        <line x1="@X(0)" y1="@X(r)" x2="@X(Cols - 1)" y2="@X(r)" class="gm-grid" />
+    }
+    @for (int c = 0; c < Cols; c++)
+    {
+        <line x1="@X(c)" y1="@X(0)" x2="@X(c)" y2="@X(Rows.Length - 1)" class="gm-grid" />
+    }
+    @for (int r = 0; r < Rows.Length; r++)
+    {
+        for (int c = 0; c < Rows[r].Length; c++)
+        {
+            char ch = Rows[r][c];
+            if (ch is 'X' or 'x' or 'O' or 'o')
+            {
+                <circle cx="@X(c)" cy="@X(r)" r="11" class="gm-stone @(char.ToUpperInvariant(ch) == 'X' ? "is-black" : "is-white") @(char.IsLower(ch) ? "is-dead" : "")" />
+            }
+            else if (ch == '*')
+            {
+                <circle cx="@X(c)" cy="@X(r)" r="8" class="gm-mark" />
+            }
+        }
+    }
+</svg>
+
+@code {
+    [Parameter, EditorRequired] public string[] Rows { get; set; } = [];
+    [Parameter] public string Label { get; set; } = "";
+    const int Step = 28, Pad = 18;
+    int Cols => Rows.Max(r => r.Length);
+    int W => Pad * 2 + Step * (Cols - 1);
+    int H => Pad * 2 + Step * (Rows.Length - 1);
+    static int X(int i) => Pad + i * Step;
+}

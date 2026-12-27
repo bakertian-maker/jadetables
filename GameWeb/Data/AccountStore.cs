@@ -255,7 +255,7 @@ public sealed class AccountStore(IDbContextFactory<GamesDbContext> factory, ILog
         var opponents = g.Players.Where(p => p.Seat != me.Seat).OrderBy(p => p.Seat)
             .Select(p => new HistoryOpponent(p.IsBot, p.BotLevel)).ToList();
 
-        if (g.GameType is GameType.Xiangqi or GameType.Junqi or GameType.Guandan or GameType.Gomoku or GameType.DarkChess or GameType.Jungle
+        if (g.GameType is GameType.Xiangqi or GameType.Junqi or GameType.Guandan or GameType.Tractor or GameType.Junqi4 or GameType.Gomoku or GameType.Go or GameType.DarkChess or GameType.Jungle
             || (g.GameType == GameType.Checkers && g.Players.Count == 2))
         {
             // Result: 1 Red wins, 2 Black (Junqi: Blue) wins, 3 draw. Side: 0 Red, 1 Black (Blue).

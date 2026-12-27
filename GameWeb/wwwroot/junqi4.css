@@ -1,0 +1,37 @@
+/* Four-player Junqi: the board and panel build on junqi.css. Four player colours: South red, East blue, North orange, West teal (partners share warm or cool). */
+.j4-layout { grid-template-columns: minmax(0, 820px) minmax(240px, 300px); }
+.j4-bg { fill: #24543f; }
+.j4-arm.is-out { opacity: .55; }
+.j4-centre { fill: #efe6cd; }
+.j4-label.zh { font-size: 13px; letter-spacing: 0; }
+.j4-label.en { font-size: 9.5px; }
+
+.j4-piece.j4-s0 { fill: #c23b22; stroke: #8e2412; }
+.j4-piece.j4-s1 { fill: #24509a; stroke: #173569; }
+.j4-piece.j4-s2 { fill: #d9822b; stroke: #9a5512; }
+.j4-piece.j4-s3 { fill: #1f8a80; stroke: #12564f; }
+.j4-piece.is-hidden { opacity: .9; }
+.j4-piece.is-selected { stroke: #f2c94c; stroke-width: 3.5; }
+
+.j4-chip { display: inline-flex; align-items: center; gap: 6px; }
+.j4-chip::before { content: ""; width: 10px; height: 10px; border-radius: 50%; }
+.j4-chip.j4-s0::before, .j4-dot.j4-s0, .j4-chipc.j4-s0 { background: #c23b22; }
+.j4-chip.j4-s1::before, .j4-dot.j4-s1, .j4-chipc.j4-s1 { background: #24509a; }
+.j4-chip.j4-s2::before, .j4-dot.j4-s2, .j4-chipc.j4-s2 { background: #d9822b; }
+.j4-chip.j4-s3::before, .j4-dot.j4-s3, .j4-chipc.j4-s3 { background: #1f8a80; }
+.j4-chip.is-active { background: #f2c94c; color: #1d2422; }
+.j4-chip.is-out { opacity: .5; text-decoration: line-through; }
+
+.j4-seats { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; font-size: .9rem; }
+.j4-seats li { display: flex; align-items: center; gap: 8px; }
+.j4-seats li.is-out { opacity: .5; }
+.j4-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.j4-seat-name { font-weight: 700; }
+.j4-seat-info { margin-left: auto; color: #cfd8d2; font-size: .82rem; }
+
+@media (max-width: 980px) {
+    .j4-layout { grid-template-columns: minmax(0, 820px); }
+}
+
+/* Keep the whole cross on screen: the board shrinks to the window height on wide screens. */
+.j4-board { display: block; width: 100%; max-height: calc(100vh - 150px); min-height: 360px; }

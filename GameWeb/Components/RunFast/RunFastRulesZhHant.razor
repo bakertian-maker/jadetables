@@ -1,0 +1,56 @@
+@* 繁體中文跑得快規則，顯示在 /zh-hk/run-fast/rules。 *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">Run Fast · Pao De Kuai</p>
+    <h1>跑得快規則</h1>
+    <p class="lead">跑得快是流行於中國南方的三人撲克遊戲，和鬥地主是近親。各自為戰，看誰先把手上 16 張牌出完。</p>
+
+    <nav class="rules-toc" aria-label="本頁內容">
+        <a href="run-fast/rules#cards">牌</a><a href="run-fast/rules#plays">牌型</a><a href="run-fast/rules#turns">出牌</a><a href="run-fast/rules#scoring">計分</a><a href="run-fast/rules#here">在玉桌上</a>
+    </nav>
+
+    <h2 id="cards">牌</h2>
+    <ul>
+        <li>一副牌去掉大小王、三張 2 和黑桃 A，共 <strong>48 張</strong>，每人 16 張。</li>
+        <li>從小到大：<BtCardRow Cards="3S 4S 5S 6S 7S 8S 9S 10S JS QS KS AH 2S" />。只有一張 2（黑桃 2），A 只有三張。</li>
+        <li>花色不分大小，只有第一手要用到黑桃 3。</li>
+    </ul>
+
+    <h2 id="plays">牌型</h2>
+    <table class="rules-table ddz-rules-table gd-rules-table tl-rules-table">
+        <thead><tr><th>牌型</th><th>例子</th><th>說明</th></tr></thead>
+        <tbody>
+            <tr><td>單張</td><td><BtCardRow Cards="KH" /></td><td>任意一張牌。</td></tr>
+            <tr><td>對子</td><td><BtCardRow Cards="9C 9H" /></td><td>兩張相同點數。</td></tr>
+            <tr><td>連對</td><td><BtCardRow Cards="4S 4C 5D 5H" /></td><td>兩對或以上相連的對子（不能有 2）。</td></tr>
+            <tr><td>順子</td><td><BtCardRow Cards="5D 6C 7S 8H 9D" /></td><td>五張或以上相連，最大到 A（不能有 2）。</td></tr>
+            <tr><td>三帶二</td><td><BtCardRow Cards="7S 7D 7H 3C 10D" /></td><td>三張相同帶任意兩張，比三張的點數。</td></tr>
+            <tr><td>飛機</td><td><BtCardRow Cards="8S 8D 8H 9S 9C 9D 3D 4H 6S JC" /></td><td>相連的三張，每個三張帶兩張。</td></tr>
+            <tr><td>炸彈</td><td><BtCardRow Cards="QS QC QD QH" /></td><td>四張相同：除了更大的炸彈，什麼都能壓。</td></tr>
+        </tbody>
+    </table>
+    <p>要壓過上家，必須出<strong>同牌型、同長度</strong>而更大的牌，或者出炸彈。<strong>最後一手</strong>時，三張可以只帶一張或不帶（飛機也可以少帶）。</p>
+
+    <h2 id="turns">出牌</h2>
+    <ul>
+        <li>第一局由拿到<strong>黑桃 3</strong> 的人先出，第一手必須包含它。之後每局由上局贏家先出。</li>
+        <li><strong>有大必壓</strong>：手上有能壓過上家的牌就必須出，只有壓不過時才能不出。</li>
+        <li>另外兩人都不出時，最後出牌的人任意出牌。</li>
+        <li><strong>報單</strong>：下家只剩一張牌時，你出單張必須出手上最大的。</li>
+    </ul>
+
+    <h2 id="scoring">計分</h2>
+    <ul>
+        <li>第一個出完的人贏下這局。其他人每剩一張牌付 <strong>1 分</strong>，只剩一張不用付。</li>
+        <li><strong>春天</strong>：一張牌都沒出過的人加倍付。</li>
+        <li><strong>炸彈</strong>贏下那一輪，馬上向其他每人收 <strong>10 分</strong>。</li>
+        <li>最後一局結束後，總分最高的人獲勝。</li>
+    </ul>
+
+    <h2 id="here">在玉桌上</h2>
+    <ul>
+        <li>可以和新手、中等、困難的電腦玩，或開私人房間邀請最多兩位朋友。</li>
+        <li>不能用來壓過上家的牌會變暗，按<strong>提示</strong>可以幫你選牌。能壓的時候不會顯示“不出”按鈕。</li>
+        <li>三帶二帶的兩張可以是任意牌，但不能是同點數的第四張。</li>
+    </ul>
+</div>

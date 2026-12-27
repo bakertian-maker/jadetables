@@ -1,0 +1,16 @@
+@page "/riichi-mahjong/rules"
+
+<PageMeta Title="@L["Riichi Mahjong Rules: Yaku, Fu and Scoring | Jade Tables"]" Description="@L["Riichi (Japanese) mahjong rules as played on Jade Tables: riichi, furiten, calls, dora and red fives, every yaku with its han, fu and the points table."]" />
+
+@if (Languages.Current == Script.Traditional)
+{
+    <RiichiRulesZhHant />
+}
+else if (Languages.Current == Script.Simplified)
+{
+    <RiichiRulesZhHans />
+}
+else
+{
+    <RiichiRulesEn />
+}

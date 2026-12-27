@@ -1,0 +1,16 @@
+/* Tiến lên: the table builds on Big Two (bigtwo.css), Guandan's layout and the Dou Dizhu cards. */
+.mj-plate .mj-tag.tl-out { background: #2f8f5b; color: #fff; }
+.mj-plate .mj-tag.tl-frozen { background: #5aa9e6; color: #0b2233; }
+.mj-plate .mj-tag.tl-sat-out { background: rgba(255, 255, 255, .1); color: #cfd8d2; }
+.ddz-kind.tl-bomb { background: #e5533d; color: #fff; }
+.tl-items { margin: 10px 0 6px; padding-left: 18px; font-size: .9rem; }
+.tl-items li { margin: 4px 0; }
+.tl-items .ddz-card { vertical-align: middle; }
+
+@media (max-width: 760px) {
+    /* Phones hide most plate tags; being out, frozen or sitting out matters too much here. */
+    .mj-plate .mj-tag.tl-out, .mj-plate .mj-tag.tl-frozen, .mj-plate .mj-tag.tl-sat-out { display: inline-flex; }
+}
+
+/* Rules page: keep the play names on one line. */
+.tl-rules-table td:first-child, .tl-rules-table th:first-child { white-space: nowrap; }

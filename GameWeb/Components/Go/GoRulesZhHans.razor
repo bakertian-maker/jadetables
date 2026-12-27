@@ -1,0 +1,75 @@
+@* 简体中文围棋规则，显示在 /zh-cn/go/rules。 *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">Go · Weiqi · Baduk</p>
+    <h1>围棋规则</h1>
+    <p class="lead">围棋已有两千五百多年历史，至今仍是世界上下的人最多的棋类之一。规则一页就能说完：轮流落子，提走被围住的棋子，最后占的地方比对方多就赢。</p>
+
+    <nav class="rules-toc" aria-label="本页内容">
+        <a href="go/rules#board">棋盘与落子</a><a href="go/rules#capture">气与提子</a><a href="go/rules#ko">打劫</a><a href="go/rules#end">终局与数子</a><a href="go/rules#handicap">贴目与让子</a><a href="go/rules#tips">新手提示</a><a href="go/rules#here">在玉桌上</a>
+    </nav>
+
+    <h2 id="board">棋盘与落子</h2>
+    <ul>
+        <li>棋子下在线的交叉点上。标准棋盘是 19 × 19 路；13 × 13 和 9 × 9 下得更快，9 × 9 最适合入门。</li>
+        <li><strong>黑棋先下</strong>，之后双方轮流在任意空点上放一颗棋子。</li>
+        <li>棋子落下后不再移动，除非被提走，一直留到终局。</li>
+        <li>不想落子时可以<strong>停一手</strong>（虚手）。</li>
+    </ul>
+
+    <h2 id="capture">气与提子</h2>
+    <p>紧挨着棋子的空点（上下左右，不算斜方向）就是它的<strong>气</strong>。同色棋子沿线相连就成为<strong>一块棋</strong>，共用所有的气。</p>
+    <div class="go-diagrams">
+        <figure><GoDiagram Rows="@(new[] { ".....", "..*..", ".*X*.", "..*..", "....." })" Label="一颗棋子有四口气" /><figcaption>空旷处的一颗棋子有四口气。</figcaption></figure>
+        <figure><GoDiagram Rows="@(new[] { ".....", "..X..", ".XoX.", "..*..", "....." })" Label="白棋被叫吃" /><figcaption>白棋只剩一口气（叫吃）。黑棋下在圆圈处……</figcaption></figure>
+        <figure><GoDiagram Rows="@(new[] { ".....", "..X..", ".X.X.", "..X..", "....." })" Label="白棋被提" /><figcaption>……白子就被提走，拿出棋盘。</figcaption></figure>
+    </div>
+    <ul>
+        <li>一步棋把一块棋的<strong>最后一口气</strong>堵住，这块棋就被提走。</li>
+        <li>只剩一口气的棋处于<strong>叫吃</strong>状态：不逃的话下一手就会被提。</li>
+        <li><strong>禁止自杀：</strong>落子后自己这块棋没有气是不允许的，除非这一步能提掉对方的子（提子后就有气了）。</li>
+    </ul>
+
+    <h2 id="ko">打劫</h2>
+    <p>有时一颗子提一颗子后，对方又能马上提回来，可以无限循环。这种形状叫<strong>劫</strong>。</p>
+    <div class="go-diagrams">
+        <figure><GoDiagram Rows="@(new[] { "......", "..XO..", ".Xo*O.", "..XO..", "......" })" Label="劫" /><figcaption>黑棋下在圆圈处提掉白子……</figcaption></figure>
+        <figure><GoDiagram Rows="@(new[] { "......", "..XO..", ".X*XO.", "..XO..", "......" })" Label="提劫之后" /><figcaption>……白棋不能马上在圆圈处提回，必须先在别处下一手。</figcaption></figure>
+    </div>
+    <ul>
+        <li>任何一步棋都不能让全盘恢复成以前出现过的局面（<strong>全局同形禁止</strong>）。实际上就是：提劫之后，先在别处下一手，才能提回来。</li>
+    </ul>
+
+    <h2 id="end">终局与数子</h2>
+    <ul>
+        <li>双方都觉得没有可下的地方时就停一手。<strong>连续两次停一手，对局结束。</strong></li>
+        <li>接着双方确认哪些是<strong>死子</strong>：逃不掉、迟早会被提的棋子。死子当作被提的子拿掉。</li>
+        <li>玉桌采用<strong>中国规则数子法</strong>：棋盘上自己的棋子，加上只被自己棋子围住的空点，就是你的得分。双方都接触的空点不算任何一方。</li>
+        <li>白棋后下，加上<strong>贴目</strong>。总数多的一方获胜；贴目有半目，所以不会和棋。</li>
+        <li>任何时候都可以<strong>认输</strong>，对方获胜。</li>
+    </ul>
+
+    <h2 id="handicap">贴目与让子</h2>
+    <ul>
+        <li>分先对局白棋贴 <strong>7.5 目</strong>（3¾ 子）。</li>
+        <li>水平较低的一方执黑，可以先在星位放 2 至 9 颗<strong>让子</strong>（9 × 9 最多 5 颗）。之后白棋先下，贴目改为 0.5 目。</li>
+    </ul>
+
+    <h2 id="tips">新手提示</h2>
+    <ul>
+        <li>金角银边草肚皮：角上最容易围地，其次是边，中间最难。先占角。</li>
+        <li>让自己的棋子连在一起（或随时能连上），并把对方的棋子分开。</li>
+        <li>一块棋要有<strong>两只真眼</strong>（被围住的空点）才能永远活着：对方一次只能堵一只眼。</li>
+        <li>不要见子就追。看全局：别处的大场往往比小小的提子更值钱。</li>
+    </ul>
+
+    <h2 id="here">在玉桌上</h2>
+    <ul>
+        <li>可以选 9 × 9、13 × 13 或 19 × 19 棋盘，选择让子，电脑分新手、中等、困难三级。电脑在 9 × 9 上最强。</li>
+        <li><strong>提示</strong>会显示电脑认为的好棋。最后一手棋上有一个圆圈。</li>
+        <li>双方停一手后，电脑会先标出它认为的死子。点一块棋可以改变标记，然后按<strong>同意并数子</strong>；双方都同意才数子。不同意的话按<strong>继续下</strong>，把棋下清楚。</li>
+        <li>和电脑对局时，如果你的标记对电脑不比它自己的判断差，电脑就同意；否则继续下，让你去提那些子。</li>
+        <li>数子时三分钟不回应的一方视为同意。对局超过棋盘点数三倍的手数时，会自动进入数子。</li>
+        <li>有步时的房间，时间用完时电脑会替你快速下一手。</li>
+    </ul>
+</div>

@@ -1,0 +1,87 @@
+@* 繁體中文規則，顯示在 /zh-hk/junqi-4/rules。 *@
+@using GameWeb.Games.Junqi
+@using GameWeb.Games.Junqi4
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">四國軍棋 · 四人暗棋</p>
+    <h1>四國軍棋規則</h1>
+    <p class="lead">四人分兩隊，對家是隊友：南、北兩家對東、西兩家。每人 25 枚棋子，別人都看不到，連隊友也看不到。兩子相碰時，由裁判（伺服器）拿走輸的一方。把兩個對手都打出局就獲勝。</p>
+
+    <nav class="rules-toc" aria-label="本頁目錄">
+        <a href="junqi-4/rules#pieces">棋子</a><a href="junqi-4/rules#board">棋盤</a><a href="junqi-4/rules#setup">佈陣</a><a href="junqi-4/rules#moving">行棋</a><a href="junqi-4/rules#battles">碰子</a><a href="junqi-4/rules#out">出局</a><a href="junqi-4/rules#winning">勝負</a>
+    </nav>
+
+    <h2 id="pieces">棋子</h2>
+    <p>每人的 25 枚棋子與二人軍棋相同。</p>
+    <table class="rules-table">
+        <thead><tr><th>棋子</th><th class="num">每人數量</th><th>說明</th></tr></thead>
+        <tbody>
+            @foreach (var t in Enumerable.Reverse(JqBoard.Types))
+            {
+                <tr>
+                    <td>@JqText.ChineseName(t)</td>
+                    <td class="num">@JqBoard.StartCount(t)</td>
+                    <td>@Note(t)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h2 id="board">棋盤</h2>
+    <ul class="rules-notes">
+        <li>棋盤呈十字形。每人一塊<strong>陣地</strong>，共 30 個位置：25 個佈陣用，另有 5 個行營。自己的陣地總是畫在最下方。</li>
+        <li><strong>中央</strong>有九個兵站，是四塊陣地交匯的地方，全部在鐵路上。</li>
+        <li><strong>兵站</strong>之間以公路（細線）相連，沿公路每次走一步。</li>
+        <li><strong>鐵路</strong>（粗線）環繞每塊陣地的邊緣，穿過中央，並在相鄰兩家之間的角上彎過去。沿同一條鐵路可以走任意距離，包括繞過彎角，但中間不能有棋子。只有<strong>工兵</strong>可以從一條鐵路轉到另一條。</li>
+        <li><strong>行營</strong>（圓圈）是安全區，行營裏的棋子不能被攻擊。</li>
+        <li><strong>大本營</strong>是每家底線的兩個位置，棋子進入後不能再移動。</li>
+    </ul>
+
+    <h2 id="setup">佈陣</h2>
+    <p>開局前，每人在自己的陣地上佈陣（行營開始時是空的）。牌桌會先給你一個現成的佈陣：點兩枚棋子可以互換位置，或按“重新排列”換一個。三條規定：</p>
+    <ul class="rules-notes">
+        <li><strong>軍旗</strong>放在大本營。</li>
+        <li><strong>地雷</strong>只能放在最後兩排。</li>
+        <li><strong>炸彈</strong>不能放在第一排。</li>
+    </ul>
+    <p>四人都準備好後，由南家先走，然後依次是東、北、西家。</p>
+
+    <h2 id="moving">行棋</h2>
+    <p>每次走一枚棋子。地雷、軍旗和大本營裏的棋子不能移動。走到對手的棋子上就是進攻。不能走到隊友的棋子上；任何陣地都可以穿過，包括隊友的。</p>
+
+    <h2 id="battles">碰子</h2>
+    <ul class="rules-notes">
+        <li>軍銜大的吃掉小的；軍銜相同則同歸於盡。</li>
+        <li><strong>炸彈</strong>不論進攻或防守，與碰到的棋子同歸於盡。</li>
+        <li><strong>地雷</strong>能炸掉除工兵以外的進攻棋子；工兵可以排雷。炸彈碰地雷則同歸於盡。</li>
+        <li>誰的<strong>司令</strong>陣亡，誰的軍旗就會亮給所有人看。</li>
+        <li>只有碰子的兩家知道結果，其他人只看到哪些棋子被拿走。</li>
+    </ul>
+
+    <h2 id="out">出局</h2>
+    <ul class="rules-notes">
+        <li><strong>軍旗</strong>被奪的一家出局，剩下的棋子全部離開棋盤。</li>
+        <li>沒有可以移動的棋子，或認輸，也會出局。</li>
+        <li>一家出局後，隊友獨自對抗兩個對手。輪到出局的一家時會跳過。</li>
+    </ul>
+
+    <h2 id="winning">勝負</h2>
+    <ul class="rules-notes">
+        <li>兩個對手都出局，你的隊伍就獲勝。</li>
+        <li>連續 @J4Game.NoBattleLimit 步沒有碰子，或總共走滿 @J4Game.MoveLimit 步，則和棋。</li>
+    </ul>
+
+    <p><a class="btn btn-primary" href="junqi-4">開始下四國軍棋</a></p>
+</div>
+
+@code {
+    static string Note(JqType t) => t switch
+    {
+        JqType.Marshal => "最大。陣亡後向所有人亮軍旗。",
+        JqType.Engineer => "軍銜最小，但能從一條鐵路轉到另一條，並能排雷。",
+        JqType.Bomb => "與碰到的棋子同歸於盡。不能放第一排。",
+        JqType.Mine => "不能移動。炸掉除工兵外的進攻棋子。只能放最後兩排。",
+        JqType.Flag => "不能移動，被奪即出局。放在大本營。",
+        _ => "",
+    };
+}

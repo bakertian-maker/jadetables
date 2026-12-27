@@ -1,0 +1,167 @@
+﻿@page "/junqi-4"
+@rendermode InteractiveServer
+@inject RoomService Rooms
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject GameWeb.Accounts.PlayerAccountLinker Links
+@using GameWeb.Games.Junqi4
+@inject JqText J
+
+<PageMeta Title="@L["Play Four-player Junqi (四国军棋) Online Free | Jade Tables"]" Description="@L["Play four-player hidden Junqi online for free: two teams of partners on a cross-shaped board, with the server as referee. Play with friends or the computer."]" />
+
+<section class="lobby-hero">
+    <div class="wrap lobby-hero-inner">
+        <div>
+            <p class="eyebrow">@L["四国军棋 · Four-player army chess"]</p>
+            <h1>@L["Four-player Junqi"]</h1>
+            <p class="lead">@L["Four armies meet on one cross-shaped board, partners sitting opposite. Arrange your 25 pieces in secret, race along the railways, and take both enemy flags with your partner to win."]</p>
+        </div>
+        <div class="lobby-hero-tiles jq-hero" aria-hidden="true">
+            <span class="jq-rules-piece">@J.PieceLabel(JqType.Marshal)</span>
+            <span class="jq-rules-piece" style="background:#24509a">@J.PieceLabel(JqType.Bomb)</span>
+            <span class="jq-rules-piece" style="background:#d9822b">@J.PieceLabel(JqType.Corps)</span>
+            <span class="jq-rules-piece" style="background:#1f8a80">@J.PieceLabel(JqType.Flag)</span>
+        </div>
+    </div>
+</section>
+
+<div class="wrap page-pad">
+    <ContinueGames GameKey="junqi-4" />
+
+    <div class="name-row">
+        <label for="nickname">@L["Your name at the table"]</label>
+        @if (account is not null)
+        {
+            <input id="nickname" value="@account.DisplayName" readonly aria-describedby="nickname-hint" />
+            <a id="nickname-hint" class="name-hint" href="account">@L["Change it in My games"]</a>
+        }
+        else
+        {
+            <input id="nickname" maxlength="20" value="@nickname" @onchange="SaveName" placeholder="@L["Guest"]" />
+        }
+    </div>
+
+    @if (createError is not null)
+    {
+        <p class="form-error" role="alert">@createError</p>
+    }
+
+    <div class="lobby-grid">
+        <article class="card card-feature">
+            <h2>@L["Play the computer"]</h2>
+            <p>@L["You and a computer partner against two computer players, no time limit. Starts straight away."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Level"]
+                    <select @bind="quickLevel">
+                        <option value="@JqLevel.Beginner">@J.LevelName(JqLevel.Beginner)</option>
+                        <option value="@JqLevel.Medium">@J.LevelName(JqLevel.Medium)</option>
+                        <option value="@JqLevel.Difficult">@J.LevelName(JqLevel.Difficult)</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary btn-lg" @onclick="QuickPlay" disabled="@busy">@L["Play now"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Private room"]</h2>
+            <p>@L["Get a link to send to friends. The computer fills any empty seats."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Turn timer"]
+                    <select @bind="turnSeconds">
+                        <option value="30">@L["{0} seconds", 30]</option>
+                        <option value="60">@L["{0} seconds", 60]</option>
+                        <option value="0">@L["No timer"]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Computer level (if a seat stays empty)"]
+                    <select @bind="roomLevel">
+                        <option value="@JqLevel.Beginner">@J.LevelName(JqLevel.Beginner)</option>
+                        <option value="@JqLevel.Medium">@J.LevelName(JqLevel.Medium)</option>
+                        <option value="@JqLevel.Difficult">@J.LevelName(JqLevel.Difficult)</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary" @onclick="CreateRoom" disabled="@busy">@L["Create room"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Join a room"]</h2>
+            <p>@L["Have a room code from a friend? Enter it here, or just open their link."]</p>
+            <form class="join-form" @onsubmit="Join" @onsubmit:preventDefault>
+                <input aria-label="@L["Room code"]" placeholder="@L["Code, e.g. K7Q2M"]" maxlength="5" @bind="joinCode" class="code-input" />
+                <button class="btn btn-ghost" type="submit">@L["Join"]</button>
+            </form>
+            @if (joinError is not null)
+            {
+                <p class="form-error">@joinError</p>
+            }
+        </article>
+    </div>
+
+    <section class="how">
+        <h2>@L["How a game works"]</h2>
+        <ol class="how-steps">
+            <li><strong>@L["Team up"]</strong> @L["with the player opposite you. South and North play East and West, and partners can't attack each other."]</li>
+            <li><strong>@L["Arrange"]</strong> @L["your pieces: the flag in a headquarters, landmines at the back, bombs behind the front line."]</li>
+            <li><strong>@L["Move"]</strong> @L["one piece a turn along the roads, or along the railways, which run round the board and across the middle."]</li>
+            <li><strong>@L["Attack"]</strong> @L["by moving onto an enemy piece. The higher rank wins; equal ranks both go; a bomb takes out anything."]</li>
+            <li><strong>@L["Take both flags"]</strong> @L["to win. A player whose flag is captured is out, and their pieces leave the board."] <a href="junqi-4/rules">@L["Read the full rules"]</a></li>
+        </ol>
+    </section>
+</div>
+
+@code {
+    string nickname = "";
+    GameWeb.Accounts.SignedInPlayer? account;
+    int turnSeconds = 30;
+    JqLevel quickLevel = JqLevel.Beginner;
+    JqLevel roomLevel = JqLevel.Medium;
+    string joinCode = "";
+    string? joinError;
+    string? createError;
+    bool busy;
+
+    sealed record Identity(string Id, string Name);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var identity = await JS.InvokeAsync<Identity>("gameweb.identity", L["Guest"].Value);
+        nickname = identity.Name;
+        account = await Links.CurrentAsync();
+        StateHasChanged();
+    }
+
+    async Task SaveName(ChangeEventArgs e)
+    {
+        nickname = Room.CleanName(e.Value?.ToString());
+        await JS.InvokeVoidAsync("gameweb.setName", nickname);
+    }
+
+    void QuickPlay() => Open(new J4RoomSettings { QuickPlay = true, TurnSeconds = 0, BotLevel = quickLevel });
+
+    void CreateRoom() => Open(new J4RoomSettings { TurnSeconds = turnSeconds, BotLevel = roomLevel });
+
+    void Open(J4RoomSettings settings)
+    {
+        var room = Rooms.TryCreate(code => new J4Room(code, settings));
+        if (room is null)
+        {
+            createError = L[Rooms.Refusal];
+            return;
+        }
+        busy = true;
+        Nav.NavigateTo($"junqi-4/room/{room.Code}");
+    }
+
+    void Join()
+    {
+        var code = joinCode.Trim().ToUpperInvariant();
+        if (code.Length == 0) { joinError = L["Enter a room code."]; return; }
+        if (Rooms.Get(code) is not J4Room) { joinError = L["No open room with code {0}.", code]; return; }
+        Nav.NavigateTo($"junqi-4/room/{code}");
+    }
+}

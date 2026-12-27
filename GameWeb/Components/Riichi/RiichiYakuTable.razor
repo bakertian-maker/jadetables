@@ -1,0 +1,35 @@
+@* Every yaku with its han, read from the scoring code so the rules page always matches the game. *@
+
+<table class="rules-table rc-yaku-table">
+    <thead>
+        <tr>
+            <th>@L["Yaku"]</th>
+            @if (!Languages.IsChinese)
+            {
+                <th>@L["Japanese name"]</th>
+            }
+            <th class="num">@L["Concealed"]</th>
+            <th class="num">@L["Open"]</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var y in RcScoring.AllYaku)
+        {
+            <tr class="@(y.Yakuman ? "is-yakuman" : "")">
+                <td>
+                    @RcText.YakuName(y)
+                    @if (!Languages.IsChinese)
+                    {
+                        <span class="zh">@y.Hant</span>
+                    }
+                </td>
+                @if (!Languages.IsChinese)
+                {
+                    <td>@y.Romaji</td>
+                }
+                <td class="num">@(y.Yakuman ? L["Yakuman"].Value : y.ClosedHan.ToString())</td>
+                <td class="num">@(y.OpenHan == 0 ? "–" : y.Yakuman ? L["Yakuman"].Value : y.OpenHan.ToString())</td>
+            </tr>
+        }
+    </tbody>
+</table>

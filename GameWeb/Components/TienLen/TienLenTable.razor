@@ -1,0 +1,433 @@
+@* The four-seat Tiến lên table, from the viewer's seat: the next player on the right, the one after across the top. *@
+@using GameWeb.Games.TienLen
+@inject GameText T
+@inject TlText B
+
+<div class="mj-table ddz-table gd-table bt-table tl-table">
+    <div class="mj-topbar">
+        <div class="mj-topbar-info">
+            <span class="mj-chip">@L["Deal {0} of {1}", View.DealNumber, View.Settings.Deals]</span>
+            @if (Me is not null)
+            {
+                <span class="mj-chip">@L["Your score: {0}", Signed(Me.Score)]</span>
+            }
+            @if (View.Seats.Any(s => s.IsBot))
+            {
+                <span class="mj-chip mj-hide-sm">@L["Computer · {0}", B.LevelName(View.Settings.BotLevel)]</span>
+            }
+            <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
+        </div>
+        <div class="mj-topbar-links">
+            <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
+                    title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+            <a href="tien-len/rules" target="_blank">@L["Rules"]</a>
+            <a href="tien-len">@L["Leave"]</a>
+        </div>
+    </div>
+
+    <div class="gd-board">
+        @Other(SeatAt(2), "top")
+        @Other(SeatAt(3), "left")
+        @Other(SeatAt(1), "right")
+
+        <div class="gd-center">
+            <div class="bt-suits" aria-label="@L["Suits from lowest to highest: spades, clubs, diamonds, hearts"]">
+                <span>♠</span><span>♣</span><span class="is-red">♦</span><span class="is-red">♥</span>
+            </div>
+            <span class="bt-suits-note">@L["Low → high"]</span>
+        </div>
+
+        <div class="ddz-me gd-me">
+            @if (Me is not null)
+            {
+                <div class="ddz-played mine">@TrickView(Me)</div>
+            }
+            <div class="mj-actions" aria-live="polite">
+                @ActionBar()
+                @if (View.SecondsLeft is not null && View.SecondsTotal > 0 && View.Phase == TlPhase.Playing)
+                {
+                    <div class="mj-timer" @key="View.PhaseVersion">
+                        <div class="mj-timer-fill" style="@timerStyle"></div>
+                    </div>
+                }
+            </div>
+            @if (Me?.Hand is { } hand && hand.Count > 0)
+            {
+                <div class="ddz-hand bt-hand" style="--n:@hand.Count">
+                    @foreach (var c in hand)
+                    {
+                        var card = c;
+                        if (MyTurn)
+                        {
+                            <DdzCard @key="card" Card="card" Size="lg" Selected="selected.Contains(card)" Dim="IsDim(card)" OnClick="() => Toggle(card)" />
+                        }
+                        else
+                        {
+                            <DdzCard @key="card" Card="card" Size="lg" />
+                        }
+                    }
+                </div>
+            }
+            @if (Me is not null)
+            {
+                @Plate(Me)
+            }
+        </div>
+    </div>
+
+    @if (View.Log.Count > 0)
+    {
+        <details class="mj-log">
+            <summary>@L["Game log"]</summary>
+            <ol>
+                @foreach (var line in View.Log.Reverse())
+                {
+                    <li>@B.LogLine(line, NameOf)</li>
+                }
+            </ol>
+        </details>
+    }
+
+    @if (View.Phase == TlPhase.DealOver && View.Result is { } result)
+    {
+        @ResultDialog(result)
+    }
+    @if (View.Phase == TlPhase.MatchOver)
+    {
+        @MatchOverDialog()
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public TlView View { get; set; } = default!;
+    [Parameter] public EventCallback<TlAction> OnAction { get; set; }
+    [Parameter] public EventCallback OnPlayAgain { get; set; }
+    [Parameter] public bool SoundOn { get; set; } = true;
+    [Parameter] public EventCallback OnToggleSound { get; set; }
+
+    readonly HashSet<int> selected = [];
+    int lastPhaseVersion = -1;
+    int hintIndex = -1;
+    List<TlCombo> legal = [];
+    HashSet<int>? usable;
+    string timerStyle = "";
+
+    int Viewer => View.MySeat >= 0 ? View.MySeat : 0;
+    int SeatAt(int pos) => (Viewer + pos) % 4;
+    TlSeatView? Me => View.Me;
+    bool MyTurn => View.MyTurn;
+    string NameOf(int seat) => seat >= 0 && seat < View.Seats.Count ? SeatName(View.Seats[seat]) : "";
+    string SeatName(TlSeatView s) => s.IsBot ? T.BotName(s.BotIndex) : s.Name;
+    static string Signed(int n) => n > 0 ? "+" + n : n.ToString();
+
+    protected override void OnParametersSet()
+    {
+        if (View.PhaseVersion != lastPhaseVersion)
+        {
+            lastPhaseVersion = View.PhaseVersion;
+            selected.Clear();
+            hintIndex = -1;
+            timerStyle = View.SecondsLeft is double left && View.SecondsTotal > 0
+                ? FormattableString.Invariant($"--from:{Math.Clamp(left / View.SecondsTotal * 100, 0, 100):0.#}%;animation-duration:{left:0.##}s")
+                : "";
+            UpdateLegal();
+        }
+        if (Me?.Hand is { } hand) selected.IntersectWith(hand);
+    }
+
+    /// <summary>Every play I may make now, lowest first; when following, the cards that can be part of one.</summary>
+    void UpdateLegal()
+    {
+        legal = [];
+        usable = null;
+        if (!MyTurn || Me?.Hand is not { } hand) return;
+        var plays = View.LastCombo is { } last ? TlCombos.Beating(hand, last) : TlCombos.Plays(hand);
+        legal = plays.Where(Allowed)
+            .OrderBy(p => p.Cards.Count).ThenBy(p => p.Kind).ThenBy(p => p.Key).ToList();
+        if (View.LastCombo is not null) usable = legal.SelectMany(p => p.Cards).ToHashSet();
+    }
+
+    /// <summary>The same check the server makes: 3♠ in the opening play.</summary>
+    bool Allowed(TlCombo p) => !View.MustPlayThreeOfSpades || p.Cards.Contains(TlCards.ThreeOfSpades);
+
+    TlCombo? SelectedRead => selected.Count == 0 ? null : TlCombos.Read(selected.ToList());
+    TlCombo? SelectedPlay => SelectedRead is { } p && (View.LastCombo is null || p.Beats(View.LastCombo)) && Allowed(p) ? p : null;
+
+    bool IsDim(int card) => usable is not null && !usable.Contains(card);
+
+    void Toggle(int card)
+    {
+        if (!selected.Remove(card)) selected.Add(card);
+    }
+
+    /// <summary>Hint: select the next play that would work (the lowest first), cycling round.</summary>
+    void Hint()
+    {
+        if (legal.Count == 0) return;
+        hintIndex = (hintIndex + 1) % legal.Count;
+        selected.Clear();
+        selected.UnionWith(legal[hintIndex].Cards);
+    }
+
+    bool NoPlayPossible => MyTurn && View.LastCombo is not null && legal.Count == 0;
+
+    async Task Play()
+    {
+        if (SelectedPlay is null) return;
+        var cards = selected.ToList();
+        selected.Clear();
+        await OnAction.InvokeAsync(new TlAction(TlActionType.Play, cards));
+    }
+
+    Task Pass()
+    {
+        selected.Clear();
+        return OnAction.InvokeAsync(new TlAction(TlActionType.Pass));
+    }
+
+    RenderFragment ActionBar() => __builder =>
+    {
+        if (Me is null)
+        {
+            <p class="mj-status">@L["You're watching this game."]</p>
+            return;
+        }
+        if (View.Phase != TlPhase.Playing) return;
+        if (!MyTurn)
+        {
+            <p class="mj-status"><span class="mj-thinking">@L["{0} to play", NameOf(View.CurrentSeat)]</span></p>
+            return;
+        }
+        var read = SelectedRead;
+        var play = SelectedPlay;
+        <p class="mj-status">
+            <strong>@(View.MustPlayThreeOfSpades ? L["You have 3♠: your play must include it."] : View.Leading ? L["Your lead: play anything."] : L["Your turn: beat it or pass."])</strong>
+            @if (play is not null)
+            {
+                <span class="ddz-kind">@B.ComboName(play)@(View.LastCombo is { } chopped && play.Chops(chopped) ? " · " + L["Chop!"].Value : "")</span>
+            }
+            else if (selected.Count > 0)
+            {
+                <span class="ddz-kind is-bad">
+                    @(read is null ? L["Not a valid play"]
+                      : View.LastCombo is { } last && !read.Beats(last) ? L["Doesn't beat it"]
+                      : L["Include 3♠"])
+                </span>
+            }
+            else if (NoPlayPossible)
+            {
+                <span class="mj-muted">@L["Nothing beats it: pass."]</span>
+            }
+            else if (!View.Leading)
+            {
+                <span class="mj-muted">@L["If you pass, you sit out the rest of this round."]</span>
+            }
+        </p>
+        <div class="mj-buttons">
+            @if (!View.Leading)
+            {
+                <button class="btn btn-ghost" @onclick="Pass">@L["Pass"]</button>
+            }
+            <button class="btn btn-ghost" @onclick="Hint" disabled="@(legal.Count == 0)">@L["Hint"]</button>
+            @if (selected.Count > 0)
+            {
+                <button class="btn btn-ghost" @onclick="() => selected.Clear()">@L["Clear"]</button>
+            }
+            <button class="btn btn-primary" @onclick="Play" disabled="@(play is null)">@L["Play cards"]</button>
+        </div>
+    };
+
+    RenderFragment Other(int seat, string pos) => __builder =>
+    {
+        var s = View.Seats[seat];
+        bool active = View.CurrentSeat == seat && View.Phase == TlPhase.Playing;
+        <div class="ddz-opp gd-seat pos-@pos @(active ? "is-active" : "")">
+            @Plate(s)
+            <div class="ddz-backs" aria-label="@L["{0} cards", s.CardCount]">
+                @if (s.Hand is { } shown)
+                {
+                    <div class="ddz-reveal">
+                        @foreach (var c in TlCards.SortForDisplay(shown))
+                        {
+                            <DdzCard Card="c" Size="sm" />
+                        }
+                    </div>
+                }
+                else if (s.CardCount > 0)
+                {
+                    <DdzCard Back="true" Size="md" />
+                    <span class="ddz-count @(s.CardCount <= 2 && View.Phase == TlPhase.Playing ? "is-low" : "")">@s.CardCount</span>
+                }
+            </div>
+            <div class="ddz-played">@TrickView(s)</div>
+        </div>
+    };
+
+    RenderFragment Plate(TlSeatView s) => __builder =>
+    {
+        <div class="mj-plate ddz-plate gd-plate @(View.CurrentSeat == s.Seat && View.Phase == TlPhase.Playing ? "is-turn" : "")">
+            <span class="mj-plate-name">@SeatName(s)</span>
+            @if (s.Seat == View.MySeat)
+            {
+                <span class="mj-tag">@L["You"]</span>
+            }
+            @if (s.Away)
+            {
+                <span class="mj-tag mj-tag-away">@L["Away"]</span>
+            }
+            <span class="mj-tag bt-score @(s.Score < 0 ? "is-neg" : "")">@Signed(s.Score)</span>
+            @if (s.Frozen)
+            {
+                <span class="mj-tag tl-frozen">@L["Frozen"]</span>
+            }
+            else if (s.OutPlace > 0)
+            {
+                <span class="mj-tag tl-out">@L["Out · place {0}", s.OutPlace]</span>
+            }
+            else if (s.CardCount == 1 && View.Phase == TlPhase.Playing)
+            {
+                <span class="mj-tag bt-last-card">@L["Last card!"]</span>
+            }
+            @if (s.Passed && s.OutPlace == 0 && !s.Frozen)
+            {
+                <span class="mj-tag tl-sat-out">@L["Sitting out"]</span>
+            }
+        </div>
+    };
+
+    RenderFragment TrickView(TlSeatView s) => __builder =>
+    {
+        if (View.Phase != TlPhase.Playing || s.Trick is null) return;
+        if (s.Trick.Passed)
+        {
+            <span class="ddz-say">@L["Pass"]</span>
+            return;
+        }
+        var combo = s.Trick.Combo!;
+        <div class="ddz-play @(s.Seat == View.LastSeat ? "is-latest" : "")" @key="@($"{s.Seat}-{combo.Cards.Count}-{combo.Cards[0]}")">
+            <div class="ddz-play-cards">
+                @foreach (var c in combo.Cards.OrderBy(TlCards.Power))
+                {
+                    <DdzCard Card="c" Size="md" />
+                }
+            </div>
+            @if (combo.Kind is TlKind.Straight or TlKind.PairRun or TlKind.Quad)
+            {
+                <span class="ddz-kind @(combo.IsBomb ? "tl-bomb" : "")">@B.ComboName(combo)</span>
+            }
+        </div>
+    };
+
+    RenderFragment ResultDialog(TlDealResult r) => __builder =>
+    {
+        int winner = r.Places[0];
+        bool iWon = winner == View.MySeat;
+        <div class="mj-overlay" role="dialog" aria-modal="true" aria-labelledby="tl-result-title">
+            <div class="mj-dialog">
+                <h2 id="tl-result-title">@(iWon ? L["You win the deal!"] : L["{0} wins the deal.", NameOf(winner)])</h2>
+                @if (r.Instant != TlInstant.None)
+                {
+                    <p class="mj-dialog-sub">@L["{0} wins on the spot: {1}.", NameOf(r.InstantSeat), B.InstantName(r.Instant)] @L["Everyone else pays {0}.", TlGame.InstantWin]</p>
+                }
+                else
+                {
+                    <p class="mj-dialog-sub">@L["Places score +3, +1, −1 and −3."]</p>
+                }
+                <table class="mj-faan bt-scores">
+                    <thead><tr><th>@L["Player"]</th><th>@L["Place"]</th><th>@L["This deal"]</th><th>@L["Total"]</th></tr></thead>
+                    <tbody>
+                        @for (int i = 0; i < r.Places.Count; i++)
+                        {
+                            int seat = r.Places[i];
+                            <tr class="@(seat == View.MySeat ? "is-me" : "")">
+                                <td>@NameOf(seat)@(r.Frozen[seat] ? " · " + L["Frozen"].Value : "")</td>
+                                <td>@(i + 1)</td>
+                                <td class="@(r.Changes[seat] < 0 ? "is-neg" : "is-pos")">@Signed(r.Changes[seat])</td>
+                                <td>@Signed(r.ScoresAfter[seat])</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                @if (r.Chops.Count > 0 || r.Stuck.Count > 0 || r.Frozen.Any(f => f))
+                {
+                    <ul class="tl-items">
+                        @foreach (var c in r.Chops)
+                        {
+                            <li>@L["{0} chopped {1} and collects {2}.", NameOf(c.Chopper), NameOf(c.Victim), c.Points]</li>
+                        }
+                        @for (int s = 0; s < TlGame.Players; s++)
+                        {
+                            if (r.Frozen[s])
+                            {
+                                <li>@L["{0} was frozen (no card played): {1} more to the winner.", NameOf(s), TlGame.FrozenPenalty]</li>
+                            }
+                        }
+                        @foreach (var st in r.Stuck)
+                        {
+                            <li>
+                                @L["{0} pays {1} for cards left in hand:", NameOf(st.Seat), st.Points]
+                                @foreach (var c in TlCards.SortForDisplay(st.Cards))
+                                {
+                                    <DdzCard Card="c" Size="sm" />
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+                @if (View.MySeat >= 0 && r.Hands[View.MySeat].Count > 0)
+                {
+                    <div class="bt-left">
+                        <span class="mj-muted">@L["Your cards left:"]</span>
+                        @foreach (var c in TlCards.SortForDisplay(r.Hands[View.MySeat]))
+                        {
+                            <DdzCard Card="c" Size="sm" />
+                        }
+                    </div>
+                }
+                <div class="mj-dialog-actions">
+                    @if (View.MySeat >= 0 && !View.Seats[View.MySeat].Ready)
+                    {
+                        <button class="btn btn-primary" @onclick="() => OnAction.InvokeAsync(new TlAction(TlActionType.Ready))">
+                            @(r.MatchOver ? L["See the result"] : L["Next deal"])
+                        </button>
+                    }
+                    else
+                    {
+                        <span class="mj-muted">@L["Waiting for the others…"]</span>
+                    }
+                </div>
+            </div>
+        </div>
+    };
+
+    RenderFragment MatchOverDialog() => __builder =>
+    {
+        var standings = Enumerable.Range(0, TlGame.Players).OrderByDescending(s => View.Seats[s].Score).ToList();
+        bool iWon = View.Winners.Contains(View.MySeat);
+        <div class="mj-overlay" role="dialog" aria-modal="true" aria-labelledby="tl-final-title">
+            <div class="mj-dialog">
+                <h2 id="tl-final-title">
+                    @(iWon ? (View.Winners.Count > 1 ? L["You share first place!"] : L["You win the match!"])
+                           : L["{0} wins the match.", string.Join(", ", View.Winners.Select(NameOf))])
+                </h2>
+                <p class="mj-dialog-sub">@L["{0} deals played.", View.DealNumber]</p>
+                <ol class="mj-standings">
+                    @foreach (var seat in standings)
+                    {
+                        <li class="@(seat == View.MySeat ? "is-me" : "")">
+                            <span>@NameOf(seat)</span>
+                            <strong>@Signed(View.Seats[seat].Score)</strong>
+                        </li>
+                    }
+                </ol>
+                <div class="mj-dialog-actions">
+                    <a class="btn btn-ghost" href="tien-len">@L["Back to lobby"]</a>
+                    @if (View.MySeat >= 0)
+                    {
+                        <button class="btn btn-primary" @onclick="OnPlayAgain">@L["Play again"]</button>
+                    }
+                </div>
+            </div>
+        </div>
+    };
+}

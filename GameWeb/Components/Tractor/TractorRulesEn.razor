@@ -1,0 +1,73 @@
+@* English Tractor rules, shown on /tractor/rules. *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">拖拉机 · 升级 · 80 Points</p>
+    <h1>Tractor rules</h1>
+    <p class="lead">Tractor (拖拉机), also called Shengji (升级, "level up") or 80 Points, is one of the most played card games in China. Two teams of two, sitting opposite each other, play with two packs. Win deals to climb the levels from 2 towards A.</p>
+
+    <nav class="rules-toc" aria-label="On this page">
+        <a href="tractor/rules#teams">Teams and levels</a><a href="tractor/rules#trumps">Trumps</a><a href="tractor/rules#declare">Declaring</a><a href="tractor/rules#kitty">The kitty</a><a href="tractor/rules#play">Playing tricks</a><a href="tractor/rules#points">Points and levels</a><a href="tractor/rules#here">On Jade Tables</a>
+    </nav>
+
+    <h2 id="teams">Teams and levels</h2>
+    <ul>
+        <li>Four players: you and the player opposite are partners.</li>
+        <li>Two packs with jokers: 108 cards. Everyone gets <strong>25</strong>; the last <strong>8</strong> are the kitty (底牌).</li>
+        <li>Each team has a <strong>level</strong>, starting at 2. The dealer's team are the <strong>declarers</strong> (庄家) and their level is this deal's trump rank. The other team are the defenders.</li>
+    </ul>
+
+    <h2 id="trumps">Trumps</h2>
+    <p>Trumps are every joker, every card of the trump rank, and every card of the trump suit. From the top:</p>
+    <ol>
+        <li>Big joker <TrCardRow Cards="BJ" />, then small joker <TrCardRow Cards="SJ" /></li>
+        <li>The trump rank in the trump suit: at level 7 with hearts trumps, <TrCardRow Cards="7H" /></li>
+        <li>The trump rank in the other suits, all equal: <TrCardRow Cards="7S 7C 7D" /></li>
+        <li>The trump suit from A down: <TrCardRow Cards="AH KH QH" /> …</li>
+    </ol>
+    <p>All trumps count as one suit. In the other suits the trump rank is taken out, so at level 7, 6 and 8 are next to each other. With <strong>no trumps</strong>, only the jokers and the trump rank are trumps.</p>
+
+    <h2 id="declare">Declaring trumps</h2>
+    <ul>
+        <li>After the deal, players take turns to declare. Show one card of the trump rank to make its suit trumps: at level 2, <TrCardRow Cards="2H" /> makes hearts trumps.</li>
+        <li>Outbid with a <strong>pair</strong> of the trump rank <TrCardRow Cards="2S 2S" />, a pair of small jokers, or a pair of big jokers (both mean no trumps).</li>
+        <li>Bidding ends when the other three pass after the last declaration. If nobody declares, the first suit card in the kitty decides.</li>
+        <li>In the first deal, whoever declares becomes the dealer. Afterwards the dealer is set by the last deal's result.</li>
+    </ul>
+
+    <h2 id="kitty">The kitty</h2>
+    <p>The dealer picks up the kitty (33 cards in hand), then buries any 8 face down. Buried points are risky: if the defenders win the last trick, the kitty's points count for them, doubled (×4 if the last trick was led with a pair, ×8 with a tractor or more).</p>
+
+    <h2 id="play">Playing tricks</h2>
+    <ul>
+        <li>The dealer leads the first trick; the winner of each trick leads the next.</li>
+        <li>You can lead a <strong>single</strong>, a <strong>pair</strong> (two identical cards <TrCardRow Cards="QS QS" />), or a <strong>tractor</strong>: two or more pairs in a row of one suit <TrCardRow Cards="9D 9D 10D 10D" />.</li>
+        <li>You may also <strong>throw</strong> (甩牌): lead several of these from one suit at once, if nobody can beat any part of it. If someone can, only the smallest part that can be beaten is played.</li>
+        <li>Others must play the same number of cards, <strong>following suit</strong> if they can (trumps count as one suit). If a pair was led and you have a pair in that suit, you must play it; the same for tractors. Out of that suit, play anything.</li>
+        <li>The highest play of the led suit wins. A player out of the led suit can win with trumps, but only with the <strong>same shape</strong>: a pair of trumps beats a led pair, two odd trumps don't.</li>
+    </ul>
+
+    <h2 id="points">Points and levels</h2>
+    <p>Only <strong>5s</strong> (5 points), <strong>10s</strong> and <strong>kings</strong> (10 each) score: 200 points in all. The defenders keep the points in the tricks they win.</p>
+    <table class="rules-table">
+        <thead><tr><th>Defenders' points</th><th>Result</th></tr></thead>
+        <tbody>
+            <tr><td>0</td><td>Declarers go up 3 levels</td></tr>
+            <tr><td>5–35</td><td>Declarers go up 2</td></tr>
+            <tr><td>40–75</td><td>Declarers go up 1</td></tr>
+            <tr><td>80–115</td><td>Defenders take over as declarers</td></tr>
+            <tr><td>120–155</td><td>Defenders take over and go up 1</td></tr>
+            <tr><td>160–195</td><td>…and go up 2</td></tr>
+            <tr><td>200 or more</td><td>…and go up 3</td></tr>
+        </tbody>
+    </table>
+    <p>If the declarers keep the deal, the dealer's partner deals next; otherwise the next player (a defender) does. The first team past the target level wins the match.</p>
+
+    <h2 id="here">On Jade Tables</h2>
+    <ul>
+        <li>Choose a short match (first past 6), medium (past 10) or the full game (past A).</li>
+        <li>Trumps in your hand are tinted. When you have enough of the led suit, the cards you can't play are dimmed. <strong>Hint</strong> picks a play for you.</li>
+        <li>Players declare in turn after the deal rather than while cards are being dealt.</li>
+        <li>A failed throw has no extra penalty: only its smallest beatable part is played.</li>
+        <li>With a turn timer, a player who runs out of time passes the bidding, buries their lowest cards, or plays their lowest legal cards.</li>
+    </ul>
+</div>

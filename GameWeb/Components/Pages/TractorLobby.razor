@@ -1,0 +1,176 @@
+@page "/tractor"
+@rendermode InteractiveServer
+@using GameWeb.Games.BigTwo
+@using DdzCardFaces = GameWeb.Games.DouDizhu.Cards
+@inject RoomService Rooms
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject GameWeb.Accounts.PlayerAccountLinker Links
+@inject TrText D
+
+<PageMeta Title="@L["Play Tractor (拖拉机 / 升级 / 80 Points) Online Free | Jade Tables"]" Description="@L["Play Tractor (Shengji, 80 Points, 拖拉机) online for free: two teams, two packs, trumps, pairs and tractors. Play with three computer players straight away or invite friends."]" />
+
+<section class="lobby-hero">
+    <div class="wrap lobby-hero-inner">
+        <div>
+            <p class="eyebrow">@L["拖拉机 · 升级 · 80 Points · Two teams"]</p>
+            <h1>@L["Tractor"]</h1>
+            <p class="lead">@L["China's favourite partnership card game. Two teams, two packs: declare trumps, win tricks with pairs and tractors, and collect the 5s, 10s and kings. Win deals to climb the levels from 2 to A."]</p>
+        </div>
+        <div class="lobby-hero-cards" aria-hidden="true">
+            <DdzCard Card="@(6 * 4 + 1)" Size="lg" />
+            <DdzCard Card="@(6 * 4 + 1)" Size="lg" />
+            <DdzCard Card="@(7 * 4 + 1)" Size="lg" />
+            <DdzCard Card="@(7 * 4 + 1)" Size="lg" />
+        </div>
+    </div>
+</section>
+
+<div class="wrap page-pad">
+    <ContinueGames GameKey="tractor" />
+
+    <div class="name-row">
+        <label for="nickname">@L["Your name at the table"]</label>
+        @if (account is not null)
+        {
+            <input id="nickname" value="@account.DisplayName" readonly aria-describedby="nickname-hint" />
+            <a id="nickname-hint" class="name-hint" href="account">@L["Change it in My games"]</a>
+        }
+        else
+        {
+            <input id="nickname" maxlength="20" value="@nickname" @onchange="SaveName" placeholder="@L["Guest"]" />
+        }
+    </div>
+
+    @if (createError is not null)
+    {
+        <p class="form-error" role="alert">@createError</p>
+    }
+
+    <div class="lobby-grid">
+        <article class="card card-feature">
+            <h2>@L["Play the computer"]</h2>
+            <p>@L["You and a computer partner against two computer players, first past level 6. Starts straight away. No timer."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Level"]
+                    <select @bind="quickLevel">
+                        <option value="@TrLevel.Beginner">@D.LevelName(TrLevel.Beginner)</option>
+                        <option value="@TrLevel.Medium">@D.LevelName(TrLevel.Medium)</option>
+                        <option value="@TrLevel.Difficult">@D.LevelName(TrLevel.Difficult)</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary btn-lg" @onclick="QuickPlay" disabled="@busy">@L["Play now"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Private room"]</h2>
+            <p>@L["Get a link for up to three friends: seats across from each other are partners. Empty seats get computer players."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Length"]
+                    <select @bind="deals">
+                        <option value="6">@L["Short: first past 6"]</option>
+                        <option value="10">@L["Medium: first past 10"]</option>
+                        <option value="14">@L["Full game: first past A"]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Computer level (if a seat stays empty)"]
+                    <select @bind="roomLevel">
+                        <option value="@TrLevel.Beginner">@D.LevelName(TrLevel.Beginner)</option>
+                        <option value="@TrLevel.Medium">@D.LevelName(TrLevel.Medium)</option>
+                        <option value="@TrLevel.Difficult">@D.LevelName(TrLevel.Difficult)</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Turn timer"]
+                    <select @bind="turnSeconds">
+                        <option value="30">@L["{0} seconds", 30]</option>
+                        <option value="45">@L["{0} seconds", 45]</option>
+                        <option value="0">@L["No timer"]</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary" @onclick="CreateRoom" disabled="@busy">@L["Create room"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Join a room"]</h2>
+            <p>@L["Have a room code from a friend? Enter it here, or just open their link."]</p>
+            <form class="join-form" @onsubmit="Join" @onsubmit:preventDefault>
+                <input aria-label="@L["Room code"]" placeholder="@L["Code, e.g. K7Q2M"]" maxlength="5" @bind="joinCode" class="code-input" />
+                <button class="btn btn-ghost" type="submit">@L["Join"]</button>
+            </form>
+            @if (joinError is not null)
+            {
+                <p class="form-error">@joinError</p>
+            }
+        </article>
+    </div>
+
+    <section class="how">
+        <h2>@L["How a deal works"]</h2>
+        <ol class="how-steps">
+            <li><strong>@L["Declare trumps"]</strong> @L["by showing a card of your level, for example a 2 in the first deal. A pair outbids one card; two jokers make it no trumps."]</li>
+            <li><strong>@L["The dealer buries 8"]</strong> @L["after picking up the kitty, then leads. Follow suit, and play pairs and tractors (pairs in a row) when they're led and you have them."]</li>
+            <li><strong>@L["Collect points:"]</strong> @L["5s are worth 5, 10s and kings 10. The defenders need 80 of the 200 to take over."]</li>
+            <li><strong>@L["Climb the levels"]</strong> @L["from 2 towards A. The first team past the target level wins."] <a href="tractor/rules">@L["Read the full rules"]</a></li>
+        </ol>
+    </section>
+</div>
+
+@code {
+    string nickname = "";
+    GameWeb.Accounts.SignedInPlayer? account;
+    int deals = 6;
+    int turnSeconds = 30;
+    TrLevel quickLevel = TrLevel.Medium;
+    TrLevel roomLevel = TrLevel.Medium;
+    string joinCode = "";
+    string? joinError;
+    string? createError;
+    bool busy;
+
+    sealed record Identity(string Id, string Name);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var identity = await JS.InvokeAsync<Identity>("gameweb.identity", L["Guest"].Value);
+        nickname = identity.Name;
+        account = await Links.CurrentAsync();
+        StateHasChanged();
+    }
+
+    async Task SaveName(ChangeEventArgs e)
+    {
+        nickname = Room.CleanName(e.Value?.ToString());
+        await JS.InvokeVoidAsync("gameweb.setName", nickname);
+    }
+
+    void QuickPlay() => Open(new TrRoomSettings { QuickPlay = true, TargetLevel = 6, TurnSeconds = 0, BotLevel = quickLevel });
+
+    void CreateRoom() => Open(new TrRoomSettings { TargetLevel = deals, TurnSeconds = turnSeconds, BotLevel = roomLevel });
+
+    void Open(TrRoomSettings settings)
+    {
+        var room = Rooms.TryCreate(code => new TrRoom(code, settings));
+        if (room is null)
+        {
+            createError = L[Rooms.Refusal];
+            return;
+        }
+        busy = true;
+        Nav.NavigateTo(room.Url);
+    }
+
+    void Join()
+    {
+        var code = joinCode.Trim().ToUpperInvariant();
+        if (code.Length == 0) { joinError = L["Enter a room code."]; return; }
+        if (Rooms.Get(code) is not TrRoom) { joinError = L["No open room with code {0}.", code]; return; }
+        Nav.NavigateTo($"tractor/room/{code}");
+    }
+}

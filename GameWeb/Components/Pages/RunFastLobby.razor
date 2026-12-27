@@ -1,0 +1,176 @@
+@page "/run-fast"
+@rendermode InteractiveServer
+@using GameWeb.Games.BigTwo
+@using DdzCardFaces = GameWeb.Games.DouDizhu.Cards
+@inject RoomService Rooms
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject GameWeb.Accounts.PlayerAccountLinker Links
+@inject RfText D
+
+<PageMeta Title="@L["Play Run Fast (跑得快) Online Free – with Friends or the Computer | Jade Tables"]" Description="@L["Play Run Fast (跑得快, Pao De Kuai) online for free: three players, 16 cards each, straights, three with two, planes and bombs. You must beat if you can. Play the computer or invite two friends."]" />
+
+<section class="lobby-hero">
+    <div class="wrap lobby-hero-inner">
+        <div>
+            <p class="eyebrow">@L["跑得快 · Three players · Must beat if you can"]</p>
+            <h1>@L["Run Fast"]</h1>
+            <p class="lead">@L["The fast three-player game from southern China. 16 cards each: beat every play if you can, and be the first to run out of cards. One 2, bombs that score, and every card left costs points."]</p>
+        </div>
+        <div class="lobby-hero-cards" aria-hidden="true">
+            <DdzCard Card="RfCards.ThreeOfSpades" Size="lg" />
+            <DdzCard Card="@(DdzCardFaces.RankAce * 4 + 1)" Size="lg" />
+            <DdzCard Card="@(10 * 4 + 3)" Size="lg" />
+            <DdzCard Card="@(DdzCardFaces.RankTwo * 4)" Size="lg" />
+        </div>
+    </div>
+</section>
+
+<div class="wrap page-pad">
+    <ContinueGames GameKey="run-fast" />
+
+    <div class="name-row">
+        <label for="nickname">@L["Your name at the table"]</label>
+        @if (account is not null)
+        {
+            <input id="nickname" value="@account.DisplayName" readonly aria-describedby="nickname-hint" />
+            <a id="nickname-hint" class="name-hint" href="account">@L["Change it in My games"]</a>
+        }
+        else
+        {
+            <input id="nickname" maxlength="20" value="@nickname" @onchange="SaveName" placeholder="@L["Guest"]" />
+        }
+    </div>
+
+    @if (createError is not null)
+    {
+        <p class="form-error" role="alert">@createError</p>
+    }
+
+    <div class="lobby-grid">
+        <article class="card card-feature">
+            <h2>@L["Play the computer"]</h2>
+            <p>@L["You against two computer players, over 8 deals. Starts straight away. No timer."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Level"]
+                    <select @bind="quickLevel">
+                        <option value="@RfLevel.Beginner">@D.LevelName(RfLevel.Beginner)</option>
+                        <option value="@RfLevel.Medium">@D.LevelName(RfLevel.Medium)</option>
+                        <option value="@RfLevel.Difficult">@D.LevelName(RfLevel.Difficult)</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary btn-lg" @onclick="QuickPlay" disabled="@busy">@L["Play now"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Private room"]</h2>
+            <p>@L["Get a link for up to two friends. Empty seats get computer players."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Length"]
+                    <select @bind="deals">
+                        <option value="8">@L["{0} deals", 8]</option>
+                        <option value="4">@L["{0} deals", 4]</option>
+                        <option value="16">@L["{0} deals", 16]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Computer level (if a seat stays empty)"]
+                    <select @bind="roomLevel">
+                        <option value="@RfLevel.Beginner">@D.LevelName(RfLevel.Beginner)</option>
+                        <option value="@RfLevel.Medium">@D.LevelName(RfLevel.Medium)</option>
+                        <option value="@RfLevel.Difficult">@D.LevelName(RfLevel.Difficult)</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Turn timer"]
+                    <select @bind="turnSeconds">
+                        <option value="30">@L["{0} seconds", 30]</option>
+                        <option value="20">@L["{0} seconds", 20]</option>
+                        <option value="0">@L["No timer"]</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary" @onclick="CreateRoom" disabled="@busy">@L["Create room"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Join a room"]</h2>
+            <p>@L["Have a room code from a friend? Enter it here, or just open their link."]</p>
+            <form class="join-form" @onsubmit="Join" @onsubmit:preventDefault>
+                <input aria-label="@L["Room code"]" placeholder="@L["Code, e.g. K7Q2M"]" maxlength="5" @bind="joinCode" class="code-input" />
+                <button class="btn btn-ghost" type="submit">@L["Join"]</button>
+            </form>
+            @if (joinError is not null)
+            {
+                <p class="form-error">@joinError</p>
+            }
+        </article>
+    </div>
+
+    <section class="how">
+        <h2>@L["How a deal works"]</h2>
+        <ol class="how-steps">
+            <li><strong>@L["3♠ starts"]</strong> @L["the first deal: whoever holds it leads, and the play must include it. Cards run 3 up to A, then 2; there's only one 2 (♠) and no A♠."]</li>
+            <li><strong>@L["Lead"]</strong> @L["a single, a pair, pairs in a row, a straight of five or more, three with two, a plane, or a bomb."]</li>
+            <li><strong>@L["Must beat if you can:"]</strong> @L["you may only pass when nothing in your hand beats the last play. Bombs beat anything and win 10 from each player."]</li>
+            <li><strong>@L["Run out first"]</strong> @L["and the others pay you a point per card left, double if they never played. Highest score after the last deal wins."] <a href="run-fast/rules">@L["Read the full rules"]</a></li>
+        </ol>
+    </section>
+</div>
+
+@code {
+    string nickname = "";
+    GameWeb.Accounts.SignedInPlayer? account;
+    int deals = 8;
+    int turnSeconds = 30;
+    RfLevel quickLevel = RfLevel.Medium;
+    RfLevel roomLevel = RfLevel.Medium;
+    string joinCode = "";
+    string? joinError;
+    string? createError;
+    bool busy;
+
+    sealed record Identity(string Id, string Name);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var identity = await JS.InvokeAsync<Identity>("gameweb.identity", L["Guest"].Value);
+        nickname = identity.Name;
+        account = await Links.CurrentAsync();
+        StateHasChanged();
+    }
+
+    async Task SaveName(ChangeEventArgs e)
+    {
+        nickname = Room.CleanName(e.Value?.ToString());
+        await JS.InvokeVoidAsync("gameweb.setName", nickname);
+    }
+
+    void QuickPlay() => Open(new RfRoomSettings { QuickPlay = true, Deals = 8, TurnSeconds = 0, BotLevel = quickLevel });
+
+    void CreateRoom() => Open(new RfRoomSettings { Deals = deals, TurnSeconds = turnSeconds, BotLevel = roomLevel });
+
+    void Open(RfRoomSettings settings)
+    {
+        var room = Rooms.TryCreate(code => new RfRoom(code, settings));
+        if (room is null)
+        {
+            createError = L[Rooms.Refusal];
+            return;
+        }
+        busy = true;
+        Nav.NavigateTo(room.Url);
+    }
+
+    void Join()
+    {
+        var code = joinCode.Trim().ToUpperInvariant();
+        if (code.Length == 0) { joinError = L["Enter a room code."]; return; }
+        if (Rooms.Get(code) is not RfRoom) { joinError = L["No open room with code {0}.", code]; return; }
+        Nav.NavigateTo($"run-fast/room/{code}");
+    }
+}

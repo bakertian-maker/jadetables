@@ -1,0 +1,175 @@
+@page "/riichi-mahjong"
+@rendermode InteractiveServer
+@inject RoomService Rooms
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject GameWeb.Accounts.PlayerAccountLinker Links
+@inject RcText R
+
+<PageMeta Title="@L["Play Riichi Mahjong Online Free – Japanese Mahjong | Jade Tables"]" Description="@L["Play Riichi (Japanese) mahjong online for free: riichi, dora, red fives and full yaku scoring. Play the computer at three levels or open a private room for friends."]" />
+
+<section class="lobby-hero">
+    <div class="wrap lobby-hero-inner">
+        <div>
+            <p class="eyebrow">@L["立直麻將 · Japanese mahjong"]</p>
+            <h1>@L["Riichi Mahjong"]</h1>
+            <p class="lead">@L["The mahjong played in Japan and in most online games: four sets and a pair, a yaku to win, riichi to declare you're ready, and dora to make hands worth more."]</p>
+        </div>
+        <div class="lobby-hero-tiles" aria-hidden="true">
+            <MjTile Kind="RcTiles.FiveP" Size="lg" ShowIndex="false" Extra="rc-aka" />
+            <MjTile Kind="Tiles.Red" Size="lg" ShowIndex="false" />
+            <MjTile Kind="RcTiles.FiveS" Size="lg" ShowIndex="false" Extra="rc-aka" />
+        </div>
+    </div>
+</section>
+
+<div class="wrap page-pad">
+    <ContinueGames GameKey="riichi-mahjong" />
+
+    <div class="name-row">
+        <label for="nickname">@L["Your name at the table"]</label>
+        @if (account is not null)
+        {
+            @* Signed in: the account's display name is used at the table. *@
+            <input id="nickname" value="@account.DisplayName" readonly aria-describedby="nickname-hint" />
+            <a id="nickname-hint" class="name-hint" href="account">@L["Change it in My games"]</a>
+        }
+        else
+        {
+            <input id="nickname" maxlength="20" value="@nickname" @onchange="SaveName" placeholder="@L["Guest"]" />
+        }
+    </div>
+
+    @if (createError is not null)
+    {
+        <p class="form-error" role="alert">@createError</p>
+    }
+
+    <div class="lobby-grid">
+        <article class="card card-feature">
+            <h2>@L["Play the computer"]</h2>
+            <p>@L["You and three computer players, East round. Starts straight away."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Level"]
+                    <select @bind="quickLevel">
+                        <option value="@RcLevel.Beginner">@R.LevelName(RcLevel.Beginner)</option>
+                        <option value="@RcLevel.Medium">@R.LevelName(RcLevel.Medium)</option>
+                        <option value="@RcLevel.Difficult">@R.LevelName(RcLevel.Difficult)</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary btn-lg" @onclick="QuickPlay" disabled="@busy">@L["Play now"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Private room"]</h2>
+            <p>@L["Get a link for up to three friends. Empty seats get computer players."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Length"]
+                    <select @bind="rounds">
+                        <option value="1">@L["East round (about 4–8 hands)"]</option>
+                        <option value="2">@L["East and South rounds (hanchan)"]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Turn timer"]
+                    <select @bind="turnSeconds">
+                        <option value="30">@L["{0} seconds", 30]</option>
+                        <option value="15">@L["{0} seconds", 15]</option>
+                        <option value="0">@L["No timer"]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Computer level (if a seat stays empty)"]
+                    <select @bind="roomLevel">
+                        <option value="@RcLevel.Beginner">@R.LevelName(RcLevel.Beginner)</option>
+                        <option value="@RcLevel.Medium">@R.LevelName(RcLevel.Medium)</option>
+                        <option value="@RcLevel.Difficult">@R.LevelName(RcLevel.Difficult)</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary" @onclick="CreateRoom" disabled="@busy">@L["Create room"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Join a room"]</h2>
+            <p>@L["Have a room code from a friend? Enter it here, or just open their link."]</p>
+            <form class="join-form" @onsubmit="Join" @onsubmit:preventDefault>
+                <input aria-label="@L["Room code"]" placeholder="@L["Code, e.g. K7Q2M"]" maxlength="5" @bind="joinCode" class="code-input" />
+                <button class="btn btn-ghost" type="submit">@L["Join"]</button>
+            </form>
+            @if (joinError is not null)
+            {
+                <p class="form-error">@joinError</p>
+            }
+        </article>
+    </div>
+
+    <section class="how">
+        <h2>@L["How a hand works"]</h2>
+        <ol class="how-steps">
+            <li><strong>@L["Draw and discard"]</strong> @L["one tile a turn, keeping 13. Build four sets (runs or triplets) and a pair."]</li>
+            <li><strong>@L["Declare riichi"]</strong> @L["when one tile from winning with a concealed hand: it costs 1,000 points and is a yaku on its own."]</li>
+            <li><strong>@L["Call or stay concealed"]</strong> @L["chi, pon and kan make sets faster, but an open hand needs another yaku, such as all simples or a dragon triplet."]</li>
+            <li><strong>@L["Win"]</strong> @L["by tsumo (your own draw) or ron (a discard). Yaku, dora and fu decide the points."] <a href="riichi-mahjong/rules">@L["Read the full rules"]</a></li>
+        </ol>
+    </section>
+</div>
+
+@code {
+    string nickname = "";
+    GameWeb.Accounts.SignedInPlayer? account;
+    string id = "";
+    int rounds = 1;
+    RcLevel quickLevel = RcLevel.Medium;
+    RcLevel roomLevel = RcLevel.Medium;
+    int turnSeconds = 30;
+    string joinCode = "";
+    string? joinError;
+    string? createError;
+    bool busy;
+
+    sealed record Identity(string Id, string Name);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var identity = await JS.InvokeAsync<Identity>("gameweb.identity", L["Guest"].Value);
+        id = identity.Id;
+        nickname = identity.Name;
+        account = await Links.CurrentAsync();
+        StateHasChanged();
+    }
+
+    async Task SaveName(ChangeEventArgs e)
+    {
+        nickname = Room.CleanName(e.Value?.ToString());
+        await JS.InvokeVoidAsync("gameweb.setName", nickname);
+    }
+
+    void QuickPlay() => Open(new RcRoomSettings { QuickPlay = true, Rounds = 1, TurnSeconds = 0, BotLevel = quickLevel });
+
+    void CreateRoom() => Open(new RcRoomSettings { Rounds = rounds, TurnSeconds = turnSeconds, BotLevel = roomLevel });
+
+    void Open(RcRoomSettings settings)
+    {
+        var room = Rooms.TryCreate(code => new RcRoom(code, settings));
+        if (room is null)
+        {
+            createError = L[Rooms.Refusal];
+            return;
+        }
+        busy = true;
+        Nav.NavigateTo($"riichi-mahjong/room/{room.Code}");
+    }
+
+    void Join()
+    {
+        var code = joinCode.Trim().ToUpperInvariant();
+        if (code.Length == 0) { joinError = L["Enter a room code."]; return; }
+        if (Rooms.Get(code) is null) { joinError = L["No open room with code {0}.", code]; return; }
+        Nav.NavigateTo($"riichi-mahjong/room/{code}");
+    }
+}

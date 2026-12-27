@@ -13,6 +13,7 @@
   <data name="1 player" xml:space="preserve"><value>單人</value></data>
   <data name="1, 2 or 3 points to be the landlord. The landlord takes the three extra cards and plays alone." xml:space="preserve"><value>1 分、2 分或 3 分爭做地主。地主拿走 3 張底牌，一個人對抗另外兩人。</value></data>
   <data name="108 tiles, no chows and a suit you must throw away. A win doesn't end the hand, so everyone keeps playing for points." xml:space="preserve"><value>108 張牌，不能上，還要定缺一門。有人食糊後牌局繼續，其餘玩家接著爭分。</value></data>
+  <data name="19×19 (full size)" xml:space="preserve"><value>19×19（標準）</value></data>
   <data name="1st out" xml:space="preserve"><value>頭游</value></data>
   <data name="2 players" xml:space="preserve"><value>2 人</value></data>
   <data name="25 moves each with nothing captured or turned over: a draw." xml:space="preserve"><value>雙方連續各走 25 步沒有吃棋或翻棋：和棋。</value></data>
@@ -22,26 +23,37 @@
   <data name="3 fan (8 points)" xml:space="preserve"><value>3 番（8 分）</value></data>
   <data name="3 players" xml:space="preserve"><value>3 人</value></data>
   <data name="3rd out" xml:space="preserve"><value>三游</value></data>
+  <data name="3♠ starts" xml:space="preserve"><value>3♠ 先出</value></data>
   <data name="3♦ starts" xml:space="preserve"><value>方塊 3 先出</value></data>
   <data name="4 fan (16 points, standard)" xml:space="preserve"><value>4 番（16 分，標準）</value></data>
   <data name="4 players" xml:space="preserve"><value>4 人</value></data>
   <data name="40 moves each with nothing captured: a draw." xml:space="preserve"><value>雙方連續各走 40 步沒有吃子：和棋。</value></data>
   <data name="5 fan (32 points)" xml:space="preserve"><value>5 番（32 分）</value></data>
+  <data name="5s are worth 5, 10s and kings 10. The defenders need 80 of the 200 to take over." xml:space="preserve"><value>5 是 5 分，10 和 K 是 10 分。閒家要在 200 分裏拿到 80 分才能上台。</value></data>
   <data name="6 players" xml:space="preserve"><value>6 人</value></data>
   <data name="60 moves without a capture: the game is drawn." xml:space="preserve"><value>60 回合沒有食子，判為和棋。</value></data>
   <data name="60-move rule" xml:space="preserve"><value>60 步不吃子</value></data>
+  <data name="9×9 (quick, for learning)" xml:space="preserve"><value>9×9（快，適合入門）</value></data>
+  <data name="A dragon (every rank from 3 to A)" xml:space="preserve"><value>一條龍（3 到 A 都有）</value></data>
   <data name="A free pair is highlighted." xml:space="preserve"><value>已標示一對可消除的牌。</value></data>
   <data name="A race for two to six players. Step or jump your ten marbles across the star and fill the point on the far side." xml:space="preserve"><value>兩到六人的賽跑。十顆棋子邊走邊跳，穿過星形棋盤，填滿對面的角。</value></data>
   <data name="A tile is free when nothing covers it and at least one side, left or right, is open." xml:space="preserve"><value>一張牌上方沒有蓋牌，且左側或右側至少有一邊空着，就可以選取。</value></data>
+  <data name="Abandon hand (nine terminals)" xml:space="preserve"><value>九種九牌流局</value></data>
+  <data name="Abortive draw: all four players in riichi" xml:space="preserve"><value>途中流局：四家立直</value></data>
+  <data name="Abortive draw: four kans by different players" xml:space="preserve"><value>途中流局：四槓散了</value></data>
+  <data name="Abortive draw: four of the same wind discarded" xml:space="preserve"><value>途中流局：四風連打</value></data>
+  <data name="Abortive draw: nine different terminals and honours" xml:space="preserve"><value>途中流局：九種九牌</value></data>
   <data name="Accept" xml:space="preserve"><value>接受</value></data>
   <data name="Accept draw" xml:space="preserve"><value>同意和棋</value></data>
   <data name="Account settings" xml:space="preserve"><value>帳戶設定</value></data>
   <data name="Accounts aren't available right now. You can still play as a guest." xml:space="preserve"><value>帳戶功能暫時無法使用。你仍然可以以訪客身份玩。</value></data>
   <data name="Add computer player" xml:space="preserve"><value>加入電腦玩家</value></data>
+  <data name="Add kan" xml:space="preserve"><value>加槓</value></data>
   <data name="Add kong" xml:space="preserve"><value>加槓</value></data>
   <data name="Added kong" xml:space="preserve"><value>加槓</value></data>
   <data name="Advisor" xml:space="preserve"><value>士</value></data>
   <data name="Against" xml:space="preserve"><value>對手</value></data>
+  <data name="Agree and count" xml:space="preserve"><value>同意並數子</value></data>
   <data name="Airplane" xml:space="preserve"><value>飛機</value></data>
   <data name="Airplane with pairs" xml:space="preserve"><value>飛機帶對子</value></data>
   <data name="Airplane with singles" xml:space="preserve"><value>飛機帶單張</value></data>
@@ -50,8 +62,10 @@
   <data name="All eight flowers" xml:space="preserve"><value>集齊八張花牌</value></data>
   <data name="All four seats in room {0} are taken." xml:space="preserve"><value>房間 {0} 的四個座位都已有人。</value></data>
   <data name="All pieces are now shown on the board." xml:space="preserve"><value>雙方所有棋子已在棋盤上亮出。</value></data>
+  <data name="All pieces still on the board are now shown." xml:space="preserve"><value>棋盤上剩下的棋子現在全部亮出。</value></data>
   <data name="All three seats in room {0} are taken." xml:space="preserve"><value>房間 {0} 的三個座位都已坐滿。</value></data>
   <data name="Already have an account?" xml:space="preserve"><value>已經有帳戶？</value></data>
+  <data name="Also called 升级 or 80 Points: declare trumps, win tricks with pairs and tractors, collect the 5s, 10s and kings, and climb the levels." xml:space="preserve"><value>也叫升級或打 80 分：亮主，用對子和拖拉機贏墩，搶 5、10 和 K，一級級往上打。</value></data>
   <data name="Android (Chrome):" xml:space="preserve"><value>Android（Chrome）：</value></data>
   <data name="Another way" xml:space="preserve"><value>換一種</value></data>
   <data name="Anti-spring: the landlord played only once" xml:space="preserve"><value>反春：地主只出過一手牌</value></data>
@@ -73,19 +87,27 @@
   <data name="Back to Chinese Poker" xml:space="preserve"><value>返回十三張</value></data>
   <data name="Back to Dark Chess" xml:space="preserve"><value>返回暗棋</value></data>
   <data name="Back to Dou Dizhu" xml:space="preserve"><value>返回鬥地主</value></data>
+  <data name="Back to Go" xml:space="preserve"><value>返回圍棋</value></data>
   <data name="Back to Gomoku" xml:space="preserve"><value>返回五子棋</value></data>
   <data name="Back to Guandan" xml:space="preserve"><value>返回摜蛋</value></data>
   <data name="Back to Jungle Chess" xml:space="preserve"><value>返回鬥獸棋</value></data>
   <data name="Back to Junqi" xml:space="preserve"><value>返回軍棋</value></data>
   <data name="Back to Mahjong" xml:space="preserve"><value>返回麻雀大堂</value></data>
+  <data name="Back to Riichi Mahjong" xml:space="preserve"><value>返回立直麻將</value></data>
+  <data name="Back to Run Fast" xml:space="preserve"><value>返回跑得快</value></data>
   <data name="Back to Sichuan Mahjong" xml:space="preserve"><value>返回四川麻將</value></data>
   <data name="Back to Taiwanese Mahjong" xml:space="preserve"><value>返回台灣麻將</value></data>
+  <data name="Back to Tiến lên" xml:space="preserve"><value>返回越南十三張</value></data>
+  <data name="Back to Tractor" xml:space="preserve"><value>返回拖拉機</value></data>
   <data name="Back to Xiangqi" xml:space="preserve"><value>返回象棋大堂</value></data>
+  <data name="Back to four-player Junqi" xml:space="preserve"><value>返回四國軍棋</value></data>
   <data name="Back to home" xml:space="preserve"><value>返回首頁</value></data>
   <data name="Back to lobby" xml:space="preserve"><value>返回大堂</value></data>
   <data name="Back to log in" xml:space="preserve"><value>返回登入</value></data>
+  <data name="Baiman" xml:space="preserve"><value>倍滿</value></data>
   <data name="Battle log" xml:space="preserve"><value>戰況</value></data>
   <data name="Beat it" xml:space="preserve"><value>壓牌</value></data>
+  <data name="Beat it or pass" xml:space="preserve"><value>壓過或不出</value></data>
   <data name="Beginner" xml:space="preserve"><value>入門</value></data>
   <data name="Bid" xml:space="preserve"><value>叫分</value></data>
   <data name="Bid {0}" xml:space="preserve"><value>叫 {0} 分</value></data>
@@ -103,22 +125,29 @@
   <data name="Blood battle · cap {0} fan" xml:space="preserve"><value>血戰到底 · 封頂 {0} 番</value></data>
   <data name="Blood battle: play on until three players win." xml:space="preserve"><value>血戰到底：打到三家食糊為止。</value></data>
   <data name="Blue" xml:space="preserve"><value>藍方</value></data>
+  <data name="Board" xml:space="preserve"><value>棋盤</value></data>
   <data name="Board &amp; Strategy" xml:space="preserve"><value>棋盤與策略遊戲</value></data>
   <data name="Board cleared!" xml:space="preserve"><value>全部消除！</value></data>
   <data name="Bomb" xml:space="preserve"><value>炸彈</value></data>
+  <data name="Bombs" xml:space="preserve"><value>炸彈</value></data>
   <data name="Bombs and rockets" xml:space="preserve"><value>炸彈和王炸</value></data>
   <data name="Bot" xml:space="preserve"><value>電腦</value></data>
   <data name="Both East tiles are uncovered and each has an open outer side. You can match them even with a tile between them." xml:space="preserve"><value>兩張東風都沒有被蓋住，而且各有一側向外空着。即使中間隔着一張牌，也可以配對。</value></data>
+  <data name="Both passed. Looking for dead stones…" xml:space="preserve"><value>雙方都停了一手。正在找死子……</value></data>
   <data name="Both seats in room {0} are taken." xml:space="preserve"><value>房間 {0} 的兩個座位都已有人。</value></data>
   <data name="Browse games" xml:space="preserve"><value>瀏覽遊戲</value></data>
+  <data name="Bury these cards" xml:space="preserve"><value>扣下這些牌</value></data>
   <data name="By creating an account you agree to how we handle your data, described on the" xml:space="preserve"><value>建立帳戶即表示你同意我們處理資料的方式，詳見</value></data>
+  <data name="Call or stay concealed" xml:space="preserve"><value>鳴牌還是門前清</value></data>
   <data name="Can't reach the server. Check your connection." xml:space="preserve"><value>無法連線到伺服器，請檢查網絡。</value></data>
+  <data name="Cancel riichi" xml:space="preserve"><value>取消立直</value></data>
   <data name="Cannon" xml:space="preserve"><value>炮</value></data>
   <data name="Cap" xml:space="preserve"><value>封頂</value></data>
   <data name="Cap {0} fan" xml:space="preserve"><value>封頂 {0} 番</value></data>
   <data name="Capture" xml:space="preserve"><value>食子</value></data>
   <data name="Capture by rank" xml:space="preserve"><value>大吃小</value></data>
   <data name="Capture the flag" xml:space="preserve"><value>奪旗</value></data>
+  <data name="Captured by {0}" xml:space="preserve"><value>{0}提子</value></data>
   <data name="Captured pieces" xml:space="preserve"><value>食掉的棋子</value></data>
   <data name="Card Games" xml:space="preserve"><value>撲克牌遊戲</value></data>
   <data name="Cards left" xml:space="preserve"><value>剩餘牌數</value></data>
@@ -132,6 +161,8 @@
   <data name="Check!" xml:space="preserve"><value>將軍！</value></data>
   <data name="Check! Your turn." xml:space="preserve"><value>將軍！輪到你了。</value></data>
   <data name="Checkmate." xml:space="preserve"><value>將死。</value></data>
+  <data name="Chi 吃" xml:space="preserve"><value>吃</value></data>
+  <data name="China's favourite partnership card game. Two teams, two packs: declare trumps, win tricks with pairs and tractors, and collect the 5s, 10s and kings. Win deals to climb the levels from 2 to A." xml:space="preserve"><value>中國最受歡迎的組隊撲克遊戲。兩隊、兩副牌：亮主，用對子和拖拉機贏墩，搶 5、10 和 K 的分。贏下牌局就升級，從 2 打到 A。</value></data>
   <data name="Chinese Checkers" xml:space="preserve"><value>跳棋</value></data>
   <data name="Chinese Checkers (跳棋) rules: the star board, steps and chains of jumps, where a marble may stop, winning and places, with tips for beginners." xml:space="preserve"><value>跳棋（波子棋）規則：星形棋盤、走步和連跳、棋子可以停在哪裏、勝負與名次，還有新手小技巧。</value></data>
   <data name="Chinese Checkers Rules: How to Play (跳棋) | Jade Tables" xml:space="preserve"><value>跳棋規則：怎樣下跳棋 | 玉桌</value></data>
@@ -156,14 +187,17 @@
   <data name="Choose a new password · Jade Tables" xml:space="preserve"><value>設定新密碼 · 玉桌</value></data>
   <data name="Choose a tile with the same face." xml:space="preserve"><value>請選擇牌面相同的牌。</value></data>
   <data name="Choose your missing suit (定缺)." xml:space="preserve"><value>請定缺。</value></data>
+  <data name="Chop!" xml:space="preserve"><value>砍！</value></data>
   <data name="Chow 上" xml:space="preserve"><value>上</value></data>
   <data name="Claim" xml:space="preserve"><value>上碰槓</value></data>
   <data name="Classic Cantonese rules with faan scoring. Play the computer straight away, or open a private room and send the link to three friends." xml:space="preserve"><value>經典廣東規則，以番計分。可以直接與電腦對局，也可以開私人房間，把連結傳給三位朋友。</value></data>
   <data name="Classic Chinese games, free to play" xml:space="preserve"><value>免費暢玩經典中式遊戲</value></data>
   <data name="Clear" xml:space="preserve"><value>取消選擇</value></data>
   <data name="Clear the turtle by matching free tiles in Shanghai-style Mahjong Solitaire." xml:space="preserve"><value>在上海麻將單人遊戲中，配對消除龜形牌堆中的所有牌。</value></data>
+  <data name="Climb the levels" xml:space="preserve"><value>升級</value></data>
   <data name="Clubs" xml:space="preserve"><value>梅花</value></data>
   <data name="Code, e.g. K7Q2M" xml:space="preserve"><value>房號，例如 K7Q2M</value></data>
+  <data name="Collect points:" xml:space="preserve"><value>搶分：</value></data>
   <data name="Colours chosen at random" xml:space="preserve"><value>隨機分黑白</value></data>
   <data name="Compare" xml:space="preserve"><value>比牌</value></data>
   <data name="Computer" xml:space="preserve"><value>電腦</value></data>
@@ -171,6 +205,7 @@
   <data name="Computer players" xml:space="preserve"><value>電腦玩家</value></data>
   <data name="Computer · {0}" xml:space="preserve"><value>電腦 · {0}</value></data>
   <data name="Computer: {0}" xml:space="preserve"><value>電腦：{0}</value></data>
+  <data name="Concealed" xml:space="preserve"><value>門前清</value></data>
   <data name="Concealed kong" xml:space="preserve"><value>暗槓</value></data>
   <data name="Confirm" xml:space="preserve"><value>確認</value></data>
   <data name="Confirm my email" xml:space="preserve"><value>確認我的電郵</value></data>
@@ -185,6 +220,8 @@
   <data name="Cookie settings" xml:space="preserve"><value>Cookie 設定</value></data>
   <data name="Copied" xml:space="preserve"><value>已複製</value></data>
   <data name="Copy link" xml:space="preserve"><value>複製連結</value></data>
+  <data name="Counted yakuman" xml:space="preserve"><value>累計役滿</value></data>
+  <data name="Counting." xml:space="preserve"><value>數子中。</value></data>
   <data name="Create account" xml:space="preserve"><value>建立帳戶</value></data>
   <data name="Create an account" xml:space="preserve"><value>建立帳戶</value></data>
   <data name="Create an account · Jade Tables" xml:space="preserve"><value>建立帳戶 · 玉桌</value></data>
@@ -197,12 +234,22 @@
   <data name="Dark Chess room {0} · Jade Tables" xml:space="preserve"><value>暗棋房間 {0} · 玉桌</value></data>
   <data name="Dark Chess: won – drawn – lost" xml:space="preserve"><value>暗棋：勝 – 和 – 負</value></data>
   <data name="Date" xml:space="preserve"><value>日期</value></data>
+  <data name="Deal over: the defenders took {0} points." xml:space="preserve"><value>這局結束：閒家拿了 {0} 分。</value></data>
+  <data name="Deal {0}" xml:space="preserve"><value>第 {0} 局</value></data>
   <data name="Deal {0} of {1}" xml:space="preserve"><value>第 {0} / {1} 局</value></data>
+  <data name="Deal {0}: whoever declares trumps deals." xml:space="preserve"><value>第 {0} 局：誰亮主誰坐莊。</value></data>
+  <data name="Deal {0}: {1} deals." xml:space="preserve"><value>第 {0} 局：{1}坐莊。</value></data>
   <data name="Deal {0}: {1} leads." xml:space="preserve"><value>第 {0} 局：{1} 先出。</value></data>
   <data name="Dealer" xml:space="preserve"><value>莊家</value></data>
   <data name="Dealer +{0} tai" xml:space="preserve"><value>莊家 +{0} 台</value></data>
   <data name="Declare it" xml:space="preserve"><value>報到</value></data>
+  <data name="Declare riichi" xml:space="preserve"><value>宣告立直</value></data>
+  <data name="Declare trumps" xml:space="preserve"><value>亮主</value></data>
+  <data name="Declare trumps?" xml:space="preserve"><value>要亮主嗎？</value></data>
+  <data name="Declare: {0}" xml:space="preserve"><value>亮主：{0}</value></data>
+  <data name="Declarers: {0} (trumps {1}). Defenders took {2} points." xml:space="preserve"><value>莊家：{0}（主 {1}）。閒家拿了 {2} 分。</value></data>
   <data name="Decline" xml:space="preserve"><value>拒絕</value></data>
+  <data name="Defenders' points" xml:space="preserve"><value>閒家得分</value></data>
   <data name="Delete account" xml:space="preserve"><value>刪除帳戶</value></data>
   <data name="Deletes your account, email address and password for good. Your finished games stay in the records without your name, as they would for a guest." xml:space="preserve"><value>永久刪除你的帳戶、電郵和密碼。已完成的對局會以不含名字的方式保留在記錄中，和訪客的對局一樣。</value></data>
   <data name="Den" xml:space="preserve"><value>獸穴</value></data>
@@ -212,6 +259,8 @@
   <data name="Display name" xml:space="preserve"><value>顯示名稱</value></data>
   <data name="Doesn't beat it" xml:space="preserve"><value>壓不過</value></data>
   <data name="Dog" xml:space="preserve"><value>狗</value></data>
+  <data name="Dora indicators" xml:space="preserve"><value>寶牌指示牌</value></data>
+  <data name="Dora indicators: the next tile in order is dora" xml:space="preserve"><value>寶牌指示牌：按順序的下一張就是寶牌</value></data>
   <data name="Dou Dizhu" xml:space="preserve"><value>鬥地主</value></data>
   <data name="Dou Dizhu (Fight the Landlord) rules: bidding, every hand type with examples, bombs, the rocket and scoring." xml:space="preserve"><value>鬥地主規則：叫分、所有牌型和例子、炸彈、王炸和計分。</value></data>
   <data name="Dou Dizhu Rules: How to Play Fight the Landlord | Jade Tables" xml:space="preserve"><value>鬥地主規則：鬥地主點樣玩 | 玉桌</value></data>
@@ -233,6 +282,8 @@
   <data name="Each player pays {0} points: 3 for the win and 1 for each tai." xml:space="preserve"><value>其他三家各付 {0} 分：底 3 分，每台 1 分。</value></data>
   <data name="Each team has a level" xml:space="preserve"><value>每隊有級數</value></data>
   <data name="East" xml:space="preserve"><value>東</value></data>
+  <data name="East and South rounds" xml:space="preserve"><value>東南戰</value></data>
+  <data name="East and South rounds (hanchan)" xml:space="preserve"><value>東南戰（半莊）</value></data>
   <data name="East round" xml:space="preserve"><value>東圈</value></data>
   <data name="East round (about 4–8 hands)" xml:space="preserve"><value>東圈（約 4–8 局）</value></data>
   <data name="Eight animals a side on a board with a river, traps and dens. Outrank your opponent, or slip into their den." xml:space="preserve"><value>雙方各有八隻動物，棋盤上有小河、陷阱和獸穴。以大吃小，或者溜進對方的獸穴。</value></data>
@@ -240,6 +291,7 @@
   <data name="Elephant" xml:space="preserve"><value>象</value></data>
   <data name="Email" xml:space="preserve"><value>電郵</value></data>
   <data name="End" xml:space="preserve"><value>最後</value></data>
+  <data name="Enough to take over" xml:space="preserve"><value>已夠上台</value></data>
   <data name="Enter a room code." xml:space="preserve"><value>請輸入房號。</value></data>
   <data name="Enter your email address and we'll send you a link to choose a new password." xml:space="preserve"><value>輸入你的電郵，我們會傳送一個設定新密碼的連結。</value></data>
   <data name="Error reference: {0}" xml:space="preserve"><value>錯誤編號：{0}</value></data>
@@ -247,20 +299,29 @@
   <data name="Every room gets a short code and a link. Anyone with the link can sit down." xml:space="preserve"><value>每個房間都有一個短房號和連結，有連結的人都可以入座。</value></data>
   <data name="Every seat in room {0} is taken." xml:space="preserve"><value>房間 {0} 的座位都已坐滿。</value></data>
   <data name="Everyone else pays a point per card left: double with 10 or more, triple with all 13." xml:space="preserve"><value>其他人按剩下的牌每張付 1 分：剩 10 張以上翻倍，13 張全剩三倍。</value></data>
+  <data name="Everyone else pays {0}." xml:space="preserve"><value>其餘每人付 {0} 分。</value></data>
   <data name="Everyone has chosen a missing suit" xml:space="preserve"><value>四家已定缺</value></data>
+  <data name="Exhaustive draw: the wall ran out" xml:space="preserve"><value>荒牌流局：牌山摸完了</value></data>
   <data name="Face down: {0}" xml:space="preserve"><value>未翻開：{0}</value></data>
   <data name="Fan cap" xml:space="preserve"><value>封頂</value></data>
   <data name="Farmer" xml:space="preserve"><value>農民</value></data>
   <data name="Fight the landlord." xml:space="preserve"><value>一起鬥地主。</value></data>
   <data name="Final scores" xml:space="preserve"><value>最終得分</value></data>
+  <data name="First past {0} wins" xml:space="preserve"><value>先打過 {0} 獲勝</value></data>
   <data name="Five in a row wins." xml:space="preserve"><value>五子連珠就贏。</value></data>
+  <data name="Five pairs in a row" xml:space="preserve"><value>五連對</value></data>
   <data name="Five sets and a pair instead of four. Flowers count, any finished hand wins, and the stakes grow while the dealer holds on." xml:space="preserve"><value>五組牌加一對眼才胡牌。花牌計台，沒有起胡限制，莊家連莊越久，輸贏越大。</value></data>
   <data name="Flip, chase and capture on half a board." xml:space="preserve"><value>半個棋盤，翻棋、追逐、吃子。</value></data>
   <data name="Flush" xml:space="preserve"><value>同花</value></data>
+  <data name="Follow suit, and match pairs and tractors if you can" xml:space="preserve"><value>要跟同一門，有對子和拖拉機時要跟出</value></data>
   <data name="Forgot your password?" xml:space="preserve"><value>忘記密碼？</value></data>
   <data name="Forgot your password? · Jade Tables" xml:space="preserve"><value>忘記密碼 · 玉桌</value></data>
+  <data name="Four 2s" xml:space="preserve"><value>四張 2</value></data>
+  <data name="Four armies meet on one cross-shaped board, partners sitting opposite. Arrange your 25 pieces in secret, race along the railways, and take both enemy flags with your partner to win." xml:space="preserve"><value>四支軍隊在十字形棋盤上相遇，對家是隊友。暗中佈好 25 枚棋子，沿鐵路衝鋒，和隊友一起奪下兩面敵方軍旗即勝。</value></data>
+  <data name="Four armies, hidden pieces and railways round the whole board. Team up with the player opposite and take both enemy flags." xml:space="preserve"><value>四支軍隊、暗棋，鐵路環繞整個棋盤。與對家組隊，奪下兩面敵方軍旗。</value></data>
   <data name="Four jokers" xml:space="preserve"><value>天王炸</value></data>
   <data name="Four of a kind" xml:space="preserve"><value>鐵支</value></data>
+  <data name="Four of a kind (bomb)" xml:space="preserve"><value>四條（炸彈）</value></data>
   <data name="Four players in two teams race to go out first and climb from 2 to A. Play with three friends, or the computer fills the seats." xml:space="preserve"><value>四人兩隊比誰先出完，從 2 一路升到 A。可以和三位朋友一起玩，空位由電腦補上。</value></data>
   <data name="Four players in two teams, partners sitting opposite. Get rid of your cards first to move your team up the levels, from 2 all the way to A." xml:space="preserve"><value>四人分兩隊，對家為隊友。先出完手牌，讓本隊升級，從 2 一路打到 A。</value></data>
   <data name="Four players, 13 cards each. Beat each play with a higher one and be the first to empty your hand. Twos are the highest cards, and every card left costs points." xml:space="preserve"><value>四人各打各的，每人 13 張。出更大的牌壓過上家，誰先出完誰贏。2 最大，手裏剩的每張牌都要扣分。</value></data>
@@ -268,34 +329,49 @@
   <data name="Four players, each for themselves: beat every play with a bigger one and empty your hand first. Play friends or the computer." xml:space="preserve"><value>四人各自為戰：出更大的牌壓過上家，先出完的人贏。和朋友或電腦一起玩。</value></data>
   <data name="Four with two" xml:space="preserve"><value>四帶二</value></data>
   <data name="Four with two pairs" xml:space="preserve"><value>四帶兩對</value></data>
+  <data name="Four-player Junqi" xml:space="preserve"><value>四國軍棋</value></data>
+  <data name="Four-player Junqi Rules (四国军棋) | Jade Tables" xml:space="preserve"><value>四國軍棋規則 | 玉桌</value></data>
+  <data name="Four-player Junqi board" xml:space="preserve"><value>四國軍棋棋盤</value></data>
+  <data name="Four-player Junqi room {0} · Jade Tables" xml:space="preserve"><value>四國軍棋房間 {0} · 玉桌</value></data>
   <data name="Free Classic Chinese Games Online: Mahjong, Xiangqi, Gomoku &amp; More | Jade Tables" xml:space="preserve"><value>免費網上麻雀、象棋、五子棋等經典中國遊戲 | 玉桌</value></data>
   <data name="Free classic Chinese games: no download, no account, multiplayer." xml:space="preserve"><value>免費經典中國遊戲：免下載，無需註冊，多人網上對戰。</value></data>
   <data name="Free to play. No sign-up, no real-money betting." xml:space="preserve"><value>免費遊玩，毋須註冊，不涉及任何真錢賭注。</value></data>
   <data name="Free. Your game history follows you to any device, and games you've already played in this browser are added to it." xml:space="preserve"><value>免費。你的對局記錄在任何裝置上都能看到，在這個瀏覽器玩過的對局也會加進來。</value></data>
   <data name="Front" xml:space="preserve"><value>頭墩</value></data>
+  <data name="Frozen" xml:space="preserve"><value>凍住</value></data>
   <data name="Full game (four rounds)" xml:space="preserve"><value>完整一場（四圈）</value></data>
   <data name="Full game, four rounds" xml:space="preserve"><value>完整一場，四圈</value></data>
+  <data name="Full game: first past A" xml:space="preserve"><value>完整一局：先打過 A</value></data>
   <data name="Full game: win at A" xml:space="preserve"><value>完整一場：打到 A</value></data>
   <data name="Full house" xml:space="preserve"><value>三帶二</value></data>
+  <data name="Furiten" xml:space="preserve"><value>振聽</value></data>
   <data name="Game" xml:space="preserve"><value>遊戲</value></data>
   <data name="Game categories" xml:space="preserve"><value>遊戲分類</value></data>
   <data name="Game in progress in room {0}" xml:space="preserve"><value>房間 {0} 的牌局進行中</value></data>
   <data name="Game log" xml:space="preserve"><value>牌局紀錄</value></data>
   <data name="Game not found" xml:space="preserve"><value>找不到這局棋</value></data>
+  <data name="Game over" xml:space="preserve"><value>對局結束</value></data>
   <data name="Games" xml:space="preserve"><value>遊戲</value></data>
   <data name="Games played" xml:space="preserve"><value>已玩局數</value></data>
   <data name="General" xml:space="preserve"><value>將帥</value></data>
   <data name="Get a link for a friend. If nobody joins, the computer takes the other seat." xml:space="preserve"><value>取得連結邀請朋友。沒有人加入時，由電腦坐另一邊。</value></data>
   <data name="Get a link for up to three friends. Empty seats get computer players." xml:space="preserve"><value>取得連結，最多邀請三位朋友。空位由電腦玩家補上。</value></data>
   <data name="Get a link for up to three friends. Seats 1 and 3 are partners, as are 2 and 4. Empty seats get computer players." xml:space="preserve"><value>取得連結，最多邀請三位朋友。1、3 號位是隊友，2、4 號位是隊友。空位由電腦玩家補上。</value></data>
+  <data name="Get a link for up to three friends: seats across from each other are partners. Empty seats get computer players." xml:space="preserve"><value>取得連結邀請最多三位朋友：對面的座位是隊友。空位由電腦補上。</value></data>
   <data name="Get a link for up to two friends. Empty seats get computer players." xml:space="preserve"><value>產生連結邀請最多兩位朋友，空位由電腦補上。</value></data>
   <data name="Get a link to send to a friend. If nobody joins, the computer plays." xml:space="preserve"><value>取得連結發給朋友。如果沒人加入，由電腦對局。</value></data>
+  <data name="Get a link to send to friends. The computer fills any empty seats." xml:space="preserve"><value>生成連結發給朋友，空位由電腦補上。</value></data>
   <data name="Get a link to send to your friends. Empty seats get computer players." xml:space="preserve"><value>產生連結發給朋友。空着的座位由電腦補上。</value></data>
   <data name="Get a rating" xml:space="preserve"><value>獲得等級分</value></data>
   <data name="Give back" xml:space="preserve"><value>還貢</value></data>
   <data name="Give back one card of 10 or lower." xml:space="preserve"><value>請還貢一張 10 或以下的牌。</value></data>
+  <data name="Go" xml:space="preserve"><value>圍棋</value></data>
+  <data name="Go (Weiqi, 圍棋) rules as played on Jade Tables: placing stones, liberties and capture, ko, passing and counting under Chinese rules, komi and handicap, with tips for beginners." xml:space="preserve"><value>玉桌上的圍棋規則：落子、氣與提子、打劫、停一手與中國規則數子、貼目和讓子，以及新手提示。</value></data>
+  <data name="Go Rules: How to Play Go (圍棋) – Capturing, Ko and Counting | Jade Tables" xml:space="preserve"><value>圍棋規則：提子、打劫與數子 | 玉桌</value></data>
+  <data name="Go board" xml:space="preserve"><value>圍棋棋盤</value></data>
   <data name="Go out" xml:space="preserve"><value>出完</value></data>
   <data name="Go out first" xml:space="preserve"><value>先出完</value></data>
+  <data name="Go room {0} · Jade Tables" xml:space="preserve"><value>圍棋房間 {0} · 玉桌</value></data>
   <data name="Gomoku" xml:space="preserve"><value>五子棋</value></data>
   <data name="Gomoku (五子棋) rules: the board, taking turns, winning with five in a row, and the shapes to know (open threes and fours), with tips for beginners." xml:space="preserve"><value>五子棋規則：棋盤、輪流落子、五子連珠取勝，以及活三、衝四、活四等常見棋形，還有新手小技巧。</value></data>
   <data name="Gomoku Rules: How to Play Five in a Row (五子棋) | Jade Tables" xml:space="preserve"><value>五子棋規則：怎麼下五子棋 | 玉桌</value></data>
@@ -316,6 +392,9 @@
   <data name="Hand {0} over" xml:space="preserve"><value>第 {0} 局結束</value></data>
   <data name="Hand {0}: {1} deals" xml:space="preserve"><value>第 {0} 局：{1} 做莊</value></data>
   <data name="Hand {0}: {1} round, {2} deals" xml:space="preserve"><value>第 {0} 局：{1}圈，{2} 做莊</value></data>
+  <data name="Handicap" xml:space="preserve"><value>讓子</value></data>
+  <data name="Handicap {0}" xml:space="preserve"><value>讓 {0} 子</value></data>
+  <data name="Haneman" xml:space="preserve"><value>跳滿</value></data>
   <data name="Have a room code from a friend? Enter it here, or just open their link." xml:space="preserve"><value>朋友給了你房號？在這裡輸入，或直接打開他們的連結。</value></data>
   <data name="Hearts" xml:space="preserve"><value>紅心</value></data>
   <data name="Hello {0}, someone (hopefully you) asked to reset the password for your Jade Tables account:" xml:space="preserve"><value>{0}你好，有人（希望是你）要求重設你的玉桌帳戶密碼：</value></data>
@@ -340,6 +419,7 @@
   <data name="How a hand works" xml:space="preserve"><value>一局怎樣打</value></data>
   <data name="How a round works" xml:space="preserve"><value>一局怎麼玩</value></data>
   <data name="How to play" xml:space="preserve"><value>怎樣下</value></data>
+  <data name="How to play four-player Junqi on Jade Tables: teams, the cross-shaped board, the pieces, railways, battles, and how players go out." xml:space="preserve"><value>在玉桌上怎樣下四國軍棋：組隊、十字形棋盤、棋子、鐵路、碰子，以及出局規則。</value></data>
   <data name="How to play two-player hidden Junqi on Jade Tables: the pieces and their ranks, setting up, moving on roads and railways, battles, and winning." xml:space="preserve"><value>玉桌二人暗棋軍棋玩法：棋子與軍銜、佈陣、公路與鐵路行棋、碰子和勝負。</value></data>
   <data name="I'm ready" xml:space="preserve"><value>我準備好了</value></data>
   <data name="If there is an account with that address, we've sent it a link to choose a new password." xml:space="preserve"><value>如果這個電郵有帳戶，我們已經傳送了設定新密碼的連結。</value></data>
@@ -347,14 +427,19 @@
   <data name="If you didn't ask for this, you can ignore this email; your password stays the same. The link works for one day." xml:space="preserve"><value>如果不是你本人操作，可以忽略這封電郵，你的密碼不會改變。連結一天內有效。</value></data>
   <data name="If you didn't create an account, you can ignore this email." xml:space="preserve"><value>如果你沒有建立帳戶，可以忽略這封電郵。</value></data>
   <data name="If you pass a win, you can't win on a discard again until your next turn." xml:space="preserve"><value>放過這次食糊，到你下次摸牌前不能再食別人的牌（過水不胡）。</value></data>
+  <data name="If you pass, you sit out the rest of this round." xml:space="preserve"><value>選擇不出的話，這一輪剩下的時間都不能再出。</value></data>
   <data name="If you run out of pairs, undo a move or restart the deal. Every deal starts with a solution." xml:space="preserve"><value>如果無牌可配，可以復原一步或重玩本局。每局開局時都有解。</value></data>
   <data name="In development" xml:space="preserve"><value>開發中</value></data>
+  <data name="In riichi" xml:space="preserve"><value>已立直</value></data>
+  <data name="Include 3♠" xml:space="preserve"><value>要包含 3♠</value></data>
   <data name="Include 3♦" xml:space="preserve"><value>要包含方塊 3</value></data>
   <data name="Invite link" xml:space="preserve"><value>邀請連結</value></data>
   <data name="It's a draw" xml:space="preserve"><value>和棋</value></data>
   <data name="Jade Tables" xml:space="preserve"><value>玉桌</value></data>
   <data name="Jade Tables · Classic Chinese games with friends" xml:space="preserve"><value>玉桌 · 與朋友一起玩經典中國遊戲</value></data>
   <data name="Jade Tables: free Mahjong and Xiangqi online" xml:space="preserve"><value>玉桌：免費網上麻雀和象棋</value></data>
+  <data name="Japanese mahjong: riichi, dora and yaku." xml:space="preserve"><value>日本麻將：立直、寶牌和役。</value></data>
+  <data name="Japanese name" xml:space="preserve"><value>日文名</value></data>
   <data name="Join" xml:space="preserve"><value>加入</value></data>
   <data name="Join a room" xml:space="preserve"><value>加入房間</value></data>
   <data name="Join my Big Two game on Jade Tables" xml:space="preserve"><value>來玉桌和我打鋤大地</value></data>
@@ -362,8 +447,12 @@
   <data name="Join my Dou Dizhu game on Jade Tables" xml:space="preserve"><value>嚟玉桌同我一齊鬥地主</value></data>
   <data name="Join my Guandan game on Jade Tables" xml:space="preserve"><value>來玉桌和我打摜蛋</value></data>
   <data name="Join my Mahjong table on Jade Tables" xml:space="preserve"><value>嚟玉桌同我一齊打麻雀</value></data>
+  <data name="Join my Riichi Mahjong table on Jade Tables" xml:space="preserve"><value>來玉桌和我打立直麻將</value></data>
+  <data name="Join my Run Fast game on Jade Tables" xml:space="preserve"><value>來玉桌和我玩跑得快</value></data>
   <data name="Join my Sichuan Mahjong table on Jade Tables" xml:space="preserve"><value>來玉桌和我打四川麻將</value></data>
   <data name="Join my Taiwanese Mahjong table on Jade Tables" xml:space="preserve"><value>來玉桌和我打台灣麻將</value></data>
+  <data name="Join my Tiến lên game on Jade Tables" xml:space="preserve"><value>來玉桌和我玩越南十三張</value></data>
+  <data name="Join my Tractor game on Jade Tables" xml:space="preserve"><value>來玉桌和我打拖拉機</value></data>
   <data name="Join my Xiangqi game on Jade Tables" xml:space="preserve"><value>嚟玉桌同我捉一盤象棋</value></data>
   <data name="Joining room…" xml:space="preserve"><value>正在加入房間…</value></data>
   <data name="Jungle Chess" xml:space="preserve"><value>鬥獸棋</value></data>
@@ -381,8 +470,13 @@
   <data name="Junqi rating" xml:space="preserve"><value>軍棋等級分</value></data>
   <data name="Junqi room {0} · Jade Tables" xml:space="preserve"><value>軍棋房間 {0} · 玉桌</value></data>
   <data name="Junqi: won – drawn – lost" xml:space="preserve"><value>軍棋：勝 – 和 – 負</value></data>
+  <data name="Kan" xml:space="preserve"><value>槓</value></data>
+  <data name="Kan 槓" xml:space="preserve"><value>槓</value></data>
   <data name="Keep me logged in on this device" xml:space="preserve"><value>在這部裝置上保持登入</value></data>
   <data name="Keep playing" xml:space="preserve"><value>繼續下</value></data>
+  <data name="Kitty:" xml:space="preserve"><value>底牌：</value></data>
+  <data name="Komi" xml:space="preserve"><value>貼目</value></data>
+  <data name="Komi {0}" xml:space="preserve"><value>貼目 {0}</value></data>
   <data name="Kong" xml:space="preserve"><value>槓</value></data>
   <data name="Kong on {0}'s discard" xml:space="preserve"><value>明槓（{0} 打出）</value></data>
   <data name="Kong 槓" xml:space="preserve"><value>槓</value></data>
@@ -392,6 +486,7 @@
   <data name="Last" xml:space="preserve"><value>末游</value></data>
   <data name="Last card!" xml:space="preserve"><value>最後一張！</value></data>
   <data name="Lead" xml:space="preserve"><value>先出</value></data>
+  <data name="Lead cards of one suit (or all trumps)" xml:space="preserve"><value>只能出同一門的牌（或全是主牌）</value></data>
   <data name="Leaderboard" xml:space="preserve"><value>排行榜</value></data>
   <data name="Learn Shanghai Mahjong Solitaire with illustrated examples of free tiles, matching pairs, and what to do when no moves remain." xml:space="preserve"><value>透過圖例學習上海麻將的選牌和配對規則，以及無牌可配時的應對方法。</value></data>
   <data name="Leave" xml:space="preserve"><value>離開</value></data>
@@ -427,6 +522,7 @@
   <data name="Mahjong: matches won / played" xml:space="preserve"><value>麻雀：勝場 / 總場</value></data>
   <data name="Main" xml:space="preserve"><value>主選單</value></data>
   <data name="Make five in a row" xml:space="preserve"><value>連成五顆</value></data>
+  <data name="Mangan" xml:space="preserve"><value>滿貫</value></data>
   <data name="Marbles home" xml:space="preserve"><value>到家的棋子</value></data>
   <data name="Match free tiles in a stacked turtle." xml:space="preserve"><value>配對消除龜形牌堆中可移動的牌。</value></data>
   <data name="Match over" xml:space="preserve"><value>對局結束</value></data>
@@ -434,6 +530,7 @@
   <data name="May we use analytics cookies (Google Tag Manager) to see how the site is used? Nothing is sent to Google unless you accept." xml:space="preserve"><value>可以使用分析 cookie（Google Tag Manager）了解網站的使用情況嗎？除非你接受，否則不會向 Google 傳送任何資料。</value></data>
   <data name="Me" xml:space="preserve"><value>我</value></data>
   <data name="Medium" xml:space="preserve"><value>中等</value></data>
+  <data name="Medium: first past 10" xml:space="preserve"><value>中局：先打過 10</value></data>
   <data name="Menu" xml:space="preserve"><value>選單</value></data>
   <data name="Middle" xml:space="preserve"><value>中墩</value></data>
   <data name="Min {0} faan" xml:space="preserve"><value>{0} 番起糊</value></data>
@@ -445,19 +542,26 @@
   <data name="Move to {0}" xml:space="preserve"><value>走到 {0}</value></data>
   <data name="Move {0} of {1}" xml:space="preserve"><value>第 {0} 步，共 {1} 步</value></data>
   <data name="Moves" xml:space="preserve"><value>棋譜</value></data>
+  <data name="Moves played" xml:space="preserve"><value>手數</value></data>
+  <data name="Must beat if you can" xml:space="preserve"><value>有大必壓</value></data>
+  <data name="Must beat if you can:" xml:space="preserve"><value>有大必壓：</value></data>
   <data name="My friend" xml:space="preserve"><value>我的朋友</value></data>
   <data name="My games" xml:space="preserve"><value>我的對局</value></data>
   <data name="My games · Jade Tables" xml:space="preserve"><value>我的對局 · 玉桌</value></data>
   <data name="Neither side has pieces left that can attack: the game is drawn." xml:space="preserve"><value>雙方都沒有能進攻的棋子，判為和棋。</value></data>
   <data name="New deal" xml:space="preserve"><value>新開一局</value></data>
+  <data name="New hand: {0} deals." xml:space="preserve"><value>新的一局：{0} 坐莊。</value></data>
   <data name="New here?" xml:space="preserve"><value>第一次來？</value></data>
   <data name="New password" xml:space="preserve"><value>新密碼</value></data>
+  <data name="New to Go?" xml:space="preserve"><value>剛學圍棋？</value></data>
   <data name="Newer games" xml:space="preserve"><value>較新的對局</value></data>
   <data name="Next deal" xml:space="preserve"><value>下一局</value></data>
+  <data name="Next deal: {0} deals." xml:space="preserve"><value>下一局由{0}坐莊。</value></data>
   <data name="Next hand" xml:space="preserve"><value>下一局</value></data>
   <data name="Next move" xml:space="preserve"><value>下一步</value></data>
   <data name="Next round" xml:space="preserve"><value>下一局</value></data>
   <data name="Next round is played at {0}. The losers pay tribute first." xml:space="preserve"><value>下一局打 {0}，輸方先進貢。</value></data>
+  <data name="Nine or more different terminals and honours on your first draw: you may abandon the hand." xml:space="preserve"><value>第一巡摸牌時有九種以上不同的幺九牌：可以選擇流局。</value></data>
   <data name="No bid" xml:space="preserve"><value>不叫</value></data>
   <data name="No finished games yet. Games you finish while logged in, or in a browser you've logged in on, appear here." xml:space="preserve"><value>還沒有已完成的對局。登入時完成的對局，或在登入過的瀏覽器完成的對局，都會顯示在這裏。</value></data>
   <data name="No free pairs. Undo a move or start another deal." xml:space="preserve"><value>沒有可配對的牌。可以復原一步或新開一局。</value></data>
@@ -467,8 +571,11 @@
   <data name="No open room with code {0}." xml:space="preserve"><value>沒有房號為 {0} 的房間。</value></data>
   <data name="No timer" xml:space="preserve"><value>不限時</value></data>
   <data name="Nobody bid: the cards are dealt again." xml:space="preserve"><value>沒人叫分，重新發牌。</value></data>
+  <data name="Nobody declared: the kitty picks {0}." xml:space="preserve"><value>沒人亮主：由底牌定主 {0}。</value></data>
   <data name="Nobody is on the leaderboard yet. Create an account and play a few games to be the first." xml:space="preserve"><value>排行榜上還沒有人。建立帳戶、下幾局棋，就能成為第一個。</value></data>
+  <data name="Nobody was ready." xml:space="preserve"><value>沒有人聽牌。</value></data>
   <data name="Nobody won before the wall ran out." xml:space="preserve"><value>牌摸完了，沒有人食糊。</value></data>
+  <data name="None" xml:space="preserve"><value>不讓子</value></data>
   <data name="None yet." xml:space="preserve"><value>暫時沒有。</value></data>
   <data name="North" xml:space="preserve"><value>北</value></data>
   <data name="Not a valid play" xml:space="preserve"><value>不是有效牌型</value></data>
@@ -484,22 +591,29 @@
   <data name="One-suit dragon" xml:space="preserve"><value>清龍</value></data>
   <data name="Only the last 16 tiles are left, and they are never drawn. The dealer deals again, for 2 more tai." xml:space="preserve"><value>只剩最後 16 張牌，不再摸牌。莊家連莊，莊家台再加 2 台。</value></data>
   <data name="Only the last 16 tiles are left: the hand is a draw" xml:space="preserve"><value>只剩最後 16 張牌：流局</value></data>
+  <data name="Open" xml:space="preserve"><value>副露</value></data>
   <data name="Open a private room, send the link to friends and play on any phone or laptop. Short a player? A computer player takes the empty seat." xml:space="preserve"><value>開一個私人房間，把連結傳給朋友，手機或電腦都能玩。人數不夠？空位由電腦玩家補上。</value></data>
   <data name="Open seat" xml:space="preserve"><value>空位</value></data>
   <data name="Open the exact page you want to save, such as this one or your favourite game, then add it to your phone's Home Screen." xml:space="preserve"><value>先打開你想儲存的頁面，例如本頁或你最喜歡的遊戲，再把它加到手機的主畫面。</value></data>
+  <data name="Out" xml:space="preserve"><value>出局</value></data>
+  <data name="Out · place {0}" xml:space="preserve"><value>出完 · 第 {0} 名</value></data>
   <data name="Page not found" xml:space="preserve"><value>找不到頁面</value></data>
   <data name="Page not found · Jade Tables" xml:space="preserve"><value>找不到頁面 · 玉桌</value></data>
   <data name="Pair" xml:space="preserve"><value>對子</value></data>
   <data name="Pairs in a row" xml:space="preserve"><value>連對</value></data>
   <data name="Partner" xml:space="preserve"><value>隊友</value></data>
   <data name="Pass" xml:space="preserve"><value>過</value></data>
+  <data name="Pass only when nothing beats it" xml:space="preserve"><value>壓不過時才能不出</value></data>
   <data name="Password" xml:space="preserve"><value>密碼</value></data>
   <data name="Passwords need at least {0} characters." xml:space="preserve"><value>密碼至少需要 {0} 個字元。</value></data>
   <data name="Pick cards, then tap a row. The strongest hand goes at the back." xml:space="preserve"><value>先選牌，再點一墩。最大的牌型放尾墩。</value></data>
   <data name="Pieces you have taken: {0}" xml:space="preserve"><value>你吃掉的棋子：{0}</value></data>
+  <data name="Place" xml:space="preserve"><value>名次</value></data>
   <data name="Place stone" xml:space="preserve"><value>落子</value></data>
   <data name="Place {0}" xml:space="preserve"><value>第 {0} 名</value></data>
   <data name="Place {0} · {1} points" xml:space="preserve"><value>第 {0} 名 · {1} 分</value></data>
+  <data name="Places score +3, +1, −1 and −3." xml:space="preserve"><value>名次得分 +3、+1、−1、−3。</value></data>
+  <data name="Plane" xml:space="preserve"><value>飛機</value></data>
   <data name="Play" xml:space="preserve"><value>開始</value></data>
   <data name="Play Big Two (锄大地 / 大老二) Online Free – with Friends or the Computer | Jade Tables" xml:space="preserve"><value>免費網上玩鋤大地（大老二）– 與朋友或電腦對局 | 玉桌</value></data>
   <data name="Play Big Two online for free: four players, 13 cards each, pairs, straights, flushes and full houses. Play the computer straight away or invite three friends." xml:space="preserve"><value>免費網上玩鋤大地：四人對戰，每人 13 張，對子、順子、同花、葫蘆。馬上和電腦玩，或邀請三位朋友。</value></data>
@@ -516,6 +630,10 @@
   <data name="Play Dou Dizhu" xml:space="preserve"><value>開始鬥地主</value></data>
   <data name="Play Dou Dizhu (Fight the Landlord) online for free: bid to be the landlord, or team up as farmers. Play the computer straight away or invite two friends." xml:space="preserve"><value>免費網上鬥地主：叫分做地主，或者同隊友一齊做農民。即刻同電腦玩，或者邀請兩位朋友。</value></data>
   <data name="Play Dou Dizhu Online Free – Fight the Landlord vs the Computer or Friends | Jade Tables" xml:space="preserve"><value>免費網上鬥地主 – 和電腦或朋友一齊玩 | 玉桌</value></data>
+  <data name="Play Four-player Junqi (四国军棋) Online Free | Jade Tables" xml:space="preserve"><value>免費網上下四國軍棋 | 玉桌</value></data>
+  <data name="Play Go (Weiqi, 圍棋) online for free on 9×9, 13×13 or 19×19 boards. Play the computer at three levels or send a link to a friend. Chinese rules, no download or account needed." xml:space="preserve"><value>免費網上下圍棋，可選 9×9、13×13 或 19×19 棋盤。和三個難度的電腦對弈，或把連結發給朋友。中國規則，毋須下載或註冊。</value></data>
+  <data name="Play Go (圍棋, Weiqi, Baduk) Online Free | Jade Tables" xml:space="preserve"><value>免費網上下圍棋 | 玉桌</value></data>
+  <data name="Play Go with me on Jade Tables" xml:space="preserve"><value>來玉桌和我下圍棋</value></data>
   <data name="Play Gomoku" xml:space="preserve"><value>下五子棋</value></data>
   <data name="Play Gomoku (Five in a Row, 五子棋) online for free on a 15×15 board. Play the computer at three levels or send a link to a friend. No download or account needed." xml:space="preserve"><value>在 15×15 棋盤上免費在線下五子棋。和三個難度的電腦對弈，或者發鏈接邀請朋友。無需下載，無需註冊。</value></data>
   <data name="Play Gomoku (五子棋, Five in a Row) Online Free | Jade Tables" xml:space="preserve"><value>免費網上玩五子棋 – 與電腦或朋友對弈 | 玉桌</value></data>
@@ -524,7 +642,7 @@
   <data name="Play Guandan online for free: four players in two teams, two packs of cards, wild hearts and bombs. Play the computer straight away or invite three friends." xml:space="preserve"><value>免費網上玩摜蛋：四人兩隊，兩副牌，逢人配和炸彈。可以直接與電腦對局，也可以邀請三位朋友。</value></data>
   <data name="Play Hong Kong Mahjong Online Free – vs the Computer or Friends | Jade Tables" xml:space="preserve"><value>免費網上打港式麻雀 – 和電腦或朋友一齊打 | 玉桌</value></data>
   <data name="Play Hong Kong mahjong online for free. Play the computer straight away or open a private room for friends." xml:space="preserve"><value>免費在網上玩港式麻雀。可以直接與電腦對局，也可以為朋友開私人房間。</value></data>
-  <data name="Play Hong Kong, Taiwanese and Sichuan mahjong, Xiangqi (Chinese chess), Gomoku, Guandan, Big Two, Junqi (army chess) and Dou Dizhu free in your browser: no download, no account needed. Invite friends with a link or play the computer." xml:space="preserve"><value>在瀏覽器免費玩港式麻雀、台灣麻將、四川麻將、中國象棋、五子棋、摜蛋、鋤大地、軍棋和鬥地主：免下載，無需註冊。傳個連結邀請朋友，或者同電腦對戰。</value></data>
+  <data name="Play Hong Kong, Taiwanese, Sichuan and Riichi mahjong, Xiangqi (Chinese chess), Gomoku, Guandan, Big Two, Junqi (army chess) and Dou Dizhu free in your browser: no download, no account needed. Invite friends with a link or play the computer." xml:space="preserve"><value>在瀏覽器免費玩港式麻雀、台灣麻將、四川麻將、立直麻將、中國象棋、五子棋、摜蛋、鋤大地、軍棋和鬥地主：免下載，無需註冊。傳個連結邀請朋友，或者同電腦對戰。</value></data>
   <data name="Play Jungle Chess" xml:space="preserve"><value>下鬥獸棋</value></data>
   <data name="Play Jungle Chess (鬥獸棋, Dou Shou Qi or Animal Chess) online for free. March your animals into the enemy den against the computer or a friend. No download or account needed." xml:space="preserve"><value>免費網上玩鬥獸棋。帶着你的動物走進對方獸穴，和三個難度的電腦或朋友對弈。無需下載，無需註冊。</value></data>
   <data name="Play Jungle Chess (鬥獸棋, Dou Shou Qi) Online Free | Jade Tables" xml:space="preserve"><value>免費網上玩鬥獸棋 – 與電腦或朋友對弈 | 玉桌</value></data>
@@ -534,10 +652,18 @@
   <data name="Play Junqi with me on Jade Tables" xml:space="preserve"><value>來玉桌和我下軍棋</value></data>
   <data name="Play Mahjong" xml:space="preserve"><value>開始打麻雀</value></data>
   <data name="Play Mahjong Solitaire" xml:space="preserve"><value>玩上海麻將</value></data>
+  <data name="Play Riichi (Japanese) mahjong online for free: riichi, dora, red fives and full yaku scoring. Play the computer at three levels or open a private room for friends." xml:space="preserve"><value>免費在線玩立直麻將（日本麻將）：立直、寶牌、赤五和完整的役種計分。和三個難度的電腦對戰，或開私人房間邀請朋友。</value></data>
+  <data name="Play Riichi Mahjong Online Free – Japanese Mahjong | Jade Tables" xml:space="preserve"><value>免費網上玩立直麻將（日本麻將）| 玉桌</value></data>
+  <data name="Play Run Fast (跑得快) Online Free – with Friends or the Computer | Jade Tables" xml:space="preserve"><value>免費網上玩跑得快 – 和朋友或電腦對戰 | 玉桌</value></data>
+  <data name="Play Run Fast (跑得快, Pao De Kuai) online for free: three players, 16 cards each, straights, three with two, planes and bombs. You must beat if you can. Play the computer or invite two friends." xml:space="preserve"><value>免費在線玩跑得快：三人對戰，每人 16 張，順子、三帶二、飛機和炸彈，有大必壓。和電腦玩，或邀請兩位朋友。</value></data>
   <data name="Play Sichuan Mahjong (Blood Battle) Online Free | Jade Tables" xml:space="preserve"><value>免費網上玩四川麻將（血戰到底）| 玉桌</value></data>
   <data name="Play Sichuan blood-battle mahjong online for free: 108 tiles, a missing suit, and play on until three players win. Play the computer or open a private room for friends." xml:space="preserve"><value>免費網上玩四川血戰麻將：108 張牌，定缺一門，打到三家食糊為止。可以與電腦對局，也可以為朋友開私人房間。</value></data>
   <data name="Play Taiwanese 16-tile mahjong online for free, with flowers, tai scoring and dealer streaks. Play the computer straight away or open a private room for friends." xml:space="preserve"><value>免費網上玩台灣十六張麻將：有花牌、台數計分和連莊。可以立即與電腦對局，也可以為朋友開私人房間。</value></data>
   <data name="Play Taiwanese Mahjong Online Free – 16 Tiles | Jade Tables" xml:space="preserve"><value>免費網上玩台灣麻將（十六張）| 玉桌</value></data>
+  <data name="Play Tiến lên (Tien Len, Vietnamese Thirteen) online for free: four players, 13 cards each, straights, runs of pairs and bombs that chop 2s. Play the computer straight away or invite three friends." xml:space="preserve"><value>免費在線玩越南十三張（Tiến lên）：四人對戰，每人 13 張，順子、連對，還有能砍 2 的炸彈。馬上和電腦玩，或邀請三位朋友。</value></data>
+  <data name="Play Tiến lên Online Free – Vietnamese Card Game with Friends or the Computer | Jade Tables" xml:space="preserve"><value>免費網上玩越南十三張（Tiến lên）– 和朋友或電腦對戰 | 玉桌</value></data>
+  <data name="Play Tractor (Shengji, 80 Points, 拖拉机) online for free: two teams, two packs, trumps, pairs and tractors. Play with three computer players straight away or invite friends." xml:space="preserve"><value>免費在線玩拖拉機（升級、打 80 分）：兩隊對抗，兩副牌，主牌、對子和拖拉機。馬上和三個電腦玩，或邀請朋友。</value></data>
+  <data name="Play Tractor (拖拉机 / 升级 / 80 Points) Online Free | Jade Tables" xml:space="preserve"><value>免費網上玩拖拉機（升級 / 打 80 分）| 玉桌</value></data>
   <data name="Play Xiangqi" xml:space="preserve"><value>下象棋</value></data>
   <data name="Play Xiangqi (Chinese chess) online for free, against the computer or a friend with a private link." xml:space="preserve"><value>免費在網上下中國象棋，可以與電腦對弈，也可以用私人連結邀請朋友。</value></data>
   <data name="Play Xiangqi Online Free – Chinese Chess vs the Computer or Friends | Jade Tables" xml:space="preserve"><value>免費網上下象棋 – 和電腦或朋友對弈 | 玉桌</value></data>
@@ -545,6 +671,8 @@
   <data name="Play again" xml:space="preserve"><value>再來一場</value></data>
   <data name="Play again (swap sides)" xml:space="preserve"><value>再來一局（交換紅黑）</value></data>
   <data name="Play cards" xml:space="preserve"><value>出牌</value></data>
+  <data name="Play four-player Junqi with me on Jade Tables" xml:space="preserve"><value>來玉桌和我下四國軍棋</value></data>
+  <data name="Play four-player hidden Junqi online for free: two teams of partners on a cross-shaped board, with the server as referee. Play with friends or the computer." xml:space="preserve"><value>免費網上玩四國軍棋暗棋：十字形棋盤，對家組隊，兩隊對戰，由伺服器當裁判。可以和朋友或電腦一起玩。</value></data>
   <data name="Play in one tap: add Jade Tables to your Home Screen" xml:space="preserve"><value>一按即玩：把玉桌加到手機主畫面</value></data>
   <data name="Play now" xml:space="preserve"><value>立即開始</value></data>
   <data name="Play solo, against the computer, or in a private room with friends." xml:space="preserve"><value>可以單人解謎、與電腦對戰，也可以開私人房間約朋友一起玩。</value></data>
@@ -552,6 +680,7 @@
   <data name="Play two-player hidden Junqi (army chess) online for free. The server is the referee: arrange your pieces, attack in secret, capture the flag. Play the computer or a friend." xml:space="preserve"><value>免費網上下二人暗棋軍棋，由伺服器當裁判：佈陣、暗中進攻、奪取軍旗。可以與電腦或朋友對局。</value></data>
   <data name="Play your highest single" xml:space="preserve"><value>單張要出最大的</value></data>
   <data name="Play {0}" xml:space="preserve"><value>玩{0}</value></data>
+  <data name="Play {0} cards" xml:space="preserve"><value>要出 {0} 張</value></data>
   <data name="Played" xml:space="preserve"><value>已完成</value></data>
   <data name="Player" xml:space="preserve"><value>玩家</value></data>
   <data name="Players" xml:space="preserve"><value>人數</value></data>
@@ -559,6 +688,9 @@
   <data name="Please confirm your email address first: use the link we sent you." xml:space="preserve"><value>請先確認電郵：按我們傳給你的連結。</value></data>
   <data name="Please enter your email address." xml:space="preserve"><value>請輸入電郵地址。</value></data>
   <data name="Points (the landlord's are doubled)" xml:space="preserve"><value>分數（地主雙倍）</value></data>
+  <data name="Points include {0} honba and {1} riichi sticks." xml:space="preserve"><value>點數包含 {0} 本場和 {1} 根立直棒。</value></data>
+  <data name="Points you bury count double or more for the defenders if they win the last trick." xml:space="preserve"><value>如果閒家贏了最後一墩，你扣下的分會翻倍或更多歸閒家。</value></data>
+  <data name="Pon 碰" xml:space="preserve"><value>碰</value></data>
   <data name="Practise alone, or fill empty seats. If someone drops out, a computer player keeps their seat warm for them." xml:space="preserve"><value>可以獨自練習，也可以用電腦補空位。有人斷線時，電腦玩家會暫時替他坐著。</value></data>
   <data name="Previous move" xml:space="preserve"><value>上一步</value></data>
   <data name="Privacy" xml:space="preserve"><value>私隱</value></data>
@@ -569,6 +701,7 @@
   <data name="Pung 碰" xml:space="preserve"><value>碰</value></data>
   <data name="Put the picked cards here: {0}" xml:space="preserve"><value>把選中的牌放到這裏：{0}</value></data>
   <data name="Quick: win at 5" xml:space="preserve"><value>快速：打到 5</value></data>
+  <data name="Race to go out:" xml:space="preserve"><value>比誰先出完：</value></data>
   <data name="Random" xml:space="preserve"><value>隨機</value></data>
   <data name="Rat" xml:space="preserve"><value>鼠</value></data>
   <data name="Rating" xml:space="preserve"><value>等級分</value></data>
@@ -593,8 +726,20 @@
   <data name="Resign" xml:space="preserve"><value>認輸</value></data>
   <data name="Restart deal" xml:space="preserve"><value>重玩本局</value></data>
   <data name="Result" xml:space="preserve"><value>結果</value></data>
+  <data name="Riichi" xml:space="preserve"><value>立直</value></data>
+  <data name="Riichi (Japanese) mahjong rules as played on Jade Tables: riichi, furiten, calls, dora and red fives, every yaku with its han, fu and the points table." xml:space="preserve"><value>玉桌上的立直麻將（日本麻將）規則：立直、振聽、鳴牌、寶牌與赤五、所有役的番數、符和點數表。</value></data>
+  <data name="Riichi Mahjong" xml:space="preserve"><value>立直麻將</value></data>
+  <data name="Riichi Mahjong Rules: Yaku, Fu and Scoring | Jade Tables" xml:space="preserve"><value>立直麻將規則：役、符與計分 | 玉桌</value></data>
+  <data name="Riichi Mahjong room {0} · Jade Tables" xml:space="preserve"><value>立直麻將房間 {0} · 玉桌</value></data>
+  <data name="Riichi rules · red fives" xml:space="preserve"><value>立直規則 · 有赤五</value></data>
+  <data name="Riichi sticks on the table" xml:space="preserve"><value>桌上的立直棒</value></data>
+  <data name="Riichi 立直" xml:space="preserve"><value>立直</value></data>
+  <data name="Riichi." xml:space="preserve"><value>已立直。</value></data>
+  <data name="Riichi:" xml:space="preserve"><value>立直：</value></data>
   <data name="Robbed {0}'s kong" xml:space="preserve"><value>搶 {0} 的槓</value></data>
   <data name="Rocket" xml:space="preserve"><value>王炸</value></data>
+  <data name="Ron on {0}'s discard" xml:space="preserve"><value>榮和 {0} 打出的牌</value></data>
+  <data name="Ron!" xml:space="preserve"><value>榮和！</value></data>
   <data name="Room" xml:space="preserve"><value>房間</value></data>
   <data name="Room code" xml:space="preserve"><value>房號</value></data>
   <data name="Room not found" xml:space="preserve"><value>找不到房間</value></data>
@@ -604,19 +749,30 @@
   <data name="Room {0}: play Chinese Dark Chess with me in your browser. Free, no download or account needed." xml:space="preserve"><value>房間 {0}：在瀏覽器裏和我下暗棋。免費，毋須下載或註冊。</value></data>
   <data name="Room {0}: play Chinese Poker (十三张) with me in your browser. Free, no download or account needed." xml:space="preserve"><value>房間 {0}：在瀏覽器裏和我玩十三張。免費，毋須下載或註冊。</value></data>
   <data name="Room {0}: play Dou Dizhu (Fight the Landlord) with me in your browser. Free, no download or account needed." xml:space="preserve"><value>房間 {0}：在瀏覽器同我一齊鬥地主。免費，免下載，無需註冊。</value></data>
+  <data name="Room {0}: play Go (Weiqi) with me in your browser. Free, no download or account needed." xml:space="preserve"><value>房間 {0}：在瀏覽器裏和我下圍棋。免費，毋須下載或註冊。</value></data>
   <data name="Room {0}: play Gomoku (five in a row) with me in your browser. Free, no download or account needed." xml:space="preserve"><value>房間 {0}：在瀏覽器裏和我下五子棋。免費，毋須下載或註冊。</value></data>
   <data name="Room {0}: play Guandan (掼蛋) with me in your browser. Free, no download or account needed." xml:space="preserve"><value>房間 {0}：在瀏覽器裏和我打摜蛋。免費，毋須下載或註冊。</value></data>
   <data name="Room {0}: play Hong Kong mahjong with me in your browser. Free, no download or account needed." xml:space="preserve"><value>房間 {0}：在瀏覽器同我一齊打港式麻雀。免費，免下載，無需註冊。</value></data>
   <data name="Room {0}: play Jungle Chess with me in your browser. Free, no download or account needed." xml:space="preserve"><value>房間 {0}：在瀏覽器裏和我下鬥獸棋。免費，毋須下載或註冊。</value></data>
   <data name="Room {0}: play Junqi (army chess) with me in your browser. Free, no download or account needed." xml:space="preserve"><value>房間 {0}：在瀏覽器裏和我下軍棋。免費，毋須下載或註冊。</value></data>
+  <data name="Room {0}: play Riichi mahjong with me in your browser. Free, no download or account needed." xml:space="preserve"><value>房間 {0}：在瀏覽器裏和我打立直麻將。免費，毋須下載或註冊。</value></data>
+  <data name="Room {0}: play Run Fast (跑得快) with me in your browser. Free, no download or account needed." xml:space="preserve"><value>房間 {0}：在瀏覽器裏和我玩跑得快。免費，毋須下載或註冊。</value></data>
   <data name="Room {0}: play Sichuan blood-battle mahjong with me in your browser. Free, no download or account needed." xml:space="preserve"><value>房間 {0}：在瀏覽器裏和我打四川血戰麻將。免費，毋須下載或註冊。</value></data>
   <data name="Room {0}: play Taiwanese mahjong with me in your browser. Free, no download or account needed." xml:space="preserve"><value>房間 {0}：在瀏覽器裏和我打台灣麻將。免費，毋須下載或註冊。</value></data>
+  <data name="Room {0}: play Tiến lên with me in your browser. Free, no download or account needed." xml:space="preserve"><value>房間 {0}：在瀏覽器裏和我玩越南十三張。免費，毋須下載或註冊。</value></data>
+  <data name="Room {0}: play Tractor (拖拉机) with me in your browser. Free, no download or account needed." xml:space="preserve"><value>房間 {0}：在瀏覽器裏和我打拖拉機。免費，毋須下載或註冊。</value></data>
   <data name="Room {0}: play Xiangqi (Chinese chess) with me in your browser. Free, no download or account needed." xml:space="preserve"><value>房間 {0}：在瀏覽器同我捉象棋。免費，免下載，無需註冊。</value></data>
   <data name="Round {0}" xml:space="preserve"><value>第 {0} 局</value></data>
   <data name="Round {0} of {1}" xml:space="preserve"><value>第 {0} / {1} 局</value></data>
   <data name="Round {0}: playing {1}." xml:space="preserve"><value>第 {0} 局：打 {1}。</value></data>
   <data name="Row {0}, hole {1}" xml:space="preserve"><value>第 {0} 行第 {1} 孔</value></data>
   <data name="Rules" xml:space="preserve"><value>規則</value></data>
+  <data name="Run Fast" xml:space="preserve"><value>跑得快</value></data>
+  <data name="Run Fast (跑得快) rules: the 48-card pack, every play with examples, must beat if you can, the one-card rule, bombs and scoring." xml:space="preserve"><value>跑得快規則：48 張牌、各種牌型和例子、有大必壓、報單、炸彈和計分。</value></data>
+  <data name="Run Fast Rules: How to Play 跑得快 | Jade Tables" xml:space="preserve"><value>跑得快規則：怎麼玩 | 玉桌</value></data>
+  <data name="Run Fast room {0} · Jade Tables" xml:space="preserve"><value>跑得快房間 {0} · 玉桌</value></data>
+  <data name="Run out first" xml:space="preserve"><value>先出完</value></data>
+  <data name="Sanbaiman" xml:space="preserve"><value>三倍滿</value></data>
   <data name="Save" xml:space="preserve"><value>儲存</value></data>
   <data name="Save password" xml:space="preserve"><value>儲存密碼</value></data>
   <data name="Saved." xml:space="preserve"><value>已儲存。</value></data>
@@ -631,13 +787,16 @@
   <data name="Send link" xml:space="preserve"><value>傳送連結</value></data>
   <data name="Send the confirmation link again" xml:space="preserve"><value>重新傳送確認連結</value></data>
   <data name="Send the link to a friend. If nobody joins, the computer takes the other seat when the game starts." xml:space="preserve"><value>把連結傳給朋友。開局時如果沒有人加入，由電腦坐另一邊。</value></data>
+  <data name="Send the link to friends. Seats opposite each other are partners; the computer fills any empty seat when the game starts." xml:space="preserve"><value>把連結發給朋友。對面的座位是隊友；開始時空位由電腦補上。</value></data>
   <data name="Send the link to up to three friends. Empty seats are filled by computer players when the game starts." xml:space="preserve"><value>把連結傳給最多三位朋友。開局時空位由電腦玩家補上。</value></data>
   <data name="Send the link to up to three friends. Seats 1 and 3 play together against seats 2 and 4. Empty seats are filled by computer players when the game starts." xml:space="preserve"><value>把連結發給最多三位朋友。1、3 號位一隊，對 2、4 號位。開始時空位由電腦玩家補上。</value></data>
   <data name="Send the link to up to two friends. Empty seats are filled by computer players when the game starts." xml:space="preserve"><value>把連結傳給最多兩位朋友。開始時空位由電腦補上。</value></data>
   <data name="Send the link to your friends. Empty seats are filled by computer players when the game starts." xml:space="preserve"><value>把連結發給朋友。開始時空着的座位由電腦補上。</value></data>
   <data name="Settle" xml:space="preserve"><value>結算</value></data>
   <data name="Seven flowers, and {0} had the eighth" xml:space="preserve"><value>有七張花，第八張在 {0} 手上</value></data>
+  <data name="Short: first past 6" xml:space="preserve"><value>短局：先打過 6</value></data>
   <data name="Shorter: win at 8" xml:space="preserve"><value>較短：打到 8</value></data>
+  <data name="Show a {0} to make its suit trumps, a pair to outbid, or two jokers for no trumps." xml:space="preserve"><value>亮出一張 {0} 定它的花色為主，一對可以反主，一對王就是無主。</value></data>
   <data name="Show letters instead of Chinese characters on the pieces" xml:space="preserve"><value>棋子上顯示字母而不是漢字</value></data>
   <data name="Show me on the leaderboard" xml:space="preserve"><value>在排行榜上顯示我</value></data>
   <data name="Shown on the site. Up to 20 characters." xml:space="preserve"><value>在網站上顯示，最多 20 個字元。</value></data>
@@ -651,7 +810,9 @@
   <data name="Sides chosen at random" xml:space="preserve"><value>隨機分紅黑</value></data>
   <data name="Signing in with Google didn't work. Please try again." xml:space="preserve"><value>Google 登入沒有成功，請再試一次。</value></data>
   <data name="Single" xml:space="preserve"><value>單張</value></data>
+  <data name="Sitting out" xml:space="preserve"><value>本輪不出</value></data>
   <data name="Six pairs" xml:space="preserve"><value>六對半</value></data>
+  <data name="Six pairs in hand" xml:space="preserve"><value>六對</value></data>
   <data name="Sixteen tiles in hand, five sets and a pair to win. Flowers count, any finished hand wins, and the stakes grow while the dealer holds on." xml:space="preserve"><value>手牌十六張，湊成五組牌加一對眼就胡牌。花牌計台，沒有起胡限制，莊家連莊越久，輸贏越大。</value></data>
   <data name="Sixteen tiles, flowers and dealer streaks." xml:space="preserve"><value>十六張手牌、花牌與連莊。</value></data>
   <data name="Small joker" xml:space="preserve"><value>小王</value></data>
@@ -667,24 +828,34 @@
   <data name="Sound off" xml:space="preserve"><value>聲音：關</value></data>
   <data name="Sound on" xml:space="preserve"><value>聲音：開</value></data>
   <data name="South" xml:space="preserve"><value>南</value></data>
+  <data name="South and North against East and West" xml:space="preserve"><value>南北對東西</value></data>
   <data name="Spades" xml:space="preserve"><value>葵扇</value></data>
   <data name="Special 13-card hands" xml:space="preserve"><value>特殊牌型</value></data>
   <data name="Split 13 cards into three poker hands, each at least as strong as the one in front. Then everyone compares, row by row." xml:space="preserve"><value>把 13 張牌分成三墩，後面的不能比前面的小，然後逐墩比大小。</value></data>
   <data name="Split your 13 cards into three poker hands: three cards in front, five in the middle, five at the back, each at least as strong as the one before it. Then compare with everyone, row by row." xml:space="preserve"><value>把 13 張牌分成三墩：頭墩三張，中墩五張，尾墩五張，後面的不能比前面的小。然後和每個人逐墩比大小。</value></data>
+  <data name="Spring!" xml:space="preserve"><value>春天！</value></data>
   <data name="Spring: the farmers never played" xml:space="preserve"><value>春天：農民一張牌都沒出</value></data>
   <data name="Start" xml:space="preserve"><value>開始</value></data>
   <data name="Start game" xml:space="preserve"><value>開始遊戲</value></data>
+  <data name="Start on 9×9 against the Beginner computer, and use Hint when stuck." xml:space="preserve"><value>先在 9×9 上和新手電腦下，卡住時就按提示。</value></data>
   <data name="Start over" xml:space="preserve"><value>重新排牌</value></data>
   <data name="Start your own room" xml:space="preserve"><value>自己開一個房間</value></data>
   <data name="Starting position" xml:space="preserve"><value>開局局面</value></data>
   <data name="Still choosing" xml:space="preserve"><value>定缺中</value></data>
   <data name="Still out" xml:space="preserve"><value>記牌</value></data>
+  <data name="Stones on the board" xml:space="preserve"><value>盤上棋子</value></data>
   <data name="Stones played: {0}" xml:space="preserve"><value>已下 {0} 手</value></data>
   <data name="Stones stay put:" xml:space="preserve"><value>落子無悔：</value></data>
   <data name="Straight" xml:space="preserve"><value>順子</value></data>
   <data name="Straight flush" xml:space="preserve"><value>同花順</value></data>
+  <data name="Straight of {0}" xml:space="preserve"><value>{0} 張順子</value></data>
+  <data name="Straights of any length, runs of pairs, and bombs that chop the 2s. Sit out once you pass, and don't get frozen." xml:space="preserve"><value>順子可長可短，有連對，還有能砍 2 的炸彈。不出就整輪不能出，小心被凍住。</value></data>
   <data name="Strongest to weakest: elephant 8, lion 7, tiger 6, leopard 5, wolf 4, dog 3, cat 2, rat 1. The rat takes the elephant." xml:space="preserve"><value>從大到小：象 8、獅 7、虎 6、豹 5、狼 4、狗 3、貓 2、鼠 1。鼠能吃象。</value></data>
   <data name="Suits from lowest to highest: diamonds, clubs, hearts, spades" xml:space="preserve"><value>花色從小到大：方塊、梅花、紅桃、黑桃</value></data>
+  <data name="Suits from lowest to highest: spades, clubs, diamonds, hearts" xml:space="preserve"><value>花色從小到大：黑桃、梅花、方塊、紅心</value></data>
+  <data name="Surround more of the board." xml:space="preserve"><value>圍住更多的地方。</value></data>
+  <data name="Surround the most:" xml:space="preserve"><value>圍得最多：</value></data>
+  <data name="Surrounded points" xml:space="preserve"><value>圍住的空點</value></data>
   <data name="Sweep" xml:space="preserve"><value>打槍</value></data>
   <data name="Sweep {0}" xml:space="preserve"><value>打槍 {0}</value></data>
   <data name="Table centre" xml:space="preserve"><value>牌桌中央</value></data>
@@ -695,9 +866,12 @@
   <data name="Taiwanese Mahjong room {0} · Jade Tables" xml:space="preserve"><value>台灣麻將房間 {0} · 玉桌</value></data>
   <data name="Taiwanese rules · 16 tiles" xml:space="preserve"><value>台灣規則 · 十六張</value></data>
   <data name="Take a step" xml:space="preserve"><value>走一步</value></data>
+  <data name="Take both flags" xml:space="preserve"><value>奪下兩面軍旗</value></data>
+  <data name="Take turns" xml:space="preserve"><value>輪流落子</value></data>
   <data name="Take turns placing black and white stones: the first to line up five wins. Quick to learn, with a computer opponent from beginner to strong." xml:space="preserve"><value>黑白輪流落子，先連成五顆的贏。簡單易學，電腦對手從入門到高手都有。</value></data>
   <data name="Take turns:" xml:space="preserve"><value>輪流行動：</value></data>
   <data name="Tap Share (it may be under ⋯) → Add to Home Screen → Add. If you see Open as Web App, leave it off for a regular browser shortcut." xml:space="preserve"><value>點「分享」（可能在「⋯」裏面）→「加至主畫面」→「加入」。如果見到「以網頁 App 形式打開」，請保持關閉，這樣就是普通的瀏覽器捷徑。</value></data>
+  <data name="Tap a chain to mark it dead or alive again. Dead stones are taken off and the points go to the other side." xml:space="preserve"><value>點一塊棋，把它標為死子或改回活棋。死子會被拿掉，所在的點算對方的。</value></data>
   <data name="Tap a dot to move there." xml:space="preserve"><value>點小圓點走到那裡。</value></data>
   <data name="Tap a gold dot to move, or a ringed piece to attack." xml:space="preserve"><value>點金色圓點移動，或點有框的棋子進攻。</value></data>
   <data name="Tap a piece, then tap where it should go." xml:space="preserve"><value>點一隻棋子，再點要走到的位置。</value></data>
@@ -712,12 +886,15 @@
   <data name="Tap one of your pieces, then where it should go." xml:space="preserve"><value>先點一枚己方棋子，再點要去的位置。</value></data>
   <data name="Tap two of your pieces to swap them. The flag must be in a headquarters, landmines in your back two rows, and bombs off your front row." xml:space="preserve"><value>點兩枚己方棋子互換位置。軍旗要在大本營，地雷要在最後兩排，炸彈不能在第一排。</value></data>
   <data name="Tap ⋮ → Install and create shortcut → Create shortcut → Add. Some versions call the menu option Add to Home screen." xml:space="preserve"><value>點「⋮」→「安裝並建立捷徑」→「建立捷徑」→「新增」。部分版本的選項叫「加到主畫面」。</value></data>
+  <data name="Team" xml:space="preserve"><value>隊伍</value></data>
   <data name="Team A" xml:space="preserve"><value>A 隊</value></data>
   <data name="Team B" xml:space="preserve"><value>B 隊</value></data>
+  <data name="Team up" xml:space="preserve"><value>組隊</value></data>
   <data name="Thanks, your email address is confirmed." xml:space="preserve"><value>多謝，你的電郵已確認。</value></data>
   <data name="That Google account is already linked to another Jade Tables account." xml:space="preserve"><value>這個 Google 帳戶已經連結了另一個玉桌帳戶。</value></data>
   <data name="That password isn't right." xml:space="preserve"><value>密碼不正確。</value></data>
   <data name="The East tile is blocked on both sides. Clearing either neighbour frees it." xml:space="preserve"><value>這張東風的左右兩側都有牌。消除任意一側的鄰牌，就可以選取東風。</value></data>
+  <data name="The ancient game of stones and territory, on 9×9, 13×13 or 19×19. Capture by surrounding, then count who holds more of the board." xml:space="preserve"><value>古老的圍地棋類，可選 9×9、13×13 或 19×19。包圍就能提子，最後數誰佔的地方多。</value></data>
   <data name="The best-rated Chinese Checkers players on Jade Tables." xml:space="preserve"><value>玉桌上等級分最高的跳棋玩家。</value></data>
   <data name="The best-rated Chinese Dark Chess (Banqi) players on Jade Tables." xml:space="preserve"><value>玉桌上等級分最高的暗棋玩家。</value></data>
   <data name="The best-rated Gomoku (five in a row) players on Jade Tables." xml:space="preserve"><value>玉桌上等級分最高的五子棋玩家。</value></data>
@@ -726,39 +903,55 @@
   <data name="The best-rated Xiangqi (Chinese chess) players on Jade Tables." xml:space="preserve"><value>玉桌上等級分最高的中國象棋玩家。</value></data>
   <data name="The board is full with no five: a draw." xml:space="preserve"><value>棋盤下滿，沒有人連成五子：和棋。</value></data>
   <data name="The computer" xml:space="preserve"><value>電腦</value></data>
+  <data name="The computer doesn't agree that those stones are dead, so play goes on. Capture them to prove it." xml:space="preserve"><value>電腦不同意這些是死子，所以繼續下。把它們提掉來證明吧。</value></data>
+  <data name="The computer thinks passing is best here." xml:space="preserve"><value>電腦認為這裏停一手最好。</value></data>
+  <data name="The dealer buries 8" xml:space="preserve"><value>莊家扣 8 張底</value></data>
   <data name="The dealer is involved, so add {0} tai." xml:space="preserve"><value>輸贏涉及莊家，另加 {0} 台。</value></data>
   <data name="The dealer pays {0} tai more." xml:space="preserve"><value>莊家多付 {0} 台。</value></data>
+  <data name="The defenders won the last trick: the kitty's {0} points count ×{1}, adding {2}." xml:space="preserve"><value>閒家贏了最後一墩：底牌的 {0} 分 ×{1}，加 {2} 分。</value></data>
   <data name="The farmers win!" xml:space="preserve"><value>農民贏了！</value></data>
+  <data name="The fast three-player game from southern China. 16 cards each: beat every play if you can, and be the first to run out of cards. One 2, bombs that score, and every card left costs points." xml:space="preserve"><value>流行於中國南方的三人快節奏撲克。每人 16 張：能壓就要壓，看誰先出完。只有一張 2，炸彈加分，剩下的每張牌都要扣分。</value></data>
   <data name="The first piece turned over decides the colours." xml:space="preserve"><value>翻開的第一顆棋子決定雙方顏色。</value></data>
   <data name="The front can't be stronger than the middle." xml:space="preserve"><value>頭墩不能比中墩大。</value></data>
   <data name="The game reached its move limit with two players equally close." xml:space="preserve"><value>遊戲到了回合上限，有玩家離家一樣近。</value></data>
   <data name="The game reached its move limit. {0} was closest to home." xml:space="preserve"><value>遊戲到了回合上限，{0} 離家最近。</value></data>
   <data name="The goal is to clear all 136 tiles from the turtle layout." xml:space="preserve"><value>目標是消除龜形牌堆中的全部 136 張牌。</value></data>
+  <data name="The hand was abandoned (abortive draw)." xml:space="preserve"><value>這一局途中流局。</value></data>
   <data name="The highest bidder becomes the landlord and plays alone against the other two." xml:space="preserve"><value>叫分最高的人做地主，一個人對抗另外兩人。</value></data>
   <data name="The host can start another match." xml:space="preserve"><value>房主可以再開一場。</value></data>
   <data name="The landlord wins!" xml:space="preserve"><value>地主贏了！</value></data>
   <data name="The landlord's cards" xml:space="preserve"><value>底牌</value></data>
   <data name="The losers hold both big jokers: no tribute this round." xml:space="preserve"><value>輸方有兩張大王：本局抗貢，不用進貢。</value></data>
+  <data name="The mahjong played in Japan and in most online games. Declare riichi, collect dora and score with yaku, against the computer at three levels or with friends." xml:space="preserve"><value>日本和大多數網上麻將遊戲用的規則。宣告立直、收集寶牌、湊役計分，可以和三個難度的電腦或朋友一起玩。</value></data>
+  <data name="The mahjong played in Japan and in most online games: four sets and a pair, a yaku to win, riichi to declare you're ready, and dora to make hands worth more." xml:space="preserve"><value>日本和大多數網上麻將遊戲用的規則：四組面子加一對雀頭，和牌要有役，聽牌可以立直，寶牌讓牌更值錢。</value></data>
+  <data name="The match is over." xml:space="preserve"><value>比賽結束。</value></data>
   <data name="The middle can't be stronger than the back." xml:space="preserve"><value>中墩不能比尾墩大。</value></data>
+  <data name="The move limit was reached: a draw." xml:space="preserve"><value>已達到步數上限，和棋。</value></data>
+  <data name="The oldest board game still played. Black and White take turns placing stones to surround more of the board than the other side. Start on the small 9×9 board; a game takes about ten minutes." xml:space="preserve"><value>至今仍在下的最古老的棋類。黑白雙方輪流落子，比誰圍住的地方更多。從 9×9 小棋盤開始，一局大約十分鐘。</value></data>
   <data name="The other team wins the round." xml:space="preserve"><value>對方贏下本局。</value></data>
+  <data name="The others pay a point per card left (nothing for one card), double if they never played. Winning bombs collect {0} from each player." xml:space="preserve"><value>其他人每剩一張付 1 分（剩一張不付），一張沒出的加倍。贏下一輪的炸彈向每人收 {0} 分。</value></data>
   <data name="The others play on until three players have won or the wall runs out." xml:space="preserve"><value>其餘玩家繼續，直到三家食糊或牌摸完。</value></data>
+  <data name="The quick three-player race from southern China: straights, three with two, planes and bombs that score. You may only pass when nothing beats it." xml:space="preserve"><value>流行於中國南方的三人快節奏撲克：順子、三帶二、飛機，炸彈還能加分。壓不過時才能不出。</value></data>
   <data name="The same position came up three times: a draw." xml:space="preserve"><value>同一局面出現了三次：和棋。</value></data>
   <data name="The same position came up three times: the game is drawn." xml:space="preserve"><value>同一局面重複出現三次：判和。</value></data>
   <data name="The server is busy right now. Please try again in a few minutes." xml:space="preserve"><value>伺服器現在較忙，請過幾分鐘再試。</value></data>
   <data name="The site is about to update. Please start your game in a few minutes." xml:space="preserve"><value>網站即將更新，請過幾分鐘再開始遊戲。</value></data>
   <data name="The site will update soon. You can finish your game; new games start again afterwards." xml:space="preserve"><value>網站即將更新。你可以先完成這一局，更新後就可以開新局。</value></data>
+  <data name="The tile you drew is discarded for you unless you can win." xml:space="preserve"><value>摸到的牌除非能和，都會自動打出。</value></data>
   <data name="The two passwords don't match." xml:space="preserve"><value>兩次輸入的密碼不一致。</value></data>
   <data name="The two tiles may be on different layers or on opposite sides of the board." xml:space="preserve"><value>兩張牌可以在不同層，也可以分居牌堆兩端。</value></data>
   <data name="The wall is empty: the hand is a draw" xml:space="preserve"><value>牌牆已摸完：流局</value></data>
   <data name="The wall is empty: the hand is settled" xml:space="preserve"><value>牌已摸完，開始結算</value></data>
   <data name="The wall ran out before anyone completed a hand. The dealer deals again." xml:space="preserve"><value>牌牆摸完，無人食糊。莊家連莊。</value></data>
   <data name="The wall ran out. Players still in were settled by who was ready." xml:space="preserve"><value>牌摸完了，還在牌局中的玩家按是否叫糊結算。</value></data>
+  <data name="The wall ran out: exhaustive draw." xml:space="preserve"><value>牌山摸完，荒牌流局。</value></data>
   <data name="Their marshal is lost: their flag is shown on the board." xml:space="preserve"><value>對方司令陣亡，對方軍旗已亮出。</value></data>
   <data name="Them" xml:space="preserve"><value>對方</value></data>
   <data name="There is already an account with {0}." xml:space="preserve"><value>{0} 已經註冊過帳戶。</value></data>
   <data name="They win the match." xml:space="preserve"><value>對方贏得整場。</value></data>
   <data name="They won at {0} with the partner not last." xml:space="preserve"><value>在打 {0} 時獲勝，且隊友不是末游。</value></data>
   <data name="Thinking" xml:space="preserve"><value>思考中</value></data>
+  <data name="Thinking…" xml:space="preserve"><value>思考中……</value></data>
   <data name="Thirteen cards each, and the 2s are top." xml:space="preserve"><value>每人 13 張，2 最大。</value></data>
   <data name="Thirteen cards, three hands, one showdown." xml:space="preserve"><value>十三張牌，三墩定勝負。</value></data>
   <data name="This account signs in with Google. Use the Google button above." xml:space="preserve"><value>這個帳戶使用 Google 登入，請按上面的 Google 按鈕。</value></data>
@@ -774,43 +967,66 @@
   <data name="Three of a kind" xml:space="preserve"><value>三張</value></data>
   <data name="Three pairs in a row" xml:space="preserve"><value>三連對</value></data>
   <data name="Three players have won, so the hand is over." xml:space="preserve"><value>已有三家食糊，本局結束。</value></data>
+  <data name="Three players, 16 cards, must beat if you can." xml:space="preserve"><value>三人、16 張、有大必壓。</value></data>
   <data name="Three players, one deck. Bid to be the landlord and play alone, or team up as farmers. First to empty their hand wins for their side." xml:space="preserve"><value>三個人、一副牌。叫分做地主獨自作戰，或者同隊友一齊做農民。誰先出完手上的牌，誰那一方就贏。</value></data>
   <data name="Three players, one landlord. Bid, team up and empty your hand first." xml:space="preserve"><value>三人一局，一個地主。叫分、合作，誰先出完手牌誰贏。</value></data>
   <data name="Three straights" xml:space="preserve"><value>三順子</value></data>
   <data name="Three suits, 108 tiles and no chows. Pick a suit to throw away, then race to win. A win doesn't end the hand: everyone else plays on until three players have won." xml:space="preserve"><value>三門牌，108 張，不能上。先定缺一門，再搶先食糊。有人食糊後牌局不結束，其餘玩家繼續打，直到三家食糊。</value></data>
   <data name="Three with a pair" xml:space="preserve"><value>三帶二</value></data>
   <data name="Three with one" xml:space="preserve"><value>三帶一</value></data>
+  <data name="Three with two" xml:space="preserve"><value>三帶二</value></data>
   <data name="Throw out your {0} first." xml:space="preserve"><value>請先打出{0}。</value></data>
+  <data name="Throw: if anyone can beat part of it, only that part is played" xml:space="preserve"><value>甩牌：如果有人打得過其中一部分，只出那部分</value></data>
   <data name="Tick the box to confirm." xml:space="preserve"><value>請剔選確認。</value></data>
   <data name="Tiger" xml:space="preserve"><value>虎</value></data>
   <data name="Tile numbers in the corner, a hint button and plain-English rules with the Chinese names alongside." xml:space="preserve"><value>牌角標有數字，設有提示按鈕，規則說明簡單易明。</value></data>
   <data name="Tiles remaining" xml:space="preserve"><value>剩餘牌數</value></data>
   <data name="Time limit" xml:space="preserve"><value>限時</value></data>
   <data name="Time to arrange" xml:space="preserve"><value>排牌時間</value></data>
+  <data name="Tiến lên" xml:space="preserve"><value>越南十三張</value></data>
+  <data name="Tiến lên (Southern rules) explained: card and suit order, every play with examples, bombs that chop 2s, sitting out after a pass, instant wins and scoring." xml:space="preserve"><value>越南十三張（南方規則）說明：牌與花色大小、各種牌型和例子、砍 2 的炸彈、不出後整輪不能出、直接獲勝和計分。</value></data>
+  <data name="Tiến lên Rules: How to Play the Vietnamese Card Game | Jade Tables" xml:space="preserve"><value>越南十三張（Tiến lên）規則：玩法說明 | 玉桌</value></data>
+  <data name="Tiến lên room {0} · Jade Tables" xml:space="preserve"><value>越南十三張房間 {0} · 玉桌</value></data>
   <data name="Too many attempts. Please try again in 15 minutes." xml:space="preserve"><value>嘗試次數太多，請 15 分鐘後再試。</value></data>
   <data name="Total" xml:space="preserve"><value>合計</value></data>
+  <data name="Tractor" xml:space="preserve"><value>拖拉機</value></data>
+  <data name="Tractor (拖拉机, 升级, 80 Points) rules: teams and levels, declaring trumps, the kitty, pairs and tractors, following suit, throws, points and going up levels." xml:space="preserve"><value>拖拉機（升級、打 80 分）規則：隊伍與級別、亮主、底牌、對子與拖拉機、跟牌、甩牌、分數與升級。</value></data>
+  <data name="Tractor Rules: How to Play 拖拉机 / 升级 (80 Points) | Jade Tables" xml:space="preserve"><value>拖拉機規則：升級（打 80 分）怎麼玩 | 玉桌</value></data>
+  <data name="Tractor room {0} · Jade Tables" xml:space="preserve"><value>拖拉機房間 {0} · 玉桌</value></data>
   <data name="Trap" xml:space="preserve"><value>陷阱</value></data>
+  <data name="Trumps" xml:space="preserve"><value>主牌</value></data>
   <data name="Try again" xml:space="preserve"><value>再試一次</value></data>
+  <data name="Tsumo (self-drawn)" xml:space="preserve"><value>自摸</value></data>
+  <data name="Tsumo!" xml:space="preserve"><value>自摸！</value></data>
   <data name="Turn over a piece" xml:space="preserve"><value>翻開一顆棋子</value></data>
   <data name="Turn over a piece, or tap one of yours to move it." xml:space="preserve"><value>翻開一顆棋子，或者點自己的棋子來走。</value></data>
   <data name="Turn timer" xml:space="preserve"><value>出牌限時</value></data>
   <data name="Two armies face each other across the river. Checkmate the enemy general to win." xml:space="preserve"><value>兩軍隔河對峙，將死對方的將帥即可獲勝。</value></data>
   <data name="Two generals, one river. Play a friend or the computer, from beginner level up." xml:space="preserve"><value>兩位將帥，一條楚河。可以與朋友對弈，也可以與電腦下，從入門開始。</value></data>
   <data name="Two pairs" xml:space="preserve"><value>兩對</value></data>
+  <data name="Two teams of partners on a cross-shaped board." xml:space="preserve"><value>十字形棋盤上的兩隊對戰。</value></data>
+  <data name="Two teams, trumps, and the race to A." xml:space="preserve"><value>兩隊對抗，亮主搶分，看誰先打到 A。</value></data>
   <data name="Two teams, two packs, wild hearts." xml:space="preserve"><value>兩隊對抗，兩副牌，逢人配。</value></data>
   <data name="Two triples in a row" xml:space="preserve"><value>鋼板</value></data>
   <data name="Undo" xml:space="preserve"><value>復原</value></data>
   <data name="Up {0}: {1} → {2}." xml:space="preserve"><value>升 {0} 級：{1} → {2}。</value></data>
+  <data name="Ura dora indicators" xml:space="preserve"><value>裏寶牌指示牌</value></data>
   <data name="Us" xml:space="preserve"><value>我方</value></data>
   <data name="Use the river" xml:space="preserve"><value>利用小河</value></data>
+  <data name="Vietnam's favourite card game. Four players, 13 cards each: beat each play with a higher one and race to empty your hand. Straights can be any length, 2s are top, and bombs chop them." xml:space="preserve"><value>越南最受歡迎的紙牌遊戲。四人每人 13 張：每一手都要壓過上家，比誰先出完。順子可長可短，2 最大，炸彈能砍 2。</value></data>
+  <data name="Vietnam's race to empty your hand." xml:space="preserve"><value>越南人最愛的出牌比賽。</value></data>
+  <data name="Vietnamese Thirteen · Every player for themselves" xml:space="preserve"><value>Tiến lên · 各自為戰</value></data>
   <data name="View board" xml:space="preserve"><value>查看棋盤</value></data>
   <data name="Waiting for players · {0}/4 ready" xml:space="preserve"><value>等待玩家 · {0}/4 已準備</value></data>
   <data name="Waiting for the host to start the game." xml:space="preserve"><value>等待房主開始遊戲。</value></data>
   <data name="Waiting for the other players…" xml:space="preserve"><value>等待其他玩家…</value></data>
   <data name="Waiting for the others to choose" xml:space="preserve"><value>等待其他玩家定缺</value></data>
+  <data name="Waiting for the others to finish setting up" xml:space="preserve"><value>等其他人佈陣</value></data>
   <data name="Waiting for the others…" xml:space="preserve"><value>等待其他玩家…</value></data>
   <data name="Waiting for tribute cards to be given back" xml:space="preserve"><value>等待還貢</value></data>
+  <data name="Waiting for {0} to agree." xml:space="preserve"><value>等待{0}同意。</value></data>
   <data name="Waiting for {0} to finish setting up" xml:space="preserve"><value>等待 {0} 佈陣</value></data>
+  <data name="Waiting on" xml:space="preserve"><value>聽</value></data>
   <data name="Waiting room {0}" xml:space="preserve"><value>房間 {0} 等待開始</value></data>
   <data name="Wall" xml:space="preserve"><value>牌牆</value></data>
   <data name="We've sent a link to {0}. Open it to confirm your address, then log in." xml:space="preserve"><value>我們已經傳送連結到 {0}。打開連結確認電郵，然後登入。</value></data>
@@ -831,6 +1047,7 @@
   <data name="Wolf" xml:space="preserve"><value>狼</value></data>
   <data name="Won" xml:space="preserve"><value>勝</value></data>
   <data name="Won #{0}" xml:space="preserve"><value>第 {0} 家食糊</value></data>
+  <data name="Won the trick" xml:space="preserve"><value>贏了這墩</value></data>
   <data name="Won – drawn – lost" xml:space="preserve"><value>勝 – 和 – 負</value></data>
   <data name="Wrong email or password." xml:space="preserve"><value>電郵或密碼不正確。</value></data>
   <data name="Xiangqi" xml:space="preserve"><value>象棋</value></data>
@@ -841,6 +1058,9 @@
   <data name="Xiangqi rating" xml:space="preserve"><value>象棋等級分</value></data>
   <data name="Xiangqi room {0} · Jade Tables" xml:space="preserve"><value>象棋房間 {0} · 玉桌</value></data>
   <data name="Xiangqi: won – drawn – lost" xml:space="preserve"><value>象棋：勝 – 和 – 負</value></data>
+  <data name="Yaku" xml:space="preserve"><value>役</value></data>
+  <data name="Yakuman" xml:space="preserve"><value>役滿</value></data>
+  <data name="Yakuman · {0} points" xml:space="preserve"><value>役滿 · {0} 點</value></data>
   <data name="Yes, delete my account" xml:space="preserve"><value>是的，刪除我的帳戶</value></data>
   <data name="Yes, resign" xml:space="preserve"><value>確定認輸</value></data>
   <data name="You" xml:space="preserve"><value>你</value></data>
@@ -848,12 +1068,20 @@
   <data name="You against the computer, no time limit. Starts straight away." xml:space="preserve"><value>你與電腦對局，不限時，立即開始。</value></data>
   <data name="You against three computer players, over 5 rounds. Starts straight away. No timer." xml:space="preserve"><value>你對三位電腦玩家，共 5 局。馬上開始，不限時。</value></data>
   <data name="You against three computer players, over 8 deals. Starts straight away. No timer." xml:space="preserve"><value>你對三個電腦玩家，共 8 局。馬上開始，不限時。</value></data>
+  <data name="You against two computer players, over 8 deals. Starts straight away. No timer." xml:space="preserve"><value>你對兩個電腦，共 8 局。馬上開始，不限時。</value></data>
+  <data name="You agreed." xml:space="preserve"><value>你已同意。</value></data>
+  <data name="You and a computer partner against two computer players, first past level 6. Starts straight away. No timer." xml:space="preserve"><value>你和電腦隊友對兩個電腦，先打過 6 的贏。馬上開始，不限時。</value></data>
+  <data name="You and a computer partner against two computer players, no time limit. Starts straight away." xml:space="preserve"><value>你和電腦隊友對戰兩家電腦，不限時，馬上開始。</value></data>
   <data name="You and a computer partner against two computer players, played to 8. Starts straight away. No timer." xml:space="preserve"><value>你和電腦隊友對兩位電腦玩家，打到 8。立即開始，不限時。</value></data>
   <data name="You and three computer players, East round. Starts straight away." xml:space="preserve"><value>你與三位電腦玩家，打東圈，立即開始。</value></data>
   <data name="You and three computer players, four hands. Starts straight away." xml:space="preserve"><value>你與三位電腦玩家，打四局，立即開始。</value></data>
   <data name="You and two computer players, six hands. Starts straight away. No timer." xml:space="preserve"><value>你和兩個電腦玩家，共六局。即刻開始，不限時。</value></data>
+  <data name="You can beat it, so you must." xml:space="preserve"><value>你能壓，就必須壓。</value></data>
   <data name="You can rename the shortcut before tapping Add." xml:space="preserve"><value>加入之前，可以先改捷徑的名稱。</value></data>
+  <data name="You can't play there: the stone would have no liberties, or it retakes a ko too soon." xml:space="preserve"><value>不能下在這裏：這顆子會沒有氣，或者是提劫太早。</value></data>
+  <data name="You can't win on a discard: a winning tile is in your discards, or you passed one." xml:space="preserve"><value>不能榮和：你的牌河裏有能和的牌，或者你放過了能和的牌。</value></data>
   <data name="You finished first. 恭喜!" xml:space="preserve"><value>你得了第一名，恭喜！</value></data>
+  <data name="You have 3♠: your play must include it." xml:space="preserve"><value>你有 3♠：這一手必須包含它。</value></data>
   <data name="You have 3♦: your play must include it." xml:space="preserve"><value>你有方塊 3：這一手必須包含它。</value></data>
   <data name="You lose" xml:space="preserve"><value>你輸了</value></data>
   <data name="You lost this hand." xml:space="preserve"><value>這一局你輸了。</value></data>
@@ -862,6 +1090,7 @@
   <data name="You play Red and move first. No timer." xml:space="preserve"><value>你執紅先走，不限時。</value></data>
   <data name="You share first place!" xml:space="preserve"><value>你並列第一！</value></data>
   <data name="You sign in with Google. To add a password as well, use" xml:space="preserve"><value>你使用 Google 登入。如果也想設定密碼，請用</value></data>
+  <data name="You took the kitty: pick 8 cards to bury." xml:space="preserve"><value>你拿了底牌：選 8 張扣下。</value></data>
   <data name="You win the deal!" xml:space="preserve"><value>這局你贏了！</value></data>
   <data name="You win the match!" xml:space="preserve"><value>你們贏得整場！</value></data>
   <data name="You win!" xml:space="preserve"><value>你食糊了！</value></data>
@@ -871,34 +1100,49 @@
   <data name="You won!" xml:space="preserve"><value>你贏了！</value></data>
   <data name="You {0}" xml:space="preserve"><value>你 {0}</value></data>
   <data name="You're out ({0})." xml:space="preserve"><value>你已出完（{0}）。</value></data>
+  <data name="You're out." xml:space="preserve"><value>你已出局。</value></data>
   <data name="You're watching this game." xml:space="preserve"><value>你正在觀戰。</value></data>
   <data name="You've won this hand." xml:space="preserve"><value>你已經食糊了。</value></data>
   <data name="Your 13 cards are a special hand: {0}. Declare it to collect {1} from each player, or arrange your cards as usual." xml:space="preserve"><value>你的 13 張牌是特殊牌型：{0}。報到可向每人收 {1} 分，也可以照常排牌。</value></data>
   <data name="Your bid." xml:space="preserve"><value>輪到你叫分。</value></data>
+  <data name="Your buried cards ({0} points)" xml:space="preserve"><value>你扣的底牌（{0} 分）</value></data>
   <data name="Your cards left:" xml:space="preserve"><value>你剩下的牌：</value></data>
   <data name="Your draw offer was declined." xml:space="preserve"><value>對方拒絕了你的提和。</value></data>
+  <data name="Your lead." xml:space="preserve"><value>輪到你出牌。</value></data>
   <data name="Your lead: play anything." xml:space="preserve"><value>輪到你先出：出甚麼都可以。</value></data>
   <data name="Your losses" xml:space="preserve"><value>你損失的棋子</value></data>
+  <data name="Your marshal is lost, so your flag is now shown to everyone." xml:space="preserve"><value>你的司令已陣亡，軍旗現在亮給所有人看。</value></data>
   <data name="Your marshal is lost, so your flag is now shown to your opponent." xml:space="preserve"><value>你的司令陣亡，軍旗已亮給對方。</value></data>
   <data name="Your name at the table" xml:space="preserve"><value>你的名稱</value></data>
   <data name="Your partner is winning this trick." xml:space="preserve"><value>現在是隊友的牌最大。</value></data>
   <data name="Your partner plays on for the team." xml:space="preserve"><value>隊友繼續為本隊出牌。</value></data>
+  <data name="Your partner plays on for your team." xml:space="preserve"><value>你的隊友繼續為隊伍作戰。</value></data>
+  <data name="Your partner sits opposite you, {0}." xml:space="preserve"><value>你的隊友是對家{0}。</value></data>
   <data name="Your password has been changed." xml:space="preserve"><value>你的密碼已更改。</value></data>
   <data name="Your score: {0}" xml:space="preserve"><value>你的分數：{0}</value></data>
   <data name="Your side" xml:space="preserve"><value>你執</value></data>
   <data name="Your stones" xml:space="preserve"><value>你執</value></data>
+  <data name="Your team wins the deal!" xml:space="preserve"><value>你們隊贏了這局！</value></data>
+  <data name="Your team wins the match!" xml:space="preserve"><value>你們隊贏得了比賽！</value></data>
   <data name="Your team wins the round!" xml:space="preserve"><value>你們贏下本局！</value></data>
+  <data name="Your team won!" xml:space="preserve"><value>你的隊伍贏了！</value></data>
   <data name="Your turn" xml:space="preserve"><value>輪到你了</value></data>
   <data name="Your turn." xml:space="preserve"><value>輪到你了。</value></data>
   <data name="Your turn: beat it or pass." xml:space="preserve"><value>輪到你：壓過它或者不出。</value></data>
+  <data name="Your turn: follow suit." xml:space="preserve"><value>輪到你：跟牌。</value></data>
   <data name="a missing suit (定缺) before the first discard. You can't win while you still hold any of it." xml:space="preserve"><value>：開打前選一門不要的牌。手上還有這門牌時不能食糊。</value></data>
+  <data name="a pair of {0}" xml:space="preserve"><value>一對 {0}</value></data>
   <data name="a player by beating all three of their rows, for 3 extra points." xml:space="preserve"><value>三墩全贏同一個人，再多收 3 分。</value></data>
+  <data name="a single, a pair, pairs in a row, a straight of five or more, three with two, a plane, or a bomb." xml:space="preserve"><value>單張、對子、連對、五張或以上的順子、三帶二、飛機或炸彈。</value></data>
   <data name="a single, a pair, three of a kind, or five cards: straight, flush, full house, four of a kind with one card, or straight flush." xml:space="preserve"><value>單張、對子、三條，或者五張：順子、同花、葫蘆、鐵支（四條帶一張）、同花順。</value></data>
+  <data name="a single, a pair, three or four of a kind, a straight of three or more cards, or three or more pairs in a row." xml:space="preserve"><value>單張、對子、三條、四條、三張或以上的順子，或三對或以上的連對。</value></data>
   <data name="a single, pair, triple, full house, straight of five, three pairs or two triples in a row." xml:space="preserve"><value>：單張、對子、三同張、三帶二、五張順子、三連對或鋼板。</value></data>
   <data name="a tile from the wall on your turn." xml:space="preserve"><value>：輪到你時從牌牆摸一張牌。</value></data>
   <data name="across, down or diagonally to win. Block your opponent's open threes and fours before they get there." xml:space="preserve"><value>橫、豎、斜都算，先做到就贏。要及時擋住對方的活三和衝四。</value></data>
+  <data name="after picking up the kitty, then leads. Follow suit, and play pairs and tractors (pairs in a row) when they're led and you have them." xml:space="preserve"><value>拿起底牌後扣下 8 張，然後先出。要跟同一門；別人出對子或拖拉機（相連的對子）而你有時，必須跟出。</value></data>
   <data name="agreed" xml:space="preserve"><value>協議和棋</value></data>
   <data name="and everyone pays you a point per card left, double with 10 or more. Highest score after the last deal wins." xml:space="preserve"><value>其他人按剩下的牌每張付你 1 分，剩 10 張以上翻倍。打完最後一局，總分最高的人贏。</value></data>
+  <data name="and the others pay you a point per card left, double if they never played. Highest score after the last deal wins." xml:space="preserve"><value>其他人每剩一張付你 1 分，一張沒出的加倍。最後一局後總分最高的人獲勝。</value></data>
   <data name="and your team goes up: 3 levels if your partner is next, 2 if third, 1 if last. Win at A to win the match." xml:space="preserve"><value>：本隊升級。隊友二游升 3 級，三游升 2 級，末游升 1 級。打過 A 贏得整場。</value></data>
   <data name="another player's discard to make a pung (three alike), kong (four alike) or, from the player before you, a chow (a run of three)." xml:space="preserve"><value>：要別人打出的牌組成碰（三張相同）、槓（四張相同），或上上家的牌組成順子（三張相連）。</value></data>
   <data name="any play: a single, a pair, a straight, three with one, an airplane…" xml:space="preserve"><value>任何牌型：單張、對子、順子、三帶一、飛機……</value></data>
@@ -913,12 +1157,17 @@
   <data name="by moving onto an enemy piece. The higher rank wins; equal ranks both go; a bomb takes out anything." xml:space="preserve"><value>：走到對方棋子上。大吃小，同級同歸於盡，炸彈碰誰都同歸於盡。</value></data>
   <data name="by playing two-player games with an account, and see the best players on" xml:space="preserve"><value>登入帳戶下兩人局就有等級分，高手都在</value></data>
   <data name="by playing with an account, and see the best players on" xml:space="preserve"><value>：登入帳戶下棋即可獲得，最強玩家都在</value></data>
+  <data name="by showing a card of your level, for example a 2 in the first deal. A pair outbids one card; two jokers make it no trumps." xml:space="preserve"><value>亮出一張級牌，例如第一局的 2。一對能反一張；一對王就是無主。</value></data>
+  <data name="by tsumo (your own draw) or ron (a discard). Yaku, dora and fu decide the points." xml:space="preserve"><value>可以自摸，也可以榮和別人打出的牌。役、寶牌和符決定點數。</value></data>
   <data name="by walking into the enemy den or capturing every enemy animal." xml:space="preserve"><value>走進對方獸穴，或者吃光對方的動物。</value></data>
   <data name="capture it" xml:space="preserve"><value>吃</value></data>
   <data name="checkmate" xml:space="preserve"><value>將死</value></data>
+  <data name="chi, pon and kan make sets faster, but an open hand needs another yaku, such as all simples or a dragon triplet." xml:space="preserve"><value>吃、碰、槓能更快湊面子，但副露後需要別的役，比如斷幺九或三元牌刻子。</value></data>
+  <data name="choose the tile to turn sideways. Your hand then stays as it is." xml:space="preserve"><value>選一張要橫放打出的牌，之後手牌不能再改。</value></data>
   <data name="empty" xml:space="preserve"><value>空格</value></data>
   <data name="face down" xml:space="preserve"><value>未翻開</value></data>
   <data name="first to win for your side. Bombs and springs double the points." xml:space="preserve"><value>先出完的一方獲勝。炸彈和春天會令分數加倍。</value></data>
+  <data name="from 2 towards A. The first team past the target level wins." xml:space="preserve"><value>從 2 往 A 打。先打過目標級別的隊伍獲勝。</value></data>
   <data name="general, advisor, elephant, chariot, horse, cannon, soldier. But soldiers take the general, and cannons jump over a piece to take anything." xml:space="preserve"><value>順序是將、士、象、車、馬、炮、卒。不過卒能吃將，炮隔一顆棋子可以吃任何棋子。</value></data>
   <data name="green marble" xml:space="preserve"><value>綠色棋子</value></data>
   <data name="iPhone (Safari):" xml:space="preserve"><value>iPhone（Safari）：</value></data>
@@ -927,19 +1176,25 @@
   <data name="no attackers left" xml:space="preserve"><value>雙方無進攻子力</value></data>
   <data name="no legal moves" xml:space="preserve"><value>無子可走</value></data>
   <data name="no special hands" xml:space="preserve"><value>無特殊牌型</value></data>
+  <data name="no trumps" xml:space="preserve"><value>無主</value></data>
   <data name="no turn timer" xml:space="preserve"><value>出牌不限時</value></data>
   <data name="nothing moves or gets captured, so every stone counts." xml:space="preserve"><value>棋子不移動也不會被吃，每一顆都很重要。</value></data>
+  <data name="one piece a turn along the roads, or along the railways, which run round the board and across the middle." xml:space="preserve"><value>每次沿公路走一枚棋子，或沿鐵路走；鐵路環繞整個棋盤並穿過中央。</value></data>
   <data name="one piece a turn along the roads, or any distance along the railways." xml:space="preserve"><value>：每次走一枚棋子，公路一步，鐵路可走任意距離。</value></data>
   <data name="one piece per turn. Red moves first." xml:space="preserve"><value>：每次走一隻棋子，紅方先走。</value></data>
+  <data name="one tile a turn, keeping 13. Build four sets (runs or triplets) and a pair." xml:space="preserve"><value>每輪一張，手裏保持 13 張。湊出四組面子（順子或刻子）加一對雀頭。</value></data>
   <data name="one tile each turn. Claim discards to make a pung or kong; there are no chows." xml:space="preserve"><value>：每輪摸一張、打一張。別人打的牌可以碰或槓，不能上。</value></data>
   <data name="one tile, so you keep 13." xml:space="preserve"><value>：打出一張，手上保持 13 張。</value></data>
   <data name="one tile, so you keep 16. Flowers are laid out and replaced for you." xml:space="preserve"><value>一張牌，手上保持 16 張。花牌會自動攤開並補牌。</value></data>
+  <data name="one {0}" xml:space="preserve"><value>一張 {0}</value></data>
   <data name="only the rat can swim, and lions and tigers jump right across." xml:space="preserve"><value>只有鼠能下水，獅和虎可以直接跳過去。</value></data>
   <data name="or" xml:space="preserve"><value>或</value></data>
   <data name="or jump" xml:space="preserve"><value>或者跳</value></data>
   <data name="over a marble next to yours, whoever it belongs to, into the empty hole behind it. Keep jumping as long as you can. Nothing is captured." xml:space="preserve"><value>過緊挨着的一顆棋子（不管是誰的），落在它後面的空孔裏。能跳就可以一直跳，不會吃子。</value></data>
   <data name="perpetual chase" xml:space="preserve"><value>長捉</value></data>
   <data name="perpetual check" xml:space="preserve"><value>長將</value></data>
+  <data name="places score +3, +1, −1, −3. Don't get frozen with no card played, or stuck holding 2s." xml:space="preserve"><value>名次得分 +3、+1、−1、−3。別一張都沒出就被凍住，也別讓 2 爛在手裏。</value></data>
+  <data name="placing one stone on an empty point. Black goes first. Stones don't move once placed." xml:space="preserve"><value>每次在一個空點上放一顆棋子，黑棋先下。棋子落下後不再移動。</value></data>
   <data name="privacy page" xml:space="preserve"><value>私隱頁面</value></data>
   <data name="purple marble" xml:space="preserve"><value>紫色棋子</value></data>
   <data name="red marble" xml:space="preserve"><value>紅色棋子</value></data>
@@ -949,18 +1204,28 @@
   <data name="row by row with each of the other three players. Each row you win is a point, and strong hands win more." xml:space="preserve"><value>和其他三人分別逐墩比大小。每贏一墩得 1 分，大牌型得分更多。</value></data>
   <data name="special hands" xml:space="preserve"><value>有特殊牌型</value></data>
   <data name="starting at 2. The level's cards rank just under the jokers, and its two hearts are wild." xml:space="preserve"><value>，從 2 開始。級牌僅次於大小王，兩張紅桃級牌是逢人配。</value></data>
+  <data name="stones by filling every empty point next to them: they come off the board." xml:space="preserve"><value>把對方棋子旁邊的空點都堵住，就能把它們提出棋盤。</value></data>
   <data name="such as six pairs or a card of every rank: declare one to collect from everybody at once." xml:space="preserve"><value>例如六對半、一條龍：報到就能直接向每人收分。</value></data>
+  <data name="the first deal: whoever holds it leads, and the play must include it. Cards run 3 up to A, then 2; suits ♠ ♣ ♦ ♥." xml:space="preserve"><value>第一局由拿到它的人先出，第一手必須包含它。牌從 3 到 A，再到 2；花色 ♠ ♣ ♦ ♥ 由小到大。</value></data>
   <data name="the first deal: whoever holds it leads, and the play must include it. Cards run 3 up to A, then 2; suits ♦ ♣ ♥ ♠." xml:space="preserve"><value>第一局誰拿到方塊 3 誰先出，第一手必須包含它。牌從 3 到 A，再到 2；花色 ♦ ♣ ♥ ♠ 從小到大。</value></data>
+  <data name="the first deal: whoever holds it leads, and the play must include it. Cards run 3 up to A, then 2; there's only one 2 (♠) and no A♠." xml:space="preserve"><value>第一局由拿到它的人先出，第一手必須包含它。牌從 3 到 A，再到 2；只有一張 2（黑桃），沒有黑桃 A。</value></data>
   <data name="the flag was captured" xml:space="preserve"><value>軍旗被奪</value></data>
   <data name="the leaderboard" xml:space="preserve"><value>排行榜</value></data>
   <data name="time" xml:space="preserve"><value>超時</value></data>
   <data name="to any empty hole next to your marble," xml:space="preserve"><value>到相鄰的任意空孔，</value></data>
   <data name="to get a rating." xml:space="preserve"><value>，獲得你的等級分。</value></data>
   <data name="to start. Its colour is the first player's; the other player gets the other colour." xml:space="preserve"><value>開始。翻出的顏色歸先手，對手執另一種顏色。</value></data>
+  <data name="to win. A player whose flag is captured is out, and their pieces leave the board." xml:space="preserve"><value>即勝。軍旗被奪的一家出局，棋子全部離開棋盤。</value></data>
   <data name="to win. Pieces in a camp can't be attacked." xml:space="preserve"><value>即勝。行營裏的棋子不能被攻擊。</value></data>
   <data name="turn over another piece, or move one of yours one square across or down." xml:space="preserve"><value>再翻一顆棋子，或者把自己的一顆棋子橫着或豎着走一格。</value></data>
+  <data name="two big jokers (no trumps)" xml:space="preserve"><value>一對大王（無主）</value></data>
+  <data name="two small jokers (no trumps)" xml:space="preserve"><value>一對小王（無主）</value></data>
   <data name="up, down, left or right. Red goes first." xml:space="preserve"><value>上、下、左、右都可以。紅方先走。</value></data>
+  <data name="was ready" xml:space="preserve"><value>聽牌</value></data>
+  <data name="when both players pass, your stones plus the empty points you surround are your score. White gets 7.5 points of komi for moving second." xml:space="preserve"><value>雙方都停一手後，你的棋子加上你圍住的空點就是你的得分。白棋後下，貼 7.5 目。</value></data>
+  <data name="when one tile from winning with a concealed hand: it costs 1,000 points and is a yaku on its own." xml:space="preserve"><value>門前清只差一張就和牌時可以立直：要付 1,000 點，立直本身就是一個役。</value></data>
   <data name="white marble" xml:space="preserve"><value>白色棋子</value></data>
+  <data name="with a higher play of the same kind and size. Pass and you sit out the rest of the round. Bombs chop 2s: three pairs in a row or four of a kind." xml:space="preserve"><value>出同牌型、同張數而更大的牌。選擇不出，這一輪剩下的時間都不能再出。炸彈能砍 2：三連對或四條。</value></data>
   <data name="with a higher play of the same kind, or pass. A bomb beats anything; the rocket (both jokers) beats bombs." xml:space="preserve"><value>用同樣牌型、更大的牌壓過，或者不出。炸彈壓任何牌型，王炸（大小王）壓炸彈。</value></data>
   <data name="with a higher play of the same kind, or pass. Four or more of a kind, a straight flush or the four jokers bomb anything." xml:space="preserve"><value>：用更大的同類牌型管上，或者不要。四張以上同點、同花順和天王炸可以炸任何牌。</value></data>
   <data name="with a higher play of the same number of cards, or pass. When the others all pass, you lead again." xml:space="preserve"><value>用張數相同、更大的牌壓過，或者不要。其他人都不要，就由你重新出牌。</value></data>
@@ -968,21 +1233,40 @@
   <data name="with five sets and a pair. There is no minimum, but more tai pay more." xml:space="preserve"><value>：湊成五組牌加一對眼。沒有最低台數，但台數越多，得分越高。</value></data>
   <data name="with four sets and a pair worth at least the minimum faan." xml:space="preserve"><value>：湊成四組牌加一對眼，而且番數達到起糊番數。</value></data>
   <data name="with four sets and a pair, or seven pairs. The losers pay at once and play goes on." xml:space="preserve"><value>：四組牌加一對將，或七對。輸家即時付分，牌局繼續。</value></data>
+  <data name="with the player opposite you. South and North play East and West, and partners can't attack each other." xml:space="preserve"><value>與對家一起。南北兩家對東西兩家，隊友之間不能互相攻擊。</value></data>
   <data name="yellow marble" xml:space="preserve"><value>黃色棋子</value></data>
+  <data name="you may only pass when nothing in your hand beats the last play. Bombs beat anything and win 10 from each player." xml:space="preserve"><value>只有手上沒有能壓的牌時才能不出。炸彈什麼都能壓，並向每人收 10 分。</value></data>
   <data name="your 13 cards in three rows: 3 in front, 5 in the middle, 5 at the back. No row may be stronger than the one behind it." xml:space="preserve"><value>把 13 張牌分成三墩：頭墩 3 張，中墩 5 張，尾墩 5 張。前面的墩不能比後面的大。</value></data>
   <data name="your animal takes any animal of the same rank or lower. The rat also takes the elephant." xml:space="preserve"><value>動物可以吃掉等級相同或更低的對手。鼠還能吃象。</value></data>
   <data name="your general: it stays in its palace, and the two generals may never face each other on an open line." xml:space="preserve"><value>你的將帥：它只能在九宮裡活動，而且將帥不能在中間無子的直線上照面。</value></data>
   <data name="your pieces: the flag in a headquarters, landmines at the back, bombs behind the front line." xml:space="preserve"><value>：軍旗放大本營，地雷放後排，炸彈不放第一排。</value></data>
+  <data name="{0} added to a pon to make a kan." xml:space="preserve"><value>{0} 加槓。</value></data>
   <data name="{0} adds to a kong of {1}" xml:space="preserve"><value>{0} 加槓 {1}</value></data>
+  <data name="{0} agrees." xml:space="preserve"><value>{0}已同意。</value></data>
+  <data name="{0} and {1} are both out." xml:space="preserve"><value>{0}和{1}都已出局。</value></data>
+  <data name="{0} and {1} won" xml:space="preserve"><value>{0}和{1}獲勝</value></data>
+  <data name="{0} attacked {1} and lost." xml:space="preserve"><value>{0}進攻{1}，輸了。</value></data>
+  <data name="{0} attacked {1} and won." xml:space="preserve"><value>{0}進攻{1}，贏了。</value></data>
+  <data name="{0} attacked {1}: both pieces removed." xml:space="preserve"><value>{0}進攻{1}：同歸於盡。</value></data>
   <data name="{0} attacked {1}: {2}" xml:space="preserve"><value>{0}攻擊{1}：{2}</value></data>
   <data name="{0} bid {1}." xml:space="preserve"><value>{0} 叫了 {1} 分。</value></data>
+  <data name="{0} buried 8 cards." xml:space="preserve"><value>{0}扣了 8 張底牌。</value></data>
+  <data name="{0} called chi on {1}." xml:space="preserve"><value>{0} 吃了 {1}。</value></data>
+  <data name="{0} called kan on {1}." xml:space="preserve"><value>{0} 槓了 {1}。</value></data>
+  <data name="{0} called pon on {1}." xml:space="preserve"><value>{0} 碰了 {1}。</value></data>
   <data name="{0} captured every enemy piece." xml:space="preserve"><value>{0} 吃光了對方的棋子。</value></data>
   <data name="{0} captured the flag." xml:space="preserve"><value>{0} 奪得軍旗。</value></data>
+  <data name="{0} captured {1}'s flag! {1} is out." xml:space="preserve"><value>{0}奪下{1}的軍旗！{1}出局。</value></data>
   <data name="{0} cards" xml:space="preserve"><value>{0} 張牌</value></data>
+  <data name="{0} chopped {1} and collects {2}." xml:space="preserve"><value>{0}砍了{1}，得 {2} 分。</value></data>
   <data name="{0} chows {1}" xml:space="preserve"><value>{0} 上 {1}</value></data>
   <data name="{0} deals" xml:space="preserve"><value>{0} 局</value></data>
   <data name="{0} deals played." xml:space="preserve"><value>共打了 {0} 局。</value></data>
+  <data name="{0} declared a concealed kan." xml:space="preserve"><value>{0} 暗槓。</value></data>
+  <data name="{0} declared riichi." xml:space="preserve"><value>{0} 立直。</value></data>
+  <data name="{0} declared {1}." xml:space="preserve"><value>{0}亮了{1}。</value></data>
   <data name="{0} declares a concealed kong" xml:space="preserve"><value>{0} 暗槓</value></data>
+  <data name="{0} declares {1}." xml:space="preserve"><value>{0}亮主：{1}。</value></data>
   <data name="{0} discarded" xml:space="preserve"><value>{0} 打出了</value></data>
   <data name="{0} discarded. Others may claim it…" xml:space="preserve"><value>{0} 打出一張牌，其他玩家可以上碰槓…</value></data>
   <data name="{0} faan" xml:space="preserve"><value>{0} 番</value></data>
@@ -994,16 +1278,23 @@
   <data name="{0} gave {1} to {2} as tribute." xml:space="preserve"><value>{0} 向 {2} 進貢 {1}。</value></data>
   <data name="{0} got all the way home." xml:space="preserve"><value>{0} 全部到家。</value></data>
   <data name="{0} had no pieces left that could move." xml:space="preserve"><value>{0} 已沒有可以移動的棋子。</value></data>
+  <data name="{0} han" xml:space="preserve"><value>{0} 番</value></data>
+  <data name="{0} han {1} fu · {2} points" xml:space="preserve"><value>{0} 番 {1} 符 · {2} 點</value></data>
+  <data name="{0} han · {1} · {2} points" xml:space="preserve"><value>{0} 番 · {1} · {2} 點</value></data>
   <data name="{0} hands" xml:space="preserve"><value>{0} 局</value></data>
   <data name="{0} hands played." xml:space="preserve"><value>共打了 {0} 局。</value></data>
   <data name="{0} has no move left." xml:space="preserve"><value>{0} 無棋可走。</value></data>
   <data name="{0} has one card left!" xml:space="preserve"><value>{0} 只剩一張牌！</value></data>
   <data name="{0} has one card left: a single must be your highest." xml:space="preserve"><value>{0} 只剩一張：出單張必須出最大的。</value></data>
   <data name="{0} held" xml:space="preserve"><value>{0} 守住了</value></data>
+  <data name="{0} is adding to a kan with" xml:space="preserve"><value>{0} 加槓：</value></data>
   <data name="{0} is adding to a kong with" xml:space="preserve"><value>{0} 正在加槓：</value></data>
   <data name="{0} is bidding" xml:space="preserve"><value>{0} 正在叫分</value></data>
+  <data name="{0} is deciding on trumps" xml:space="preserve"><value>{0}正在考慮亮主</value></data>
+  <data name="{0} is frozen: no card played before the first player went out." xml:space="preserve"><value>{0}被凍住：第一個人出完時一張都還沒出。</value></data>
   <data name="{0} is moving" xml:space="preserve"><value>{0} 正在走棋</value></data>
   <data name="{0} is out ({1})." xml:space="preserve"><value>{0} 出完了（{1}）。</value></data>
+  <data name="{0} is out in place {1}." xml:space="preserve"><value>{0}出完了，第 {1} 名。</value></data>
   <data name="{0} is playing" xml:space="preserve"><value>{0} 正在出牌</value></data>
   <data name="{0} is the landlord ({1} pt)." xml:space="preserve"><value>{0} 做地主（{1} 分）。</value></data>
   <data name="{0} is thinking" xml:space="preserve"><value>{0} 正在思考</value></data>
@@ -1011,19 +1302,29 @@
   <data name="{0} kept chasing a piece (perpetual chase), which loses." xml:space="preserve"><value>{0}長捉，判負。</value></data>
   <data name="{0} kongs {1}" xml:space="preserve"><value>{0} 槓 {1}</value></data>
   <data name="{0} lays out a flower: {1}" xml:space="preserve"><value>{0} 補花：{1}</value></data>
+  <data name="{0} leads by {1} points as marked." xml:space="preserve"><value>按目前標記，{0}領先 {1} 目。</value></data>
   <data name="{0} leads for their partner." xml:space="preserve"><value>{0} 接風出牌。</value></data>
   <data name="{0} left" xml:space="preserve"><value>剩 {0} 張</value></data>
   <data name="{0} made five in a row." xml:space="preserve"><value>{0} 連成了五子。</value></data>
   <data name="{0} min each, +{1}s per move" xml:space="preserve"><value>每方 {0} 分鐘，每步加 {1} 秒</value></data>
+  <data name="{0} more to take over" xml:space="preserve"><value>再拿 {0} 分上台</value></data>
   <data name="{0} moved" xml:space="preserve"><value>{0} 走了一步</value></data>
+  <data name="{0} moved." xml:space="preserve"><value>{0}走了一步。</value></data>
   <data name="{0} moves" xml:space="preserve"><value>{0} 回合</value></data>
   <data name="{0} moves played." xml:space="preserve"><value>共走了 {0} 回合。</value></data>
+  <data name="{0} moves without a battle: a draw." xml:space="preserve"><value>連續 {0} 步沒有碰子，和棋。</value></data>
   <data name="{0} moves without a battle: the game is drawn at {1}." xml:space="preserve"><value>已連續 {0} 步沒有碰子，到 {1} 步判和。</value></data>
   <data name="{0} of {1}" xml:space="preserve"><value>{1}{0}</value></data>
   <data name="{0} offers a draw." xml:space="preserve"><value>{0}提議和棋。</value></data>
   <data name="{0} on the clock" xml:space="preserve"><value>棋鐘剩餘 {0}</value></data>
+  <data name="{0} pairs in a row" xml:space="preserve"><value>{0} 連對</value></data>
+  <data name="{0} pairs in a row (bomb)" xml:space="preserve"><value>{0} 連對（炸彈）</value></data>
   <data name="{0} passed." xml:space="preserve"><value>{0} 不出。</value></data>
+  <data name="{0} passed. Pass too to end the game and count." xml:space="preserve"><value>{0}停了一手。你也停一手就結束對局並數子。</value></data>
+  <data name="{0} pays {1} for cards left in hand:" xml:space="preserve"><value>{0}因手上剩下的牌付 {1} 分：</value></data>
   <data name="{0} pays {1} points: 3 for the win and 1 for each tai." xml:space="preserve"><value>{0} 付 {1} 分：底 3 分，每台 1 分。</value></data>
+  <data name="{0} picked up the kitty and is burying 8 cards" xml:space="preserve"><value>{0}拿了底牌，正在扣 8 張</value></data>
+  <data name="{0} pieces" xml:space="preserve"><value>{0} 枚棋子</value></data>
   <data name="{0} players" xml:space="preserve"><value>{0} 人</value></data>
   <data name="{0} points" xml:space="preserve"><value>{0} 分</value></data>
   <data name="{0} pt" xml:space="preserve"><value>{0} 分</value></data>
@@ -1037,35 +1338,53 @@
   <data name="{0} rounds played." xml:space="preserve"><value>共打了 {0} 局。</value></data>
   <data name="{0} seat" xml:space="preserve"><value>{0}位</value></data>
   <data name="{0} seconds" xml:space="preserve"><value>{0} 秒</value></data>
+  <data name="{0} stay declarers and go up {1}." xml:space="preserve"><value>{0}保住莊位並升 {1} 級。</value></data>
   <data name="{0} steps to go" xml:space="preserve"><value>還差 {0} 步</value></data>
   <data name="{0} still held their missing suit" xml:space="preserve"><value>{0} 是花豬</value></data>
   <data name="{0} still holds their missing suit and pays everyone" xml:space="preserve"><value>{0} 是花豬，賠給每一家</value></data>
   <data name="{0} stones" xml:space="preserve"><value>{0} 手</value></data>
+  <data name="{0} stones for Black" xml:space="preserve"><value>黑棋先放 {0} 子</value></data>
   <data name="{0} tai" xml:space="preserve"><value>{0} 台</value></data>
+  <data name="{0} take over and go up {1}." xml:space="preserve"><value>{0}上台並升 {1} 級。</value></data>
+  <data name="{0} take over as declarers, without going up." xml:space="preserve"><value>{0}上台坐莊，不升級。</value></data>
   <data name="{0} tiles" xml:space="preserve"><value>{0} 張牌</value></data>
   <data name="{0} to move" xml:space="preserve"><value>輪到 {0} 走</value></data>
   <data name="{0} to play" xml:space="preserve"><value>輪到 {0} 出牌</value></data>
+  <data name="{0} tried to lead {1} together, but it could be beaten." xml:space="preserve"><value>{0}想甩 {1}，但有人打得過。</value></data>
   <data name="{0} walked into the enemy den." xml:space="preserve"><value>{0} 走進了對方的獸穴。</value></data>
+  <data name="{0} was frozen (no card played): {1} more to the winner." xml:space="preserve"><value>{0}被凍住（一張都沒出）：再付第一名 {1} 分。</value></data>
   <data name="{0} was not ready" xml:space="preserve"><value>{0} 未叫糊</value></data>
   <data name="{0} was not ready and pays the ready players" xml:space="preserve"><value>{0} 未叫糊，賠給叫糊的玩家</value></data>
   <data name="{0} went out: the farmers win." xml:space="preserve"><value>{0} 出完了：農民贏。</value></data>
   <data name="{0} went out: the landlord wins." xml:space="preserve"><value>{0} 出完了：地主贏。</value></data>
+  <data name="{0} win the deal." xml:space="preserve"><value>{0}贏了這局。</value></data>
   <data name="{0} win the match!" xml:space="preserve"><value>{0} 贏得整場！</value></data>
+  <data name="{0} win the match." xml:space="preserve"><value>{0}贏得了比賽。</value></data>
   <data name="{0} win the round" xml:space="preserve"><value>{0} 贏下本局</value></data>
   <data name="{0} wins" xml:space="preserve"><value>{0} 食糊</value></data>
   <data name="{0} wins by self-draw with {1} faan" xml:space="preserve"><value>{0} 自摸食糊，{1} 番</value></data>
   <data name="{0} wins by self-draw with {1} fan" xml:space="preserve"><value>{0} 自摸，{1} 番</value></data>
   <data name="{0} wins by self-draw with {1} tai" xml:space="preserve"><value>{0} 自摸，{1} 台</value></data>
+  <data name="{0} wins by {1} points." xml:space="preserve"><value>{0}勝 {1} 目。</value></data>
+  <data name="{0} wins on the spot: {1}." xml:space="preserve"><value>{0}直接獲勝：{1}。</value></data>
   <data name="{0} wins on {1}'s {2} with {3} faan" xml:space="preserve"><value>{0} 食 {1} 打出的 {2}，{3} 番</value></data>
   <data name="{0} wins on {1}'s {2} with {3} fan" xml:space="preserve"><value>{0} 食 {1} 打的{2}，{3} 番</value></data>
   <data name="{0} wins on {1}'s {2} with {3} tai" xml:space="preserve"><value>{0} 胡 {1} 打出的 {2}，{3} 台</value></data>
   <data name="{0} wins the deal and collects {1}." xml:space="preserve"><value>{0} 贏了這局，收 {1} 分。</value></data>
   <data name="{0} wins the deal." xml:space="preserve"><value>{0} 贏了這局。</value></data>
   <data name="{0} wins the match." xml:space="preserve"><value>{0} 贏了這場。</value></data>
+  <data name="{0} wins the trick ({1} points)." xml:space="preserve"><value>{0}贏了這墩（{1} 分）。</value></data>
+  <data name="{0} wins the trick." xml:space="preserve"><value>{0}贏了這墩。</value></data>
   <data name="{0} wins with flowers: {1} tai" xml:space="preserve"><value>{0} 花牌胡牌，{1} 台</value></data>
   <data name="{0} won" xml:space="preserve"><value>{0}勝</value></data>
+  <data name="{0} won by ron on {1}'s discard: {2} points." xml:space="preserve"><value>{0} 榮和 {1} 打出的牌：{2} 點。</value></data>
+  <data name="{0} won by tsumo: {1} points." xml:space="preserve"><value>{0} 自摸和牌：{1} 點。</value></data>
   <data name="{0} won the game" xml:space="preserve"><value>{0} 贏了</value></data>
+  <data name="{0} {1}" xml:space="preserve"><value>{0}{1}局</value></data>
+  <data name="{0} {1} · {2} honba" xml:space="preserve"><value>{0}{1}局 · {2} 本場</value></data>
+  <data name="{0} · no trumps" xml:space="preserve"><value>{0} · 無主</value></data>
   <data name="{0} → {1}" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="{0}'s bomb wins the trick: {1} points." xml:space="preserve"><value>{0}的炸彈贏下這一輪：{1} 分。</value></data>
   <data name="{0}'s discards" xml:space="preserve"><value>{0} 的棄牌</value></data>
   <data name="{0}'s flowers" xml:space="preserve"><value>{0} 的花牌</value></data>
   <data name="{0}'s hidden piece" xml:space="preserve"><value>{0} 的暗子</value></data>
@@ -1077,17 +1396,23 @@
   <data name="{0}s per move" xml:space="preserve"><value>每步 {0} 秒</value></data>
   <data name="{0}s per turn" xml:space="preserve"><value>每手 {0} 秒</value></data>
   <data name="{0}s to arrange" xml:space="preserve"><value>排牌 {0} 秒</value></data>
+  <data name="{0}× yakuman · {1} points" xml:space="preserve"><value>{0} 倍役滿 · {1} 點</value></data>
   <data name="五子棋 · Five in a row" xml:space="preserve"><value>Gomoku · 五子連珠</value></data>
   <data name="军棋 · Army chess" xml:space="preserve"><value>軍棋 · 二人暗棋</value></data>
   <data name="十三张 · 13 cards, three hands" xml:space="preserve"><value>Chinese Poker · 13 張牌分三墩</value></data>
   <data name="台灣麻將 · Sixteen tiles" xml:space="preserve"><value>台灣麻將 · 十六張</value></data>
+  <data name="四国军棋 · Four-player army chess" xml:space="preserve"><value>四國軍棋 · 四人暗棋</value></data>
   <data name="四川麻将 · 血战到底" xml:space="preserve"><value>四川麻將 · 血戰到底</value></data>
+  <data name="圍棋 · Weiqi · Baduk" xml:space="preserve"><value>圍棋 · Go · Baduk</value></data>
   <data name="廣東麻雀 · Hong Kong rules" xml:space="preserve"><value>廣東麻雀 · 港式規則</value></data>
+  <data name="拖拉机 · 升级 · 80 Points · Two teams" xml:space="preserve"><value>Tractor · 升級 · 80 分 · 兩隊對抗</value></data>
   <data name="掼蛋 · Two teams, two packs" xml:space="preserve"><value>摜蛋 · 兩隊對抗，兩副牌</value></data>
   <data name="斗地主 · Fight the Landlord" xml:space="preserve"><value>鬥地主 · 三人撲克遊戲</value></data>
   <data name="暗棋 · Banqi" xml:space="preserve"><value>Banqi · 半棋</value></data>
+  <data name="立直麻將 · Japanese mahjong" xml:space="preserve"><value>Riichi · 日本麻將</value></data>
   <data name="血战" xml:space="preserve"><value>血戰</value></data>
   <data name="象棋 · Chinese chess" xml:space="preserve"><value>象棋 · 中國象棋</value></data>
+  <data name="跑得快 · Three players · Must beat if you can" xml:space="preserve"><value>Run Fast · 三人 · 有大必壓</value></data>
   <data name="跳棋 · Star board" xml:space="preserve"><value>Chinese Checkers · 波子棋</value></data>
   <data name="锄大地 · 大老二 · Every player for themselves" xml:space="preserve"><value>Big Two · 大老二 · 各自為戰</value></data>
   <data name="鬥獸棋 · Dou Shou Qi" xml:space="preserve"><value>Jungle Chess · 動物棋</value></data>

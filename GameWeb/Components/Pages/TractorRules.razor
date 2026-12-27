@@ -1,0 +1,16 @@
+@page "/tractor/rules"
+
+<PageMeta Title="@L["Tractor Rules: How to Play 拖拉机 / 升级 (80 Points) | Jade Tables"]" Description="@L["Tractor (拖拉机, 升级, 80 Points) rules: teams and levels, declaring trumps, the kitty, pairs and tractors, following suit, throws, points and going up levels."]" />
+
+@if (Languages.Current == Script.Traditional)
+{
+    <TractorRulesZhHant />
+}
+else if (Languages.Current == Script.Simplified)
+{
+    <TractorRulesZhHans />
+}
+else
+{
+    <TractorRulesEn />
+}

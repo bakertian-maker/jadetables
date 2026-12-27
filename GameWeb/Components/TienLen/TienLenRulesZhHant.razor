@@ -1,0 +1,77 @@
+@* 繁體中文 Tiến lên 規則，顯示在 /zh-hk/tien-len/rules。 *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">Tiến lên · 越南十三張</p>
+    <h1>Tiến lên 規則</h1>
+    <p class="lead">Tiến lên（意思是“前進”）是越南的國民紙牌遊戲，過年聚會必玩。四個人比誰先把手上 13 張牌出完，每一手都要壓過上家。玉桌採用最常見的南方規則（Tiến lên miền Nam）。</p>
+
+    <nav class="rules-toc" aria-label="本頁內容">
+        <a href="tien-len/rules#cards">牌與花色</a><a href="tien-len/rules#plays">牌型</a><a href="tien-len/rules#rounds">輪次與不出</a><a href="tien-len/rules#bombs">炸彈</a><a href="tien-len/rules#instant">直接獲勝</a><a href="tien-len/rules#scoring">計分</a><a href="tien-len/rules#here">在玉桌上</a>
+    </nav>
+
+    <h2 id="cards">牌與花色</h2>
+    <ul>
+        <li>一副牌不要大小王，共 52 張，<strong>每人 13 張</strong>。</li>
+        <li>從小到大：<BtCardRow Cards="3S 4S 5S 6S 7S 8S 9S 10S JS QS KS AS 2S" /></li>
+        <li>點數相同時比<strong>花色</strong>：<BtCardRow Cards="2S 2C 2D 2H" /> 黑桃、梅花、方塊、紅心。所以 3♠ 最小，2♥ 最大。</li>
+    </ul>
+
+    <h2 id="plays">牌型</h2>
+    <table class="rules-table ddz-rules-table gd-rules-table tl-rules-table">
+        <thead><tr><th>牌型</th><th>例子</th><th>說明</th></tr></thead>
+        <tbody>
+            <tr><td>單張</td><td><BtCardRow Cards="KH" /></td><td>任意一張牌。</td></tr>
+            <tr><td>對子</td><td><BtCardRow Cards="9C 9H" /></td><td>比較較大的那張：9♥ 9♣ 大於 9♦ 9♠。</td></tr>
+            <tr><td>三條</td><td><BtCardRow Cards="7S 7D 7H" /></td><td>比點數。</td></tr>
+            <tr><td>順子</td><td><BtCardRow Cards="5D 6C 7S 8H" /></td><td>三張或以上點數相連，花色不限，最大到 A（不能有 2）。只能被<strong>張數相同</strong>、最大牌更大的順子壓。</td></tr>
+            <tr><td>連對</td><td><BtCardRow Cards="4S 4C 5D 5H 6S 6D" /></td><td>三對或以上相連的對子（不能有 2），屬於炸彈（見下）。</td></tr>
+            <tr><td>四條</td><td><BtCardRow Cards="QS QC QD QH" /></td><td>炸彈。</td></tr>
+        </tbody>
+    </table>
+    <p>要壓過上家，必須出<strong>同牌型、同張數</strong>而更大的牌：對子壓對子，五張順子壓五張順子。</p>
+
+    <h2 id="rounds">輪次與不出</h2>
+    <ul>
+        <li>第一局由拿到 <strong>3♠</strong> 的人先出，第一手必須包含 3♠。之後每局由上一局的贏家先出。</li>
+        <li>按順序輪流出牌。輪到你時，壓過上一手，或者<strong>不出</strong>。</li>
+        <li>一旦選擇不出，<strong>這一輪剩下的時間都不能再出</strong>，即使又輪到你也一樣。</li>
+        <li>其他人都不出時，最後出牌的人開始新一輪，任意出牌。如果他剛好出完了，由下一個還在的人先出。</li>
+        <li>一直打到三個人出完，剩下的人排第四。</li>
+    </ul>
+
+    <h2 id="bombs">炸彈：砍 2</h2>
+    <p>2 是最大的牌，但可以在輪到你時用炸彈“砍”（chặt）：</p>
+    <ul>
+        <li><strong>三連對</strong>可以壓單張 2（或更小的三連對）。</li>
+        <li><strong>四條</strong>可以壓單張 2、一對 2、三連對，或更小的四條。</li>
+        <li><strong>四連對</strong>可以壓以上所有，包括一對 2。五連對甚至能壓三張 2。</li>
+        <li>被砍的人馬上付給出炸彈的人：每張黑色 2（♠ ♣）<strong>1 分</strong>，每張紅色 2（♦ ♥）<strong>2 分</strong>，炸彈被更大的炸彈壓則付 <strong>3 分</strong>。</li>
+    </ul>
+
+    <h2 id="instant">直接獲勝</h2>
+    <p>發牌後手上有以下任何一種，不用出牌就直接贏下這一局，其餘每人各付 3 分：<strong>四張 2</strong>、<strong>一條龍</strong>（3 到 A 每個點數都有）、<strong>六對</strong>（四條算兩對）、<strong>五連對</strong>。</p>
+
+    <h2 id="scoring">計分</h2>
+    <table class="rules-table">
+        <thead><tr><th>名次</th><th>分數</th></tr></thead>
+        <tbody>
+            <tr><td>第一個出完</td><td>+3</td></tr>
+            <tr><td>第二</td><td>+1</td></tr>
+            <tr><td>第三</td><td>−1</td></tr>
+            <tr><td>最後</td><td>−3</td></tr>
+        </tbody>
+    </table>
+    <ul>
+        <li><strong>凍住（cóng）：</strong>第一個人出完時，一張牌都還沒出過的人立即出局，排最後，並再付給第一名 3 分。</li>
+        <li><strong>爛在手裏（thối）：</strong>結束時手上還有 2 或四條的人，要為這些牌付給第一名：黑色 2 每張 1 分，紅色 2 每張 2 分，四條每副 3 分。</li>
+        <li>砍 2 的分數當場結算。最後一局結束後，總分最高的人贏得整場比賽。</li>
+    </ul>
+
+    <h2 id="here">在玉桌上</h2>
+    <ul>
+        <li>可以和新手、中等、困難三個難度的電腦對戰，或開私人房間邀請最多三位朋友；空位由電腦補上。</li>
+        <li>點牌選中，再按出牌。不能用來壓過上一手的牌會變暗，按<strong>提示</strong>可以幫你選一手牌。</li>
+        <li>炸彈按正常順序在輪到你時出，不能搶出。</li>
+        <li>有步時的房間，時間用完會自動不出（或出最小的一張）。</li>
+    </ul>
+</div>

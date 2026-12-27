@@ -1,0 +1,14 @@
+@* A row of example cards for the Tractor rules: Cards="AS 10H SJ BJ" (S ♠, H ♥, C ♣, D ♦; SJ small joker, BJ big joker). *@
+
+<span class="ddz-example">
+    @foreach (var c in cards)
+    {
+        <DdzCard Card="c" Size="sm" />
+    }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public string Cards { get; set; } = "";
+    List<int> cards = [];
+    protected override void OnParametersSet() => cards = TrCards.Parse(Cards).Select(TrCards.Face).ToList();
+}

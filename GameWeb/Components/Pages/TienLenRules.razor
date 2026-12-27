@@ -1,0 +1,16 @@
+@page "/tien-len/rules"
+
+<PageMeta Title="@L["Tiến lên Rules: How to Play the Vietnamese Card Game | Jade Tables"]" Description="@L["Tiến lên (Southern rules) explained: card and suit order, every play with examples, bombs that chop 2s, sitting out after a pass, instant wins and scoring."]" />
+
+@if (Languages.Current == Script.Traditional)
+{
+    <TienLenRulesZhHant />
+}
+else if (Languages.Current == Script.Simplified)
+{
+    <TienLenRulesZhHans />
+}
+else
+{
+    <TienLenRulesEn />
+}

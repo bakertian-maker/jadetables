@@ -1,0 +1,69 @@
+/* Riichi mahjong: the shared mahjong table (mahjong.css) plus red fives, sideways riichi tiles, dora and sticks. */
+
+/* Red fives: every coloured mark on the face turns red (the white rings inside dots stay white). */
+.mj-tile.rc-aka svg circle:not([fill="#fbf8ef"]),
+.mj-tile.rc-aka svg rect,
+.mj-tile.rc-aka svg ellipse { fill: #c23b22; }
+.mj-tile.rc-aka svg .t-num,
+.mj-tile.rc-aka svg .t-wan { fill: #c23b22; }
+
+/* The riichi tile lies sideways in the discards; a tile discarded straight after drawing is a little paler. */
+.mj-pond .mj-tile.rc-sideways { transform: rotate(-90deg); margin: 0 calc(var(--tw) * .18); }
+.mj-pond .mj-tile.rc-tsumogiri { filter: saturate(.7) brightness(.96); }
+.rc-table .mj-pond.pond-top, .rc-table .mj-pond.pond-bottom { grid-template-columns: repeat(6, auto); }
+.rc-table .mj-pond.pond-left, .rc-table .mj-pond.pond-right { grid-template-columns: repeat(4, auto); }
+
+/* A larger table centre, with room for the dora indicators. */
+.rc-compass { width: 168px; height: 168px; }
+.rc-compass .mj-compass-core { inset: 26px; gap: 2px; }
+.rc-compass .mj-compass-round { font-size: 22px; }
+.rc-dora { display: flex; gap: 2px; justify-content: center; }
+.rc-dora .mj-tile { --tw: 17px; }
+.rc-compass .mj-compass-wind.is-riichi::after {
+    content: ""; position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%);
+    width: 18px; height: 3px; border-radius: 2px; background: #fff;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15);
+}
+
+/* Riichi sticks: a white stick with a red dot. */
+.rc-stick {
+    display: inline-block; width: 22px; height: 6px; border-radius: 3px; vertical-align: middle;
+    background: radial-gradient(circle at 50% 50%, #c23b22 0 2px, #fff 2.5px);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .2);
+}
+.rc-riichi-tag { background: #fff; color: #1d2422; display: inline-flex; align-items: center; gap: 4px; }
+.rc-riichi-tag .rc-stick { width: 16px; height: 5px; }
+
+.rc-myplate { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.rc-waits { display: inline-flex; align-items: center; gap: 4px; font-size: .85rem; color: #cfd8d2; flex-wrap: wrap; }
+.rc-waits .mj-tile { --tw: 20px; }
+.rc-furiten { background: #e5533d; color: #fff; }
+
+/* Results */
+.rc-dialog { max-height: 90vh; overflow-y: auto; }
+.rc-dialog h2 + .mj-dialog-sub { margin-top: 0; }
+.rc-yaku td.zh { color: var(--ink-2); font-size: .85rem; }
+.rc-indicators { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: .85rem; color: var(--ink-2); margin: 10px 0; }
+.rc-indicators span { margin: 0 4px 0 8px; }
+.rc-indicators span:first-child { margin-left: 0; }
+.rc-tenpai { margin: 8px 0 4px; }
+.rc-extras { font-size: .85rem; }
+.btn-win small { display: block; font-weight: 500; font-size: .78em; opacity: .9; }
+
+/* Rules page */
+.rc-yaku-table tr.is-yakuman td { background: rgba(194, 59, 34, .06); }
+.rc-yaku-table .zh { color: var(--ink-2); margin-left: 4px; }
+
+@media (max-width: 760px) {
+    .rc-compass { width: 132px; height: 132px; }
+    .rc-compass .mj-compass-core { inset: 22px; }
+    .rc-compass .mj-compass-round { font-size: 18px; }
+    .rc-dora .mj-tile { --tw: 13px; }
+    .rc-table .mj-pond .mj-tile { --tw: 22px; }
+}
+
+/* Phones hide plate tags to save room (mahjong.css); riichi is too important to hide. */
+.mj-plate .mj-tag.rc-riichi-tag { display: inline-flex; }
+/* Short Chinese tags must not break per character; a player in riichi shows that instead of the computer tag. */
+.mj-plate .mj-tag { white-space: nowrap; }
+.mj-plate:has(.rc-riichi-tag) .rc-bot-tag { display: none; }

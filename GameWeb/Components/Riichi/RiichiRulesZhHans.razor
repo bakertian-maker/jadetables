@@ -1,0 +1,92 @@
+@* 简体中文立直麻将规则，显示在 /zh-cn/riichi-mahjong/rules。 *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">Riichi · 日本麻将</p>
+    <h1>立直麻将规则</h1>
+    <p class="lead">立直麻将是日本的麻将，也是大多数网络麻将游戏的规则。它和其他麻将一样用 136 张牌，但和牌必须有<strong>役</strong>（计分牌型），而且离和牌只差一张时可以宣告<strong>立直</strong>。</p>
+
+    <nav class="rules-toc" aria-label="本页内容">
+        <a href="#hand">手牌</a><a href="#turn">每一轮</a><a href="#riichi">立直</a><a href="#furiten">振听</a><a href="#dora">宝牌</a><a href="#yaku">役</a><a href="#points">点数</a><a href="#draws">流局</a><a href="#here">在玉桌上</a>
+    </nav>
+
+    <h2 id="hand">手牌</h2>
+    <ul>
+        <li>四人各有 <strong>25,000 点</strong>，每人 13 张牌。</li>
+        <li>和牌是<strong>四组面子加一对雀头</strong>。面子是同花色的顺子（吃）、三张相同（碰）或四张相同（杠）。</li>
+        <li>两种特殊牌型不用这个结构：<strong>七对子</strong>和<strong>国士无双</strong>。</li>
+        <li>每次和牌至少要有一个役，只有宝牌不能和。</li>
+    </ul>
+
+    <h2 id="turn">每一轮</h2>
+    <ul>
+        <li>摸一张，再打一张。打出的牌按顺序摆在自己面前。</li>
+        <li>任何人打出的牌都可以<strong>碰</strong>或<strong>杠</strong>；只有上家打出的牌可以<strong>吃</strong>。鸣牌后的面子是副露（门前不清）。</li>
+        <li>自己摸齐四张的<strong>暗杠</strong>不破坏门前清。每次开杠都要补一张岭上牌，并多翻一张宝牌指示牌。</li>
+        <li>吃或碰之后，不能马上打出刚鸣的那张（以及顺子另一端的牌），这叫“食替”。</li>
+        <li>自己摸到和牌叫<strong>自摸</strong>，别人打出的牌和牌叫<strong>荣和</strong>。两人同时荣和同一张牌时，两人都收分。</li>
+    </ul>
+
+    <h2 id="riichi">立直</h2>
+    <ul>
+        <li>门前清、只差一张就和牌时，可以在打牌时宣告立直：这张牌横放，并在桌上放 1,000 点。</li>
+        <li>立直本身就是役，所以立直的手牌一定能和。</li>
+        <li>立直后手牌不能再改：摸到的牌除非能和，都要打出去（玉桌会自动帮你打）。</li>
+        <li>立直后到自己下一次打牌之前、中间没人鸣牌时和牌，加算<strong>一发</strong>（一番）。</li>
+        <li>立直的人和牌时，还要翻开宝牌指示牌下面的<strong>里宝牌</strong>。</li>
+        <li>宣告立直需要至少 1,000 点，牌山里还要剩至少四张牌。</li>
+    </ul>
+
+    <h2 id="furiten">振听</h2>
+    <p><strong>振听时不能荣和</strong>（但仍可以自摸）：</p>
+    <ul>
+        <li>能和的牌出现在<strong>自己的牌河</strong>里；</li>
+        <li>放过了一张能和的牌：到自己下一次打牌为止；</li>
+        <li>立直后放过了能和的牌：这一局剩下的时间都振听。</li>
+    </ul>
+    <p>听牌时，玉桌会显示你在等哪些牌，振听时会标出<strong>振听</strong>。</p>
+
+    <h2 id="dora">宝牌</h2>
+    <ul>
+        <li>王牌（最后 14 张）里翻开的是<strong>宝牌指示牌</strong>，它的下一张牌就是宝牌：9 之后是 1；风牌按东南西北循环；三元牌按白、发、中循环。</li>
+        <li>和牌里每张宝牌、<strong>赤五</strong>和里宝牌各加一番，但手牌必须先有役。</li>
+    </ul>
+
+    <h2 id="yaku">役</h2>
+    <p>有些役副露后会减一番，或者不再成立。役满是封顶牌型，闲家 32,000 点，庄家 48,000 点。</p>
+    <RiichiYakuTable />
+
+    <h2 id="points">点数</h2>
+    <ul>
+        <li>点数由<strong>番</strong>（役加宝牌）和<strong>符</strong>决定：底符 20，门前清荣和加 10，自摸加 2，刻子、杠子、役牌雀头和难听的听牌另外加符，最后进位到 10。七对子固定 25 符。</li>
+        <li>五番以上封顶：满贯（8,000）、跳满（12,000）、倍满（16,000）、三倍满（24,000），十三番以上算累计役满（32,000）。庄家再多一半。</li>
+        <li>荣和由放铳的人付；自摸由三家一起付，庄家付双倍。</li>
+        <li>每个<strong>本场</strong>（连庄和流局时增加）让和牌多 300 点。和牌的人还拿走桌上的立直棒。</li>
+    </ul>
+    <table class="rules-table">
+        <thead><tr><th>番 / 符</th><th class="num">30 符</th><th class="num">40 符</th><th class="num">庄家 30 符</th></tr></thead>
+        <tbody>
+            <tr><td>1 番</td><td class="num">1,000</td><td class="num">1,300</td><td class="num">1,500</td></tr>
+            <tr><td>2 番</td><td class="num">2,000</td><td class="num">2,600</td><td class="num">2,900</td></tr>
+            <tr><td>3 番</td><td class="num">3,900</td><td class="num">5,200</td><td class="num">5,800</td></tr>
+            <tr><td>4 番</td><td class="num">7,700</td><td class="num">8,000</td><td class="num">11,600</td></tr>
+        </tbody>
+    </table>
+
+    <h2 id="draws">流局和结束</h2>
+    <ul>
+        <li>牌山摸完时，没听牌的人一共付 3,000 点给听牌的人。</li>
+        <li><strong>途中流局</strong>：第一巡摸牌时有九种幺九牌并选择流局、四家第一张都打同一种风牌、四家都立直，或者不同的人开了四个杠。</li>
+        <li>庄家和牌或流局时听牌就连庄，否则轮到下家做庄。</li>
+        <li>一场是东风战（较快）或东南战（半庄）。有人点数低于零时提前结束。桌上剩下的立直棒归第一名。</li>
+    </ul>
+
+    <h2 id="here">在玉桌上</h2>
+    <ul>
+        <li>使用赤宝牌：每种花色各有一张红五，算一张宝牌。</li>
+        <li>副露断幺九（食断）成立。允许一炮双响，本场和立直棒归放铳者下家方向的第一个和牌者。</li>
+        <li>不采用：流局满贯、包牌，以及国士无双十三面等单一牌型的双倍役满。</li>
+        <li>点一张牌选中，再点一次打出。要立直，先按<strong>立直</strong>，再选要横放的牌。<strong>提示</strong>会显示电脑会打哪张。</li>
+        <li>出牌时间用完时，会自动打出刚摸的牌。</li>
+    </ul>
+    <p><a class="btn btn-primary" href="riichi-mahjong">开始立直麻将</a></p>
+</div>

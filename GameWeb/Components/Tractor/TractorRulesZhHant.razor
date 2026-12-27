@@ -1,0 +1,73 @@
+@* 繁體中文拖拉機規則，顯示在 /zh-hk/tractor/rules。 *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">Tractor · 升級 · 80 分</p>
+    <h1>拖拉機規則</h1>
+    <p class="lead">拖拉機，也叫升級或打 80 分，是中國最受歡迎的撲克遊戲之一。四人分兩隊，對家是隊友，用兩副牌。贏下牌局就能升級，從 2 一路打到 A。</p>
+
+    <nav class="rules-toc" aria-label="本頁內容">
+        <a href="tractor/rules#teams">隊伍與級別</a><a href="tractor/rules#trumps">主牌</a><a href="tractor/rules#declare">亮主</a><a href="tractor/rules#kitty">底牌</a><a href="tractor/rules#play">出牌</a><a href="tractor/rules#points">分數與升級</a><a href="tractor/rules#here">在玉桌上</a>
+    </nav>
+
+    <h2 id="teams">隊伍與級別</h2>
+    <ul>
+        <li>四個人，坐在你對面的是隊友。</li>
+        <li>兩副牌連大小王共 108 張。每人 <strong>25</strong> 張，剩下 <strong>8</strong> 張是底牌。</li>
+        <li>每隊有一個<strong>級別</strong>，從 2 開始。莊家所在的隊是<strong>莊家方</strong>，他們的級別就是這一局的主牌點數；另一隊是閒家。</li>
+    </ul>
+
+    <h2 id="trumps">主牌</h2>
+    <p>主牌包括所有王、所有級牌，以及主花色的所有牌。從大到小：</p>
+    <ol>
+        <li>大王 <TrCardRow Cards="BJ" />，小王 <TrCardRow Cards="SJ" /></li>
+        <li>主花色的級牌：打 7、紅心做主時是 <TrCardRow Cards="7H" /></li>
+        <li>其他花色的級牌，彼此一樣大：<TrCardRow Cards="7S 7C 7D" /></li>
+        <li>主花色從 A 往下：<TrCardRow Cards="AH KH QH" /> ……</li>
+    </ol>
+    <p>所有主牌算同一門。副牌中去掉級牌，所以打 7 時 6 和 8 是相連的。<strong>無主</strong>時，只有王和級牌是主牌。</p>
+
+    <h2 id="declare">亮主</h2>
+    <ul>
+        <li>發完牌後輪流亮主。亮出一張級牌，它的花色就是主：打 2 時亮 <TrCardRow Cards="2H" /> 就是紅心做主。</li>
+        <li>可以用一<strong>對</strong>級牌 <TrCardRow Cards="2S 2S" />、一對小王或一對大王反主（王對錶示無主）。</li>
+        <li>最後一次亮主後其他三人都不亮，亮主結束。如果沒人亮主，就按底牌裏第一張花色牌定主。</li>
+        <li>第一局誰亮主誰坐莊。之後的莊家按上一局結果決定。</li>
+    </ul>
+
+    <h2 id="kitty">底牌</h2>
+    <p>莊家拿起底牌（手上 33 張），再扣下任意 8 張。扣分有風險：如果閒家贏了最後一墩，底牌裏的分歸閒家，並且翻倍（最後一墩用對子領出就 ×4，拖拉機或更多就 ×8）。</p>
+
+    <h2 id="play">出牌</h2>
+    <ul>
+        <li>莊家先出第一墩，每墩的贏家出下一墩。</li>
+        <li>可以出<strong>單張</strong>、<strong>對子</strong>（兩張完全相同的牌 <TrCardRow Cards="QS QS" />），或<strong>拖拉機</strong>：同一門兩對或以上相連的對子 <TrCardRow Cards="9D 9D 10D 10D" />。</li>
+        <li>也可以<strong>甩牌</strong>：同一門一次出好幾個，只要別人都打不過其中任何一部分。如果有人打得過，只能出被打得過的最小那部分。</li>
+        <li>其他人要出同樣張數的牌，有這門就要<strong>跟這門</strong>（主牌算一門）。領出對子而你這門有對子，必須出對子；拖拉機也一樣。這門沒有了就可以出任意牌。</li>
+        <li>領出那門最大的牌贏這墩。沒有這門的人可以用主牌斃，但必須是<strong>同樣的牌型</strong>：一對主能斃領出的對子，兩張不成對的主不行。</li>
+    </ul>
+
+    <h2 id="points">分數與升級</h2>
+    <p>只有 <strong>5</strong>（5 分）、<strong>10</strong> 和 <strong>K</strong>（各 10 分）算分，一共 200 分。閒家贏的墩裏的分歸閒家。</p>
+    <table class="rules-table">
+        <thead><tr><th>閒家得分</th><th>結果</th></tr></thead>
+        <tbody>
+            <tr><td>0</td><td>莊家方升 3 級</td></tr>
+            <tr><td>5–35</td><td>莊家方升 2 級</td></tr>
+            <tr><td>40–75</td><td>莊家方升 1 級</td></tr>
+            <tr><td>80–115</td><td>閒家上台坐莊</td></tr>
+            <tr><td>120–155</td><td>閒家上台並升 1 級</td></tr>
+            <tr><td>160–195</td><td>……並升 2 級</td></tr>
+            <tr><td>200 或以上</td><td>……並升 3 級</td></tr>
+        </tbody>
+    </table>
+    <p>莊家方保住莊位時，由莊家的對家坐莊；否則由下家（閒家）坐莊。先打過目標級別的隊伍贏得比賽。</p>
+
+    <h2 id="here">在玉桌上</h2>
+    <ul>
+        <li>可以選短局（過 6）、中局（過 10）或完整一局（過 A）。</li>
+        <li>手上的主牌會有底色。你這門牌夠跟時，不能出的牌會變暗。按<strong>提示</strong>可以幫你選牌。</li>
+        <li>發完牌後輪流亮主，而不是邊發牌邊亮。</li>
+        <li>甩牌失敗沒有額外罰分，只出被打得過的最小那部分。</li>
+        <li>有步時的房間，時間用完會自動不亮主、扣最小的牌，或出最小的合法牌。</li>
+    </ul>
+</div>

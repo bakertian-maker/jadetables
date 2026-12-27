@@ -1,0 +1,50 @@
+/* Go (圍棋). Board, stones and panel build on gomoku.css and junqi.css. */
+.go-layout { grid-template-columns: minmax(0, 680px) minmax(240px, 310px); }
+.go-board .gm-coord { font-size: 12px; }
+.go-board.go-size-19 .gm-coord { font-size: 13px; }
+
+/* Last move: a small ring in the other colour. */
+.go-last { fill: none; stroke-width: 2.5; pointer-events: none; }
+.go-last.on-black { stroke: #f7f4ec; }
+.go-last.on-white { stroke: #1c1c1e; }
+
+/* Counting: dead stones fade, and each point shows whose area it is. */
+.gm-stone.is-dead { opacity: .4; }
+.go-area { pointer-events: none; }
+.go-area.is-black { fill: #1c1c1e; }
+.go-area.is-white { fill: #f7f4ec; stroke: #8b8270; stroke-width: 1; }
+.is-counting .gm-point.is-open:hover .gm-stone { stroke: #e5533d; stroke-width: 3; }
+
+.go-facts { display: grid; gap: 4px; margin: 10px 0 0; font-size: .88rem; color: #cfd8d2; }
+.go-facts div { display: flex; justify-content: space-between; gap: 12px; }
+.go-facts dt { font-weight: 400; }
+.go-facts dd { margin: 0; font-weight: 700; color: #fff; }
+
+.go-notice { margin: 6px 0; padding: 8px 10px; border-radius: 10px; background: rgba(242, 201, 76, .16); color: #f8e7ad; font-size: .9rem; }
+.go-notice.is-warn { background: rgba(229, 83, 61, .2); color: #ffd3cb; }
+.go-lead { font-weight: 700; margin: 6px 0; }
+
+.go-score { width: 100%; border-collapse: collapse; margin: 12px 0 4px; font-size: .9rem; }
+.go-score th, .go-score td { padding: 5px 6px; border-bottom: 1px solid rgba(255, 255, 255, .12); text-align: right; }
+.go-score th:first-child { text-align: left; font-weight: 400; }
+.go-score thead th { font-weight: 700; }
+.go-score-total th, .go-score-total td { font-weight: 800; border-bottom: 0; }
+.mj-dialog .go-score th, .mj-dialog .go-score td { border-bottom-color: rgba(0, 0, 0, .1); }
+
+/* Rules page diagrams, side by side where there's room. */
+.go-diagrams { display: flex; flex-wrap: wrap; gap: 18px; margin: 12px 0 16px; }
+.go-diagrams figure { margin: 0; max-width: 220px; }
+.go-diagrams figcaption { font-size: .9rem; margin-top: 6px; }
+.go-diagram .gm-stone.is-dead { opacity: .55; }
+
+/* Lobby and home pictures */
+.go-hero svg { width: 220px; height: 150px; }
+
+@media (max-width: 860px) {
+    .go-layout { grid-template-columns: minmax(0, 680px); }
+    /* While counting, stones are tapped: board above the long score panel. */
+    .go-layout:has(.is-counting) .gm-board-wrap { order: -1; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+    .go-layout { grid-template-columns: min(calc(100svh - 52px), 58vw) minmax(200px, 300px); }
+}

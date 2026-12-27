@@ -1,0 +1,455 @@
+@* The four-seat Tractor table, from the viewer's seat: partner across the top, opponents left and right. *@
+@using GameWeb.Games.Tractor
+@inject GameText T
+@inject TrText R
+
+<div class="mj-table ddz-table gd-table tr-table">
+    <div class="mj-topbar">
+        <div class="mj-topbar-info">
+            <span class="mj-chip">@L["Deal {0}", View.DealNumber]</span>
+            <span class="mj-chip @(View.DeclarerTeam == MyTeam ? "is-ours" : "")">@TeamName(MyTeam): <strong>@TrCards.LevelLabel(View.Levels[MyTeam])</strong></span>
+            <span class="mj-chip @(View.DeclarerTeam == 1 - MyTeam ? "is-ours" : "")">@TeamName(1 - MyTeam): <strong>@TrCards.LevelLabel(View.Levels[1 - MyTeam])</strong></span>
+            <span class="mj-chip mj-hide-sm">@L["First past {0} wins", TrCards.LevelLabel(View.Settings.TargetLevel)]</span>
+            @if (View.Seats.Any(s => s.IsBot))
+            {
+                <span class="mj-chip mj-hide-sm">@L["Computer · {0}", R.LevelName(View.Settings.BotLevel)]</span>
+            }
+            <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
+        </div>
+        <div class="mj-topbar-links">
+            <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
+                    title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+            <a href="tractor/rules" target="_blank">@L["Rules"]</a>
+            <a href="tractor">@L["Leave"]</a>
+        </div>
+    </div>
+
+    <div class="gd-board">
+        @Other(SeatAt(2), "top")
+        @Other(SeatAt(3), "left")
+        @Other(SeatAt(1), "right")
+
+        <div class="gd-center">
+            <div class="tr-trump" aria-label="@L["Trumps"]">
+                <span class="tr-trump-label">@L["Trumps"]</span>
+                @if (View.Phase == TrPhase.Bidding && View.TrumpSuit is null)
+                {
+                    <span class="tr-trump-big">@TrCards.LevelLabel(View.TrumpLevel)<span class="tr-q">?</span></span>
+                }
+                else
+                {
+                    int suit = View.TrumpSuit ?? -1;
+                    <span class="tr-trump-big @(TrText.IsRed(suit) ? "is-red" : "")">@TrCards.LevelLabel(View.TrumpLevel)@TrText.SuitSymbol(suit)</span>
+                    @if (suit < 0)
+                    {
+                        <span class="tr-trump-note">@L["no trumps"]</span>
+                    }
+                }
+            </div>
+            @if (View.Phase is TrPhase.Playing or TrPhase.Burying)
+            {
+                <div class="tr-points">
+                    <span>@L["Defenders' points"]</span>
+                    <strong>@View.DefenderPoints</strong>
+                    <span class="tr-points-note">@(View.DefenderPoints >= 80 ? L["Enough to take over"] : L["{0} more to take over", 80 - View.DefenderPoints])</span>
+                </div>
+            }
+            @if (View.Phase == TrPhase.Bidding && View.Declaration is { } d)
+            {
+                <p class="tr-declared">@L["{0} declared {1}.", NameOf(d.Seat), R.DeclarationText(d)]</p>
+            }
+        </div>
+
+        <div class="ddz-me gd-me">
+            @if (Me is not null)
+            {
+                <div class="ddz-played mine">@Played(Me.Seat)</div>
+            }
+            <div class="mj-actions" aria-live="polite">
+                @ActionBar()
+                @if (View.SecondsLeft is not null && View.SecondsTotal > 0 && View.Phase is TrPhase.Bidding or TrPhase.Burying or TrPhase.Playing)
+                {
+                    <div class="mj-timer" @key="View.PhaseVersion">
+                        <div class="mj-timer-fill" style="@timerStyle"></div>
+                    </div>
+                }
+            </div>
+            @if (Me?.Hand is { } hand && hand.Count > 0)
+            {
+                <div class="ddz-hand gd-hand tr-hand" style="--n:@hand.Count;--half:@((hand.Count + 1) / 2);--halfm1:@(Math.Max(1, (hand.Count + 1) / 2 - 1))">
+                    @foreach (var c in hand)
+                    {
+                        var card = c;
+                        if (CanPick)
+                        {
+                            <DdzCard @key="card" Card="TrCards.Face(card)" Size="lg" Selected="selected.Contains(card)" Dim="IsDim(card)" Extra="@CardClass(card)" OnClick="() => Toggle(card)" />
+                        }
+                        else
+                        {
+                            <DdzCard @key="card" Card="TrCards.Face(card)" Size="lg" Extra="@CardClass(card)" />
+                        }
+                    }
+                </div>
+            }
+            @if (Me is not null)
+            {
+                @Plate(Me)
+            }
+            @if (View.Kitty.Count > 0 && View.Phase == TrPhase.Playing)
+            {
+                <details class="tr-kitty-mine">
+                    <summary>@L["Your buried cards ({0} points)", TrCards.Points(View.Kitty)]</summary>
+                    @foreach (var c in View.Trump.SortForDisplay(View.Kitty))
+                    {
+                        <DdzCard Card="TrCards.Face(c)" Size="sm" />
+                    }
+                </details>
+            }
+        </div>
+    </div>
+
+    @if (View.Log.Count > 0)
+    {
+        <details class="mj-log">
+            <summary>@L["Game log"]</summary>
+            <ol>
+                @foreach (var line in View.Log.Reverse())
+                {
+                    <li>@R.LogLine(line, NameOf)</li>
+                }
+            </ol>
+        </details>
+    }
+
+    @if (View.Phase == TrPhase.DealOver && View.Result is { } result)
+    {
+        @ResultDialog(result)
+    }
+    @if (View.Phase == TrPhase.MatchOver)
+    {
+        @MatchOverDialog()
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public TrView View { get; set; } = default!;
+    [Parameter] public EventCallback<TrAction> OnAction { get; set; }
+    [Parameter] public EventCallback OnPlayAgain { get; set; }
+    [Parameter] public Func<IReadOnlyList<int>?>? GetHint { get; set; }
+    [Parameter] public bool SoundOn { get; set; } = true;
+    [Parameter] public EventCallback OnToggleSound { get; set; }
+
+    readonly HashSet<int> selected = [];
+    int lastPhaseVersion = -1;
+    string timerStyle = "";
+
+    int Viewer => View.MySeat >= 0 ? View.MySeat : 0;
+    int MyTeam => TrGame.TeamOf(Viewer);
+    int SeatAt(int pos) => (Viewer + pos) % 4;
+    TrSeatView? Me => View.Me;
+    bool MyTurn => View.MyTurn;
+    bool CanPick => MyTurn && View.Phase is TrPhase.Burying or TrPhase.Playing;
+    string NameOf(int seat) => seat >= 0 && seat < View.Seats.Count ? SeatName(View.Seats[seat]) : "";
+    string SeatName(TrSeatView s) => s.IsBot ? T.BotName(s.BotIndex) : s.Name;
+    string TeamName(int team) => View.MySeat < 0
+        ? (team == 0 ? L["Team A"] : L["Team B"])
+        : team == MyTeam ? L["Us"] : L["Them"];
+    string TeamMembers(int team) => $"{NameOf(team)} & {NameOf(team + 2)}";
+
+    protected override void OnParametersSet()
+    {
+        if (View.PhaseVersion != lastPhaseVersion)
+        {
+            lastPhaseVersion = View.PhaseVersion;
+            selected.Clear();
+            timerStyle = View.SecondsLeft is double left && View.SecondsTotal > 0
+                ? FormattableString.Invariant($"--from:{Math.Clamp(left / View.SecondsTotal * 100, 0, 100):0.#}%;animation-duration:{left:0.##}s")
+                : "";
+        }
+        if (Me?.Hand is { } hand) selected.IntersectWith(hand);
+    }
+
+    string? CardClass(int card) => View.Phase is TrPhase.Burying or TrPhase.Playing && View.Trump.IsTrump(card) ? "tr-trumpcard" : null;
+
+    /// <summary>When following with enough cards of the led suit, the other cards can't be played.</summary>
+    bool IsDim(int card)
+    {
+        if (View.Phase != TrPhase.Playing || View.LedCards is not { } led || Me?.Hand is not { } hand) return false;
+        int group = View.Trump.Group(led[0]);
+        int have = hand.Count(c => View.Trump.Group(c) == group);
+        return have >= led.Count && View.Trump.Group(card) != group;
+    }
+
+    void Toggle(int card)
+    {
+        if (!selected.Remove(card)) selected.Add(card);
+    }
+
+    void Hint()
+    {
+        if (GetHint?.Invoke() is not { } cards) return;
+        selected.Clear();
+        selected.UnionWith(cards);
+    }
+
+    /// <summary>Why the selected cards can't be played, or null if they can.</summary>
+    string? Problem()
+    {
+        if (Me?.Hand is not { } hand || selected.Count == 0) return null;
+        var cards = selected.ToList();
+        if (View.LedCards is { } led)
+        {
+            if (cards.Count != led.Count) return L["Play {0} cards", led.Count];
+            return TrPlays.IsLegalFollow(hand, cards, led, View.Trump) ? null : L["Follow suit, and match pairs and tractors if you can"].Value;
+        }
+        return TrPlays.Shape(cards, View.Trump) is null ? L["Lead cards of one suit (or all trumps)"].Value : null;
+    }
+
+    async Task Play()
+    {
+        if (selected.Count == 0 || Problem() is not null) return;
+        var cards = selected.ToList();
+        selected.Clear();
+        await OnAction.InvokeAsync(new TrAction(TrActionType.Play, cards));
+    }
+
+    async Task Bury()
+    {
+        if (selected.Count != TrGame.KittySize) return;
+        var cards = selected.ToList();
+        selected.Clear();
+        await OnAction.InvokeAsync(new TrAction(TrActionType.Bury, cards));
+    }
+
+    RenderFragment ActionBar() => __builder =>
+    {
+        if (Me is null)
+        {
+            <p class="mj-status">@L["You're watching this game."]</p>
+            return;
+        }
+        switch (View.Phase)
+        {
+            case TrPhase.Bidding:
+                if (!MyTurn)
+                {
+                    <p class="mj-status"><span class="mj-thinking">@L["{0} is deciding on trumps", NameOf(View.CurrentSeat)]</span></p>
+                    return;
+                }
+                <p class="mj-status"><strong>@L["Declare trumps?"]</strong>
+                    <span class="mj-muted">@L["Show a {0} to make its suit trumps, a pair to outbid, or two jokers for no trumps.", TrCards.LevelLabel(View.TrumpLevel)]</span></p>
+                <div class="mj-buttons">
+                    <button class="btn btn-ghost" @onclick="() => OnAction.InvokeAsync(new TrAction(TrActionType.Pass))">@L["Pass"]</button>
+                    @foreach (var o in View.MyDeclareOptions)
+                    {
+                        var option = o;
+                        <button class="btn btn-primary tr-declare" @onclick="() => OnAction.InvokeAsync(new TrAction(TrActionType.Declare, option.Cards))">
+                            @L["Declare: {0}", R.DeclarationText(option)]
+                        </button>
+                    }
+                </div>
+                return;
+            case TrPhase.Burying:
+                if (!MyTurn)
+                {
+                    <p class="mj-status"><span class="mj-thinking">@L["{0} picked up the kitty and is burying 8 cards", NameOf(View.Dealer)]</span></p>
+                    return;
+                }
+                <p class="mj-status"><strong>@L["You took the kitty: pick 8 cards to bury."]</strong>
+                    <span class="mj-muted">@L["Points you bury count double or more for the defenders if they win the last trick."]</span></p>
+                <div class="mj-buttons">
+                    <span class="tr-count @(selected.Count == TrGame.KittySize ? "is-ok" : "")">@selected.Count / @TrGame.KittySize</span>
+                    @if (selected.Count > 0)
+                    {
+                        <button class="btn btn-ghost" @onclick="() => selected.Clear()">@L["Clear"]</button>
+                    }
+                    <button class="btn btn-primary" disabled="@(selected.Count != TrGame.KittySize)" @onclick="Bury">@L["Bury these cards"]</button>
+                </div>
+                return;
+            case TrPhase.Playing:
+                if (!MyTurn)
+                {
+                    <p class="mj-status"><span class="mj-thinking">@L["{0} to play", NameOf(View.CurrentSeat)]</span></p>
+                    return;
+                }
+                var problem = Problem();
+                var shape = selected.Count > 0 && View.LedCards is null ? TrPlays.Shape(selected.ToList(), View.Trump) : null;
+                <p class="mj-status">
+                    <strong>@(View.Leading ? L["Your lead."] : L["Your turn: follow suit."])</strong>
+                    @if (problem is not null)
+                    {
+                        <span class="ddz-kind is-bad">@problem</span>
+                    }
+                    else if (shape is { IsSingleUnit: false })
+                    {
+                        <span class="ddz-kind">@L["Throw: if anyone can beat part of it, only that part is played"]</span>
+                    }
+                    else if (!View.Leading && View.TrickLeader >= 0 && TrGame.TeamOf(View.TrickLeader) == MyTeam)
+                    {
+                        <span class="mj-muted">@L["Your partner is winning this trick."]</span>
+                    }
+                </p>
+                <div class="mj-buttons">
+                    <button class="btn btn-ghost" @onclick="Hint">@L["Hint"]</button>
+                    @if (selected.Count > 0)
+                    {
+                        <button class="btn btn-ghost" @onclick="() => selected.Clear()">@L["Clear"]</button>
+                    }
+                    <button class="btn btn-primary" disabled="@(selected.Count == 0 || problem is not null)" @onclick="Play">@L["Play cards"]</button>
+                </div>
+                return;
+        }
+    };
+
+    /// <summary>The cards a seat has in the current trick, or (between tricks) in the trick just finished.</summary>
+    RenderFragment Played(int seat) => __builder =>
+    {
+        var s = View.Seats[seat];
+        IReadOnlyList<int>? cards = s.Played;
+        bool fromLast = false;
+        if (cards is null && View.LastTrick.Count > 0 && View.Phase == TrPhase.Playing)
+        {
+            cards = View.LastTrick.FirstOrDefault(p => p.Seat == seat)?.Cards;
+            fromLast = true;
+        }
+        if (cards is null) return;
+        bool winning = fromLast ? View.LastTrickWinner == seat : View.TrickLeader == seat;
+        <div class="ddz-play @(winning ? "is-latest" : "") @(fromLast ? "tr-last" : "")">
+            <div class="ddz-play-cards">
+                @foreach (var c in View.Trump.SortForDisplay(cards))
+                {
+                    <DdzCard Card="TrCards.Face(c)" Size="md" />
+                }
+            </div>
+            @if (winning && fromLast)
+            {
+                <span class="ddz-kind">@L["Won the trick"]</span>
+            }
+        </div>
+    };
+
+    RenderFragment Other(int seat, string pos) => __builder =>
+    {
+        var s = View.Seats[seat];
+        bool active = View.CurrentSeat == seat && View.Phase is TrPhase.Bidding or TrPhase.Burying or TrPhase.Playing;
+        <div class="ddz-opp gd-seat pos-@pos @(active ? "is-active" : "")">
+            @Plate(s)
+            <div class="ddz-backs" aria-label="@L["{0} cards", s.CardCount]">
+                @if (s.CardCount > 0)
+                {
+                    <DdzCard Back="true" Size="md" />
+                    <span class="ddz-count">@s.CardCount</span>
+                }
+            </div>
+            <div class="ddz-played">@Played(seat)</div>
+        </div>
+    };
+
+    RenderFragment Plate(TrSeatView s) => __builder =>
+    {
+        bool partner = View.MySeat >= 0 && s.Seat == TrGame.PartnerOf(View.MySeat);
+        bool ours = View.MySeat >= 0 && TrGame.TeamOf(s.Seat) == MyTeam;
+        <div class="mj-plate ddz-plate gd-plate @(ours ? "is-ours" : "is-theirs") @(View.CurrentSeat == s.Seat && View.Phase is TrPhase.Bidding or TrPhase.Burying or TrPhase.Playing ? "is-turn" : "")">
+            <span class="mj-plate-name">@SeatName(s)</span>
+            @if (s.Seat == View.MySeat)
+            {
+                <span class="mj-tag">@L["You"]</span>
+            }
+            else if (partner)
+            {
+                <span class="mj-tag gd-tag-partner">@L["Partner"]</span>
+            }
+            @if (s.Seat == View.Dealer)
+            {
+                <span class="mj-tag mj-tag-dealer">@L["Dealer"]</span>
+            }
+            @if (s.Away)
+            {
+                <span class="mj-tag mj-tag-away">@L["Away"]</span>
+            }
+        </div>
+    };
+
+    RenderFragment ResultDialog(TrDealResult r) => __builder =>
+    {
+        bool weDeclared = r.DeclarerTeam == MyTeam;
+        int defenders = 1 - r.DeclarerTeam;
+        bool defendersWon = r.UpTeam == defenders;
+        <div class="mj-overlay" role="dialog" aria-modal="true" aria-labelledby="tr-result-title">
+            <div class="mj-dialog">
+                <h2 id="tr-result-title">@(r.UpTeam == MyTeam && View.MySeat >= 0 ? L["Your team wins the deal!"] : L["{0} win the deal.", TeamMembers(r.UpTeam)])</h2>
+                <p class="mj-dialog-sub">
+                    @L["Declarers: {0} (trumps {1}). Defenders took {2} points.", TeamMembers(r.DeclarerTeam), R.TrumpText(r.Trump.Level, r.Trump.Suit), r.DefenderPoints]
+                </p>
+                @if (r.KittyBonus > 0)
+                {
+                    <p>@L["The defenders won the last trick: the kitty's {0} points count ×{1}, adding {2}.", TrCards.Points(r.Kitty), r.KittyMultiplier, r.KittyBonus]</p>
+                }
+                <p><strong>
+                    @(r.LevelUps == 0 ? L["{0} take over as declarers, without going up.", TeamMembers(r.UpTeam)]
+                      : defendersWon ? L["{0} take over and go up {1}.", TeamMembers(r.UpTeam), r.LevelUps]
+                      : L["{0} stay declarers and go up {1}.", TeamMembers(r.UpTeam), r.LevelUps])
+                </strong></p>
+                <table class="mj-faan bt-scores">
+                    <thead><tr><th>@L["Team"]</th><th>@L["Level"]</th></tr></thead>
+                    <tbody>
+                        @for (int team = 0; team < 2; team++)
+                        {
+                            <tr class="@(team == MyTeam && View.MySeat >= 0 ? "is-me" : "")"><td>@TeamMembers(team)</td><td>@TrCards.LevelLabel(r.LevelsAfter[team])</td></tr>
+                        }
+                    </tbody>
+                </table>
+                <div class="bt-left">
+                    <span class="mj-muted">@L["Kitty:"]</span>
+                    @foreach (var c in r.Trump.SortForDisplay(r.Kitty))
+                    {
+                        <DdzCard Card="TrCards.Face(c)" Size="sm" />
+                    }
+                </div>
+                @if (r.MatchWinner is null)
+                {
+                    <p class="mj-muted">@L["Next deal: {0} deals.", NameOf(r.NextDealer)]</p>
+                }
+                <div class="mj-dialog-actions">
+                    @if (View.MySeat >= 0 && !View.Seats[View.MySeat].Ready)
+                    {
+                        <button class="btn btn-primary" @onclick="() => OnAction.InvokeAsync(new TrAction(TrActionType.Ready))">
+                            @(r.MatchWinner is not null ? L["See the result"] : L["Next deal"])
+                        </button>
+                    }
+                    else
+                    {
+                        <span class="mj-muted">@L["Waiting for the others…"]</span>
+                    }
+                </div>
+            </div>
+        </div>
+    };
+
+    RenderFragment MatchOverDialog() => __builder =>
+    {
+        int winner = View.Winner ?? 0;
+        <div class="mj-overlay" role="dialog" aria-modal="true" aria-labelledby="tr-final-title">
+            <div class="mj-dialog">
+                <h2 id="tr-final-title">@(winner == MyTeam && View.MySeat >= 0 ? L["Your team wins the match!"] : L["{0} win the match.", TeamMembers(winner)])</h2>
+                <p class="mj-dialog-sub">@L["{0} deals played.", View.DealNumber]</p>
+                <ol class="mj-standings">
+                    @foreach (var team in new[] { winner, 1 - winner })
+                    {
+                        <li class="@(team == MyTeam && View.MySeat >= 0 ? "is-me" : "")">
+                            <span>@TeamMembers(team)</span>
+                            <strong>@TrCards.LevelLabel(View.Levels[team])</strong>
+                        </li>
+                    }
+                </ol>
+                <div class="mj-dialog-actions">
+                    <a class="btn btn-ghost" href="tractor">@L["Back to lobby"]</a>
+                    @if (View.MySeat >= 0)
+                    {
+                        <button class="btn btn-primary" @onclick="OnPlayAgain">@L["Play again"]</button>
+                    }
+                </div>
+            </div>
+        </div>
+    };
+}

@@ -1,0 +1,16 @@
+﻿@page "/junqi-4/rules"
+
+<PageMeta Title="@L["Four-player Junqi Rules (四国军棋) | Jade Tables"]" Description="@L["How to play four-player Junqi on Jade Tables: teams, the cross-shaped board, the pieces, railways, battles, and how players go out."]" />
+
+@if (Languages.Current == Script.Traditional)
+{
+    <Junqi4RulesZhHant />
+}
+else if (Languages.Current == Script.Simplified)
+{
+    <Junqi4RulesZhHans />
+}
+else
+{
+    <Junqi4RulesEn />
+}

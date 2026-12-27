@@ -1,0 +1,394 @@
+@* The three-seat Run Fast table, from the viewer's seat: the next player on the right, the one after on the left. *@
+@using GameWeb.Games.RunFast
+@inject GameText T
+@inject RfText B
+
+<div class="mj-table ddz-table rf-table">
+    <div class="mj-topbar">
+        <div class="mj-topbar-info">
+            <span class="mj-chip">@L["Deal {0} of {1}", View.DealNumber, View.Settings.Deals]</span>
+            @if (Me is not null)
+            {
+                <span class="mj-chip">@L["Your score: {0}", Signed(Me.Score)]</span>
+            }
+            @if (View.Seats.Any(s => s.IsBot))
+            {
+                <span class="mj-chip mj-hide-sm">@L["Computer · {0}", B.LevelName(View.Settings.BotLevel)]</span>
+            }
+            <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
+        </div>
+        <div class="mj-topbar-links">
+            <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
+                    title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+            <a href="run-fast/rules" target="_blank">@L["Rules"]</a>
+            <a href="run-fast">@L["Leave"]</a>
+        </div>
+    </div>
+
+    <div class="ddz-board">
+        @Other(SeatAt(2), "left")
+        @Other(SeatAt(1), "right")
+
+        <div class="ddz-center">
+            <div class="rf-rule">
+                <strong>@L["Must beat if you can"]</strong>
+                <span>@L["Pass only when nothing beats it"]</span>
+            </div>
+        </div>
+
+        <div class="ddz-me">
+            @if (Me is not null)
+            {
+                <div class="ddz-played mine">@TrickView(Me)</div>
+            }
+            <div class="mj-actions" aria-live="polite">
+                @ActionBar()
+                @if (View.SecondsLeft is not null && View.SecondsTotal > 0 && View.Phase == RfPhase.Playing)
+                {
+                    <div class="mj-timer" @key="View.PhaseVersion">
+                        <div class="mj-timer-fill" style="@timerStyle"></div>
+                    </div>
+                }
+            </div>
+            @if (Me?.Hand is { } hand && hand.Count > 0)
+            {
+                <div class="ddz-hand bt-hand" style="--n:@hand.Count">
+                    @foreach (var c in hand)
+                    {
+                        var card = c;
+                        if (MyTurn)
+                        {
+                            <DdzCard @key="card" Card="card" Size="lg" Selected="selected.Contains(card)" Dim="IsDim(card)" OnClick="() => Toggle(card)" />
+                        }
+                        else
+                        {
+                            <DdzCard @key="card" Card="card" Size="lg" />
+                        }
+                    }
+                </div>
+            }
+            @if (Me is not null)
+            {
+                @Plate(Me)
+            }
+        </div>
+    </div>
+
+    @if (View.Log.Count > 0)
+    {
+        <details class="mj-log">
+            <summary>@L["Game log"]</summary>
+            <ol>
+                @foreach (var line in View.Log.Reverse())
+                {
+                    <li>@B.LogLine(line, NameOf)</li>
+                }
+            </ol>
+        </details>
+    }
+
+    @if (View.Phase == RfPhase.DealOver && View.Result is { } result)
+    {
+        @ResultDialog(result)
+    }
+    @if (View.Phase == RfPhase.MatchOver)
+    {
+        @MatchOverDialog()
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public RfView View { get; set; } = default!;
+    [Parameter] public EventCallback<RfAction> OnAction { get; set; }
+    [Parameter] public EventCallback OnPlayAgain { get; set; }
+    [Parameter] public bool SoundOn { get; set; } = true;
+    [Parameter] public EventCallback OnToggleSound { get; set; }
+
+    readonly HashSet<int> selected = [];
+    int lastPhaseVersion = -1;
+    int hintIndex = -1;
+    List<RfCombo> legal = [];
+    HashSet<int>? usable;
+    string timerStyle = "";
+
+    int Viewer => View.MySeat >= 0 ? View.MySeat : 0;
+    int SeatAt(int pos) => (Viewer + pos) % 3;
+    RfSeatView? Me => View.Me;
+    bool MyTurn => View.MyTurn;
+    string NameOf(int seat) => seat >= 0 && seat < View.Seats.Count ? SeatName(View.Seats[seat]) : "";
+    string SeatName(RfSeatView s) => s.IsBot ? T.BotName(s.BotIndex) : s.Name;
+    static string Signed(int n) => n > 0 ? "+" + n : n.ToString();
+
+    protected override void OnParametersSet()
+    {
+        if (View.PhaseVersion != lastPhaseVersion)
+        {
+            lastPhaseVersion = View.PhaseVersion;
+            selected.Clear();
+            hintIndex = -1;
+            timerStyle = View.SecondsLeft is double left && View.SecondsTotal > 0
+                ? FormattableString.Invariant($"--from:{Math.Clamp(left / View.SecondsTotal * 100, 0, 100):0.#}%;animation-duration:{left:0.##}s")
+                : "";
+            UpdateLegal();
+        }
+        if (Me?.Hand is { } hand) selected.IntersectWith(hand);
+    }
+
+    /// <summary>Every play I may make now, lowest first; when following, the cards that can be part of one.</summary>
+    void UpdateLegal()
+    {
+        legal = [];
+        usable = null;
+        if (!MyTurn || Me?.Hand is not { } hand) return;
+        var plays = View.LastCombo is { } last ? RfCombos.Beating(hand, last) : RfCombos.Plays(hand);
+        if (View.LastCombo is null && RfCombos.Read(hand, lastCards: true) is { } all) plays.Add(all);
+        legal = plays.Where(Allowed)
+            .OrderBy(p => p.Cards.Count).ThenBy(p => p.Kind).ThenBy(p => p.Key).ToList();
+        if (View.LastCombo is not null) usable = legal.SelectMany(p => p.Cards).ToHashSet();
+        // Any card can ride along with a three (three with two, planes), so nothing is dimmed then.
+        if (legal.Any(p => p.Kind is RfKind.TripleWithTwo or RfKind.Plane)) usable = null;
+    }
+
+    /// <summary>The same checks the server makes: 3♠ in the opening play, and the one-card rule.</summary>
+    bool Allowed(RfCombo p)
+    {
+        if (View.MustPlayThreeOfSpades && !p.Cards.Contains(RfCards.ThreeOfSpades)) return false;
+        if (p.Kind == RfKind.Single && View.HighestSingleOnly && Me?.Hand is { } hand && RfCards.Rank(p.Cards[0]) != hand.Max(RfCards.Rank)) return false;
+        return true;
+    }
+
+    RfCombo? SelectedRead => selected.Count == 0 ? null : RfCombos.Read(selected.ToList(), lastCards: Me?.Hand is { } h && selected.Count == h.Count);
+    RfCombo? SelectedPlay => SelectedRead is { } p && (View.LastCombo is null || p.Beats(View.LastCombo)) && Allowed(p) ? p : null;
+
+    bool IsDim(int card) => usable is not null && !usable.Contains(card);
+
+    void Toggle(int card)
+    {
+        if (!selected.Remove(card)) selected.Add(card);
+    }
+
+    /// <summary>Hint: select the next play that would work (the lowest first), cycling round.</summary>
+    void Hint()
+    {
+        if (legal.Count == 0) return;
+        hintIndex = (hintIndex + 1) % legal.Count;
+        selected.Clear();
+        selected.UnionWith(legal[hintIndex].Cards);
+    }
+
+    bool NoPlayPossible => MyTurn && View.LastCombo is not null && legal.Count == 0;
+
+    async Task Play()
+    {
+        if (SelectedPlay is null) return;
+        var cards = selected.ToList();
+        selected.Clear();
+        await OnAction.InvokeAsync(new RfAction(RfActionType.Play, cards));
+    }
+
+    Task Pass()
+    {
+        selected.Clear();
+        return OnAction.InvokeAsync(new RfAction(RfActionType.Pass));
+    }
+
+    RenderFragment ActionBar() => __builder =>
+    {
+        if (Me is null)
+        {
+            <p class="mj-status">@L["You're watching this game."]</p>
+            return;
+        }
+        if (View.Phase != RfPhase.Playing) return;
+        if (!MyTurn)
+        {
+            <p class="mj-status"><span class="mj-thinking">@L["{0} to play", NameOf(View.CurrentSeat)]</span></p>
+            return;
+        }
+        var read = SelectedRead;
+        var play = SelectedPlay;
+        <p class="mj-status">
+            <strong>@(View.MustPlayThreeOfSpades ? L["You have 3♠: your play must include it."] : View.Leading ? L["Your lead: play anything."] : View.MustBeat ? L["You can beat it, so you must."] : L["Nothing beats it: pass."])</strong>
+            @if (play is not null)
+            {
+                <span class="ddz-kind">@B.ComboName(play)</span>
+            }
+            else if (selected.Count > 0)
+            {
+                <span class="ddz-kind is-bad">
+                    @(read is null ? L["Not a valid play"]
+                      : View.LastCombo is { } last && !read.Beats(last) ? L["Doesn't beat it"]
+                      : View.MustPlayThreeOfSpades && !read.Cards.Contains(RfCards.ThreeOfSpades) ? L["Include 3♠"]
+                      : L["Play your highest single"])
+                </span>
+            }
+            else if (View.HighestSingleOnly)
+            {
+                <span class="mj-muted">@L["{0} has one card left: a single must be your highest.", NameOf(RfGame.NextSeat(View.MySeat))]</span>
+            }
+        </p>
+        <div class="mj-buttons">
+            @if (!View.Leading && !View.MustBeat)
+            {
+                <button class="btn btn-primary" @onclick="Pass">@L["Pass"]</button>
+            }
+            <button class="btn btn-ghost" @onclick="Hint" disabled="@(legal.Count == 0)">@L["Hint"]</button>
+            @if (selected.Count > 0)
+            {
+                <button class="btn btn-ghost" @onclick="() => selected.Clear()">@L["Clear"]</button>
+            }
+            @if (View.Leading || View.MustBeat)
+            {
+                <button class="btn btn-primary" @onclick="Play" disabled="@(play is null)">@L["Play cards"]</button>
+            }
+        </div>
+    };
+
+    RenderFragment Other(int seat, string pos) => __builder =>
+    {
+        var s = View.Seats[seat];
+        bool active = View.CurrentSeat == seat && View.Phase == RfPhase.Playing;
+        <div class="ddz-opp pos-@pos @(active ? "is-active" : "")">
+            @Plate(s)
+            <div class="ddz-backs" aria-label="@L["{0} cards", s.CardCount]">
+                @if (s.Hand is { } shown)
+                {
+                    <div class="ddz-reveal">
+                        @foreach (var c in RfCards.SortForDisplay(shown))
+                        {
+                            <DdzCard Card="c" Size="sm" />
+                        }
+                    </div>
+                }
+                else if (s.CardCount > 0)
+                {
+                    <DdzCard Back="true" Size="md" />
+                    <span class="ddz-count @(s.CardCount <= 2 && View.Phase == RfPhase.Playing ? "is-low" : "")">@s.CardCount</span>
+                }
+            </div>
+            <div class="ddz-played">@TrickView(s)</div>
+        </div>
+    };
+
+    RenderFragment Plate(RfSeatView s) => __builder =>
+    {
+        <div class="mj-plate ddz-plate @(View.CurrentSeat == s.Seat && View.Phase == RfPhase.Playing ? "is-turn" : "")">
+            <span class="mj-plate-name">@SeatName(s)</span>
+            @if (s.Seat == View.MySeat)
+            {
+                <span class="mj-tag">@L["You"]</span>
+            }
+            @if (s.Away)
+            {
+                <span class="mj-tag mj-tag-away">@L["Away"]</span>
+            }
+            <span class="mj-tag bt-score @(s.Score < 0 ? "is-neg" : "")">@Signed(s.Score)</span>
+            @if (s.CardCount == 1 && View.Phase == RfPhase.Playing)
+            {
+                <span class="mj-tag bt-last-card">@L["Last card!"]</span>
+            }
+        </div>
+    };
+
+    RenderFragment TrickView(RfSeatView s) => __builder =>
+    {
+        if (View.Phase != RfPhase.Playing || s.Trick is null) return;
+        if (s.Trick.Passed)
+        {
+            <span class="ddz-say">@L["Pass"]</span>
+            return;
+        }
+        var combo = s.Trick.Combo!;
+        <div class="ddz-play @(combo.IsBomb ? "is-bomb" : "") @(s.Seat == View.LastSeat ? "is-latest" : "")" @key="@($"{s.Seat}-{combo.Cards.Count}-{combo.Cards[0]}")">
+            <div class="ddz-play-cards">
+                @foreach (var c in combo.Cards.OrderBy(c => c))
+                {
+                    <DdzCard Card="c" Size="md" />
+                }
+            </div>
+            @if (combo.Kind is not (RfKind.Single or RfKind.Pair))
+            {
+                <span class="ddz-kind">@B.ComboName(combo)</span>
+            }
+        </div>
+    };
+
+    RenderFragment ResultDialog(RfDealResult r) => __builder =>
+    {
+        bool iWon = r.Winner == View.MySeat;
+        <div class="mj-overlay" role="dialog" aria-modal="true" aria-labelledby="rf-result-title">
+            <div class="mj-dialog">
+                <h2 id="rf-result-title">@(iWon ? L["You win the deal!"] : L["{0} wins the deal.", NameOf(r.Winner)])</h2>
+                <p class="mj-dialog-sub">@L["The others pay a point per card left (nothing for one card), double if they never played. Winning bombs collect {0} from each player.", RfGame.BombBonus]</p>
+                <table class="mj-faan bt-scores">
+                    <thead><tr><th>@L["Player"]</th><th>@L["Cards left"]</th><th>@L["Bombs"]</th><th>@L["This deal"]</th><th>@L["Total"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var seat in Enumerable.Range(0, RfGame.Players).OrderByDescending(x => r.Changes[x]))
+                        {
+                            <tr class="@(seat == View.MySeat ? "is-me" : "")">
+                                <td>@NameOf(seat)@(r.Spring[seat] ? " · " + L["Spring!"].Value : "")</td>
+                                <td>@r.CardsLeft[seat]</td>
+                                <td>@(r.BombPoints[seat] == 0 ? "–" : Signed(r.BombPoints[seat]))</td>
+                                <td class="@(r.Changes[seat] < 0 ? "is-neg" : "is-pos")">@Signed(r.Changes[seat])</td>
+                                <td>@Signed(r.ScoresAfter[seat])</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                @if (View.MySeat >= 0 && r.Hands[View.MySeat].Count > 0)
+                {
+                    <div class="bt-left">
+                        <span class="mj-muted">@L["Your cards left:"]</span>
+                        @foreach (var c in RfCards.SortForDisplay(r.Hands[View.MySeat]))
+                        {
+                            <DdzCard Card="c" Size="sm" />
+                        }
+                    </div>
+                }
+                <div class="mj-dialog-actions">
+                    @if (View.MySeat >= 0 && !View.Seats[View.MySeat].Ready)
+                    {
+                        <button class="btn btn-primary" @onclick="() => OnAction.InvokeAsync(new RfAction(RfActionType.Ready))">
+                            @(r.MatchOver ? L["See the result"] : L["Next deal"])
+                        </button>
+                    }
+                    else
+                    {
+                        <span class="mj-muted">@L["Waiting for the others…"]</span>
+                    }
+                </div>
+            </div>
+        </div>
+    };
+
+    RenderFragment MatchOverDialog() => __builder =>
+    {
+        var standings = Enumerable.Range(0, RfGame.Players).OrderByDescending(s => View.Seats[s].Score).ToList();
+        bool iWon = View.Winners.Contains(View.MySeat);
+        <div class="mj-overlay" role="dialog" aria-modal="true" aria-labelledby="rf-final-title">
+            <div class="mj-dialog">
+                <h2 id="rf-final-title">
+                    @(iWon ? (View.Winners.Count > 1 ? L["You share first place!"] : L["You win the match!"])
+                           : L["{0} wins the match.", string.Join(", ", View.Winners.Select(NameOf))])
+                </h2>
+                <p class="mj-dialog-sub">@L["{0} deals played.", View.DealNumber]</p>
+                <ol class="mj-standings">
+                    @foreach (var seat in standings)
+                    {
+                        <li class="@(seat == View.MySeat ? "is-me" : "")">
+                            <span>@NameOf(seat)</span>
+                            <strong>@Signed(View.Seats[seat].Score)</strong>
+                        </li>
+                    }
+                </ol>
+                <div class="mj-dialog-actions">
+                    <a class="btn btn-ghost" href="run-fast">@L["Back to lobby"]</a>
+                    @if (View.MySeat >= 0)
+                    {
+                        <button class="btn btn-primary" @onclick="OnPlayAgain">@L["Play again"]</button>
+                    }
+                </div>
+            </div>
+        </div>
+    };
+}

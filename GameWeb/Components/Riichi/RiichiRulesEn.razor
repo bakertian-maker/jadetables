@@ -1,0 +1,92 @@
+@* English Riichi mahjong rules, shown on /riichi-mahjong/rules. *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">立直麻將 · Riichi</p>
+    <h1>Riichi mahjong rules</h1>
+    <p class="lead">Riichi is the mahjong played in Japan and in most online mahjong games. It uses the same 136 tiles as other mahjong, but a hand needs a <strong>yaku</strong> (a scoring pattern) to win, and players can declare <strong>riichi</strong> when they are one tile from winning.</p>
+
+    <nav class="rules-toc" aria-label="On this page">
+        <a href="#hand">The hand</a><a href="#turn">A turn</a><a href="#riichi">Riichi</a><a href="#furiten">Furiten</a><a href="#dora">Dora</a><a href="#yaku">Yaku</a><a href="#points">Points</a><a href="#draws">Draws</a><a href="#here">On Jade Tables</a>
+    </nav>
+
+    <h2 id="hand">The hand</h2>
+    <ul>
+        <li>Four players start with <strong>25,000 points</strong> and 13 tiles each.</li>
+        <li>A winning hand is <strong>four sets and a pair</strong>. A set is a run of three in one suit (<em>chi</em>), three alike (<em>pon</em>) or four alike (<em>kan</em>).</li>
+        <li>Two special hands don't follow that shape: <strong>seven pairs</strong> and <strong>thirteen orphans</strong>.</li>
+        <li>Every win needs at least one yaku. Dora alone isn't enough.</li>
+    </ul>
+
+    <h2 id="turn">A turn</h2>
+    <ul>
+        <li>Draw a tile, then discard one. Discards stay in front of you in order.</li>
+        <li><strong>Pon</strong> or <strong>kan</strong> any player's discard; <strong>chi</strong> only the discard of the player before you. A called set is open.</li>
+        <li>A <strong>concealed kan</strong> of four tiles you drew yourself keeps the hand concealed. After any kan you draw a replacement tile and a new dora indicator is turned over.</li>
+        <li>Right after a chi or pon you can't discard the tile you called (or the one at the other end of the run). This is <em>kuikae</em>.</li>
+        <li>Win with your own draw (<strong>tsumo</strong>) or another player's discard (<strong>ron</strong>). If two players win on the same discard, both are paid.</li>
+    </ul>
+
+    <h2 id="riichi">Riichi</h2>
+    <ul>
+        <li>With a <strong>concealed</strong> hand one tile from winning, you can declare riichi when you discard. Your discard is turned sideways and you put 1,000 points on the table.</li>
+        <li>Riichi is a yaku on its own, so a riichi hand can always win.</li>
+        <li>After riichi your hand is locked: you discard every tile you draw unless it wins. (Jade Tables does that for you.)</li>
+        <li>Win before your next discard with no call in between and you score <strong>ippatsu</strong>, one more han.</li>
+        <li>A riichi winner also turns over the <strong>ura dora</strong>, the tiles under the dora indicators, for more dora.</li>
+        <li>You need 1,000 points and at least four tiles left in the wall to declare riichi.</li>
+    </ul>
+
+    <h2 id="furiten">Furiten</h2>
+    <p>You <strong>can't win on a discard</strong> (ron) while you are furiten, though you can still win by tsumo:</p>
+    <ul>
+        <li>any tile that would complete your hand is among <strong>your own discards</strong>;</li>
+        <li>you let a winning tile go by, until your next discard;</li>
+        <li>you let a winning tile go by after declaring riichi: then for the rest of the hand.</li>
+    </ul>
+    <p>When your hand is ready, Jade Tables shows the tiles you are waiting on, and marks <strong>Furiten</strong> if it applies.</p>
+
+    <h2 id="dora">Dora</h2>
+    <ul>
+        <li>The <strong>dora indicator</strong> is turned over in the dead wall (the last 14 tiles). The next tile in order is dora: after 9 comes 1; winds go East, South, West, North; dragons go white, green, red.</li>
+        <li>Each dora, <strong>red five</strong> and ura dora in a winning hand adds one han, but only once the hand has a yaku.</li>
+    </ul>
+
+    <h2 id="yaku">Yaku</h2>
+    <p>Some yaku count less (or not at all) once the hand is open. Yakuman are limit hands worth 32,000 points, or 48,000 for the dealer.</p>
+    <RiichiYakuTable />
+
+    <h2 id="points">Points</h2>
+    <ul>
+        <li>A hand's value comes from its <strong>han</strong> (yaku plus dora) and its <strong>fu</strong> (minipoints): 20 to start, 10 for a concealed ron, 2 for a tsumo, and more for triplets, kans, honour pairs and awkward waits, rounded up to 10. Seven pairs is always 25 fu.</li>
+        <li>From 5 han the value is a limit: mangan (8,000), haneman (12,000), baiman (16,000), sanbaiman (24,000), and 13 or more han counts as yakuman (32,000). The dealer gets half as much again.</li>
+        <li>A ron is paid by the player who discarded. A tsumo is paid by everyone, the dealer paying double.</li>
+        <li>Each <strong>honba</strong> (a counter that grows with repeat and drawn hands) adds 300 points to a win. The winner also collects any riichi sticks on the table.</li>
+    </ul>
+    <table class="rules-table">
+        <thead><tr><th>Han / fu</th><th class="num">30 fu</th><th class="num">40 fu</th><th class="num">Dealer, 30 fu</th></tr></thead>
+        <tbody>
+            <tr><td>1 han</td><td class="num">1,000</td><td class="num">1,300</td><td class="num">1,500</td></tr>
+            <tr><td>2 han</td><td class="num">2,000</td><td class="num">2,600</td><td class="num">2,900</td></tr>
+            <tr><td>3 han</td><td class="num">3,900</td><td class="num">5,200</td><td class="num">5,800</td></tr>
+            <tr><td>4 han</td><td class="num">7,700</td><td class="num">8,000</td><td class="num">11,600</td></tr>
+        </tbody>
+    </table>
+
+    <h2 id="draws">Draws and the end of the game</h2>
+    <ul>
+        <li>If the wall runs out, players who are ready share 3,000 points from those who aren't.</li>
+        <li>The hand is abandoned (an <strong>abortive draw</strong>) if a player chooses to with nine different terminals and honours on their first draw, if all four first discards are the same wind, if all four players declare riichi, or after four kans by different players.</li>
+        <li>The dealer keeps the deal after winning or being ready at a draw; otherwise the deal passes to the right.</li>
+        <li>A game is the East round (quick) or the East and South rounds. It ends early if anyone's points fall below zero. Riichi sticks left on the table go to the leader.</li>
+    </ul>
+
+    <h2 id="here">On Jade Tables</h2>
+    <ul>
+        <li>Red fives are used: one red five in each suit counts as a dora.</li>
+        <li>Open all simples (kuitan) counts. Two players can win on one discard; honba and riichi sticks go to the first after the discarder.</li>
+        <li>Not used: nagashi mangan, liability payments (pao), and double yakuman for single hands such as a 13-sided thirteen orphans wait.</li>
+        <li>Tap a tile to pick it, tap again to discard. To declare riichi, press <strong>Riichi</strong> and choose the tile to turn sideways. <strong>Hint</strong> shows the discard the computer would make.</li>
+        <li>If your turn timer runs out, the tile you drew is discarded for you.</li>
+    </ul>
+    <p><a class="btn btn-primary" href="riichi-mahjong">Play Riichi Mahjong</a></p>
+</div>

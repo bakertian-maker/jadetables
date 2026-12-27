@@ -1,0 +1,235 @@
+@page "/go"
+@rendermode InteractiveServer
+@inject RoomService Rooms
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject GameWeb.Accounts.PlayerAccountLinker Links
+@inject GoText J
+
+<PageMeta Title="@L["Play Go (圍棋, Weiqi, Baduk) Online Free | Jade Tables"]" Description="@L["Play Go (Weiqi, 圍棋) online for free on 9×9, 13×13 or 19×19 boards. Play the computer at three levels or send a link to a friend. Chinese rules, no download or account needed."]" />
+
+<section class="lobby-hero">
+    <div class="wrap lobby-hero-inner">
+        <div>
+            <p class="eyebrow">@L["圍棋 · Weiqi · Baduk"]</p>
+            <h1>@L["Go"]</h1>
+            <p class="lead">@L["The oldest board game still played. Black and White take turns placing stones to surround more of the board than the other side. Start on the small 9×9 board; a game takes about ten minutes."]</p>
+        </div>
+        <div class="lobby-hero-tiles go-hero" aria-hidden="true">
+            <svg viewBox="0 0 220 150" width="220" height="150">
+                <rect x="0" y="0" width="220" height="150" rx="12" class="gm-wood" />
+                @for (int i = 0; i < 6; i++)
+                {
+                    <line x1="@(20 + i * 36)" y1="20" x2="@(20 + i * 36)" y2="128" class="gm-grid" />
+                }
+                @for (int i = 0; i < 4; i++)
+                {
+                    <line x1="20" y1="@(20 + i * 36)" x2="200" y2="@(20 + i * 36)" class="gm-grid" />
+                }
+                <circle cx="56" cy="56" r="15" class="gm-stone is-black" />
+                <circle cx="92" cy="56" r="15" class="gm-stone is-black" />
+                <circle cx="128" cy="92" r="15" class="gm-stone is-black" />
+                <circle cx="92" cy="92" r="15" class="gm-stone is-white" />
+                <circle cx="56" cy="92" r="15" class="gm-stone is-white" />
+                <circle cx="128" cy="56" r="15" class="gm-stone is-white" />
+                <circle cx="164" cy="92" r="15" class="gm-stone is-black" />
+            </svg>
+        </div>
+    </div>
+</section>
+
+<div class="wrap page-pad">
+    <ContinueGames GameKey="go" />
+
+    <div class="name-row">
+        <label for="nickname">@L["Your name at the table"]</label>
+        @if (account is not null)
+        {
+            <input id="nickname" value="@account.DisplayName" readonly aria-describedby="nickname-hint" />
+            <a id="nickname-hint" class="name-hint" href="account">@L["Change it in My games"]</a>
+        }
+        else
+        {
+            <input id="nickname" maxlength="20" value="@nickname" @onchange="SaveName" placeholder="@L["Guest"]" />
+        }
+    </div>
+
+    @if (createError is not null)
+    {
+        <p class="form-error" role="alert">@createError</p>
+    }
+
+    <div class="lobby-grid">
+        <article class="card card-feature">
+            <h2>@L["Play the computer"]</h2>
+            <p>@L["You against the computer, no time limit. Starts straight away."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Board"]
+                    <select @bind="quickSize">
+                        <option value="9">@L["9×9 (quick, for learning)"]</option>
+                        <option value="13">13×13</option>
+                        <option value="19">@L["19×19 (full size)"]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Your stones"]
+                    <select @bind="quickSide">
+                        <option value="">@L["Random"]</option>
+                        <option value="Black">@L["Black (moves first)"]</option>
+                        <option value="White">@L["White"]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Level"]
+                    <select @bind="quickLevel">
+                        <option value="@GoLevel.Beginner">@J.LevelName(GoLevel.Beginner)</option>
+                        <option value="@GoLevel.Medium">@J.LevelName(GoLevel.Medium)</option>
+                        <option value="@GoLevel.Difficult">@J.LevelName(GoLevel.Difficult)</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Handicap"]
+                    <select @bind="quickHandicap">
+                        <option value="0">@L["None"]</option>
+                        @for (int h = 2; h <= GoSettings.MaxHandicap(quickSize); h++)
+                        {
+                            <option value="@h">@L["{0} stones for Black", h]</option>
+                        }
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary btn-lg" @onclick="QuickPlay" disabled="@busy">@L["Play now"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Private room"]</h2>
+            <p>@L["Get a link to send to a friend. If nobody joins, the computer plays."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Board"]
+                    <select @bind="roomSize">
+                        <option value="9">9×9</option>
+                        <option value="13">13×13</option>
+                        <option value="19">19×19</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Turn timer"]
+                    <select @bind="turnSeconds">
+                        <option value="0">@L["No timer"]</option>
+                        <option value="30">@L["{0} seconds", 30]</option>
+                        <option value="60">@L["{0} seconds", 60]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Handicap"]
+                    <select @bind="roomHandicap">
+                        <option value="0">@L["None"]</option>
+                        @for (int h = 2; h <= GoSettings.MaxHandicap(roomSize); h++)
+                        {
+                            <option value="@h">@L["{0} stones for Black", h]</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    @L["Computer level (if a seat stays empty)"]
+                    <select @bind="roomLevel">
+                        <option value="@GoLevel.Beginner">@J.LevelName(GoLevel.Beginner)</option>
+                        <option value="@GoLevel.Medium">@J.LevelName(GoLevel.Medium)</option>
+                        <option value="@GoLevel.Difficult">@J.LevelName(GoLevel.Difficult)</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary" @onclick="CreateRoom" disabled="@busy">@L["Create room"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Join a room"]</h2>
+            <p>@L["Have a room code from a friend? Enter it here, or just open their link."]</p>
+            <form class="join-form" @onsubmit="Join" @onsubmit:preventDefault>
+                <input aria-label="@L["Room code"]" placeholder="@L["Code, e.g. K7Q2M"]" maxlength="5" @bind="joinCode" class="code-input" />
+                <button class="btn btn-ghost" type="submit">@L["Join"]</button>
+            </form>
+            @if (joinError is not null)
+            {
+                <p class="form-error">@joinError</p>
+            }
+        </article>
+    </div>
+
+    <section class="how">
+        <h2>@L["How a game works"]</h2>
+        <ol class="how-steps">
+            <li><strong>@L["Take turns"]</strong> @L["placing one stone on an empty point. Black goes first. Stones don't move once placed."]</li>
+            <li><strong>@L["Capture"]</strong> @L["stones by filling every empty point next to them: they come off the board."]</li>
+            <li><strong>@L["Surround the most:"]</strong> @L["when both players pass, your stones plus the empty points you surround are your score. White gets 7.5 points of komi for moving second."]</li>
+            <li><strong>@L["New to Go?"]</strong> @L["Start on 9×9 against the Beginner computer, and use Hint when stuck."] <a href="go/rules">@L["Read the full rules"]</a></li>
+        </ol>
+    </section>
+</div>
+
+@code {
+    string nickname = "";
+    GameWeb.Accounts.SignedInPlayer? account;
+    int quickSize = 9;
+    int quickHandicap;
+    GoLevel quickLevel = GoLevel.Beginner;
+    string quickSide = "";
+    int roomSize = 9;
+    int roomHandicap;
+    int turnSeconds;
+    GoLevel roomLevel = GoLevel.Medium;
+    string joinCode = "";
+    string? joinError;
+    string? createError;
+    bool busy;
+
+    sealed record Identity(string Id, string Name);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var identity = await JS.InvokeAsync<Identity>("gameweb.identity", L["Guest"].Value);
+        nickname = identity.Name;
+        account = await Links.CurrentAsync();
+        StateHasChanged();
+    }
+
+    async Task SaveName(ChangeEventArgs e)
+    {
+        nickname = Room.CleanName(e.Value?.ToString());
+        await JS.InvokeVoidAsync("gameweb.setName", nickname);
+    }
+
+    void QuickPlay()
+    {
+        int handicap = Math.Min(quickHandicap, GoSettings.MaxHandicap(quickSize));
+        GoSide? side = Enum.TryParse<GoSide>(quickSide, out var s) ? s : null;
+        // Handicap stones are for the player, unless they chose White.
+        if (handicap >= 2 && side is null) side = GoSide.Black;
+        Open(new GoRoomSettings { QuickPlay = true, Size = quickSize, Handicap = handicap, TurnSeconds = 0, BotLevel = quickLevel, PlayerSide = side });
+    }
+
+    void CreateRoom() => Open(new GoRoomSettings { Size = roomSize, Handicap = Math.Min(roomHandicap, GoSettings.MaxHandicap(roomSize)), TurnSeconds = turnSeconds, BotLevel = roomLevel });
+
+    void Open(GoRoomSettings settings)
+    {
+        var room = Rooms.TryCreate(code => new GoRoom(code, settings));
+        if (room is null)
+        {
+            createError = L[Rooms.Refusal];
+            return;
+        }
+        busy = true;
+        Nav.NavigateTo($"go/room/{room.Code}");
+    }
+
+    void Join()
+    {
+        var code = joinCode.Trim().ToUpperInvariant();
+        if (code.Length == 0) { joinError = L["Enter a room code."]; return; }
+        if (Rooms.Get(code) is not GoRoom) { joinError = L["No open room with code {0}.", code]; return; }
+        Nav.NavigateTo($"go/room/{code}");
+    }
+}

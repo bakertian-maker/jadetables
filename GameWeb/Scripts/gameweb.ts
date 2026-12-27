@@ -235,9 +235,21 @@ document.addEventListener("pointerout", (e) => {
     menu.open = false;
 });
 
+// Keyboard: tabbing out of a menu closes it. Only when focus moves to another element: Safari doesn't
+// focus a link or button that is clicked or tapped, so there focus "goes nowhere" (relatedTarget is
+// null) at the moment a finger lands on a menu item. Closing then would hide the item before the tap
+// arrives. Taps and clicks elsewhere are handled below.
 document.addEventListener("focusout", (e) => {
+    const next = e.relatedTarget as Node | null;
+    if (!next) return;
     const menu = (e.target as Element | null)?.closest<HTMLDetailsElement>(headerMenu);
-    if (menu && !menu.contains(e.relatedTarget as Node | null)) menu.open = false;
+    if (menu && !menu.contains(next)) menu.open = false;
+});
+
+// Touching anywhere outside the menus closes them. (iPhone Safari sends no click for a tap on a blank
+// part of the page, so the click handler below can't do this on its own.)
+document.addEventListener("pointerdown", (e) => {
+    if (!(e.target as Element | null)?.closest(headerMenu)) closeMenus();
 });
 
 document.addEventListener("click", (e) => {

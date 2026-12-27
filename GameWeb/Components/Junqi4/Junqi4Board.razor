@@ -1,0 +1,373 @@
+@* The four-player Junqi board and side panel, turned so the viewer's arm is at the bottom. *@
+@using GameWeb.Games.Junqi
+@using GameWeb.Games.Junqi4
+@inject JqText J
+@inject J4Text F
+
+<div class="jq-table j4-table">
+    <div class="mj-topbar">
+        <div class="mj-topbar-info">
+            @for (int s = 0; s < 4; s++)
+            {
+                var seat = s;
+                <span class="mj-chip j4-chip j4-s@(seat) @(IsActive(seat) ? "is-active" : "") @(View.Out[seat] ? "is-out" : "")">@Name(seat)</span>
+            }
+            <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
+        </div>
+        <div class="mj-topbar-links">
+            <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
+                    title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+            <a href="junqi-4/rules" target="_blank">@L["Rules"]</a>
+            <a href="junqi-4">@L["Leave"]</a>
+        </div>
+    </div>
+
+    <div class="jq-layout j4-layout">
+        <div class="jq-board-wrap">
+            <svg class="jq-board j4-board" viewBox="0 0 @Full @Full" role="img" aria-label="@L["Four-player Junqi board"]">
+                <rect x="4" y="4" width="@(Full - 8)" height="@(Full - 8)" rx="18" class="j4-bg" />
+                @foreach (var seat in new[] { 0, 1, 2, 3 })
+                {
+                    var (x, y, w, h) = ArmRect(seat);
+                    <rect x="@x" y="@y" width="@w" height="@h" rx="12" class="jq-felt j4-arm j4-arm-@(seat) @(View.Out[seat] ? "is-out" : "")" />
+                }
+                <rect x="@(P(6) - 26)" y="@(P(6) - 26)" width="@(P(10) - P(6) + 52)" height="@(P(10) - P(6) + 52)" rx="12" class="jq-felt j4-centre" />
+
+                @foreach (var (a, b, rail) in Links)
+                {
+                    if (rail && J4Board.Row(a) != J4Board.Row(b) && J4Board.Col(a) != J4Board.Col(b))
+                    {
+                        var (cx, cy) = CurveControl(a, b);
+                        <path d="@($"M{X(a)} {Y(a)} Q{cx} {cy} {X(b)} {Y(b)}")" class="jq-rail" fill="none" />
+                        <path d="@($"M{X(a)} {Y(a)} Q{cx} {cy} {X(b)} {Y(b)}")" class="jq-rail-ties" fill="none" />
+                    }
+                    else if (rail)
+                    {
+                        <line x1="@X(a)" y1="@Y(a)" x2="@X(b)" y2="@Y(b)" class="jq-rail" />
+                        <line x1="@X(a)" y1="@Y(a)" x2="@X(b)" y2="@Y(b)" class="jq-rail-ties" />
+                    }
+                    else
+                    {
+                        <line x1="@X(a)" y1="@Y(a)" x2="@X(b)" y2="@Y(b)" class="jq-road" />
+                    }
+                }
+
+                @foreach (var cell in J4Board.AllPosts)
+                {
+                    if (J4Board.IsCamp(cell))
+                    {
+                        <circle cx="@X(cell)" cy="@Y(cell)" r="17" class="jq-camp" />
+                    }
+                    else if (J4Board.IsHq(cell))
+                    {
+                        <rect x="@(X(cell) - 22)" y="@(Y(cell) - 15)" width="44" height="30" rx="13" class="jq-hq" />
+                    }
+                    else
+                    {
+                        <rect x="@(X(cell) - 20)" y="@(Y(cell) - 12)" width="40" height="24" rx="4" class="jq-post" />
+                    }
+                }
+
+                @if (View.Log.Count > 0 && View.Phase != J4Phase.Setup)
+                {
+                    var last = View.Log[^1];
+                    <rect x="@(X(last.From) - 22)" y="@(Y(last.From) - 14)" width="44" height="28" rx="6" class="jq-last-from" />
+                    <rect x="@(X(last.To) - 23)" y="@(Y(last.To) - 15)" width="46" height="30" rx="7" class="jq-last-to" />
+                }
+
+                @foreach (var c in J4Board.AllPosts)
+                {
+                    var cell = c;
+                    var p = View.Board.Count > cell ? View.Board[cell] : null;
+                    bool target = selected is int s && Targets(s).Contains(cell);
+                    bool clickable = Clickable(cell);
+                    <g class="jq-cell @(clickable ? "is-clickable" : "")" @onclick="() => Click(cell)" @key="cell">
+                        <rect x="@(X(cell) - 23)" y="@(Y(cell) - 16)" width="46" height="32" fill="transparent" />
+                        @if (p is not null)
+                        {
+                            <rect x="@(X(cell) - 20)" y="@(Y(cell) - 12)" width="40" height="24" rx="5"
+                                  class="jq-piece j4-piece j4-s@(p.Seat) @(p.Type is null ? "is-hidden" : "") @(selected == cell ? "is-selected" : "") @(HintMove?.From == cell ? "is-hinted" : "")" />
+                            @if (p.Type is JqType t)
+                            {
+                                <g><text x="@X(cell)" y="@(Y(cell) + 5)" class="jq-label j4-label @(Languages.IsChinese ? "zh" : "en")">@J.PieceLabel(t)</text></g>
+                            }
+                            @if (target)
+                            {
+                                <rect x="@(X(cell) - 22)" y="@(Y(cell) - 14)" width="44" height="28" rx="6" class="jq-attack" />
+                            }
+                            <title>@Describe(p)</title>
+                        }
+                        else if (target)
+                        {
+                            <circle cx="@X(cell)" cy="@Y(cell)" r="7" class="jq-dest" />
+                        }
+                        @if (HintMove?.To == cell)
+                        {
+                            <circle cx="@X(cell)" cy="@Y(cell)" r="10" class="jq-hint-dest" />
+                        }
+                    </g>
+                }
+            </svg>
+        </div>
+
+        <aside class="jq-panel" aria-live="polite">
+            @Status()
+            @if (View.SecondsLeft is not null && View.SecondsTotal > 0)
+            {
+                <div class="mj-timer jq-timer" @key="View.Version">
+                    <div class="mj-timer-fill" style="@timerStyle"></div>
+                </div>
+            }
+            <ul class="j4-seats">
+                @foreach (var seat in new[] { 0, 1, 2, 3 })
+                {
+                    <li class="@(View.Out[seat] ? "is-out" : "")">
+                        <span class="j4-dot j4-s@(seat)"></span>
+                        <span class="j4-seat-name">@Name(seat)</span>
+                        @if (View.MySeat >= 0 && seat == J4Board.PartnerOf(View.MySeat))
+                        {
+                            <span class="mj-tag gd-tag-partner">@L["Partner"]</span>
+                        }
+                        <span class="j4-seat-info">@(View.Out[seat] ? L["Out"] : L["{0} pieces", View.PiecesLeft[seat]])</span>
+                    </li>
+                }
+            </ul>
+            @if (View.Phase != J4Phase.Setup && View.MySeat >= 0 && View.MyLosses.Count > 0)
+            {
+                <div class="jq-losses">
+                    <h3>@L["Your losses"]</h3>
+                    <div class="jq-chips">
+                        @foreach (var t in View.MyLosses)
+                        {
+                            <span class="jq-chip j4-chipc j4-s@(View.MySeat)">@J.PieceName(t)</span>
+                        }
+                    </div>
+                </div>
+            }
+            @if (View.Log.Count > 0)
+            {
+                <details class="jq-log" open>
+                    <summary>@L["Battle log"]</summary>
+                    <ol>
+                        @foreach (var line in View.Log.Reverse().Take(7))
+                        {
+                            <li class="@(line.Outcome == JqOutcome.None ? "mj-muted" : "")">@F.LogLine(line, Name)</li>
+                        }
+                    </ol>
+                </details>
+            }
+        </aside>
+    </div>
+
+    @if (View.Phase == J4Phase.Over && !reviewing)
+    {
+        <div class="mj-overlay jq-overlay" role="dialog" aria-modal="true" aria-labelledby="j4-over-title">
+            <div class="mj-dialog">
+                <h2 id="j4-over-title">@Headline()</h2>
+                <p class="mj-dialog-sub">@F.EndText(View.WinnerTeam, View.End, Name)</p>
+                <p class="mj-muted">@L["All pieces still on the board are now shown."]</p>
+                <div class="mj-dialog-actions">
+                    @if (View.MySeat >= 0)
+                    {
+                        <button class="btn btn-primary" @onclick="OnRematch">@L["Rematch"]</button>
+                    }
+                    <button class="btn btn-ghost" @onclick="() => reviewing = true">@L["See the board"]</button>
+                    <a class="btn btn-ghost" href="junqi-4">@L["Back to lobby"]</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public J4View View { get; set; } = default!;
+    [Parameter] public Func<int, int, bool>? Swap { get; set; }
+    [Parameter] public EventCallback OnShuffle { get; set; }
+    [Parameter] public EventCallback OnReady { get; set; }
+    [Parameter] public EventCallback<J4Move> OnMove { get; set; }
+    [Parameter] public EventCallback OnResign { get; set; }
+    [Parameter] public EventCallback OnHint { get; set; }
+    [Parameter] public EventCallback OnRematch { get; set; }
+    [Parameter] public J4Move? HintMove { get; set; }
+    [Parameter] public bool SoundOn { get; set; } = true;
+    [Parameter] public EventCallback OnToggleSound { get; set; }
+
+    static readonly List<(int A, int B, bool Rail)> Links = J4Board.Links().ToList();
+    const int Step = 46, Margin = 34;
+    static int Full => Margin * 2 + Step * 16;
+    static int P(int i) => Margin + i * Step;
+
+    int? selected;
+    string? message;
+    bool confirmResign;
+    bool reviewing;
+    int lastVersion = -1;
+    string timerStyle = "";
+
+    int Viewer => View.MySeat >= 0 ? View.MySeat : 0;
+
+    /// <summary>Grid position turned so the viewer's arm is at the bottom.</summary>
+    (int R, int C) Turn(int row, int col) => Viewer switch
+    {
+        1 => (col, 16 - row),
+        2 => (16 - row, 16 - col),
+        3 => (16 - col, row),
+        _ => (row, col),
+    };
+    int X(int cell) => P(Turn(J4Board.Row(cell), J4Board.Col(cell)).C);
+    int Y(int cell) => P(Turn(J4Board.Row(cell), J4Board.Col(cell)).R);
+
+    (int, int) CurveControl(int a, int b)
+    {
+        int ra = J4Board.Row(a), ca = J4Board.Col(a), rb = J4Board.Row(b), cb = J4Board.Col(b);
+        var (r, c) = J4Board.IsPost(J4Board.Cell(ra, cb)) ? (rb, ca) : (ra, cb);
+        var (tr, tc) = Turn(r, c);
+        return (P(tc), P(tr));
+    }
+
+    (int, int, int, int) ArmRect(int seat)
+    {
+        var cells = Enumerable.Range(0, 6).SelectMany(lr => Enumerable.Range(0, 5).Select(lc => J4Board.ArmCell(seat, lr, lc))).ToList();
+        int x0 = cells.Min(X), x1 = cells.Max(X), y0 = cells.Min(Y), y1 = cells.Max(Y);
+        return (x0 - 28, y0 - 22, x1 - x0 + 56, y1 - y0 + 44);
+    }
+
+    string Name(int seat) => View.IsBot[seat] ? J.BotName(View.BotIndex[seat]) : View.Names[seat];
+
+    bool IsActive(int seat) => View.Phase == J4Phase.Play && View.ToMove == seat;
+
+    bool InSetup => View.Phase == J4Phase.Setup && View.MySeat >= 0 && !View.Ready[View.MySeat];
+
+    IReadOnlyList<int> Targets(int from) => View.Moves.TryGetValue(from, out var d) ? d : [];
+
+    string Headline()
+    {
+        if (View.WinnerTeam is not int team) return L["It's a draw"];
+        if (View.MySeat >= 0 && J4Board.TeamOf(View.MySeat) == team) return L["Your team won!"];
+        return L["{0} and {1} won", Name(team), Name(team + 2)];
+    }
+
+    bool Clickable(int cell)
+    {
+        var p = View.Board[cell];
+        if (InSetup) return p is not null && p.Seat == View.MySeat;
+        if (!View.MyTurn) return false;
+        if (p is not null && p.Seat == View.MySeat) return View.Moves.ContainsKey(cell);
+        return selected is int s && Targets(s).Contains(cell);
+    }
+
+    string Describe(J4PieceView p) => p.Type is JqType t ? $"{Name(p.Seat)} · {J.PieceName(t)}" : $"{Name(p.Seat)} · {L["Hidden piece"]}";
+
+    protected override void OnParametersSet()
+    {
+        if (View.Version != lastVersion)
+        {
+            lastVersion = View.Version;
+            if (!InSetup) selected = null;
+            confirmResign = false;
+            if (View.Phase != J4Phase.Over) reviewing = false;
+            timerStyle = View.SecondsLeft is double left && View.SecondsTotal > 0
+                ? FormattableString.Invariant($"--from:{Math.Clamp(left / View.SecondsTotal * 100, 0, 100):0.#}%;animation-duration:{left:0.##}s")
+                : "";
+        }
+    }
+
+    async Task Click(int cell)
+    {
+        if (!Clickable(cell)) return;
+        message = null;
+        if (InSetup)
+        {
+            if (selected is int a && a != cell)
+            {
+                if (Swap?.Invoke(a, cell) != true) message = L["Those two can't swap: the flag must stay in a headquarters, landmines in your back two rows, and bombs off your front row."];
+                selected = null;
+            }
+            else selected = selected == cell ? null : cell;
+            return;
+        }
+        var p = View.Board[cell];
+        if (p is not null && p.Seat == View.MySeat) { selected = selected == cell ? null : cell; return; }
+        if (selected is int from)
+        {
+            selected = null;
+            await OnMove.InvokeAsync(new J4Move(from, cell));
+        }
+    }
+
+    RenderFragment Status() => __builder =>
+    {
+        if (View.MySeat < 0)
+        {
+            <p class="mj-status">@L["You're watching this game."]</p>
+            return;
+        }
+        int me = View.MySeat;
+        if (View.Phase == J4Phase.Setup)
+        {
+            if (View.Ready[me])
+            {
+                <p class="mj-status"><span class="mj-thinking">@L["Waiting for the others to finish setting up"]</span></p>
+                return;
+            }
+            <h2 class="jq-panel-title">@L["Arrange your pieces"]</h2>
+            <p>@L["Tap two of your pieces to swap them. The flag must be in a headquarters, landmines in your back two rows, and bombs off your front row."]</p>
+            <p class="mj-muted">@L["Your partner sits opposite you, {0}.", Name(J4Board.PartnerOf(me))]</p>
+            @if (message is not null)
+            {
+                <p class="form-error" role="alert">@message</p>
+            }
+            <div class="mj-buttons jq-buttons">
+                <button class="btn btn-primary btn-lg" @onclick="OnReady">@L["I'm ready"]</button>
+                <button class="btn btn-ghost" @onclick="OnShuffle">@L["Shuffle"]</button>
+            </div>
+            return;
+        }
+        if (View.Phase == J4Phase.Over)
+        {
+            <p class="mj-status"><strong>@Headline()</strong></p>
+            @if (reviewing)
+            {
+                <div class="mj-buttons jq-buttons">
+                    <button class="btn btn-primary" @onclick="OnRematch">@L["Rematch"]</button>
+                    <a class="btn btn-ghost" href="junqi-4">@L["Back to lobby"]</a>
+                </div>
+            }
+            return;
+        }
+        if (View.Out[me])
+        {
+            <p class="mj-status"><strong>@L["You're out."]</strong> @L["Your partner plays on for your team."]</p>
+        }
+        else if (View.MyTurn)
+        {
+            <p class="mj-status"><strong>@L["Your turn."]</strong> @(selected is null ? L["Tap one of your pieces, then where it should go."] : L["Tap a gold dot to move, or a ringed piece to attack."])</p>
+        }
+        else
+        {
+            <p class="mj-status"><span class="mj-thinking">@L["{0} is moving", Name(View.ToMove)]</span></p>
+        }
+        @if (View.FlagShown[me] && !View.Out[me])
+        {
+            <p class="jq-warning">@L["Your marshal is lost, so your flag is now shown to everyone."]</p>
+        }
+        <div class="mj-buttons jq-buttons">
+            @if (View.MyTurn)
+            {
+                <button class="btn btn-ghost" @onclick="OnHint">@L["Hint"]</button>
+            }
+            @if (!View.Out[me])
+            {
+                @if (confirmResign)
+                {
+                    <button class="btn btn-danger" @onclick="OnResign">@L["Yes, resign"]</button>
+                    <button class="btn btn-ghost" @onclick="() => confirmResign = false">@L["Keep playing"]</button>
+                }
+                else
+                {
+                    <button class="btn btn-ghost" @onclick="() => confirmResign = true">@L["Resign"]</button>
+                }
+            }
+        </div>
+    };
+}

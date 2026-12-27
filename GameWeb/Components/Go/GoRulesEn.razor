@@ -1,0 +1,75 @@
+@* English Go rules, shown on /go/rules. *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">圍棋 · Weiqi · Baduk</p>
+    <h1>Go rules</h1>
+    <p class="lead">Go (圍棋, Weiqi in Chinese, Baduk in Korean) is over 2,500 years old and still one of the most played board games in the world. The rules fit on a page: place stones, capture what you surround, and end with more of the board than your opponent.</p>
+
+    <nav class="rules-toc" aria-label="On this page">
+        <a href="go/rules#board">The board</a><a href="go/rules#capture">Liberties and capture</a><a href="go/rules#ko">Ko</a><a href="go/rules#end">Ending and counting</a><a href="go/rules#handicap">Komi and handicap</a><a href="go/rules#tips">Tips</a><a href="go/rules#here">On Jade Tables</a>
+    </nav>
+
+    <h2 id="board">The board and the moves</h2>
+    <ul>
+        <li>Go is played on the points where the lines cross. The full board is 19 × 19; 13 × 13 and 9 × 9 are quicker, and 9 × 9 is the best place to learn.</li>
+        <li><strong>Black moves first</strong>, then the players take turns placing one stone on any empty point.</li>
+        <li>Stones never move. They stay where they are until the end, unless they are captured.</li>
+        <li>Instead of placing a stone you may <strong>pass</strong>.</li>
+    </ul>
+
+    <h2 id="capture">Liberties and capture</h2>
+    <p>The empty points right next to a stone (up, down, left and right, not diagonally) are its <strong>liberties</strong>. Stones of one colour that touch along the lines form a <strong>chain</strong> and share their liberties.</p>
+    <div class="go-diagrams">
+        <figure><GoDiagram Rows="@(new[] { ".....", "..*..", ".*X*.", "..*..", "....." })" Label="A stone with four liberties" /><figcaption>A stone in the open has four liberties.</figcaption></figure>
+        <figure><GoDiagram Rows="@(new[] { ".....", "..X..", ".XoX.", "..*..", "....." })" Label="White in atari" /><figcaption>White has one liberty left (atari). Black plays at the circle…</figcaption></figure>
+        <figure><GoDiagram Rows="@(new[] { ".....", "..X..", ".X.X.", "..X..", "....." })" Label="White captured" /><figcaption>…and the white stone is captured and taken off.</figcaption></figure>
+    </div>
+    <ul>
+        <li>When a move fills a chain's <strong>last liberty</strong>, the chain is captured and taken off the board.</li>
+        <li>A chain with one liberty left is in <strong>atari</strong>: it will be captured next move unless it escapes.</li>
+        <li><strong>No suicide:</strong> you may not play a stone that would leave your own chain with no liberties, unless the move captures something (then it gains liberties).</li>
+    </ul>
+
+    <h2 id="ko">Ko</h2>
+    <p>Sometimes one stone captures one stone, and the other side could at once capture straight back, over and over. That shape is a <strong>ko</strong> (劫).</p>
+    <div class="go-diagrams">
+        <figure><GoDiagram Rows="@(new[] { "......", "..XO..", ".Xo*O.", "..XO..", "......" })" Label="A ko" /><figcaption>Black captures the white stone by playing at the circle…</figcaption></figure>
+        <figure><GoDiagram Rows="@(new[] { "......", "..XO..", ".X*XO.", "..XO..", "......" })" Label="After the capture" /><figcaption>…and White may not take back at once at the circle. White must play elsewhere first.</figcaption></figure>
+    </div>
+    <ul>
+        <li>You may not make a move that puts the whole board back as it was after an earlier move (the <strong>superko</strong> rule). In practice: after a ko capture, play somewhere else first, then you may take back.</li>
+    </ul>
+
+    <h2 id="end">Ending and counting</h2>
+    <ul>
+        <li>When neither player can gain anything more, they pass. <strong>Two passes in a row end play.</strong></li>
+        <li>Next the players agree which stones are <strong>dead</strong>: stones that can't escape capture. Dead stones come off the board as if captured.</li>
+        <li>Jade Tables uses <strong>Chinese (area) counting</strong>: your score is your stones on the board plus the empty points surrounded only by your stones. Points touched by both colours count for nobody.</li>
+        <li>White adds <strong>komi</strong> for moving second. The higher total wins; with half a point of komi there are no ties.</li>
+        <li>You can also <strong>resign</strong> at any time; the other player wins.</li>
+    </ul>
+
+    <h2 id="handicap">Komi and handicap</h2>
+    <ul>
+        <li>In an even game White gets <strong>7.5 points</strong> of komi.</li>
+        <li>For a weaker player, Black can start with 2 to 9 <strong>handicap stones</strong> on the star points (up to 5 on 9 × 9). White then moves first, and komi is 0.5.</li>
+    </ul>
+
+    <h2 id="tips">Tips for beginners</h2>
+    <ul>
+        <li>Corners are easiest to surround, then the sides, then the centre. Start in the corners.</li>
+        <li>Keep your stones connected, or close enough to connect, and cut your opponent's stones apart.</li>
+        <li>A chain needs <strong>two separate eyes</strong> (enclosed empty points) to live for ever: the opponent can only fill one at a time.</li>
+        <li>Don't chase every stone. Look at the whole board: a big point elsewhere is often worth more than a small capture.</li>
+    </ul>
+
+    <h2 id="here">On Jade Tables</h2>
+    <ul>
+        <li>Choose 9 × 9, 13 × 13 or 19 × 19, a handicap, and the computer at Beginner, Medium or Difficult. The computer is strongest on 9 × 9.</li>
+        <li><strong>Hint</strong> shows a move the computer would play. The last move has a ring on it.</li>
+        <li>After two passes, the computer marks the stones it thinks are dead. Tap a chain to change it, then press <strong>Agree and count</strong>; both players must agree. If you don't agree, press <strong>Keep playing</strong> to play it out.</li>
+        <li>Against the computer, it agrees if your marking is at least as good for it as its own; otherwise play goes on so the stones can be captured.</li>
+        <li>If a player doesn't answer while counting for three minutes, they are taken to agree. A game stops for counting after 3 × the board's points in moves.</li>
+        <li>With a turn timer, if time runs out the computer plays a quick move for you.</li>
+    </ul>
+</div>

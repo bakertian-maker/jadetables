@@ -1,0 +1,77 @@
+@* English Tiến lên rules, shown on /tien-len/rules. *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">Tiến lên · Vietnamese Thirteen</p>
+    <h1>Tiến lên rules</h1>
+    <p class="lead">Tiến lên ("go forward") is the national card game of Vietnam, played at every Tết gathering. Four players race to get rid of their 13 cards by beating each other's plays. Jade Tables plays the Southern rules (Tiến lên miền Nam), the most common version.</p>
+
+    <nav class="rules-toc" aria-label="On this page">
+        <a href="tien-len/rules#cards">Cards and suits</a><a href="tien-len/rules#plays">Plays</a><a href="tien-len/rules#rounds">Rounds and passing</a><a href="tien-len/rules#bombs">Bombs</a><a href="tien-len/rules#instant">Instant wins</a><a href="tien-len/rules#scoring">Scoring</a><a href="tien-len/rules#here">On Jade Tables</a>
+    </nav>
+
+    <h2 id="cards">Cards and suits</h2>
+    <ul>
+        <li>One pack without jokers: 52 cards, <strong>13 each</strong>.</li>
+        <li>From lowest to highest: <BtCardRow Cards="3S 4S 5S 6S 7S 8S 9S 10S JS QS KS AS 2S" /></li>
+        <li>Between cards of the same rank, the <strong>suit</strong> decides: <BtCardRow Cards="2S 2C 2D 2H" /> spades, clubs, diamonds, hearts. So 3♠ is the lowest card in the game and 2♥ the highest.</li>
+    </ul>
+
+    <h2 id="plays">Plays</h2>
+    <table class="rules-table ddz-rules-table gd-rules-table tl-rules-table">
+        <thead><tr><th>Play</th><th>Example</th><th>Notes</th></tr></thead>
+        <tbody>
+            <tr><td>Single</td><td><BtCardRow Cards="KH" /></td><td>Any one card.</td></tr>
+            <tr><td>Pair</td><td><BtCardRow Cards="9C 9H" /></td><td>Compared by the higher card: 9♥ 9♣ beats 9♦ 9♠.</td></tr>
+            <tr><td>Three of a kind</td><td><BtCardRow Cards="7S 7D 7H" /></td><td>Compared by rank.</td></tr>
+            <tr><td>Straight</td><td><BtCardRow Cards="5D 6C 7S 8H" /></td><td>Three or more ranks in a row, any suits, up to A (no 2s). Beaten only by a straight of the <strong>same length</strong> with a higher top card.</td></tr>
+            <tr><td>Pairs in a row</td><td><BtCardRow Cards="4S 4C 5D 5H 6S 6D" /></td><td>Three or more pairs in a row (no 2s). These are bombs (below).</td></tr>
+            <tr><td>Four of a kind</td><td><BtCardRow Cards="QS QC QD QH" /></td><td>A bomb.</td></tr>
+        </tbody>
+    </table>
+    <p>To beat a play you need a higher play of the <strong>same kind and size</strong>: a pair beats a pair, a straight of five beats a straight of five.</p>
+
+    <h2 id="rounds">Rounds and passing</h2>
+    <ul>
+        <li>The first deal is led by whoever holds <strong>3♠</strong>, and the opening play must include it. Later deals are led by the winner of the last deal.</li>
+        <li>Play goes round the table. On your turn, beat the last play or <strong>pass</strong>.</li>
+        <li>Once you pass, you <strong>sit out the rest of that round</strong>, even if the play comes back round.</li>
+        <li>When everyone else has passed, the player who made the last play leads anything to start a new round. If that player has just gone out, the next player still in leads.</li>
+        <li>Play goes on until three players are out; the last player left comes fourth.</li>
+    </ul>
+
+    <h2 id="bombs">Bombs: chopping 2s</h2>
+    <p>2s are the highest cards, but they can be "chopped" (chặt) by a bomb, played on your turn:</p>
+    <ul>
+        <li><strong>Three pairs in a row</strong> beat a single 2 (or lower three pairs in a row).</li>
+        <li><strong>Four of a kind</strong> beats a single 2, a pair of 2s, three pairs in a row, or lower four of a kind.</li>
+        <li><strong>Four pairs in a row</strong> beat any of those, and a pair of 2s. Five pairs in a row even beat three 2s.</li>
+        <li>Whoever gets chopped pays the bomber at once: <strong>1 point</strong> for each black 2 (♠ ♣), <strong>2</strong> for each red 2 (♦ ♥), and <strong>3</strong> for a bomb beaten by a bigger bomb.</li>
+    </ul>
+
+    <h2 id="instant">Instant wins</h2>
+    <p>A player dealt any of these wins the deal on the spot, before anyone plays, and collects 3 points from each other player: <strong>four 2s</strong>, a <strong>dragon</strong> (every rank from 3 to A), <strong>six pairs</strong> (four of a kind counts as two), or <strong>five pairs in a row</strong>.</p>
+
+    <h2 id="scoring">Scoring</h2>
+    <table class="rules-table">
+        <thead><tr><th>Place</th><th>Points</th></tr></thead>
+        <tbody>
+            <tr><td>First out</td><td>+3</td></tr>
+            <tr><td>Second</td><td>+1</td></tr>
+            <tr><td>Third</td><td>−1</td></tr>
+            <tr><td>Last</td><td>−3</td></tr>
+        </tbody>
+    </table>
+    <ul>
+        <li><strong>Frozen (cóng):</strong> a player who hasn't played a single card when the first player goes out is out at once, placed last, and pays the winner 3 more.</li>
+        <li><strong>Stuck (thối):</strong> players left holding 2s or four of a kind at the end pay the winner for them: 1 per black 2, 2 per red 2, 3 per four of a kind.</li>
+        <li>Chop payments are added as they happen. After the last deal, the highest total wins the match.</li>
+    </ul>
+
+    <h2 id="here">On Jade Tables</h2>
+    <ul>
+        <li>Play the computer at Beginner, Medium or Difficult, or open a private room for up to three friends; empty seats get computer players.</li>
+        <li>Tap cards to pick them, then Play. Cards that can't be part of a play that beats the last one are dimmed, and <strong>Hint</strong> picks a play for you.</li>
+        <li>Bombs are played on your turn in the usual order; there are no out-of-turn chops.</li>
+        <li>With a turn timer, a player who runs out of time passes (or leads their lowest card).</li>
+    </ul>
+</div>
