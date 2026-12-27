@@ -1,0 +1,15 @@
+@* Home page strip: this week's classic endgame. *@
+@using GameWeb.Games.Xiangqi.Classics
+
+<a class="xqc-week" href="xiangqi-classics">
+    <XqMiniBoard Fen="@_classic.Fen" Label="@L["Starting position: {0}", L[_classic.Name]]" />
+    <span>
+        <small>@L["Classic endgame of the week"]</small>
+        <strong>@L[_classic.Name]</strong>
+        <span>@(_classic.Goal == XqClassicGoal.Draw ? L["Can you hold the draw as Red?"] : L["Can you find Red's win?"])</span>
+    </span>
+</a>
+
+@code {
+    readonly XqClassic _classic = XqClassics.OfTheWeek(DateTime.UtcNow);
+}

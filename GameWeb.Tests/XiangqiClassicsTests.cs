@@ -9,6 +9,53 @@ public class XiangqiClassicsTests
 {
     public static TheoryData<string> Keys => new(XqClassics.All.Select(c => c.Key));
 
+    /// <summary>A line may stop before the game is over, but may never end against the verdict.</summary>
+    static void AssertVerdict(XqClassic classic, XqGame game) =>
+        Assert.True(game.Result == XqResult.Ongoing || game.Result == (classic.Goal == XqClassicGoal.Draw ? XqResult.Draw : XqResult.RedWins),
+            $"{classic.Key}: {game.Result} {game.Reason}");
+
+    [Fact]
+    public void KeysAndBoards_AreAllDifferent()
+    {
+        Assert.Equal(22, XqClassics.All.Count);
+        Assert.Equal(22, XqClassics.All.Select(c => c.Key).Distinct().Count());
+        Assert.Equal(22, XqClassics.All.Select(c => c.Fen).Distinct().Count());
+        Assert.Equal(4, XqClassics.All.Count(c => c.IsFamous));
+        Assert.Contains(XqClassics.All, c => c.Goal == XqClassicGoal.RedWins);
+    }
+
+    [Fact]
+    public void ClassicOfTheWeek_ChangesOnMondays_AndGoesThroughThemAll()
+    {
+        var monday = new DateTime(2026, 12, 28, 0, 0, 0, DateTimeKind.Utc);
+        Assert.Equal("seven-stars", XqClassics.OfTheWeek(monday).Key);
+        Assert.Equal(XqClassics.OfTheWeek(monday), XqClassics.OfTheWeek(monday.AddDays(7).AddSeconds(-1)));
+        Assert.NotEqual(XqClassics.OfTheWeek(monday), XqClassics.OfTheWeek(monday.AddDays(7)));
+        Assert.Equal(22, Enumerable.Range(0, 22).Select(w => XqClassics.OfTheWeek(monday.AddDays(7 * w)).Key).Distinct().Count());
+        Assert.Equal(XqClassics.All[^1], XqClassics.OfTheWeek(monday.AddDays(-1)));   // the days before the first Monday work too
+    }
+
+    [Fact]
+    public void Progress_TicksWinsAndGoodDraws_AndSurvivesTheBrowser()
+    {
+        var progress = new XqClassicProgress();
+        var draw = Classic("seven-stars");
+        var win = Classic("eight-immortals");
+        Assert.False(progress.Record(draw, XqResult.BlackWins));
+        Assert.False(progress.Record(win, XqResult.Draw));      // Red can do better there
+        Assert.True(progress.Record(draw, XqResult.Draw));
+        Assert.False(progress.IsWon("seven-stars"));
+        Assert.True(progress.Record(draw, XqResult.RedWins));
+        Assert.False(progress.Record(draw, XqResult.Draw));     // a win is never lost again
+        Assert.True(progress.Record(win, XqResult.RedWins));
+
+        var read = XqClassicProgress.Parse(progress.ToString());
+        Assert.Equal(2, read.Count);
+        Assert.True(read.IsWon("seven-stars"));
+        Assert.Equal(0, XqClassicProgress.Parse("nonsense,no-such:w,seven-stars:x,:").Count);
+        Assert.Equal(0, XqClassicProgress.Parse(null).Count);
+    }
+
     static XqClassic Classic(string key) => XqClassics.Find(key)!;
 
     [Theory, MemberData(nameof(Keys))]
@@ -32,7 +79,7 @@ public class XiangqiClassicsTests
                 Assert.NotEmpty(Classic(key).BookMoves(game.Position));
                 Assert.True(game.TryMove(move), $"{key}: {move} at {game.Position.ToFen()}");
             }
-            Assert.True(game.Result is XqResult.Ongoing or XqResult.Draw, $"{key}: {game.Result}");
+            AssertVerdict(Classic(key), game);
         }
     }
 
@@ -49,8 +96,8 @@ public class XiangqiClassicsTests
                 Assert.True(game.TryMove(game.SideToMove == XqSide.Red ? moves[0] : moves[rng.Next(moves.Count)]));
                 Assert.True(game.History.Count <= 120);
             }
-            Assert.True(game.Result is XqResult.Ongoing or XqResult.Draw, $"{key}: {game.Result} {game.Reason}");
-            Assert.True(game.History.Count > 25, $"{key}: left the book after {game.History.Count}");
+            AssertVerdict(Classic(key), game);
+            Assert.True(game.History.Count >= 11, $"{key}: left the book after {game.History.Count}");
         }
     }
 

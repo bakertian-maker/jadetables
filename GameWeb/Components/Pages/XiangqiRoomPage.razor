@@ -107,19 +107,40 @@ else if (view is not null)
         view = room.GetView(identity.Id);
         StateHasChanged();
         await UpdateAttention();
+        await RecordClassic();
+    }
+
+    int recordedGame;
+
+    /// <summary>A classic endgame won (or held) against the computer gets a tick in this browser.</summary>
+    async Task RecordClassic()
+    {
+        if (view is not { IsOver: true, MySide: XqSide.Red } v || recordedGame == v.GameNumber) return;
+        if (XqClassics.Find(v.Settings.Classic) is not { } classic || !v.Seats.Any(s => s.IsBot)) return;
+        recordedGame = v.GameNumber;
+        try
+        {
+            var progress = XqClassicProgress.Parse(await JS.InvokeAsync<string?>("gameweb.getPref", XqClassicProgress.PrefKey));
+            if (progress.Record(classic, v.Result)) await JS.InvokeVoidAsync("gameweb.setPref", XqClassicProgress.PrefKey, progress.ToString());
+        }
+        catch (JSDisconnectedException)
+        {
+            // The browser has gone.
+        }
     }
 
     void OnRoomChanged()
     {
         if (disposed) return;
-        _ = InvokeAsync(() =>
+        _ = InvokeAsync(async () =>
         {
-            if (room is null || disposed) return Task.CompletedTask;
+            if (room is null || disposed) return;
             culture.Apply();
             view = room.GetView(identity.Id);
             if (view.Version != hintVersion) hint = null;
             StateHasChanged();
-            return UpdateAttention();
+            await UpdateAttention();
+            await RecordClassic();
         });
     }
 

@@ -3,20 +3,43 @@
 @inject RoomService Rooms
 @inject NavigationManager Nav
 @inject XqText X
+@inject IJSRuntime JS
 
 @if (error is not null)
 {
     <p class="form-error" role="alert">@error</p>
 }
 
-<div class="xqc-list">
-    @foreach (var classic in XqClassics.All)
+@if (progress.Count > 0)
+{
+    <p class="xqc-count">@L["Done: {0} of {1}", progress.Count, XqClassics.All.Count]</p>
+}
+
+<h2>@L["Classic endgame of the week"]</h2>
+<div class="xqc-list">@Card(week)</div>
+
+@foreach (var (title, classics) in Groups)
+{
+    <h2>@L[title]</h2>
+    <div class="xqc-list">
+        @foreach (var classic in classics)
+        {
+            @Card(classic)
+        }
+    </div>
+}
+
+@code {
+    RenderFragment Card(XqClassic classic) => __builder =>
     {
-        <article class="card xqc-card" @key="classic.Key">
+        <article class="card xqc-card">
             <XqMiniBoard Fen="@classic.Fen" Label="@L["Starting position: {0}", L[classic.Name]]" />
             <div class="xqc-text">
-                <h2>@L[classic.Name]</h2>
-                <p>@L[classic.Story]</p>
+                <h3>@L[classic.Name] @if (progress.IsDone(classic.Key)) { <span class="xqc-done">✓ @(progress.IsWon(classic.Key) ? L["Won"] : L["Drawn"])</span> }</h3>
+                @if (classic.IsFamous)
+                {
+                    <p>@L[classic.Story]</p>
+                }
                 <p class="mj-muted">@L[classic.Verdict]</p>
                 <div class="xqc-buttons">
                     <button class="btn btn-primary" disabled="@busy" @onclick="() => Open(classic, quick: true)">@L["Play the computer"]</button>
@@ -34,10 +57,25 @@
                 </details>
             </div>
         </article>
-    }
-</div>
+    };
 
-@code {
+    static readonly (string Title, XqClassic[] Classics)[] Groups =
+    [
+        ("The four most famous", [.. XqClassics.All.Where(c => c.IsFamous)]),
+        ("Hold the draw", [.. XqClassics.All.Where(c => !c.IsFamous && c.Goal == XqClassicGoal.Draw)]),
+        ("Find the win", [.. XqClassics.All.Where(c => !c.IsFamous && c.Goal == XqClassicGoal.RedWins)]),
+    ];
+
+    readonly XqClassic week = XqClassics.OfTheWeek(DateTime.UtcNow);
+    XqClassicProgress progress = new();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        progress = XqClassicProgress.Parse(await JS.InvokeAsync<string?>("gameweb.getPref", XqClassicProgress.PrefKey));
+        if (progress.Count > 0) StateHasChanged();
+    }
+
     string? error;
     bool busy;
 

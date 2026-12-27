@@ -1,11 +1,12 @@
 @page "/xiangqi-classics"
+@using GameWeb.Games.Xiangqi.Classics
 
 <PageMeta Title="@L["Classic Xiangqi Endgames – Seven Stars and More | Jade Tables"]"
-          Description="@L["Play the four famous street endgames of Xiangqi (Chinese chess) against the computer or a friend. Free, no account needed."]" />
+          Description="@L["Play {0} classic street endgames of Xiangqi (Chinese chess) against the computer or a friend, including the famous Seven Stars. Free, no account needed.", XqClassics.All.Count]" />
 
 <div class="wrap page-pad">
     <h1>@L["Classic Xiangqi Endgames"]</h1>
-    <p class="xqc-lead">@L["For centuries, street players have set up these boards and dared passers-by to win as Red. It looks easy, and that is the trap. You play Red and move first: a win is wonderful, and a draw is already a good result."]</p>
+    <p class="xqc-lead">@L["For centuries, street players have set up boards like these and dared passers-by to win as Red. They look easy, and that is the trap. You play Red and move first. In many of them a draw is already a good result."]</p>
     <ClassicEndgames @rendermode="InteractiveServer" />
     <section class="xqp-about">
         <h2>@L["Good to know"]</h2>
@@ -13,6 +14,7 @@
             <li>@L["The computer plays at its strongest level, and follows the old books for as long as you do."]</li>
             <li>@L["Today's rules on repeated moves apply, so checking for ever loses."]</li>
             <li>@L["These games are for practice: they don't change your rating and are not saved in My games."]</li>
+            <li>@L["A new classic is featured every Monday. Ticks for the ones you have done against the computer are kept in this browser only."]</li>
         </ul>
         <p>
             <a href="xiangqi-puzzle">@L["Try today's checkmate puzzles"]</a> ·

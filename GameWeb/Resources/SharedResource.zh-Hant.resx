@@ -37,6 +37,7 @@
   <data name="A Thousand Miles Alone" xml:space="preserve"><value>千里獨行</value></data>
   <data name="A dragon (every rank from 3 to A)" xml:space="preserve"><value>一條龍（3 到 A 都有）</value></data>
   <data name="A free pair is highlighted." xml:space="preserve"><value>已標示一對可消除的牌。</value></data>
+  <data name="A new classic is featured every Monday. Ticks for the ones you have done against the computer are kept in this browser only." xml:space="preserve"><value>每週一更換本週殘局。與電腦對局完成的標記只保存在這個瀏覽器中。</value></data>
   <data name="A race for two to six players. Step or jump your ten marbles across the star and fill the point on the far side." xml:space="preserve"><value>兩到六人的賽跑。十顆棋子邊走邊跳，穿過星形棋盤，填滿對面的角。</value></data>
   <data name="A tile is free when nothing covers it and at least one side, left or right, is open." xml:space="preserve"><value>一張牌上方沒有蓋牌，且左側或右側至少有一邊空着，就可以選取。</value></data>
   <data name="Abandon hand (nine terminals)" xml:space="preserve"><value>九種九牌流局</value></data>
@@ -69,7 +70,9 @@
   <data name="All three solved. Come back tomorrow for new ones!" xml:space="preserve"><value>三道都解開了，明天再來挑戰新殘局！</value></data>
   <data name="Already have an account?" xml:space="preserve"><value>已經有帳戶？</value></data>
   <data name="Also called 升级 or 80 Points: declare trumps, win tricks with pairs and tractors, collect the 5s, 10s and kings, and climb the levels." xml:space="preserve"><value>也叫升級或打 80 分：亮主，用對子和拖拉機贏墩，搶 5、10 和 K，一級級往上打。</value></data>
+  <data name="Ambush from Ten Sides" xml:space="preserve"><value>十面埋伏</value></data>
   <data name="Android (Chrome):" xml:space="preserve"><value>Android（Chrome）：</value></data>
+  <data name="Angering Zhou Yu Three Times" xml:space="preserve"><value>三氣周瑜</value></data>
   <data name="Another way" xml:space="preserve"><value>換一種</value></data>
   <data name="Anti-spring: the landlord played only once" xml:space="preserve"><value>反春：地主只出過一手牌</value></data>
   <data name="Apple's instructions" xml:space="preserve"><value>Apple 說明</value></data>
@@ -143,6 +146,8 @@
   <data name="Bury these cards" xml:space="preserve"><value>扣下這些牌</value></data>
   <data name="By creating an account you agree to how we handle your data, described on the" xml:space="preserve"><value>建立帳戶即表示你同意我們處理資料的方式，詳見</value></data>
   <data name="Call or stay concealed" xml:space="preserve"><value>鳴牌還是門前清</value></data>
+  <data name="Can you find Red's win?" xml:space="preserve"><value>執紅先行，你能找到勝着嗎？</value></data>
+  <data name="Can you hold the draw as Red?" xml:space="preserve"><value>執紅先行，你能守和嗎？</value></data>
   <data name="Can't reach the server. Check your connection." xml:space="preserve"><value>無法連線到伺服器，請檢查網絡。</value></data>
   <data name="Cancel riichi" xml:space="preserve"><value>取消立直</value></data>
   <data name="Cannon" xml:space="preserve"><value>炮</value></data>
@@ -200,6 +205,7 @@
   <data name="Classic Chinese games, free to play" xml:space="preserve"><value>免費暢玩經典中式遊戲</value></data>
   <data name="Classic Xiangqi Endgames" xml:space="preserve"><value>江湖殘局</value></data>
   <data name="Classic Xiangqi Endgames – Seven Stars and More | Jade Tables" xml:space="preserve"><value>江湖殘局：七星聚會等四大名局線上對弈 | 玉桌</value></data>
+  <data name="Classic endgame of the week" xml:space="preserve"><value>本週江湖殘局</value></data>
   <data name="Clear" xml:space="preserve"><value>取消選擇</value></data>
   <data name="Clear the turtle by matching free tiles in Shanghai-style Mahjong Solitaire." xml:space="preserve"><value>在上海麻將單人遊戲中，配對消除龜形牌堆中的所有牌。</value></data>
   <data name="Climb the levels" xml:space="preserve"><value>升級</value></data>
@@ -269,6 +275,7 @@
   <data name="Display name" xml:space="preserve"><value>顯示名稱</value></data>
   <data name="Doesn't beat it" xml:space="preserve"><value>壓不過</value></data>
   <data name="Dog" xml:space="preserve"><value>狗</value></data>
+  <data name="Done: {0} of {1}" xml:space="preserve"><value>已完成：{0} / {1}</value></data>
   <data name="Dora indicators" xml:space="preserve"><value>寶牌指示牌</value></data>
   <data name="Dora indicators: the next tile in order is dora" xml:space="preserve"><value>寶牌指示牌：按順序的下一張就是寶牌</value></data>
   <data name="Dou Dizhu" xml:space="preserve"><value>鬥地主</value></data>
@@ -300,6 +307,8 @@
   <data name="East round (about 4–8 hands)" xml:space="preserve"><value>東圈（約 4–8 局）</value></data>
   <data name="Easy" xml:space="preserve"><value>簡單</value></data>
   <data name="Easy puzzles take 1 or 2 moves, medium 3, and hard 4 or 5." xml:space="preserve"><value>簡單為 1 至 2 步殺，中等為 3 步殺，困難為 4 至 5 步殺。</value></data>
+  <data name="Eight Immortals Cross the Sea" xml:space="preserve"><value>八仙過海</value></data>
+  <data name="Eight Tigers March West" xml:space="preserve"><value>八虎征西</value></data>
   <data name="Eight animals a side on a board with a river, traps and dens. Outrank your opponent, or slip into their den." xml:space="preserve"><value>雙方各有八隻動物，棋盤上有小河、陷阱和獸穴。以大吃小，或者溜進對方的獸穴。</value></data>
   <data name="Eight animals a side, from the rat to the elephant. Cross the river, dodge the traps and walk into the enemy den to win. You can learn it in a minute." xml:space="preserve"><value>雙方各有八隻動物，從鼠到象。過河、避開陷阱，走進對方獸穴就贏。一分鐘就能學會。</value></data>
   <data name="Elephant" xml:space="preserve"><value>象</value></data>
@@ -308,6 +317,7 @@
   <data name="Enough to take over" xml:space="preserve"><value>已夠上台</value></data>
   <data name="Enter a room code." xml:space="preserve"><value>請輸入房號。</value></data>
   <data name="Enter your email address and we'll send you a link to choose a new password." xml:space="preserve"><value>輸入你的電郵，我們會傳送一個設定新密碼的連結。</value></data>
+  <data name="Erlang Carries the Mountains" xml:space="preserve"><value>二郎擔山</value></data>
   <data name="Error reference: {0}" xml:space="preserve"><value>錯誤編號：{0}</value></data>
   <data name="Even a partial overlap blocks the East tile. Remove the tile above it first." xml:space="preserve"><value>東風即使只被蓋住一部分，也不能選取。請先消除蓋在上方的牌。</value></data>
   <data name="Every Red move must give check. A wrong move is not played, so you can try again." xml:space="preserve"><value>紅方每一步都必須將軍。走錯不會落子，可以再試。</value></data>
@@ -324,17 +334,20 @@
   <data name="Fight the landlord." xml:space="preserve"><value>一起鬥地主。</value></data>
   <data name="Final scores" xml:space="preserve"><value>最終得分</value></data>
   <data name="Find the checks that force checkmate, however Black replies. Easy, medium and hard, with a daily streak." xml:space="preserve"><value>步步將軍，無論黑方怎樣應對都能將死。分簡單、中等、困難三級，並記錄連續天數。</value></data>
+  <data name="Find the win" xml:space="preserve"><value>紅先勝</value></data>
   <data name="First past {0} wins" xml:space="preserve"><value>先打過 {0} 獲勝</value></data>
+  <data name="Five Soldiers Capture the King" xml:space="preserve"><value>五卒擒王</value></data>
   <data name="Five in a row wins." xml:space="preserve"><value>五子連珠就贏。</value></data>
   <data name="Five pairs in a row" xml:space="preserve"><value>五連對</value></data>
   <data name="Five sets and a pair instead of four. Flowers count, any finished hand wins, and the stakes grow while the dealer holds on." xml:space="preserve"><value>五組牌加一對眼才胡牌。花牌計台，沒有起胡限制，莊家連莊越久，輸贏越大。</value></data>
   <data name="Flip, chase and capture on half a board." xml:space="preserve"><value>半個棋盤，翻棋、追逐、吃子。</value></data>
   <data name="Flush" xml:space="preserve"><value>同花</value></data>
   <data name="Follow suit, and match pairs and tractors if you can" xml:space="preserve"><value>要跟同一門，有對子和拖拉機時要跟出</value></data>
-  <data name="For centuries, street players have set up these boards and dared passers-by to win as Red. It looks easy, and that is the trap. You play Red and move first: a win is wonderful, and a draw is already a good result." xml:space="preserve"><value>幾百年來，街頭棋攤常擺出這些棋局，邀路人執紅求勝。看似容易，其實處處是陷阱。你執紅先行：能贏固然精彩，守和已是好成績。</value></data>
+  <data name="For centuries, street players have set up boards like these and dared passers-by to win as Red. They look easy, and that is the trap. You play Red and move first. In many of them a draw is already a good result." xml:space="preserve"><value>幾百年來，街頭棋攤常擺出這類棋局，邀路人執紅求勝。看似容易，其實處處是陷阱。你執紅先行；不少棋局能守和已是好成績。</value></data>
   <data name="Forgot your password?" xml:space="preserve"><value>忘記密碼？</value></data>
   <data name="Forgot your password? · Jade Tables" xml:space="preserve"><value>忘記密碼 · 玉桌</value></data>
   <data name="Four 2s" xml:space="preserve"><value>四張 2</value></data>
+  <data name="Four Bandits Capture the King" xml:space="preserve"><value>四寇擒王</value></data>
   <data name="Four armies meet on one cross-shaped board, partners sitting opposite. Arrange your 25 pieces in secret, race along the railways, and take both enemy flags with your partner to win." xml:space="preserve"><value>四支軍隊在十字形棋盤上相遇，對家是隊友。暗中佈好 25 枚棋子，沿鐵路衝鋒，和隊友一起奪下兩面敵方軍旗即勝。</value></data>
   <data name="Four armies, hidden pieces and railways round the whole board. Team up with the player opposite and take both enemy flags." xml:space="preserve"><value>四支軍隊、暗棋，鐵路環繞整個棋盤。與對家組隊，奪下兩面敵方軍旗。</value></data>
   <data name="Four jokers" xml:space="preserve"><value>天王炸</value></data>
@@ -390,6 +403,7 @@
   <data name="Go out" xml:space="preserve"><value>出完</value></data>
   <data name="Go out first" xml:space="preserve"><value>先出完</value></data>
   <data name="Go room {0} · Jade Tables" xml:space="preserve"><value>圍棋房間 {0} · 玉桌</value></data>
+  <data name="Golden Man and Seven Swallows" xml:space="preserve"><value>金人七燕</value></data>
   <data name="Gomoku" xml:space="preserve"><value>五子棋</value></data>
   <data name="Gomoku (五子棋) rules: the board, taking turns, winning with five in a row, and the shapes to know (open threes and fours), with tips for beginners." xml:space="preserve"><value>五子棋規則：棋盤、輪流落子、五子連珠取勝，以及活三、衝四、活四等常見棋形，還有新手小技巧。</value></data>
   <data name="Gomoku Rules: How to Play Five in a Row (五子棋) | Jade Tables" xml:space="preserve"><value>五子棋規則：怎麼下五子棋 | 玉桌</value></data>
@@ -425,6 +439,7 @@
   <data name="Highest bid: {0}" xml:space="preserve"><value>最高叫分：{0}</value></data>
   <data name="Hint" xml:space="preserve"><value>提示</value></data>
   <data name="Hint highlights an available pair. When several pairs are open, look for a match that uncovers a tile or opens the side of a long row." xml:space="preserve"><value>提示會標示一對可消除的牌。有多對牌可選時，可以優先消除能露出下層牌或騰出長排一側的牌。</value></data>
+  <data name="Hold the draw" xml:space="preserve"><value>紅先和</value></data>
   <data name="Home" xml:space="preserve"><value>首頁</value></data>
   <data name="Hong Kong Mahjong" xml:space="preserve"><value>港式麻雀</value></data>
   <data name="Hong Kong Mahjong Rules and Faan Scoring | Jade Tables" xml:space="preserve"><value>港式麻雀規則與番數表 | 玉桌</value></data>
@@ -526,6 +541,7 @@
   <data name="Logging out also gives this browser a new guest identity, so the next person to use it plays separately." xml:space="preserve"><value>登出時，這個瀏覽器會換一個新的訪客身份，下一個使用的人會分開記錄。</value></data>
   <data name="Look for special hands" xml:space="preserve"><value>留意特殊牌型</value></data>
   <data name="Lost" xml:space="preserve"><value>負</value></data>
+  <data name="Low Horse, Six Sorties" xml:space="preserve"><value>低馬六出</value></data>
   <data name="Low → high" xml:space="preserve"><value>小 → 大</value></data>
   <data name="Made for beginners too" xml:space="preserve"><value>新手也能上手</value></data>
   <data name="Mahjong" xml:space="preserve"><value>麻雀</value></data>
@@ -704,11 +720,11 @@
   <data name="Play solo, against the computer, or in a private room with friends." xml:space="preserve"><value>可以單人解謎、與電腦對戰，也可以開私人房間約朋友一起玩。</value></data>
   <data name="Play the computer" xml:space="preserve"><value>與電腦對局</value></data>
   <data name="Play the famous classic endgames" xml:space="preserve"><value>挑戰江湖殘局四大名局</value></data>
-  <data name="Play the four famous street endgames of Xiangqi (Chinese chess) against the computer or a friend. Free, no account needed." xml:space="preserve"><value>線上挑戰象棋四大江湖名局：七星聚會、野馬操田、蚯蚓降龍、千里獨行。可與電腦或朋友對弈，免費，無需註冊。</value></data>
   <data name="Play two-player hidden Junqi (army chess) online for free. The server is the referee: arrange your pieces, attack in secret, capture the flag. Play the computer or a friend." xml:space="preserve"><value>免費網上下二人暗棋軍棋，由伺服器當裁判：佈陣、暗中進攻、奪取軍旗。可以與電腦或朋友對局。</value></data>
   <data name="Play your highest single" xml:space="preserve"><value>單張要出最大的</value></data>
   <data name="Play {0}" xml:space="preserve"><value>玩{0}</value></data>
   <data name="Play {0} cards" xml:space="preserve"><value>要出 {0} 張</value></data>
+  <data name="Play {0} classic street endgames of Xiangqi (Chinese chess) against the computer or a friend, including the famous Seven Stars. Free, no account needed." xml:space="preserve"><value>線上挑戰 {0} 個象棋江湖殘局，包括七星聚會、野馬操田、蚯蚓降龍、千里獨行四大名局。可與電腦或朋友對弈，免費，無需註冊。</value></data>
   <data name="Played" xml:space="preserve"><value>已完成</value></data>
   <data name="Player" xml:space="preserve"><value>玩家</value></data>
   <data name="Players" xml:space="preserve"><value>人數</value></data>
@@ -826,6 +842,8 @@
   <data name="Send the link to up to two friends. Empty seats are filled by computer players when the game starts." xml:space="preserve"><value>把連結傳給最多兩位朋友。開始時空位由電腦補上。</value></data>
   <data name="Send the link to your friends. Empty seats are filled by computer players when the game starts." xml:space="preserve"><value>把連結發給朋友。開始時空着的座位由電腦補上。</value></data>
   <data name="Settle" xml:space="preserve"><value>結算</value></data>
+  <data name="Seven Kingdoms Seek Talent" xml:space="preserve"><value>七國招賢</value></data>
+  <data name="Seven Sages Through the Pass" xml:space="preserve"><value>七賢過關</value></data>
   <data name="Seven Stars Gathering" xml:space="preserve"><value>七星聚會</value></data>
   <data name="Seven flowers, and {0} had the eighth" xml:space="preserve"><value>有七張花，第八張在 {0} 手上</value></data>
   <data name="Short: first past 6" xml:space="preserve"><value>短局：先打過 6</value></data>
@@ -845,7 +863,9 @@
   <data name="Sides chosen at random" xml:space="preserve"><value>隨機分紅黑</value></data>
   <data name="Signing in with Google didn't work. Please try again." xml:space="preserve"><value>Google 登入沒有成功，請再試一次。</value></data>
   <data name="Single" xml:space="preserve"><value>單張</value></data>
+  <data name="Single Cannon, Six Sorties" xml:space="preserve"><value>單炮六出</value></data>
   <data name="Sitting out" xml:space="preserve"><value>本輪不出</value></data>
+  <data name="Six Campaigns to Mount Qi" xml:space="preserve"><value>六出祁山</value></data>
   <data name="Six pairs" xml:space="preserve"><value>六對半</value></data>
   <data name="Six pairs in hand" xml:space="preserve"><value>六對</value></data>
   <data name="Sixteen tiles in hand, five sets and a pair to win. Flowers count, any finished hand wins, and the stakes grow while the dealer holds on." xml:space="preserve"><value>手牌十六張，湊成五組牌加一對眼就胡牌。花牌計台，沒有起胡限制，莊家連莊越久，輸贏越大。</value></data>
@@ -886,6 +906,7 @@
   <data name="Stones on the board" xml:space="preserve"><value>盤上棋子</value></data>
   <data name="Stones played: {0}" xml:space="preserve"><value>已下 {0} 手</value></data>
   <data name="Stones stay put:" xml:space="preserve"><value>落子無悔：</value></data>
+  <data name="Stop the Chariot, Ask the Way" xml:space="preserve"><value>停車問路</value></data>
   <data name="Straight" xml:space="preserve"><value>順子</value></data>
   <data name="Straight flush" xml:space="preserve"><value>同花順</value></data>
   <data name="Straight of {0}" xml:space="preserve"><value>{0} 張順子</value></data>
@@ -936,6 +957,7 @@
   <data name="That move isn't check. Every Red move must give check." xml:space="preserve"><value>這一步沒有將軍。紅方每一步都必須將軍。</value></data>
   <data name="That password isn't right." xml:space="preserve"><value>密碼不正確。</value></data>
   <data name="The East tile is blocked on both sides. Clearing either neighbour frees it." xml:space="preserve"><value>這張東風的左右兩側都有牌。消除任意一側的鄰牌，就可以選取東風。</value></data>
+  <data name="The Jade Returned to Zhao" xml:space="preserve"><value>完璧歸趙</value></data>
   <data name="The ancient game of stones and territory, on 9×9, 13×13 or 19×19. Capture by surrounding, then count who holds more of the board." xml:space="preserve"><value>古老的圍地棋類，可選 9×9、13×13 或 19×19。包圍就能提子，最後數誰佔的地方多。</value></data>
   <data name="The best-rated Chinese Checkers players on Jade Tables." xml:space="preserve"><value>玉桌上等級分最高的跳棋玩家。</value></data>
   <data name="The best-rated Chinese Dark Chess (Banqi) players on Jade Tables." xml:space="preserve"><value>玉桌上等級分最高的暗棋玩家。</value></data>
@@ -955,6 +977,7 @@
   <data name="The farmers win!" xml:space="preserve"><value>農民贏了！</value></data>
   <data name="The fast three-player game from southern China. 16 cards each: beat every play if you can, and be the first to run out of cards. One 2, bombs that score, and every card left costs points." xml:space="preserve"><value>流行於中國南方的三人快節奏撲克。每人 16 張：能壓就要壓，看誰先出完。只有一張 2，炸彈加分，剩下的每張牌都要扣分。</value></data>
   <data name="The first piece turned over decides the colours." xml:space="preserve"><value>翻開的第一顆棋子決定雙方顏色。</value></data>
+  <data name="The four most famous" xml:space="preserve"><value>四大名局</value></data>
   <data name="The front can't be stronger than the middle." xml:space="preserve"><value>頭墩不能比中墩大。</value></data>
   <data name="The game reached its move limit with two players equally close." xml:space="preserve"><value>遊戲到了回合上限，有玩家離家一樣近。</value></data>
   <data name="The game reached its move limit. {0} was closest to home." xml:space="preserve"><value>遊戲到了回合上限，{0} 離家最近。</value></data>
@@ -971,11 +994,14 @@
   <data name="The middle can't be stronger than the back." xml:space="preserve"><value>中墩不能比尾墩大。</value></data>
   <data name="The move limit was reached: a draw." xml:space="preserve"><value>已達到步數上限，和棋。</value></data>
   <data name="The old book calls it a draw. Some later analysts think Black can win." xml:space="preserve"><value>古譜定為和局，後來也有研究者認為黑方可勝。</value></data>
+  <data name="The old book says Red can win this one." xml:space="preserve"><value>古譜認為此局紅方可勝，再試試看。</value></data>
   <data name="The old books call it a draw." xml:space="preserve"><value>古譜定為和局。</value></data>
   <data name="The oldest board game still played. Black and White take turns placing stones to surround more of the board than the other side. Start on the small 9×9 board; a game takes about ten minutes." xml:space="preserve"><value>至今仍在下的最古老的棋類。黑白雙方輪流落子，比誰圍住的地方更多。從 9×9 小棋盤開始，一局大約十分鐘。</value></data>
   <data name="The other team wins the round." xml:space="preserve"><value>對方贏下本局。</value></data>
   <data name="The others pay a point per card left (nothing for one card), double if they never played. Winning bombs collect {0} from each player." xml:space="preserve"><value>其他人每剩一張付 1 分（剩一張不付），一張沒出的加倍。贏下一輪的炸彈向每人收 {0} 分。</value></data>
   <data name="The others play on until three players have won or the wall runs out." xml:space="preserve"><value>其餘玩家繼續，直到三家食糊或牌摸完。</value></data>
+  <data name="The published solution ends in a draw." xml:space="preserve"><value>古譜着法以和棋收場。</value></data>
+  <data name="The published solution wins for Red." xml:space="preserve"><value>古譜着法為紅勝。</value></data>
   <data name="The quick three-player race from southern China: straights, three with two, planes and bombs that score. You may only pass when nothing beats it." xml:space="preserve"><value>流行於中國南方的三人快節奏撲克：順子、三帶二、飛機，炸彈還能加分。壓不過時才能不出。</value></data>
   <data name="The same position came up three times: a draw." xml:space="preserve"><value>同一局面出現了三次：和棋。</value></data>
   <data name="The same position came up three times: the game is drawn." xml:space="preserve"><value>同一局面重複出現三次：判和。</value></data>
@@ -1052,6 +1078,8 @@
   <data name="Turn over a piece" xml:space="preserve"><value>翻開一顆棋子</value></data>
   <data name="Turn over a piece, or tap one of yours to move it." xml:space="preserve"><value>翻開一顆棋子，或者點自己的棋子來走。</value></data>
   <data name="Turn timer" xml:space="preserve"><value>出牌限時</value></data>
+  <data name="Twelve Railings" xml:space="preserve"><value>十二闌干</value></data>
+  <data name="Two Cannons Race Ahead" xml:space="preserve"><value>二炮爭先</value></data>
   <data name="Two armies face each other across the river. Checkmate the enemy general to win." xml:space="preserve"><value>兩軍隔河對峙，將死對方的將帥即可獲勝。</value></data>
   <data name="Two chariots and a horse seem to have a forced checkmate. Black has a hidden answer, and a long fight follows. This is the 1801 board; later books took away the soldiers at the edges." xml:space="preserve"><value>雙車一馬看似可以連將殺，黑方卻暗藏妙手，隨後是漫長的纏鬥。此為 1801 年《百局象棋譜》的擺法，後來的棋譜去掉了兩邊的兵卒。</value></data>
   <data name="Two generals, one river. Play a friend or the computer, from beginner level up." xml:space="preserve"><value>兩位將帥，一條楚河。可以與朋友對弈，也可以與電腦下，從入門開始。</value></data>
@@ -1159,6 +1187,7 @@
   <data name="You're out." xml:space="preserve"><value>你已出局。</value></data>
   <data name="You're watching this game." xml:space="preserve"><value>你正在觀戰。</value></data>
   <data name="You've won this hand." xml:space="preserve"><value>你已經食糊了。</value></data>
+  <data name="Young Friends Watch the Lanterns" xml:space="preserve"><value>小友觀燈</value></data>
   <data name="Your 13 cards are a special hand: {0}. Declare it to collect {1} from each player, or arrange your cards as usual." xml:space="preserve"><value>你的 13 張牌是特殊牌型：{0}。報到可向每人收 {1} 分，也可以照常排牌。</value></data>
   <data name="Your bid." xml:space="preserve"><value>輪到你叫分。</value></data>
   <data name="Your buried cards ({0} points)" xml:space="preserve"><value>你扣的底牌（{0} 分）</value></data>

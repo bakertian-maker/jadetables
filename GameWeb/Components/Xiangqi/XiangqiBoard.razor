@@ -435,7 +435,7 @@
                 <p class="mj-dialog-sub">@X.ReasonText(View.Reason, NameOf(loser))</p>
                 @if (Classic is not null && View.Result == XqResult.Draw && View.MySide is not null)
                 {
-                    <p>@L["Well held! A draw is a good result in this classic."]</p>
+                    <p>@(Classic.Goal == XqClassicGoal.Draw ? L["Well held! A draw is a good result in this classic."] : L["The old book says Red can win this one."])</p>
                 }
                 <p class="mj-muted">@L["{0} moves played.", (View.History.Count + 1) / 2]</p>
                 <div class="mj-dialog-actions">

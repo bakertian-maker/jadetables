@@ -1,5 +1,8 @@
 namespace GameWeb.Games.Xiangqi.Classics;
 
+/// <summary>What the book says Red can get with best play.</summary>
+public enum XqClassicGoal { Draw, RedWins }
+
 /// <summary>
 /// A classic street endgame (江湖残局) from the Qing dynasty books: a set position that looks won for Red and isn't.
 /// Red moves first against the computer or a friend, and holding the draw is already a good result.
@@ -8,6 +11,10 @@ namespace GameWeb.Games.Xiangqi.Classics;
 /// <param name="Lines">The books' main lines from the position, as moves such as "h2f2".</param>
 public sealed record XqClassic(string Key, string Name, string Fen, string Story, string Verdict, string[] Lines)
 {
+    public XqClassicGoal Goal { get; init; }
+    /// <summary>One of the four most famous (四大名局).</summary>
+    public bool IsFamous => Story.Length > 0;
+
     readonly Lazy<Dictionary<ulong, List<XqMove>>> _book = new(() => BookOf(Fen, Lines));
 
     /// <summary>
@@ -43,9 +50,9 @@ public sealed record XqClassic(string Key, string Name, string Fen, string Story
 /// The four famous ones, as printed in 百局象棋谱 (1801). The boards were checked against two sources, and every
 /// line plays through legally from its board (see XiangqiClassicsTests).
 /// </summary>
-public static class XqClassics
+public static partial class XqClassics
 {
-    public static readonly IReadOnlyList<XqClassic> All =
+    static readonly XqClassic[] Famous =
     [
         new("seven-stars", "Seven Stars Gathering", "4rk3/3P5/4bP3/9/9/8P/9/1p2p2C1/3p1p3/4K1RR1 w - - 0 1",
             "Each side has seven pieces, which gives it its name. It is often called the king of endgames: Red looks close to winning, but one careless move loses.",
@@ -74,6 +81,18 @@ public static class XqClassics
                 "e2h2 i7g9 h2h9 d1e1 e0d0 d7e8 h9g9 e8f9 e7e8 e9e8 g9g4 a6a5 g4e4 e8f8 e4f4 f8e8 f4f9 a5a4 f9f4 a4a3 f4e4 e8f8 e4e3 a3b3 e3g3 b3b2 g3g2 b2b1 g2f2 f8e8 f2f1 e1f1 d0d1",
             ]),
     ];
+
+    public static readonly IReadOnlyList<XqClassic> All = [.. Famous, .. More()];
+
+    /// <summary>A Monday; the featured classic changes every Monday at midnight UTC.</summary>
+    static readonly DateTime FirstWeek = new(2026, 12, 28, 0, 0, 0, DateTimeKind.Utc);
+
+    /// <summary>The classic to feature this week, going through the whole list in turn.</summary>
+    public static XqClassic OfTheWeek(DateTime utc)
+    {
+        int week = (int)Math.Floor((utc - FirstWeek).TotalDays / 7);
+        return All[(week % All.Count + All.Count) % All.Count];
+    }
 
     public static XqClassic? Find(string? key) => All.FirstOrDefault(c => c.Key == key);
 }
