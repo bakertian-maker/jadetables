@@ -1,0 +1,31 @@
+@* Background picture behind the home page heading: game pieces scattered on two boards, drawn with the same
+   components as the games themselves. Decoration only, so screen readers skip it. Styles: app.css, "Home". *@
+<div class="hero-art" aria-hidden="true">
+    <div class="hero-art-side hero-art-left">
+        <svg class="hero-board" viewBox="0 0 400 320">
+            <path d="M0 40H400 M0 100H400 M0 160H400 M0 220H400 M0 280H400 M40 0V320 M100 0V320 M160 0V320 M220 0V320 M280 0V320 M340 0V320 M100 40L220 160 M220 40L100 160" />
+        </svg>
+        <span class="hero-item" style="--x:28;--y:22;--r:-9deg;--s:78"><XqPiece Piece="@Pieces.General" /></span>
+        <span class="hero-item" style="--x:122;--y:2;--r:12deg;--s:58"><XqPiece Piece="@(-Pieces.Horse)" /></span>
+        <span class="hero-item" style="--x:6;--y:124;--r:14deg;--s:64"><XqPiece Piece="@(-Pieces.Cannon)" /></span>
+        <span class="hero-item" style="--x:88;--y:192;--r:-14deg;--s:70"><MjTile Kind="@Tiles.Red" ShowIndex="false" /></span>
+        <span class="hero-item" style="--x:166;--y:206;--r:-3deg;--s:70"><MjTile Kind="@Tiles.Green" ShowIndex="false" /></span>
+        <span class="hero-item" style="--x:244;--y:226;--r:9deg;--s:70"><MjTile Kind="@Tiles.East" ShowIndex="false" /></span>
+        <span class="hero-item" style="--x:16;--y:240;--r:18deg;--s:62"><JgPiece Piece="8" /></span>
+    </div>
+    <div class="hero-art-side hero-art-right">
+        <svg class="hero-board" viewBox="0 0 400 320">
+            <path d="M0 40H400 M0 80H400 M0 120H400 M0 160H400 M0 200H400 M0 240H400 M0 280H400 M40 0V320 M80 0V320 M120 0V320 M160 0V320 M200 0V320 M240 0V320 M280 0V320 M320 0V320 M360 0V320" />
+        </svg>
+        <span class="hero-item hero-stone is-black" style="--x:222;--y:22;--s:37"></span>
+        <span class="hero-item hero-stone is-white" style="--x:262;--y:22;--s:37"></span>
+        <span class="hero-item hero-stone is-black" style="--x:302;--y:62;--s:37"></span>
+        <span class="hero-item hero-stone is-white" style="--x:342;--y:62;--s:37"></span>
+        <span class="hero-item hero-stone is-black" style="--x:342;--y:102;--s:37"></span>
+        <span class="hero-item hero-stone is-white" style="--x:342;--y:22;--s:37"></span>
+        <span class="hero-item" style="--x:104;--y:226;--r:-18deg;--s:76"><DdzCard Card="@(9 * 4)" /></span>
+        <span class="hero-item" style="--x:156;--y:204;--r:-7deg;--s:76"><DdzCard Card="@(10 * 4 + 1)" /></span>
+        <span class="hero-item" style="--x:212;--y:198;--r:5deg;--s:76"><DdzCard Card="@(11 * 4)" /></span>
+        <span class="hero-item" style="--x:318;--y:172;--r:12deg;--s:66"><MjTile Kind="10" ShowIndex="false" /></span>
+    </div>
+</div>
