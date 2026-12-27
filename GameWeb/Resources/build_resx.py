@@ -22,11 +22,23 @@ LANGUAGES = {
 
 # Keys used through variables rather than literals (catalog entries, wind names).
 DYNAMIC_KEYS = [
+    "Seven Stars Gathering",
+    "Wild Horse Ploughs the Field",
+    "Earthworms Tame the Dragon",
+    "A Thousand Miles Alone",
+    "Each side has seven pieces, which gives it its name. It is often called the king of endgames: Red looks close to winning, but one careless move loses.",
+    "Two chariots and a horse seem to have a forced checkmate. Black has a hidden answer, and a long fight follows. This is the 1801 board; later books took away the soldiers at the edges.",
+    "Red's two chariots are the dragon, and Black's humble soldiers are the earthworms that tie them down.",
+    "Red's only chariot has to hold back a horse and four soldiers on its own.",
+    "The old books call it a draw.",
+    "The old book calls it a draw. Some later analysts think Black can win.",
     "The server is busy right now. Please try again in a few minutes.",
     "The site is about to update. Please start your game in a few minutes.",
     "The site will update soon. You can finish your game; new games start again afterwards.",
     "Hong Kong Mahjong", "Four players, 136 tiles, one winning hand.",
     "Classic Cantonese rules with faan scoring. Play the computer straight away, or open a private room and send the link to three friends.",
+    "Daily Xiangqi Puzzle", "Three new checkmate puzzles a day.",
+    "Find the checks that force checkmate, however Black replies. Easy, medium and hard, with a daily streak.",
     "4 players", "Xiangqi", "Chinese chess on the river board.",
     "Two generals, one river. Play a friend or the computer, from beginner level up.", "2 players",
     "Dou Dizhu", "Fight the landlord.", "Three players, one landlord. Bid, team up and empty your hand first.", "3 players",

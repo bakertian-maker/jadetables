@@ -28,6 +28,11 @@ if (args.Length > 0 && args[0] == XiangqiSelfPlayCommand.Name)
     Environment.ExitCode = await XiangqiSelfPlayCommand.RunAsync(args[1..], builder.Configuration);
     return;
 }
+if (args.Length > 0 && args[0] == GameWeb.Games.Xiangqi.Puzzles.XqPuzzleCommand.Name)
+{
+    Environment.ExitCode = GameWeb.Games.Xiangqi.Puzzles.XqPuzzleCommand.Run(args[1..]);
+    return;
+}
 if (args.Length > 0 && args[0] == XiangqiTuningCommands.Tune)
 {
     Environment.ExitCode = await XiangqiTuningCommands.TuneAsync(args[1..], builder.Configuration);

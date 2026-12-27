@@ -1,0 +1,34 @@
+@page "/xiangqi-puzzle"
+@using GameWeb.Games.Xiangqi.Puzzles
+
+<PageMeta Title="@L["Daily Xiangqi Puzzle – Chinese Chess Checkmates | Jade Tables"]"
+          Description="@L["Three new Xiangqi (Chinese chess) checkmate puzzles every day: easy, medium and hard. Free, no account needed."]" />
+
+<section class="xqp-page">
+    <header class="wrap xqp-heading">
+        <h1>@L["Daily Xiangqi Puzzle"]</h1>
+        <p>@Today</p>
+    </header>
+    <DailyPuzzle @rendermode="InteractiveServer" />
+</section>
+
+<section class="wrap page-pad xqp-about">
+    <h2>@L["How it works"]</h2>
+    <ul>
+        <li>@L["You play Red. Find the moves that force checkmate, however Black replies."]</li>
+        <li>@L["Every Red move must give check. A wrong move is not played, so you can try again."]</li>
+        <li>@L["Easy puzzles take 1 or 2 moves, medium 3, and hard 4 or 5."]</li>
+        <li>@L["Three new puzzles arrive every day at midnight UTC (08:00 in China). Solve at least one a day to keep your streak."]</li>
+        <li>@L["Your streak is kept in this browser only."]</li>
+    </ul>
+    <p>
+        <a href="xiangqi-classics">@L["Play the famous classic endgames"]</a> ·
+        <a href="xiangqi/rules">@L["Xiangqi rules"]</a> ·
+        <a href="xiangqi">@L["Play a full game of Xiangqi"]</a>
+    </p>
+</section>
+
+@code {
+    static string Today => XqPuzzles.DateOf(XqPuzzles.DayNumber(DateTime.UtcNow)) is var d && Languages.IsChinese
+        ? d.ToString("yyyy年M月d日") : d.ToString("d MMMM yyyy");
+}

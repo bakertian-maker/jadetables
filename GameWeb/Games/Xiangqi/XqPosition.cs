@@ -127,6 +127,14 @@ public sealed class XqPosition
         return p;
     }
 
+    /// <summary>A position from piece codes, square by square.</summary>
+    public static XqPosition FromBoard(int[] board, XqSide sideToMove)
+    {
+        var p = new XqPosition { SideToMove = sideToMove };
+        Array.Copy(board, p._board, 90);
+        return p;
+    }
+
     public string ToFen()
     {
         var sb = new StringBuilder();

@@ -1,5 +1,6 @@
 using GameWeb.Games.Archive;
 using GameWeb.Games.Rooms;
+using GameWeb.Games.Xiangqi.Classics;
 
 namespace GameWeb.Games.Xiangqi;
 
@@ -19,6 +20,11 @@ public sealed class XqRoomSettings
     public bool HasClock => ClockMinutes > 0;
     /// <summary>Fill the empty seat with the computer and start as soon as the creator arrives.</summary>
     public bool QuickPlay { get; set; }
+    /// <summary>
+    /// Play this classic endgame (a key from <see cref="XqClassics"/>) instead of a full game. These games are
+    /// practice: they are not saved, rated or added to the opening book.
+    /// </summary>
+    public string? Classic { get; set; }
 }
 
 public sealed class XqView
@@ -75,6 +81,7 @@ public sealed class XiangqiRoom : Room
     /// <summary>Half-moves a side must wait after offering a draw before offering again.</summary>
     public const int DrawOfferGap = 10;
 
+    readonly XqClassic? _classic;
     XqGame? _game;
     int _redSeat;
     int _gameNumber;
@@ -92,6 +99,7 @@ public sealed class XiangqiRoom : Room
     public XiangqiRoom(string code, XqRoomSettings settings) : base(code, 2)
     {
         Settings = settings;
+        _classic = XqClassics.Find(settings.Classic);
     }
 
     public override string GameKey => "xiangqi";
@@ -135,7 +143,7 @@ public sealed class XiangqiRoom : Room
 
     void NewGame()
     {
-        _game = new XqGame();
+        _game = new XqGame(_classic?.Fen);
         _gameNumber++;
         _gameStartedAt = DateTime.UtcNow;
         _clockVersion = -1;
@@ -243,12 +251,14 @@ public sealed class XiangqiRoom : Room
         var context = XqBot.XqGameContext.Of(g);
         int plies = g.History.Count;
         var bot = Pieces.Other(offerer);
+        bool classic = _classic is not null;
         Task.Run(async () =>
         {
             await Task.Delay(BotDrawReplyDelay);   // a moment to "think", so the answer doesn't look automatic
             if (position.LegalMoves().Count == 0) return false;
             var a = XqBot.Analyse(position, XqLevel.Medium, budget: TimeSpan.FromMilliseconds(300), context: context);
-            return XqBot.AcceptsDraw(position.SideToMove == bot ? a.Score : -a.Score, plies);
+            int score = position.SideToMove == bot ? a.Score : -a.Score;
+            return classic ? XqBot.AcceptsClassicDraw(score, plies) : XqBot.AcceptsDraw(score, plies);
         }).ContinueWith(t =>
         {
             lock (Sync)
@@ -268,6 +278,7 @@ public sealed class XiangqiRoom : Room
     {
         if (_game is not { IsOver: true } g || _archivedGame == _gameNumber) return;
         _archivedGame = _gameNumber;
+        if (_classic is not null) return;
         var players = Enumerable.Range(0, Seats.Length).Select(seat => new FinishedPlayer(
             seat,
             (byte)SideOfSeat(seat),
@@ -324,7 +335,8 @@ public sealed class XiangqiRoom : Room
         lock (Sync)
         {
             if (_game is not { IsOver: true } || SeatOfPlayer(playerId) < 0) return false;
-            _redSeat = 1 - _redSeat;
+            // A classic against the computer is a challenge for Red: try again from the same side.
+            if (_classic is null || !Seats.Any(s => s.IsBot)) _redSeat = 1 - _redSeat;
             NewGame();
         }
         NotifyChanged();
@@ -343,7 +355,10 @@ public sealed class XiangqiRoom : Room
             position = g.Position.Clone();
             context = XqBot.XqGameContext.Of(g);
         }
-        return XqBot.ChooseMove(position, XqLevel.Medium, budget: TimeSpan.FromMilliseconds(400), context: context);
+        if (_classic is null) return XqBot.ChooseMove(position, XqLevel.Medium, budget: TimeSpan.FromMilliseconds(400), context: context);
+        // One slip loses these, so a quick look isn't good enough: the books first, then a proper search.
+        return _classic.BookMoves(position) is [var book, ..] ? book
+            : XqBot.ChooseMove(position, XqLevel.Difficult, budget: TimeSpan.FromMilliseconds(1200), context: context);
     }
 
     protected override bool Tick(DateTime now)
@@ -386,10 +401,12 @@ public sealed class XiangqiRoom : Room
         var context = XqBot.XqGameContext.Of(g);
         int version = g.Version;
         var level = Settings.BotLevel;
-        bool inOpening = g.History.Count < XqBook.MaxPlies;
+        bool inOpening = _classic is null && g.History.Count < XqBook.MaxPlies;
+        var classicMoves = _classic is null ? [] : _classic.BookMoves(position).Where(m => !context.Avoid.Contains(m)).ToList();
         var book = Book;
         Task.Run(async () =>
         {
+            if (classicMoves.Count > 0) return classicMoves[Random.Shared.Next(classicMoves.Count)];
             // In the opening, a well-tested book move beats a 2-second search.
             if (inOpening && level != XqLevel.Beginner)
             {

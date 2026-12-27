@@ -1,0 +1,32 @@
+@* A small picture of a Xiangqi position, seen from Red's side. *@
+@using System.Globalization
+@inject XqText X
+
+<svg class="xq-mini" viewBox="0 0 92 102" role="img" aria-label="@Label">
+    <rect width="92" height="102" rx="3" class="xq-mini-wood" />
+    <path d="@Lines" class="xq-mini-lines" />
+    @for (int sq = 0; sq < 90; sq++)
+    {
+        int piece = _board[sq];
+        if (piece == 0) continue;
+        int x = 6 + 10 * Sq.File(sq), y = 6 + 10 * (9 - Sq.Rank(sq));
+        <g class="@(piece > 0 ? "is-red" : "is-black")">
+            <circle cx="@x" cy="@y" r="4.9" />
+            @((MarkupString)FormattableString.Invariant($"<text x=\"{x}\" y=\"{y + 2.3}\">{X.PieceChar(piece)}</text>"))
+        </g>
+    }
+</svg>
+
+@code {
+    [Parameter, EditorRequired] public string Fen { get; set; } = "";
+    [Parameter] public string Label { get; set; } = "";
+
+    int[] _board = new int[90];
+
+    protected override void OnParametersSet() => _board = XqPosition.FromFen(Fen).BoardCopy();
+
+    static readonly string Lines = string.Concat(
+        string.Concat(Enumerable.Range(0, 10).Select(y => $"M6 {6 + 10 * y}H86")),
+        string.Concat(Enumerable.Range(0, 9).Select(x => x is 0 or 8 ? $"M{6 + 10 * x} 6V96" : $"M{6 + 10 * x} 6V46M{6 + 10 * x} 56V96")),
+        "M36 6L56 26M56 6L36 26M36 76L56 96M56 76L36 96");
+}

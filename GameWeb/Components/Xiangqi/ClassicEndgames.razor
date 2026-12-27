@@ -1,0 +1,68 @@
+@* The famous classic endgames: pick one to play as Red against the computer, or with a friend. *@
+@using GameWeb.Games.Xiangqi.Classics
+@inject RoomService Rooms
+@inject NavigationManager Nav
+@inject XqText X
+
+@if (error is not null)
+{
+    <p class="form-error" role="alert">@error</p>
+}
+
+<div class="xqc-list">
+    @foreach (var classic in XqClassics.All)
+    {
+        <article class="card xqc-card" @key="classic.Key">
+            <XqMiniBoard Fen="@classic.Fen" Label="@L["Starting position: {0}", L[classic.Name]]" />
+            <div class="xqc-text">
+                <h2>@L[classic.Name]</h2>
+                <p>@L[classic.Story]</p>
+                <p class="mj-muted">@L[classic.Verdict]</p>
+                <div class="xqc-buttons">
+                    <button class="btn btn-primary" disabled="@busy" @onclick="() => Open(classic, quick: true)">@L["Play the computer"]</button>
+                    <button class="btn btn-ghost" disabled="@busy" @onclick="() => Open(classic, quick: false)">@L["Invite a friend"]</button>
+                </div>
+                <details>
+                    <summary>@L["Show the old book's moves"]</summary>
+                    @{ var line = Notation(classic); }
+                    <ol class="xqc-line">
+                        @for (int i = 0; i < line.Count; i += 2)
+                        {
+                            <li>@line[i] @(i + 1 < line.Count ? line[i + 1] : "")</li>
+                        }
+                    </ol>
+                </details>
+            </div>
+        </article>
+    }
+</div>
+
+@code {
+    string? error;
+    bool busy;
+
+    List<string> Notation(XqClassic classic)
+    {
+        var pos = XqPosition.FromFen(classic.Fen);
+        var line = new List<string>();
+        foreach (var move in classic.Lines[0].Split(' ').Select(XqMove.Parse))
+        {
+            line.Add(X.Notation(XqNotation.Describe(pos, move)));
+            pos.Make(move);
+        }
+        return line;
+    }
+
+    void Open(XqClassic classic, bool quick)
+    {
+        var settings = new XqRoomSettings { Classic = classic.Key, QuickPlay = quick, BotLevel = XqLevel.Difficult, Red = XqRedChoice.Host, MoveSeconds = 0 };
+        var room = Rooms.TryCreate(code => new XiangqiRoom(code, settings));
+        if (room is null)
+        {
+            error = L[Rooms.Refusal];
+            return;
+        }
+        busy = true;
+        Nav.NavigateTo(room.Url);
+    }
+}

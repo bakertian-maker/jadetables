@@ -7,6 +7,7 @@
 @inject GameWeb.Accounts.PlayerAccountLinker Links
 @inject GameWeb.Accounts.AccountPrefs Prefs
 @inject XqText X
+@using GameWeb.Games.Xiangqi.Classics
 
 <PageMeta Title="@L["Xiangqi room {0} · Jade Tables", Code.ToUpperInvariant()]" ShareTitle="@L["Join my Xiangqi game on Jade Tables"]" ShareDescription="@L["Room {0}: play Xiangqi (Chinese chess) with me in your browser. Free, no download or account needed.", Code.ToUpperInvariant()]" />
 
@@ -41,6 +42,10 @@ else if (view is { Started: false })
             <span class="seat-wind xq-seat-badge">@BadgeFor(i)</span>
         </SeatBadge>
         <Summary>
+            @if (XqClassics.Find(view.Settings.Classic) is { } classic)
+            {
+                @($"{L[classic.Name]} · ")
+            }
             @RedSummary() ·
             @X.TimeControl(view.Settings) ·
             @L["Computer: {0}", X.LevelName(view.Settings.BotLevel)]

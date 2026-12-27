@@ -1,0 +1,225 @@
+@* Today's three Xiangqi checkmate puzzles, on the normal Xiangqi board. Progress is kept in the browser. *@
+@using GameWeb.Games.Xiangqi.Puzzles
+@inject IJSRuntime JS
+@inject XqText X
+
+<div class="xqp">
+    <div class="xqp-bar">
+        <div class="xqp-levels" role="group" aria-label="@L["Level"]">
+            @foreach (var l in Enum.GetValues<XqPuzzleLevel>())
+            {
+                <button type="button" class="xqp-level @(l == level ? "is-current" : "")" aria-pressed="@(l == level ? "true" : "false")" @onclick="() => Open(l)">
+                    @LevelName(l)
+                    @if (progress.IsSolved(day, l))
+                    {
+                        <span class="xqp-done" role="img" aria-label="@L["Solved"]">✓</span>
+                    }
+                </button>
+            }
+        </div>
+        <p class="xqp-streak">
+            @if (progress.StreakOn(day) > 0)
+            {
+                <strong>@L["Streak: {0}", progress.StreakOn(day)]</strong>
+                <span>@L["Best: {0}", progress.Best]</span>
+                <span>@L["Solved in total: {0}", progress.Total]</span>
+            }
+            else
+            {
+                <span>@L["Solve one a day to start a streak."]</span>
+            }
+        </p>
+    </div>
+
+    <XiangqiBoard View="view" OnMove="Move" HintMove="hintMove" Letters="letters" ReplayPanel="Panel()" />
+</div>
+
+@code {
+    const string ProgressKey = "xqp.progress";
+    /// <summary>Long enough to see the player's own move land before Black answers.</summary>
+    static readonly TimeSpan ReplyDelay = TimeSpan.FromMilliseconds(1100);
+
+    int day;
+    XqPuzzleLevel level;
+    XqPuzzleSession session = default!;
+    XqPuzzleProgress progress = new();
+    XqPuzzleAnswer? answer;
+    XqView view = default!;
+    XqMove? hintMove;
+    int hintStep;
+    bool letters;
+    bool ready;
+    int version, attempt;
+
+    protected override void OnInitialized()
+    {
+        day = XqPuzzles.DayNumber(DateTime.UtcNow);
+        Restart();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        letters = await JS.InvokeAsync<string?>("gameweb.getPref", "xq.letters") == "1";
+        progress = XqPuzzleProgress.Parse(await JS.InvokeAsync<string?>("gameweb.getPref", ProgressKey), day);
+        ready = true;
+        // Start with the first level not solved yet today.
+        foreach (var l in Enum.GetValues<XqPuzzleLevel>())
+            if (!progress.IsSolved(day, l)) { level = l; break; }
+        Restart();
+        StateHasChanged();
+    }
+
+    void Open(XqPuzzleLevel l)
+    {
+        level = l;
+        Restart();
+    }
+
+    void Restart()
+    {
+        session = new XqPuzzleSession(XqPuzzles.For(day, level));
+        attempt++;
+        answer = null;
+        Show();
+    }
+
+    void Show()
+    {
+        version++;
+        hintMove = null;
+        hintStep = 0;
+        var game = session.Game;
+        view = new XqView
+        {
+            Code = "",
+            Settings = new XqRoomSettings { MoveSeconds = 0 },
+            Seats = [new Seat { Name = L["Red"], PlayerId = "puzzle", Connections = 1 }, new Seat { Name = L["Black"], PlayerId = "puzzle", Connections = 1 }],
+            MySeat = 0,
+            MySide = XqSide.Red,
+            Started = true,
+            Board = game.Position.BoardCopy(),
+            SideToMove = game.SideToMove,
+            LastMove = game.History.Count > 0 ? game.History[^1].Move : null,
+            CheckSquare = game.Position.InCheck(game.SideToMove) ? game.Position.GeneralSquare(game.SideToMove) : -1,
+            MyMoves = session.PlayerToMove && ready
+                ? game.LegalMoves().GroupBy(m => m.From).ToDictionary(g => g.Key, g => g.Select(m => m.To).ToArray())
+                : new Dictionary<int, int[]>(),
+            History = game.History.ToList(),
+            Result = game.Result,
+            Reason = game.Reason,
+            Version = version,
+            GameNumber = attempt,
+        };
+    }
+
+    async Task Move(XqMove move)
+    {
+        var result = session.Try(move);
+        if (result == XqPuzzleAnswer.NotNow) return;
+        answer = result;
+        if (result is XqPuzzleAnswer.Wrong or XqPuzzleAnswer.NotCheck) return;
+        Show();
+        if (result == XqPuzzleAnswer.Solved)
+        {
+            progress = progress.Solve(day, level);
+            await JS.InvokeVoidAsync("gameweb.setPref", ProgressKey, progress.ToJson());
+            return;
+        }
+        int current = attempt;
+        StateHasChanged();
+        await Task.Delay(ReplyDelay);
+        if (current != attempt) return;   // started again, or opened another level, meanwhile
+        session.PlayReply();
+        Show();
+    }
+
+    /// <summary>First the piece to move, then where it goes.</summary>
+    void Hint()
+    {
+        if (session.Next is not { } next) return;
+        hintStep++;
+        hintMove = hintStep == 1 ? new XqMove(next.From, next.From) : next;
+        answer = null;
+    }
+
+    async Task ToggleLetters()
+    {
+        letters = !letters;
+        await JS.InvokeVoidAsync("gameweb.setPref", "xq.letters", letters ? "1" : "0");
+    }
+
+    string LevelName(XqPuzzleLevel l) => l switch
+    {
+        XqPuzzleLevel.Easy => L["Easy"],
+        XqPuzzleLevel.Medium => L["Medium"],
+        _ => L["Hard"],
+    };
+
+    string Goal => session.Puzzle.Moves == 1 ? L["Red to move: checkmate in 1."] : L["Red to move: checkmate in {0}.", session.Puzzle.Moves];
+
+    RenderFragment Panel() => __builder =>
+    {
+        <div class="xqp-panel">
+            <h2 class="xqp-goal">@Goal</h2>
+            <div class="xqp-message" aria-live="polite">
+                @if (session.Solved)
+                {
+                    <p class="xqp-good"><strong>@L["Checkmate! Puzzle solved."]</strong></p>
+                }
+                else if (answer == XqPuzzleAnswer.NotCheck)
+                {
+                    <p class="xqp-bad">@L["That move isn't check. Every Red move must give check."]</p>
+                }
+                else if (answer == XqPuzzleAnswer.Wrong)
+                {
+                    <p class="xqp-bad">@L["Check, but Black gets away or holds out longer. Try another move."]</p>
+                }
+                else if (hintStep == 1)
+                {
+                    <p>@L["Move the piece that is marked."]</p>
+                }
+                else if (hintStep > 1)
+                {
+                    <p>@L["Move it to the other marked point."]</p>
+                }
+                else if (!session.PlayerToMove)
+                {
+                    <p class="xqp-good">@L["Right! Black replies…"]</p>
+                }
+                else if (session.Game.History.Count > 0)
+                {
+                    <p>@(session.MovesLeft == 1 ? L["Your turn: one move to go."] : L["Your turn: {0} moves to go.", session.MovesLeft])</p>
+                }
+                else
+                {
+                    <p>@L["Every Red move must give check. Black defends as long as possible."]</p>
+                }
+            </div>
+            <div class="mj-buttons xq-actions">
+                @if (session.Solved)
+                {
+                    @if (NextUnsolved is { } next)
+                    {
+                        <button type="button" class="btn btn-primary btn-sm" @onclick="() => Open(next)">@L["Next: {0}", LevelName(next)]</button>
+                    }
+                    else
+                    {
+                        <p class="xqp-all">@L["All three solved. Come back tomorrow for new ones!"]</p>
+                    }
+                }
+                else
+                {
+                    <button type="button" class="btn btn-ghost btn-sm" disabled="@(!session.PlayerToMove || !ready)" @onclick="Hint">@L["Hint"]</button>
+                }
+                @if (session.Game.History.Count > 0)
+                {
+                    <button type="button" class="btn btn-ghost btn-sm" @onclick="Restart">@L["Start again"]</button>
+                }
+                <button type="button" class="btn btn-ghost btn-sm" @onclick="ToggleLetters">@(letters ? L["Characters"] : L["Letters"])</button>
+            </div>
+        </div>
+    };
+
+    XqPuzzleLevel? NextUnsolved => Enum.GetValues<XqPuzzleLevel>().Where(l => !progress.IsSolved(day, l)).Select(l => (XqPuzzleLevel?)l).FirstOrDefault();
+}

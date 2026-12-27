@@ -3,14 +3,20 @@ using GameWeb.Games.Checkers;
 using GameWeb.Games.ChinesePoker;
 using GameWeb.Games.DarkChess;
 using GameWeb.Games.DouDizhu;
+using GameWeb.Games.Go;
 using GameWeb.Games.Gomoku;
 using GameWeb.Games.Guandan;
 using GameWeb.Games.Jungle;
 using GameWeb.Games.Junqi;
+using GameWeb.Games.Junqi4;
 using GameWeb.Games.Mahjong;
+using GameWeb.Games.Riichi;
 using GameWeb.Games.Rooms;
+using GameWeb.Games.RunFast;
 using GameWeb.Games.Sichuan;
 using GameWeb.Games.Taiwanese;
+using GameWeb.Games.TienLen;
+using GameWeb.Games.Tractor;
 using GameWeb.Games.Xiangqi;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -50,13 +56,19 @@ public sealed class UpdateModeTests : IDisposable
         ["checkers"] = c => new CcRoom(c, new CcRoomSettings()),
         ["dark-chess"] = c => new DcRoom(c, new DcRoomSettings()),
         ["doudizhu"] = c => new DdzRoom(c, new DdzRoomSettings()),
+        ["go"] = c => new GoRoom(c, new GoRoomSettings()),
         ["gomoku"] = c => new GmRoom(c, new GmRoomSettings()),
         ["guandan"] = c => new GdRoom(c, new GdRoomSettings()),
         ["jungle"] = c => new JgRoom(c, new JgRoomSettings()),
         ["junqi"] = c => new JqRoom(c, new JqRoomSettings()),
+        ["junqi-4"] = c => new J4Room(c, new J4RoomSettings()),
         ["mahjong"] = c => new MahjongRoom(c, new MjRoomSettings()),
+        ["riichi-mahjong"] = c => new RcRoom(c, new RcRoomSettings()),
+        ["run-fast"] = c => new RfRoom(c, new RfRoomSettings()),
         ["sichuan"] = c => new ScRoom(c, new ScRoomSettings()),
         ["taiwanese-mahjong"] = c => new TwRoom(c, new TwRoomSettings()),
+        ["tien-len"] = c => new TlRoom(c, new TlRoomSettings()),
+        ["tractor"] = c => new TrRoom(c, new TrRoomSettings()),
         ["xiangqi"] = c => new XiangqiRoom(c, new XqRoomSettings()),
     };
 

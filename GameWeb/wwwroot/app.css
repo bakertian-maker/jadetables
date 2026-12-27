@@ -271,7 +271,8 @@ input:focus, select:focus { outline: 3px solid color-mix(in srgb, var(--focus) 6
     background: repeating-linear-gradient(90deg, transparent 0 15px, #83531c60 15px 16px),
         repeating-linear-gradient(0deg, #e6bc80 0 15px, #a57139 15px 16px);
 }
-.home-preview-xiangqi .xq-disc { width: 29px; height: 29px; }
+.home-preview-xiangqi .xq-disc, .home-preview-xiangqi-puzzle .xq-disc { width: 29px; height: 29px; }
+.home-preview-xiangqi-puzzle { background: #7a5a24; }
 .home-preview-junqi { background: #24433c; }
 .home-preview-guandan { background: #284b70; }
 .home-preview-doudizhu { background: #70432c; }

@@ -97,6 +97,12 @@ public static class XqBot
     /// </summary>
     public static bool AcceptsDraw(int score, int plies) => score <= -150 || (plies >= 60 && score <= 50);
 
+    /// <summary>
+    /// The same for a classic endgame. Black starts far behind in pieces there but isn't losing, so the computer
+    /// only agrees once Red has held out for a while and it has nothing better.
+    /// </summary>
+    public static bool AcceptsClassicDraw(int score, int plies) => plies >= 40 && score <= 150;
+
     /// <summary>Static evaluation from the side to move's point of view, with the evaluation in use.</summary>
     public static int Evaluate(XqPosition pos) => XqEval.Default.Evaluate(pos);
 

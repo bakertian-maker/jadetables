@@ -47,6 +47,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Games\Xiangqi\Puzzles\puzzles.txt" LogicalName="XiangqiPuzzles" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Build-time only; keep it out of the published site. -->
     <Content Update="tsconfig.json" CopyToPublishDirectory="Never" />
   </ItemGroup>
