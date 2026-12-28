@@ -67,6 +67,7 @@ public sealed class JgRoom : Room
     }
 
     public override string GameKey => "jungle-chess";
+    protected override (bool QuickPlay, string? BotLevel) Setup => (Settings.QuickPlay, Settings.BotLevel.ToString());
     public JgRoomSettings Settings { get; }
 
     JgSide SideOfSeat(int seat) => seat == _redSeat ? JgSide.Red : JgSide.Blue;
@@ -103,6 +104,7 @@ public sealed class JgRoom : Room
     {
         _game = new JgGame();
         _startedAt = DateTime.UtcNow;
+        CountMatch();
         _archived = false;
         _lastVersion = -1;
     }
@@ -128,7 +130,7 @@ public sealed class JgRoom : Room
 
     public bool Play(string playerId, JgMove move) => Do(playerId, (g, side) => g.Play(side, move));
 
-    public bool Resign(string playerId) => Do(playerId, (g, side) => g.Resign(side));
+    public bool Resign(string playerId) => Do(playerId, (g, side) => g.Resign(side) && NoteResign(playerId));
 
     /// <summary>The move the Medium computer would play for this player, or null if it isn't their turn.</summary>
     public JgMove? Hint(string playerId)

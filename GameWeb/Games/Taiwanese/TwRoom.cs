@@ -67,6 +67,7 @@ public sealed class TwRoom : Room
     }
 
     public override string GameKey => "taiwanese-mahjong";
+    protected override (bool QuickPlay, string? BotLevel) Setup => (Settings.QuickPlay, null);
     public TwRoomSettings Settings { get; }
 
     protected override void OnPlayerSeated(int seat)
@@ -101,6 +102,7 @@ public sealed class TwRoom : Room
         _game = new TwGame(new TwSettings { Rounds = Settings.Rounds });
         _game.StartMatch();
         _matchStartedAt = DateTime.UtcNow;
+        CountMatch();
         _matchArchived = false;
         _lastPhaseVersion = -1;
     }

@@ -2,6 +2,7 @@
 @using GameWeb.Games.Xiangqi.Puzzles
 @inject IJSRuntime JS
 @inject XqText X
+@inject Measure Measure
 
 <div class="xqp">
     <div class="xqp-bar">
@@ -118,6 +119,7 @@
         var result = session.Try(move);
         if (result == XqPuzzleAnswer.NotNow) return;
         answer = result;
+        await Measure.PlayingAsync(new("xiangqi-puzzle", $"puzzle-{day}-{level}", "solo", level.ToString().ToLowerInvariant(), Started: true, Over: result == XqPuzzleAnswer.Solved));
         if (result is XqPuzzleAnswer.Wrong or XqPuzzleAnswer.NotCheck) return;
         Show();
         if (result == XqPuzzleAnswer.Solved)

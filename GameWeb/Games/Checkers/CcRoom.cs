@@ -66,6 +66,7 @@ public sealed class CcRoom : Room
     }
 
     public override string GameKey => "chinese-checkers";
+    protected override (bool QuickPlay, string? BotLevel) Setup => (Settings.QuickPlay, Settings.BotLevel.ToString());
     public CcRoomSettings Settings { get; }
 
     int PlayerOfSeat(int seat) => (seat - _firstSeat + Seats.Length) % Seats.Length;
@@ -101,6 +102,7 @@ public sealed class CcRoom : Room
     {
         _game = new CcGame(Seats.Length);
         _startedAt = DateTime.UtcNow;
+        CountMatch();
         _archived = false;
         _lastVersion = -1;
     }
@@ -126,7 +128,7 @@ public sealed class CcRoom : Room
 
     public bool Play(string playerId, CcMove move) => Do(playerId, (g, player) => g.Play(player, move));
 
-    public bool Resign(string playerId) => Do(playerId, (g, player) => g.Resign(player));
+    public bool Resign(string playerId) => Do(playerId, (g, player) => g.Resign(player) && NoteResign(playerId));
 
     /// <summary>The move the Medium computer would play for this player, or null if it isn't their turn.</summary>
     public CcMove? Hint(string playerId)

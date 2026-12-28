@@ -75,6 +75,7 @@ public sealed class JqRoom : Room
     }
 
     public override string GameKey => "junqi";
+    protected override (bool QuickPlay, string? BotLevel) Setup => (Settings.QuickPlay, Settings.BotLevel.ToString());
     public JqRoomSettings Settings { get; }
 
     JqSide SideOfSeat(int seat) => seat == _redSeat ? JqSide.Red : JqSide.Blue;
@@ -110,6 +111,7 @@ public sealed class JqRoom : Room
     {
         _game = new JqGame();
         _startedAt = DateTime.UtcNow;
+        CountMatch();
         _archived = false;
         _lastVersion = -1;
     }
@@ -143,7 +145,7 @@ public sealed class JqRoom : Room
 
     public bool Move(string playerId, JqMove move) => Do(playerId, (g, side) => g.Move(side, move));
 
-    public bool Resign(string playerId) => Do(playerId, (g, side) => g.Resign(side));
+    public bool Resign(string playerId) => Do(playerId, (g, side) => g.Resign(side) && NoteResign(playerId));
 
     public JqMove? Hint(string playerId)
     {

@@ -80,6 +80,7 @@ public sealed class RcRoom : Room
     }
 
     public override string GameKey => "riichi-mahjong";
+    protected override (bool QuickPlay, string? BotLevel) Setup => (Settings.QuickPlay, Settings.BotLevel.ToString());
     public RcRoomSettings Settings { get; }
 
     protected override void OnPlayerSeated(int seat)
@@ -111,6 +112,7 @@ public sealed class RcRoom : Room
         _game = new RcGame(new RcSettings { Rounds = Settings.Rounds });
         _game.StartMatch();
         _matchStartedAt = DateTime.UtcNow;
+        CountMatch();
         _matchArchived = false;
         _lastPhaseVersion = -1;
     }

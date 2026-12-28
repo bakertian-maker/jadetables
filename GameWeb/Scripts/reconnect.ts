@@ -33,6 +33,7 @@ function hide(): void {
 
 function reload(): void {
     setState("reloading");
+    window.dispatchEvent(new Event("jt:reload")); // measure.ts: the player isn't leaving
     location.reload();
 }
 

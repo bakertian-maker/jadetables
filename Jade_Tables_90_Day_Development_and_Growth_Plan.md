@@ -17,8 +17,8 @@ The collection is seven weeks ahead of plan and traffic is growing, but no gamep
 
 - Games 9–20 are built: Chinese Dark Chess, Jungle Chess, Chinese Checkers, Chinese Poker, Taiwanese Mahjong, Sichuan Mahjong, Riichi Mahjong, Go (9×9, 13×13, 19×19), Tiến lên, Tractor, Run Fast and Four-player Junqi.
 - The daily Xiangqi puzzle and 18+ classic endgames with a "classic of the week" are live (section 16, first candidate).
-- Game 21, the Three Kingdoms city game (富甲三国), is in development.
-- Gaps: the analytics events in section 6 are not sent yet (Google Analytics shows 0 key events), so starts, completions and abandoned games cannot be measured. Daily users peaked on 24 and 27 December (about 22 and 19).
+- Game 21, the Three Kingdoms city game (富甲三国), is built; its latest version waits for the next release.
+- Gaps: the analytics events in section 6 are built (28 December) but count nothing until the next release, and the key events still have to be marked in Google Analytics (section 6). Daily users peaked on 24 and 27 December (about 22 and 19).
 
 ## 1. Project objectives
 
@@ -123,6 +123,21 @@ Original positioning: **The Home of Traditional Chinese Games** — 15 Classic G
 | `language_changed` | Identify language preferences |
 
 Include relevant parameters such as game name, mode, difficulty, duration and language. Do not send personally identifiable information to Google Analytics. Track starts, completions and completion rate by game; distinguish internal testing from genuine player activity where possible.
+
+### How the events work (built 28 December 2026)
+
+- Sent straight to the existing Google Analytics property; Tag Manager needs no changes. Only visitors who accept analytics cookies are counted, so the numbers are lower than the real ones. Compare games with each other and week with week.
+- Each player counts their own games: two friends in one game are two `game_started`. Reloading the page doesn't count again.
+- `game_completed` has `ending`: `finished`, `resigned`, or `knocked_out` (out while the others play on).
+- `game_abandoned` means the player left the table before the end. They may come back and finish, so work out the completion rate as `game_completed` ÷ `game_started`.
+- Solitaire counts from the first pair, a daily puzzle from the first move, and classic endgames under `xiangqi-classics`.
+- `tutorial_completed` comes only from the Three Kingdoms guide, the only one so far. `game_error` has `error_kind`: `page` or `connection`.
+- Development copies of the site send nothing.
+
+To do once in Google Analytics (Admin), after the release:
+
+- [ ] Mark `game_started`, `game_completed` and `room_created` as key events.
+- [ ] Add event-scoped custom dimensions: `game`, `play_mode`, `difficulty`, `ending`, `site_language`; and a custom metric `minutes` (standard unit).
 
 ## 7. SEO and Google visibility
 
@@ -333,7 +348,7 @@ Start with the games most people play; until analytics data arrives, use this or
 
 | Game | Plan | Status |
 |---|---|---|
-| 21. Three Kingdoms city game (富甲三国): buy and upgrade cities, collect tolls, salary from the court | [Plan, spec, rules and content](https://claude.ai/artifact/C7BgPApCLzYRxAaV4MHg4R) | In development |
+| 21. Three Kingdoms city game (富甲三国): buy and upgrade cities, collect tolls, salary from the court | [Plan, spec, rules and content](https://claude.ai/artifact/C7BgPApCLzYRxAaV4MHg4R) | Built; latest version waits for the next release |
 | 22. Three Kingdoms strategy campaign (群雄逐鹿): single-player campaign from 190 AD, with saves | [Starter plan](https://claude.ai/artifact/GHcnv6PZEF3gpg5oZGEJiW) | Planned; 7 open questions |
 | Legendary battles: 20 short stages from the novel | Part of game 22's plan | Option to build before the full campaign |
 
@@ -351,9 +366,10 @@ Both games share one set of art (map, cities, officer portraits), so the art mad
 
 ### Next seven days
 
-- [ ] Add the analytics events and key events; check them in Google Analytics' real-time view.
+- [x] Add the analytics events (28 December).
+- [ ] After the release: set up the key events and custom dimensions (section 6) and check them in Google Analytics' real-time view.
 - [ ] Push the latest commits and deploy.
-- [ ] Continue game 21 to a first playable release.
+- [x] Continue game 21 to a first playable release.
 - [ ] Write the improvement scorecard for all 20 games.
 - [ ] Choose the New Year campaign's featured games and posts.
 - [ ] Sunday review with the template in section 15.

@@ -2,6 +2,7 @@
 @using System.Globalization
 @implements IDisposable
 @inject UpdateMode Update
+@inject Measure Measure
 
 <UpdateNotice />
 
@@ -54,6 +55,8 @@
     TilePair? available;
     TilePair? hint;
     bool mismatch;
+    /// <summary>Tells deals apart when counting games.</summary>
+    Guid deal = Guid.NewGuid();
 
     protected override void OnInitialized()
     {
@@ -87,6 +90,7 @@
                 if (game.Remaining == 0) Update.SoloOver(this);
                 else Update.SoloMove(this);
                 Refresh();
+                await Measure.PlayingAsync(new("mahjong-solitaire", $"solitaire-{deal}", "solo", Started: true, Over: game.Remaining == 0));
                 if (args.Detail == 0) await board.FocusAsync(preventScroll: true);
                 return;
             }
@@ -126,6 +130,7 @@
     void NewDeal()
     {
         game = SolitaireGame.Deal(Random.Shared);
+        deal = Guid.NewGuid();
         Update.SoloOver(this);
         Refresh();
     }

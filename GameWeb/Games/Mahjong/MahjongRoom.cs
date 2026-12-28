@@ -65,6 +65,7 @@ public sealed class MahjongRoom : Room
     }
 
     public override string GameKey => "mahjong";
+    protected override (bool QuickPlay, string? BotLevel) Setup => (Settings.QuickPlay, null);
     public MjRoomSettings Settings { get; }
 
     protected override void OnPlayerSeated(int seat)
@@ -99,6 +100,7 @@ public sealed class MahjongRoom : Room
         _game = new MahjongGame(new MjSettings { MinFaan = Settings.MinFaan, Rounds = Settings.Rounds });
         _game.StartMatch();
         _matchStartedAt = DateTime.UtcNow;
+        CountMatch();
         _matchArchived = false;
         _lastPhaseVersion = -1;
     }

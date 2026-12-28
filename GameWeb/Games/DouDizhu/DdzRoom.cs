@@ -75,6 +75,7 @@ public sealed class DdzRoom : Room
     }
 
     public override string GameKey => "doudizhu";
+    protected override (bool QuickPlay, string? BotLevel) Setup => (Settings.QuickPlay, Settings.BotLevel.ToString());
     public DdzRoomSettings Settings { get; }
 
     public override bool IsFinished
@@ -111,6 +112,7 @@ public sealed class DdzRoom : Room
         _game = new DdzGame(new DdzSettings { Hands = Settings.Hands });
         _game.StartMatch();
         _matchStartedAt = DateTime.UtcNow;
+        CountMatch();
         _matchArchived = false;
         _lastPhaseVersion = -1;
     }

@@ -43,7 +43,7 @@
                             </div>
                             @if (game.Status == GameStatus.Playable)
                             {
-                                <a class="btn home-play" href="@game.Url" aria-label="@L["Play {0}", L[game.Name]]">@L["Play"]</a>
+                                <a class="btn home-play" href="@game.Url" data-game="@game.Key" aria-label="@L["Play {0}", L[game.Name]]">@L["Play"]</a>
                             }
                             else
                             {

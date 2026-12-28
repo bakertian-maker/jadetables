@@ -97,6 +97,7 @@ public sealed class GoRoom : Room
     }
 
     public override string GameKey => "go";
+    protected override (bool QuickPlay, string? BotLevel) Setup => (Settings.QuickPlay, Settings.BotLevel.ToString());
     public GoRoomSettings Settings { get; }
 
     GoSide SideOfSeat(int seat) => seat == _blackSeat ? GoSide.Black : GoSide.White;
@@ -135,6 +136,7 @@ public sealed class GoRoom : Room
     {
         _game = new GoGame(new GoSettings { Size = Settings.Size, Komi = Settings.EffectiveKomi, Handicap = Settings.Handicap });
         _startedAt = DateTime.UtcNow;
+        CountMatch();
         _archived = false;
         _lastVersion = -1;
         _botThinking = false;
@@ -165,7 +167,7 @@ public sealed class GoRoom : Room
 
     public bool Play(string playerId, int point) => Do(playerId, (g, side) => g.Play(side, point));
     public bool Pass(string playerId) => Do(playerId, (g, side) => g.Pass(side));
-    public bool Resign(string playerId) => Do(playerId, (g, side) => g.Resign(side));
+    public bool Resign(string playerId) => Do(playerId, (g, side) => g.Resign(side) && NoteResign(playerId));
     public bool ToggleDead(string playerId, int point) => Do(playerId, (g, side) => !_estimating && g.ToggleDead(side, point));
     public bool Accept(string playerId) => Do(playerId, (g, side) => !_estimating && g.Accept(side));
     public bool Resume(string playerId) => Do(playerId, (g, side) => g.Resume(side));

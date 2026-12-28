@@ -65,10 +65,16 @@ function loadTagManager(id: string): void {
     script.async = true;
     script.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(id);
     document.head.appendChild(script);
+    window.dispatchEvent(new Event("jt:consent")); // measure.ts
 }
 
-/** Removes Google Analytics cookies (_ga, _ga_*, _gid) for this host and its parent domain. */
+/** Removes Google Analytics cookies (_ga, _ga_*, _gid) for this host and its parent domain, and measure.ts's notes. */
 function clearAnalyticsCookies(): void {
+    try {
+        localStorage.removeItem("jt.measured");
+    } catch {
+        // Storage blocked: there is nothing to remove.
+    }
     const host = location.hostname;
     const parts = host.split(".");
     const domains = ["", host, "." + host];

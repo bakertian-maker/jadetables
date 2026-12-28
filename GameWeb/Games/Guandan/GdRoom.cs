@@ -72,6 +72,7 @@ public sealed class GdRoom : Room
     }
 
     public override string GameKey => "guandan";
+    protected override (bool QuickPlay, string? BotLevel) Setup => (Settings.QuickPlay, Settings.BotLevel.ToString());
     public GdRoomSettings Settings { get; }
 
     public override bool IsFinished
@@ -108,6 +109,7 @@ public sealed class GdRoom : Room
         _game = new GdGame(new GdSettings { TargetLevel = Settings.TargetLevel });
         _game.StartMatch();
         _matchStartedAt = DateTime.UtcNow;
+        CountMatch();
         _matchArchived = false;
         _lastPhaseVersion = -1;
     }

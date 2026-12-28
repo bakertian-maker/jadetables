@@ -69,6 +69,7 @@ public sealed class CpRoom : Room
     }
 
     public override string GameKey => "chinese-poker";
+    protected override (bool QuickPlay, string? BotLevel) Setup => (Settings.QuickPlay, Settings.BotLevel.ToString());
     public CpRoomSettings Settings { get; }
 
     public override bool IsFinished
@@ -105,6 +106,7 @@ public sealed class CpRoom : Room
         _game = new CpGame(new CpSettings { Rounds = Settings.Rounds, Specials = Settings.Specials });
         _game.StartMatch();
         _matchStartedAt = DateTime.UtcNow;
+        CountMatch();
         _matchArchived = false;
         _lastPhaseVersion = -1;
     }

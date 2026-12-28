@@ -69,6 +69,7 @@ public sealed class J4Room : Room
     }
 
     public override string GameKey => "junqi-4";
+    protected override (bool QuickPlay, string? BotLevel) Setup => (Settings.QuickPlay, Settings.BotLevel.ToString());
     public J4RoomSettings Settings { get; }
 
     int SeatOf(string playerId) => Array.FindIndex(Seats, s => s.PlayerId == playerId);
@@ -101,6 +102,7 @@ public sealed class J4Room : Room
     {
         _game = new J4Game();
         _startedAt = DateTime.UtcNow;
+        CountMatch();
         _archived = false;
         _lastVersion = -1;
     }
@@ -128,7 +130,7 @@ public sealed class J4Room : Room
     public bool Shuffle(string playerId) => Do(playerId, (g, s) => g.Arrange(s, J4Layouts.Random(s, Random.Shared)));
     public bool SetReady(string playerId) => Do(playerId, (g, s) => g.SetReady(s));
     public bool Move(string playerId, J4Move move) => Do(playerId, (g, s) => g.Move(s, move));
-    public bool Resign(string playerId) => Do(playerId, (g, s) => g.Resign(s));
+    public bool Resign(string playerId) => Do(playerId, (g, s) => g.Resign(s) && NoteResign(playerId));
 
     public J4Move? Hint(string playerId)
     {

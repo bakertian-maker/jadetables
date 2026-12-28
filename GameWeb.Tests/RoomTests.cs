@@ -12,6 +12,7 @@ public class RoomTests
     sealed class TestRoom() : Room("TEST1", 4)
     {
         public override string GameKey => "test";
+        protected override (bool QuickPlay, string? BotLevel) Setup => (false, null);
         protected override bool Tick(DateTime now) => false;
         public override bool Start(string playerId) => false;
         public bool RunMaintenance(DateTime now) => MaintainSeats(now);

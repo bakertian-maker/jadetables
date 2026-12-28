@@ -67,6 +67,7 @@ public sealed class BtRoom : Room
     }
 
     public override string GameKey => "big-two";
+    protected override (bool QuickPlay, string? BotLevel) Setup => (Settings.QuickPlay, Settings.BotLevel.ToString());
     public BtRoomSettings Settings { get; }
 
     public override bool IsFinished
@@ -103,6 +104,7 @@ public sealed class BtRoom : Room
         _game = new BtGame(new BtSettings { Deals = Settings.Deals });
         _game.StartMatch();
         _matchStartedAt = DateTime.UtcNow;
+        CountMatch();
         _matchArchived = false;
         _lastPhaseVersion = -1;
     }

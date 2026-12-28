@@ -69,6 +69,7 @@ public sealed class TlRoom : Room
     }
 
     public override string GameKey => "tien-len";
+    protected override (bool QuickPlay, string? BotLevel) Setup => (Settings.QuickPlay, Settings.BotLevel.ToString());
     public TlRoomSettings Settings { get; }
 
     public override bool IsFinished
@@ -105,6 +106,7 @@ public sealed class TlRoom : Room
         _game = new TlGame(new TlSettings { Deals = Settings.Deals });
         _game.StartMatch();
         _matchStartedAt = DateTime.UtcNow;
+        CountMatch();
         _matchArchived = false;
         _lastPhaseVersion = -1;
     }

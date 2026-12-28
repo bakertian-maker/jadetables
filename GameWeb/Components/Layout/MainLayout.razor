@@ -125,7 +125,7 @@
         @<text>
             @foreach (var game in Catalog.Playable.Where(game => game.Category == category))
             {
-                <NavLink href="@game.Url" Match="NavLinkMatch.Prefix" class="nav-menu-item">@L[game.Name]</NavLink>
+                <NavLink href="@game.Url" data-game="@game.Key" Match="NavLinkMatch.Prefix" class="nav-menu-item">@L[game.Name]</NavLink>
             }
         </text>;
 

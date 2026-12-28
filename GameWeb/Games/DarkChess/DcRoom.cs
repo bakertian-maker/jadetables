@@ -71,6 +71,7 @@ public sealed class DcRoom : Room
     }
 
     public override string GameKey => "dark-chess";
+    protected override (bool QuickPlay, string? BotLevel) Setup => (Settings.QuickPlay, Settings.BotLevel.ToString());
     public DcRoomSettings Settings { get; }
 
     int PlayerOfSeat(int seat) => seat == _firstSeat ? 0 : 1;
@@ -107,6 +108,7 @@ public sealed class DcRoom : Room
     {
         _game = new DcGame(Random.Shared);
         _startedAt = DateTime.UtcNow;
+        CountMatch();
         _archived = false;
         _lastVersion = -1;
     }
@@ -132,7 +134,7 @@ public sealed class DcRoom : Room
 
     public bool Play(string playerId, DcMove move) => Do(playerId, (g, player) => g.Play(player, move));
 
-    public bool Resign(string playerId) => Do(playerId, (g, player) => g.Resign(player));
+    public bool Resign(string playerId) => Do(playerId, (g, player) => g.Resign(player) && NoteResign(playerId));
 
     /// <summary>The move the Medium computer would play for this player, or null if it isn't their turn.</summary>
     public DcMove? Hint(string playerId)

@@ -1,4 +1,5 @@
 @* Four short pages for somebody's first game; also under "Short guide" in the menu. *@
+@inject Measure Measure
 <div class="mj-overlay" role="dialog" aria-modal="true" aria-labelledby="tk-guide-title">
     <div class="mj-dialog tk-dialog tk-guide">
         @* All four at once, so that the next page has its picture ready *@
@@ -29,7 +30,7 @@
             }
             else
             {
-                <button type="button" class="btn btn-primary" @onclick="OnClose">@L["Let's play"]</button>
+                <button type="button" class="btn btn-primary" @onclick="Finish">@L["Let's play"]</button>
             }
         </div>
     </div>
@@ -37,6 +38,12 @@
 @code {
     [Parameter] public EventCallback OnClose { get; set; }
     int page;
+
+    async Task Finish()
+    {
+        await Measure.EventAsync("tutorial_completed");
+        await OnClose.InvokeAsync();
+    }
 
     (string Picture, string Title, string Text)[] Pages =>
     [

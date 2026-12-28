@@ -84,6 +84,7 @@ public sealed class TrRoom : Room
     }
 
     public override string GameKey => "tractor";
+    protected override (bool QuickPlay, string? BotLevel) Setup => (Settings.QuickPlay, Settings.BotLevel.ToString());
     public TrRoomSettings Settings { get; }
 
     public override bool IsFinished
@@ -120,6 +121,7 @@ public sealed class TrRoom : Room
         _game = new TrGame(new TrSettings { TargetLevel = Settings.TargetLevel });
         _game.StartMatch();
         _matchStartedAt = DateTime.UtcNow;
+        CountMatch();
         _matchArchived = false;
         _lastPhaseVersion = -1;
     }

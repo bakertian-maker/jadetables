@@ -103,6 +103,9 @@ public sealed class XiangqiRoom : Room
     }
 
     public override string GameKey => "xiangqi";
+    protected override (bool QuickPlay, string? BotLevel) Setup => (Settings.QuickPlay, Settings.BotLevel.ToString());
+    /// <summary>The classic endgames are counted on their own.</summary>
+    protected override string MeasuredAs => _classic is null ? GameKey : "xiangqi-classics";
     public XqRoomSettings Settings { get; }
 
     public override bool IsFinished
@@ -146,6 +149,7 @@ public sealed class XiangqiRoom : Room
         _game = new XqGame(_classic?.Fen);
         _gameNumber++;
         _gameStartedAt = DateTime.UtcNow;
+        CountMatch();
         _clockVersion = -1;
         _botThinking = false;
         _clock[0] = _clock[1] = TimeSpan.FromMinutes(Settings.ClockMinutes);
@@ -322,6 +326,7 @@ public sealed class XiangqiRoom : Room
             int seat = SeatOfPlayer(playerId);
             if (_game is not { IsOver: false } || seat < 0) return false;
             _game.Resign(SideOfSeat(seat));
+            NoteResign(playerId);
             ArchiveIfOver();
         }
         NotifyChanged();

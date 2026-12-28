@@ -75,6 +75,7 @@ public sealed class ScRoom : Room
     }
 
     public override string GameKey => "sichuan";
+    protected override (bool QuickPlay, string? BotLevel) Setup => (Settings.QuickPlay, null);
     public ScRoomSettings Settings { get; }
 
     protected override void OnPlayerSeated(int seat)
@@ -106,6 +107,7 @@ public sealed class ScRoom : Room
         _game = new ScGame(new ScSettings { MaxFan = Settings.MaxFan, Hands = Settings.Hands });
         _game.StartMatch();
         _matchStartedAt = DateTime.UtcNow;
+        CountMatch();
         _matchArchived = false;
         _lastPhaseVersion = -1;
     }

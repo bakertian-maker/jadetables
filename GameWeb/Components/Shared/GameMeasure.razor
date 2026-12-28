@@ -1,0 +1,39 @@
+@* On every room page: reports this player's games as they start and end (see Measure). Shows nothing. *@
+@implements IDisposable
+@inject Measure Measure
+
+@code {
+    [Parameter, EditorRequired] public Room? Room { get; set; }
+    [Parameter, EditorRequired] public string PlayerId { get; set; } = "";
+
+    Room? watched;
+    GamePlay? last;
+    volatile bool disposed;
+
+    protected override void OnParametersSet()
+    {
+        if (Room is null || watched is not null) return;
+        watched = Room;
+        watched.Changed += OnChanged;
+    }
+
+    protected override Task OnAfterRenderAsync(bool firstRender) => ReportAsync();
+
+    void OnChanged()
+    {
+        if (!disposed) _ = InvokeAsync(ReportAsync);
+    }
+
+    Task ReportAsync()
+    {
+        if (disposed || watched?.PlayOf(PlayerId) is not { } play || play == last) return Task.CompletedTask;
+        last = play;
+        return Measure.PlayingAsync(play);
+    }
+
+    public void Dispose()
+    {
+        disposed = true;
+        if (watched is not null) watched.Changed -= OnChanged;
+    }
+}

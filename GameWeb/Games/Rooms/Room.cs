@@ -90,6 +90,52 @@ public abstract class Room : IDisposable
         lock (Sync) return Seats.Any(s => s.PlayerId == playerId);
     }
 
+    // ---- What Google Analytics may count (see GamePlay) ----
+
+    /// <summary>Whether this is quick play against the computer, and the computer's level if the game has levels.</summary>
+    protected abstract (bool QuickPlay, string? BotLevel) Setup { get; }
+
+    /// <summary>The name this game is counted under.</summary>
+    protected virtual string MeasuredAs => GameKey;
+
+    /// <summary>True if this seat has lost while the others play on.</summary>
+    protected virtual bool IsOut(int seat) => false;
+
+    int _matches;
+    readonly HashSet<string> _resigned = [];
+
+    /// <summary>Each room calls this whenever it begins a new game. Call under the lock.</summary>
+    protected void CountMatch()
+    {
+        _matches++;
+        _resigned.Clear();
+    }
+
+    /// <summary>Always true, to follow a resignation the game has accepted. Call under the lock.</summary>
+    protected bool NoteResign(string playerId)
+    {
+        _resigned.Add(playerId);
+        return true;
+    }
+
+    /// <summary>How this player's game stands; null for somebody without a seat.</summary>
+    public GamePlay? PlayOf(string playerId)
+    {
+        lock (Sync)
+        {
+            int seat = Array.FindIndex(Seats, s => s.PlayerId is not null && s.PlayerId == playerId);
+            if (seat < 0) return null;
+            var (quick, level) = Setup;
+            int people = Started ? Seats.Count(s => s.IsHuman) : 1; // the waiting room fills up: that is no news
+            string? ending = !Started ? null : _resigned.Contains(playerId) ? "resigned" : IsFinished ? "finished" : IsOut(seat) ? "knocked_out" : null;
+            return new GamePlay(
+                MeasuredAs, $"{Code}-{Math.Max(1, _matches)}",
+                Mode: quick ? "computer" : people > 1 ? "friends" : "room_alone",
+                Difficulty: Seats.Any(s => s.IsBot) ? level?.ToLowerInvariant() : null,
+                people, Private: !quick, Host: playerId == HostId, Started, Again: _matches > 1, Over: ending is not null, ending);
+        }
+    }
+
     /// <summary>True once the match has ended, so the room is no longer worth returning to.</summary>
     public virtual bool IsFinished => false;
 

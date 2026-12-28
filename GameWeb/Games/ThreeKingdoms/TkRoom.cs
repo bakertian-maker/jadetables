@@ -128,8 +128,10 @@ public sealed class TkRoom : Room
     }
 
     public override string GameKey => "three-kingdoms";
+    protected override (bool QuickPlay, string? BotLevel) Setup => (Settings.QuickPlay, Settings.BotLevel.ToString());
     public TkRoomSettings Settings { get; }
     internal TkGame? Game => _game;
+    protected override bool IsOut(int seat) => _game?.Players[seat].Out == true;
 
     public override bool IsFinished
     {
@@ -189,6 +191,7 @@ public sealed class TkRoom : Room
             if (lords[s] is null) { lords[s] = free[^1]; free.RemoveAt(free.Count - 1); }
         _game = new TkGame(new TkSettings { Rounds = Settings.Rounds, Powers = Settings.Powers, HomeCities = Settings.HomeCities, Lords = lords.Select(l => l!.Value).ToList() }, _rng);
         _startedAt = DateTime.UtcNow;
+        CountMatch();
         _archived = false;
         _summary = null;
         _lastVersion = -1;
@@ -250,7 +253,7 @@ public sealed class TkRoom : Room
         }
     }
 
-    public bool Resign(string playerId) => Do(playerId, (g, seat) => g.Resign(seat));
+    public bool Resign(string playerId) => Do(playerId, (g, seat) => g.Resign(seat) && NoteResign(playerId));
 
     bool Do(string playerId, Func<TkGame, int, bool> act)
     {

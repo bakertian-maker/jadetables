@@ -63,6 +63,7 @@ public sealed class GmRoom : Room
     }
 
     public override string GameKey => "gomoku";
+    protected override (bool QuickPlay, string? BotLevel) Setup => (Settings.QuickPlay, Settings.BotLevel.ToString());
     public GmRoomSettings Settings { get; }
 
     GmSide SideOfSeat(int seat) => seat == _blackSeat ? GmSide.Black : GmSide.White;
@@ -102,6 +103,7 @@ public sealed class GmRoom : Room
     {
         _game = new GmGame();
         _startedAt = DateTime.UtcNow;
+        CountMatch();
         _archived = false;
         _lastVersion = -1;
     }
@@ -127,7 +129,7 @@ public sealed class GmRoom : Room
 
     public bool Place(string playerId, int cell) => Do(playerId, (g, side) => g.Place(side, cell));
 
-    public bool Resign(string playerId) => Do(playerId, (g, side) => g.Resign(side));
+    public bool Resign(string playerId) => Do(playerId, (g, side) => g.Resign(side) && NoteResign(playerId));
 
     /// <summary>The move the computer (Difficult) would play for this player, or null if it isn't their turn.</summary>
     public int? Hint(string playerId)

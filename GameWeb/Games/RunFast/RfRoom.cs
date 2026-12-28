@@ -69,6 +69,7 @@ public sealed class RfRoom : Room
     }
 
     public override string GameKey => "run-fast";
+    protected override (bool QuickPlay, string? BotLevel) Setup => (Settings.QuickPlay, Settings.BotLevel.ToString());
     public RfRoomSettings Settings { get; }
 
     public override bool IsFinished
@@ -105,6 +106,7 @@ public sealed class RfRoom : Room
         _game = new RfGame(new RfSettings { Deals = Settings.Deals });
         _game.StartMatch();
         _matchStartedAt = DateTime.UtcNow;
+        CountMatch();
         _matchArchived = false;
         _lastPhaseVersion = -1;
     }
