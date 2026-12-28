@@ -1,0 +1,104 @@
+@* Everybody's wealth through a finished game: a line for each lord. Pointing at a month, or moving to it with Tab, shows the amounts. *@
+@inject TkText K
+<figure class="tk-chart">
+    <figcaption>@L["Wealth in gold, month by month"]</figcaption>
+    <ul class="tk-chart-key">
+        @foreach (var s in View.Seats)
+        {
+            <li class="seat-@s.Seat"><i></i>@TkText.Lord(s.Lord)</li>
+        }
+    </ul>
+    <svg viewBox="0 0 @W @H" role="group" aria-label="@L["Wealth in gold, month by month"]">
+        @foreach (int gold in Grid)
+        {
+            <line class="tk-chart-grid" x1="@Left" x2="@(W - Right)" y1="@N(Y(gold * 100))" y2="@N(Y(gold * 100))" />
+            @Text(Left - 5, Y(gold * 100) + 4, gold.ToString(), "", "end")
+        }
+        @foreach (int m in YearStarts)
+        {
+            <line class="tk-chart-grid" x1="@N(X(m))" x2="@N(X(m))" y1="@(H - Bottom)" y2="@(H - Bottom + 4)" />
+            @Text(X(m), H - 5, TkText.MonthOf(Months[m].Round).Year.ToString(), "", m == 0 ? "start" : "middle")
+        }
+        @foreach (var s in View.Seats)
+        {
+            <polyline class="tk-chart-line seat-@s.Seat" points="@Points(s.Seat)" />
+        }
+        @foreach (var s in View.Seats.Where(s => EndLabel(s.Seat)))
+        {
+            @Text(W - Right + 6, Y(Months[^1].Wealth[s.Seat]) + 4, TkText.Lord(s.Lord), "is-name")
+        }
+        @for (int m = 0; m < Months.Count; m++)
+        {
+            int at = m;
+            double x = X(at), box = x > (Left + W - Right) / 2 ? x - BoxWidth - 8 : x + 8;
+            <g class="tk-chart-month" tabindex="0" aria-label="@Said(at)">
+                <rect x="@N(x - Step / 2)" y="0" width="@N(Step)" height="@(H - Bottom)" fill="transparent" />
+                <g class="tk-chart-tip" aria-hidden="true">
+                    <line x1="@N(x)" x2="@N(x)" y1="@Top" y2="@(H - Bottom)" />
+                    @foreach (var s in View.Seats)
+                    {
+                        <circle class="seat-@s.Seat" cx="@N(x)" cy="@N(Y(Months[at].Wealth[s.Seat]))" r="4" />
+                    }
+                    <rect x="@N(box)" y="@Top" width="@BoxWidth" height="@(22 + 15 * View.Seats.Count)" rx="6" />
+                    @Text(box + 8, Top + 14, at == Months.Count - 1 ? L["The end"] : TkText.Date(L, Months[at].Round))
+                    @foreach (var (s, n) in View.Seats.OrderByDescending(s => Months[at].Wealth[s.Seat]).Select((s, n) => (s, n)))
+                    {
+                        double y = Top + 29 + 15 * n;
+                        <line class="tk-chart-line seat-@s.Seat" x1="@N(box + 8)" x2="@N(box + 18)" y1="@N(y - 4)" y2="@N(y - 4)" />
+                        @Text(box + 23, y, TkText.Lord(s.Lord))
+                        @Text(box + BoxWidth - 8, y, Gold(Months[at].Wealth[s.Seat]), "is-value", "end")
+                    }
+                </g>
+            </g>
+        }
+    </svg>
+    <details>
+        <summary>@L["Show as a table"]</summary>
+        <div class="tk-chart-table">
+            <table>
+                <thead><tr><th scope="col">@L["Month"]</th>@foreach (var s in View.Seats) { <th scope="col">@TkText.Lord(s.Lord)</th> }</tr></thead>
+                <tbody>
+                    @for (int m = 0; m < Months.Count; m++)
+                    {
+                        int at = m;
+                        <tr><th scope="row">@(at == Months.Count - 1 ? L["The end"].Value : TkText.Date(L, Months[at].Round))</th>@foreach (var s in View.Seats) { <td>@Gold(Months[at].Wealth[s.Seat])</td> }</tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </details>
+</figure>
+@code {
+    [Parameter, EditorRequired] public TkView View { get; set; } = default!;
+    [Parameter, EditorRequired] public IReadOnlyList<TkMonth> Months { get; set; } = [];
+
+    const int W = 380, H = 190, Left = 30, Top = 14, Bottom = 22, BoxWidth = 142;
+    /// <summary>Room for the names at the ends of the lines.</summary>
+    static int Right => Languages.IsChinese ? 44 : 68;
+    int top = 100, step = 10;
+    double Step => (W - Left - Right) / (double)Math.Max(1, Months.Count - 1);
+    double X(int month) => Left + month * Step;
+    double Y(int wealth) => H - Bottom - wealth / (double)top * (H - Bottom - Top);
+    IEnumerable<int> Grid => Enumerable.Range(0, top / 100 / step + 1).Select(i => i * step);
+    /// <summary>The first month of each year, or every few years in a long game.</summary>
+    IEnumerable<int> YearStarts => Enumerable.Range(0, Months.Count - 1).Where(m => (Months[m].Round - 1) % (Months.Count > 60 ? 24 : 12) == 0);
+
+    protected override void OnParametersSet()
+    {
+        int most = Math.Max(100, Months.Max(m => m.Wealth.Max())) / 100 + 1;
+        step = new[] { 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000 }.First(s => most / (double)s <= 5);
+        top = (most + step - 1) / step * step * 100;
+    }
+
+    /// <summary>Razor keeps the text tag for itself, so SVG text is written out here.</summary>
+    static MarkupString Text(double x, double y, string text, string look = "", string anchor = "start") =>
+        new($"<text class=\"tk-chart-text {look}\" x=\"{N(x)}\" y=\"{N(y)}\" text-anchor=\"{anchor}\">{System.Net.WebUtility.HtmlEncode(text)}</text>");
+
+    static string N(double x) => x.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+    /// <summary>"23.5": gold with one decimal, short enough for a chart.</summary>
+    static string Gold(int money) => (money / 100.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+    string Points(int seat) => string.Join(' ', Months.Select((m, i) => $"{N(X(i))},{N(Y(m.Wealth[seat]))}"));
+    /// <summary>A name goes at the end of a line only where no other line ends close by; the key above has them all.</summary>
+    bool EndLabel(int seat) => View.Seats.All(o => o.Seat == seat || Math.Abs(Y(Months[^1].Wealth[o.Seat]) - Y(Months[^1].Wealth[seat])) >= 13);
+    string Said(int month) => TkText.Date(L, Months[month].Round) + ": " + string.Join(", ", View.Seats.Select(s => $"{TkText.Lord(s.Lord)} {K.Money(Months[month].Wealth[s.Seat])}"));
+}

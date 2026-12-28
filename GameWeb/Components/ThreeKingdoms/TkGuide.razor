@@ -1,0 +1,48 @@
+@* Four short pages for somebody's first game; also under "Short guide" in the menu. *@
+<div class="mj-overlay" role="dialog" aria-modal="true" aria-labelledby="tk-guide-title">
+    <div class="mj-dialog tk-dialog tk-guide">
+        @* All four at once, so that the next page has its picture ready *@
+        @for (int i = 0; i < Pages.Length; i++)
+        {
+            <span class="tk-guide-pic" hidden="@(i != page)" @key="i"><TkPic Name="@Pages[i].Picture" Eager="true" Glyph="策" Ink="#155243" /></span>
+        }
+        <h2 id="tk-guide-title">@Pages[page].Title</h2>
+        <p>@Pages[page].Text</p>
+        <p class="tk-guide-dots" aria-label="@L["Page {0} of {1}", page + 1, Pages.Length]">
+            @for (int i = 0; i < Pages.Length; i++)
+            {
+                <i class="@(i == page ? "is-on" : "")"></i>
+            }
+        </p>
+        <div class="mj-dialog-actions">
+            @if (page == 0)
+            {
+                <button type="button" class="btn btn-ghost" @onclick="OnClose">@L["Skip"]</button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-ghost" @onclick="() => page--">@L["Previous page"]</button>
+            }
+            @if (page < Pages.Length - 1)
+            {
+                <button type="button" class="btn btn-primary" @onclick="() => page++">@L["Next"]</button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-primary" @onclick="OnClose">@L["Let's play"]</button>
+            }
+        </div>
+    </div>
+</div>
+@code {
+    [Parameter] public EventCallback OnClose { get; set; }
+    int page;
+
+    (string Picture, string Title, string Text)[] Pages =>
+    [
+        (TkArt.NameOf(11), L["Unite the realm"], L["You are a lord in the year 184. Travel round China, buy cities and collect tolls. The richest lord at the end wins, or the last one left."]),
+        (TkArt.NameOf(2), L["Your turn"], L["The court pays your salary, then you roll the dice and ride. If nobody owns the city you reach, you can buy it. If a rival owns it, you pay a toll."]),
+        (TkArt.NameOf(TkBuilding.Market), L["Make your cities grow"], L["Before each roll you can build in one of your cities. Bigger cities charge much higher tolls. Try to own every city of a province: then you can build a capital."]),
+        (TkArt.NameOf(TkCard.EmptyFort), L["Cards and deals"], L["Stratagem cards help you at the right moment. Is a rival holding the last city you need? Press Trade and offer them a deal."]),
+    ];
+}

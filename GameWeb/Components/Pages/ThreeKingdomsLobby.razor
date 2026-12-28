@@ -1,0 +1,249 @@
+@page "/three-kingdoms"
+@rendermode InteractiveServer
+@inject RoomService Rooms
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject GameWeb.Accounts.PlayerAccountLinker Links
+@inject TkText D
+@inject TkArt Art
+
+<PageMeta Title="@L["Play Three Kingdoms Tycoon (富甲三国) Online Free – with Friends or the Computer | Jade Tables"]" Description="@L["Three Kingdoms Tycoon (富甲三国): a free online property board game in ancient China. Choose a lord, buy cities, build capitals and collect tolls, against the computer or with up to three friends."]" />
+
+<section class="lobby-hero">
+    <div class="wrap lobby-hero-inner">
+        <div>
+            <p class="eyebrow">@L["富甲三国 · 2 to 4 players · About 20 minutes"]</p>
+            <h1>@L["Three Kingdoms Tycoon"]</h1>
+            <p class="lead">@L["Roll the dice and travel round China in 200 AD. Buy famous cities, build them up into capitals, and collect tolls from every rival who stops there. The richest lord unites the realm."]</p>
+        </div>
+        @if (Art.Find("cover") is { } cover)
+        {
+            <img class="tk-lobby-cover" src="@Assets[cover]" alt="" width="1600" height="900" style="height:auto" />
+        }
+        else
+        {
+            <div class="tk-hero" aria-hidden="true">
+                <span><TkLordPic Lord="TkLord.CaoCao" /></span>
+                <span><TkLordPic Lord="TkLord.LiuBei" /></span>
+                <span><TkLordPic Lord="TkLord.SunQuan" /></span>
+            </div>
+        }
+    </div>
+</section>
+
+<div class="wrap page-pad">
+    <ContinueGames GameKey="three-kingdoms" />
+
+    <div class="name-row">
+        <label for="nickname">@L["Your name at the table"]</label>
+        @if (account is not null)
+        {
+            <input id="nickname" value="@account.DisplayName" readonly aria-describedby="nickname-hint" />
+            <a id="nickname-hint" class="name-hint" href="account">@L["Change it in My games"]</a>
+        }
+        else
+        {
+            <input id="nickname" maxlength="20" value="@nickname" @onchange="SaveName" placeholder="@L["Guest"]" />
+        }
+    </div>
+
+    @if (createError is not null)
+    {
+        <p class="form-error" role="alert">@createError</p>
+    }
+
+    <div class="lobby-grid">
+        <article class="card card-feature tk-quick">
+            <h2>@L["Play the computer"]</h2>
+            <p>@L["Choose your lord. The other seats go to computer lords. Starts straight away, with {0} seconds for each decision.", TkRoomSettings.QuickPlaySeconds]</p>
+            <TkLordPicker Chosen="lord" OnChoose="l => lord = l" />
+            <div class="form-grid">
+                <label>
+                    @L["Level"]
+                    <select @bind="quickLevel">
+                        <option value="@TkLevel.Beginner">@D.LevelName(TkLevel.Beginner)</option>
+                        <option value="@TkLevel.Medium">@D.LevelName(TkLevel.Medium)</option>
+                        <option value="@TkLevel.Difficult">@D.LevelName(TkLevel.Difficult)</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Lords in the game"]
+                    <select @bind="quickPlayers">
+                        <option value="4">4</option>
+                        <option value="3">3</option>
+                        <option value="2">2</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Game length"]
+                    <select @bind="quickRounds">
+                        <option value="30">@D.Length(30)</option>
+                        <option value="20">@D.Length(20)</option>
+                        <option value="0">@D.Length(0)</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Home cities"]
+                    <select value="@(quickHomes ? "on" : "off")" @onchange="@(e => quickHomes = e.Value as string == "on")" title="@L["Every lord starts with a city of their own"]">
+                        <option value="off">@L["Off"]</option>
+                        <option value="on">@L["On"]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Speed"]
+                    <select value="@(quickFast ? "on" : "off")" @onchange="@(e => quickFast = e.Value as string == "on")">
+                        <option value="off">@L["Normal"]</option>
+                        <option value="on">@L["Fast"]</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary btn-lg" @onclick="QuickPlay" disabled="@busy">@L["Play now"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Private room"]</h2>
+            <p>@L["Get a link for your friends. Everyone chooses a lord in the waiting room. Empty seats get computer lords."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Lords in the game"]
+                    <select @bind="players">
+                        <option value="4">4</option>
+                        <option value="3">3</option>
+                        <option value="2">2</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Game length"]
+                    <select @bind="rounds">
+                        <option value="30">@D.Length(30)</option>
+                        <option value="20">@D.Length(20)</option>
+                        <option value="0">@D.Length(0)</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Lords' powers"]
+                    <select value="@(powers ? "on" : "off")" @onchange="@(e => powers = e.Value as string == "on")">
+                        <option value="on">@L["On"]</option>
+                        <option value="off">@L["Off"]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Computer level (if a seat stays empty)"]
+                    <select @bind="roomLevel">
+                        <option value="@TkLevel.Beginner">@D.LevelName(TkLevel.Beginner)</option>
+                        <option value="@TkLevel.Medium">@D.LevelName(TkLevel.Medium)</option>
+                        <option value="@TkLevel.Difficult">@D.LevelName(TkLevel.Difficult)</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Time for each decision"]
+                    <select @bind="turnSeconds">
+                        <option value="60">@L["{0} seconds", 60]</option>
+                        <option value="30">@L["{0} seconds", 30]</option>
+                        <option value="0">@L["No timer"]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Home cities"]
+                    <select value="@(roomHomes ? "on" : "off")" @onchange="@(e => roomHomes = e.Value as string == "on")" title="@L["Every lord starts with a city of their own"]">
+                        <option value="off">@L["Off"]</option>
+                        <option value="on">@L["On"]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Speed"]
+                    <select value="@(roomFast ? "on" : "off")" @onchange="@(e => roomFast = e.Value as string == "on")">
+                        <option value="off">@L["Normal"]</option>
+                        <option value="on">@L["Fast"]</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-primary" @onclick="CreateRoom" disabled="@busy">@L["Create room"]</button>
+        </article>
+
+        <article class="card">
+            <h2>@L["Join a room"]</h2>
+            <p>@L["Have a room code from a friend? Enter it here, or just open their link."]</p>
+            <form class="join-form" @onsubmit="Join" @onsubmit:preventDefault>
+                <input aria-label="@L["Room code"]" placeholder="@L["Code, e.g. K7Q2M"]" maxlength="5" @bind="joinCode" class="code-input" />
+                <button class="btn btn-ghost" type="submit">@L["Join"]</button>
+            </form>
+            @if (joinError is not null)
+            {
+                <p class="form-error">@joinError</p>
+            }
+        </article>
+    </div>
+
+    <section class="how">
+        <h2>@L["How a game works"]</h2>
+        <ol class="how-steps">
+            <li><strong>@L["Collect your salary"]</strong> @L["from the court at the start of every turn. It grows with the number of cities you hold."]</li>
+            <li><strong>@L["Roll and travel"]</strong> @L["round the 36 spaces. Buy the cities nobody owns, and pay a toll in the ones a rival does."]</li>
+            <li><strong>@L["Build"]</strong> @L["walls, barracks and a governor's hall. Hold a whole province and you can build a capital."]</li>
+            <li><strong>@L["Play your stratagems"]</strong> @L["at the right moment: the Empty Fort, Fire at Red Cliffs, the East Wind and more."] <a href="three-kingdoms/rules">@L["Read the full rules"]</a></li>
+        </ol>
+    </section>
+</div>
+
+@code {
+    string nickname = "";
+    GameWeb.Accounts.SignedInPlayer? account;
+    int quickPlayers = 4, quickRounds = 30, players = 4, rounds = 30;
+    bool powers = true;
+    bool quickFast, roomFast, quickHomes, roomHomes;
+    int turnSeconds = 60;
+    TkLord? lord;
+    TkLevel quickLevel = TkLevel.Medium;
+    TkLevel roomLevel = TkLevel.Medium;
+    string joinCode = "";
+    string? joinError;
+    string? createError;
+    bool busy;
+
+    sealed record Identity(string Id, string Name);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var identity = await JS.InvokeAsync<Identity>("gameweb.identity", L["Guest"].Value);
+        nickname = identity.Name;
+        account = await Links.CurrentAsync();
+        quickFast = await JS.InvokeAsync<string?>("gameweb.getPref", "tk.speed") == "fast";
+        StateHasChanged();
+    }
+
+    async Task SaveName(ChangeEventArgs e)
+    {
+        nickname = Room.CleanName(e.Value?.ToString());
+        await JS.InvokeVoidAsync("gameweb.setName", nickname);
+    }
+
+    async Task QuickPlay()
+    {
+        await JS.InvokeVoidAsync("gameweb.setPref", "tk.speed", quickFast ? "fast" : "normal");
+        Open(new TkRoomSettings { QuickPlay = true, TurnSeconds = TkRoomSettings.QuickPlaySeconds, Lord = lord, Players = quickPlayers, Rounds = quickRounds, BotLevel = quickLevel, Fast = quickFast, HomeCities = quickHomes });
+    }
+
+    void CreateRoom() => Open(new TkRoomSettings { Players = players, Rounds = rounds, Powers = powers, TurnSeconds = turnSeconds, BotLevel = roomLevel, Fast = roomFast, HomeCities = roomHomes });
+
+    void Open(TkRoomSettings settings)
+    {
+        var room = Rooms.TryCreate(code => new TkRoom(code, settings));
+        if (room is null)
+        {
+            createError = L[Rooms.Refusal];
+            return;
+        }
+        busy = true;
+        Nav.NavigateTo(room.Url);
+    }
+
+    void Join()
+    {
+        var code = joinCode.Trim().ToUpperInvariant();
+        if (code.Length == 0) { joinError = L["Enter a room code."]; return; }
+        if (Rooms.Get(code) is not TkRoom) { joinError = L["No open room with code {0}.", code]; return; }
+        Nav.NavigateTo($"three-kingdoms/room/{code}");
+    }
+}

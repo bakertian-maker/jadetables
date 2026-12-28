@@ -1,0 +1,111 @@
+@* Three Kingdoms Tycoon rules (ZhHans), shown on /three-kingdoms/rules. *@
+
+<div class="wrap page-pad rules">
+    <p class="eyebrow">富甲三国</p>
+    <h1>富甲三国规则</h1>
+    <p class="lead">你是东汉末年的一方主公。公元184年正月，黄巾之乱将起，众人从京城出发。周游天下，买下名城，步步升级，向停留的对手收过路费。最后仅存的主公，或回合结束时最富有的主公，一统天下。</p>
+
+    <nav class="rules-toc" aria-label="本页内容">
+        <a href="three-kingdoms/rules#money">钱币</a><a href="three-kingdoms/rules#turn">一个回合</a><a href="three-kingdoms/rules#roads">近路</a><a href="three-kingdoms/rules#city">城池</a><a href="three-kingdoms/rules#deals">交易</a><a href="three-kingdoms/rules#other">其他格子</a><a href="three-kingdoms/rules#debt">缺钱与破产</a><a href="three-kingdoms/rules#win">胜负</a><a href="three-kingdoms/rules#lords">主公</a><a href="three-kingdoms/rules#cards">锦囊与天时</a><a href="three-kingdoms/rules#cities">城池一览</a>
+    </nav>
+
+    <h2 id="money">钱币</h2>
+    <ul>
+        <li>钱币分三种：<strong>1金 = 10银 = 100铜</strong>。</li>
+        <li>每人从京城朝堂出发，带<strong>15金</strong>和一张锦囊。先手略占便宜，所以后面每位主公依次比前一位多4银。</li>
+        <li>这是为游戏简化的币制。当时民间实际使用成串的五铢钱，金银多用于赏赐和储藏。</li>
+    </ul>
+
+    <h2 id="turn">一个回合</h2>
+    <p>每位主公各行动一次为一回合，一回合就是一个月。30回合即两年半，从184年正月到186年六月。</p>
+    <ol>
+        <li><strong>俸禄：</strong>每月轮到你时，朝廷先发俸禄。城池越多，官阶越高，俸禄越多。</li>
+        <li><strong>掷骰之前：</strong>可用一张锦囊，可在一座自己的城池建一级或建一座特色建筑，也可抵押或赎回，还可以和其他主公<a href="three-kingdoms/rules#deals">交易</a>。</li>
+        <li><strong>掷两颗骰子</strong>，沿大路前进相应格数；遇到岔路，可自己选路。掷出对子可再掷一次；同一回合第三次对子则进天牢。</li>
+        <li><strong>按所到格子行事。</strong></li>
+    </ol>
+    <TkRulesTable Kind="salary" />
+
+    <h2 id="roads">大路与近路</h2>
+    <p>大路绕天下一周：从朝堂西去长安、陇右，南下蜀道，顺长江东到海边，再经河北平原回到洛阳。途中有三条近路。掷出的点数走到或经过近路起点时，会显示每条路的终点，由你选择。</p>
+    <ul>
+        <li><strong>陈仓栈道：</strong>从长安翻山直到汉中。公元前206年韩信“暗度陈仓”走的就是这一带。</li>
+        <li><strong>长江水路：</strong>从江陵乘船直达赤壁渡，避开华容道的埋伏。</li>
+        <li><strong>中原驿道：</strong>从下邳直达许昌，不必绕行河北。</li>
+    </ul>
+    <p>走近路不花钱，只算一步。锦囊和天时让你移动时，一律走大路。</p>
+
+    <h2 id="city">城池</h2>
+    <ul>
+        <li><strong>无主之城：</strong>可以买下，也可以放弃，没有拍卖。</li>
+        <li><strong>自己的城：</strong>可再建一级（与掷骰前的那一级分开计算）。</li>
+        <li><strong>对手的城：</strong>付过路费。已抵押的城不收费。</li>
+        <li><strong>招降：</strong>付完过路费后，可按该城总花费的一倍半，向城主买下空城、城墙或兵营阶段的城池。太守府和都城不能招降。</li>
+        <li><strong>占满一州：</strong>该州空城的过路费加倍，并可建都城。每人最多两座都城。</li>
+    </ul>
+
+    <h2 id="deals">交易</h2>
+    <p>掷骰之前，可以向其他主公提出交易，每回合最多两次。</p>
+    <ul>
+        <li>城池、关隘和盐铁官都能互换，任何一方都可以加钱。至少要有一处地产易手，而且双方都要有所付出，不能白送。</li>
+        <li>城池的城墙、兵营和特色建筑随城转让。太守府和都城不能交易。</li>
+        <li>已抵押的地产转让后仍是抵押状态，由新主人按原价赎回。</li>
+        <li>对方最多有45秒考虑，不答复就算拒绝。</li>
+        <li>电脑主公也会主动提出交易。你向电脑提议时，会立即看到对方是否同意。</li>
+    </ul>
+
+    <h2 id="buildings">特色建筑</h2>
+    <p>每座城有一块空地，可建一座特色建筑。须先有城墙，并占用掷骰前的那次建造机会。以后可以改建，但要另付新建筑的费用。</p>
+    <ul>
+        <li><strong>市集：</strong>每月收入为城价的4%，有没有人停留都照收。造价为城价的一半。</li>
+        <li><strong>酒楼：</strong>该城过路费增加，数额等于城价。造价为城价的一半。</li>
+        <li><strong>乐坊：</strong>对手停在此城时，你抽一张锦囊（手上不满三张时）。造价为城价的一半。</li>
+        <li><strong>民居：</strong>计算官阶和俸禄时，此城算两座。造价为城价的五分之一。</li>
+    </ul>
+    <p>城池抵押期间，特色建筑不起作用；特色建筑不能卖回。城池被招降时，建筑一并归对方。</p>
+
+    <h2 id="other">其他格子</h2>
+    <ul>
+        <li><strong>关隘：</strong>与城池一样购买，但不能升级。拥有1、2、3、4处时，过路费分别为2银5铜、5银、1金、2金。</li>
+        <li><strong>盐池、铁官：</strong>过路费为骰子每点4铜；两处都归一人时，每点1银。</li>
+        <li><strong>锦囊：</strong>抽一张留在手中，最多三张。</li>
+        <li><strong>天时：</strong>抽一张，立即生效。</li>
+        <li><strong>征兵：</strong>向朝廷付1金。</li>
+        <li><strong>朝堂：</strong>正好停在这里可面圣，得2金。</li>
+        <li><strong>桃园：</strong>休息，并抽一张锦囊。</li>
+        <li><strong>华容道：</strong>中了埋伏，进天牢。</li>
+        <li><strong>天牢：</strong>路过无事。若被关入，掷出对子、付5银或使用单骑救主即可离开；试过三次后必须付钱。关押期间照样领俸禄、收过路费。</li>
+    </ul>
+
+    <h2 id="debt">缺钱与破产</h2>
+    <ul>
+        <li>付不出钱时，可按建造费的一半卖掉已建级数，或把没有建筑的地方按半价抵押。赎回时要多付一成。</li>
+        <li>仍然不够就出局：余钱归债主，城池还给朝廷，人人可再买。</li>
+        <li>主公之间的赠礼（草船借箭、寿宴）不会让人破产：钱不够的，有多少给多少。</li>
+    </ul>
+
+    <h2 id="win">胜负</h2>
+    <ul>
+        <li><strong>30或20回合：</strong>最富有的主公获胜。财富 = 现钱 + 城价 + 建造花费（抵押的地方算一半）+ 每张锦囊5银。</li>
+        <li><strong>战到最后：</strong>直到只剩一位主公。从第31回合（186年七月）起进入乱世，过路费每回合再涨一成。第100回合后若仍有多人，最富有者获胜。</li>
+    </ul>
+
+    <h2 id="lords">主公</h2>
+    <p>每位主公有一项小本领。私人房间可以关闭。</p>
+    <TkRulesTable Kind="lords" />
+    <h3 id="homes">开局城池</h3>
+    <p>在大厅可以选择“开局城池”（默认关闭）。每位主公开局时各有一座未建设的城池，另得一笔钱，以平衡城池的好坏。对手停在那里，从第一回合起就要付过路费。</p>
+    <TkRulesTable Kind="homes" />
+
+    <h2 id="cards">锦囊与天时</h2>
+    <p>锦囊共16张。掷骰前最多用一张；空城计、望梅止渴、三顾茅庐在相应时刻使用。</p>
+    <TkRulesTable Kind="cards" />
+    <p>天时共14张。</p>
+    <TkRulesTable Kind="events" />
+
+    <h2 id="cities">城池一览</h2>
+    <p>各级的单城过路费。左侧颜色表示该州所属：魏蓝、蜀绿、吴红，兵家必争的荆州为金色，两京为紫色。</p>
+    <TkRulesTable Kind="cities" />
+
+    <p><a class="btn btn-primary" href="three-kingdoms">开始游戏</a></p>
+</div>

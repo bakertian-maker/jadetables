@@ -1,0 +1,106 @@
+@* A lord on the road: three horsemen of the time at a gallop, the first with the lord's banner. By water: a boat with the same banner.
+   They wear what cavalry wore around AD 200: laced iron plates with shoulder guards, a helmet with a neck guard and a red tassel,
+   red trousers and black boots, and carry the ji halberd. High saddles, no stirrups yet.
+   Everything faces right; the table turns it round, and the name on the banner back again. *@
+@using GameWeb.Games.ThreeKingdoms
+
+@if (Boat)
+{
+    <svg class="tk-horse is-boat" viewBox="0 0 236 220" aria-hidden="true">
+        <use href="#tk-junk" x="14" y="22" width="216" height="190" />
+        <g transform="translate(18 128)">@Banner</g>
+    </svg>
+}
+else
+{
+    <svg class="tk-horse" viewBox="0 0 236 236" aria-hidden="true">
+        <defs>
+            <pattern id="tk-plates" width="4.6" height="5.4" patternUnits="userSpaceOnUse">
+                <rect width="4.6" height="5.4" fill="#2b3036" />
+                <path d="M.35 0 H4.25 V3.6 Q2.3 5.6 .35 3.6Z" fill="#7d8790" /><path d="M.9 .3 H2 V3.4 H.9Z" fill="#a9b3ba" />
+            </pattern>
+        </defs>
+        <g transform="translate(3 42) scale(.8)">@Horseman("#4c3022", "#1f130b", "is-second", false)</g>
+        <g transform="translate(94 84)">@Horseman("#9a4f25", "#2a170c", "", true)</g>
+        <g transform="translate(6 128) scale(.86)">@Horseman("#d9cfba", "#6f6455", "is-third", false)</g>
+    </svg>
+}
+
+@code {
+    [Parameter, EditorRequired] public TkLord Lord { get; set; }
+    [Parameter] public bool Boat { get; set; }
+
+    const string Line = "#23160c";
+
+    /// <summary>A war banner: a pole with a spear point, a bordered field with a tongued edge, and the lord's name.</summary>
+    RenderFragment Banner => __builder =>
+    {
+        <path d="M50 62 L45 -62" stroke="#4a2c14" stroke-width="3" stroke-linecap="round" />
+        <path d="M45 -60 L41.5 -68 L44.6 -80 L48 -68Z" fill="#d7dde0" stroke="@Line" stroke-width="1.2" stroke-linejoin="round" />
+        <path d="M43 -62 Q36 -56 38 -50 L45 -58 L51 -50 Q53 -56 47 -62Z" fill="#c23b22" stroke="@Line" stroke-width=".8" />
+        <g class="tk-banner">
+            <path d="M45 -57 Q30 -62 16 -57 T-12 -57 L-22 -51 L-13 -46 L-23 -39 L-13 -34 L-22 -27 L-12 -21 L-19 -14 L-9 -13 Q6 -17 18 -13 T47 -13Z" fill="#c23b22" stroke="@Line" stroke-width="1.6" stroke-linejoin="round" />
+            <path d="M45 -57 Q30 -62 16 -57 T-9 -57 V-14 Q6 -17 18 -13 T47 -13Z" fill="var(--seat)" stroke="#f3d98f" stroke-width="2" stroke-linejoin="round" />
+            @((MarkupString)$"<text x=\"18\" y=\"-34\" class=\"tk-banner-name\" text-anchor=\"middle\" dominant-baseline=\"central\">{TkContent.Lords[Lord].Name.Chinese[..1]}</text>")
+        </g>
+    };
+
+    RenderFragment Horseman(string coat, string mane, string pace, bool leads) => __builder =>
+    {
+        <g class="tk-rider @pace" stroke-linejoin="round" stroke-linecap="round">
+            <g class="tk-dust" fill="#dcc391" stroke="#9a7a48" stroke-width="1"><circle cx="4" cy="116" r="7" /><circle cx="16" cy="119" r="5" /><circle cx="-7" cy="120" r="4" /></g>
+
+            @* The horse: tail, far legs, body, near legs *@
+            <path d="M25 70 C14 62 4 64 -8 74 C-1 72 3 74 5 77 C-2 80 -7 86 -8 94 C2 84 14 82 25 82Z" fill="@mane" stroke="@Line" stroke-width="1" />
+            <path class="tk-leg is-back is-far" d="M36 80 C46 92 53 96 52 106 C51 111 47 114 47 119 L54 120 C56 113 60 107 59 99 C58 91 55 86 53 80Z" fill="@coat" stroke="@Line" stroke-width="1.6" />
+            <path class="tk-leg is-front is-far" d="M88 78 C90 92 84 98 77 102 C72 105 70 109 66 111 L69 117 C76 114 80 110 86 106 C95 101 101 92 102 78Z" fill="@coat" stroke="@Line" stroke-width="1.6" />
+            <path d="M36 80 C46 92 53 96 52 100 L59 99 C58 91 55 86 53 80Z M88 78 C90 92 84 98 80 101 L86 106 C95 101 101 92 102 78Z" fill="#000" opacity=".22" />
+            <path d="M22 74 C22 62 36 59 46 62 C58 65 70 64 78 59 C84 52 88 42 96 35 C101 31 106 28 111 28 L112.5 20 L118 27 C125 33 131 42 135 48 C137 53 132 56 127 54 C121 52 117 50 113 50 C110 57 107 64 104 72 C101 83 94 88 84 88 C70 89 58 85 46 89 C33 93 22 88 22 74Z" fill="@coat" stroke="@Line" stroke-width="2" />
+            <path d="M24 76 C27 88 36 90 46 86 C58 82 70 86 84 85 C93 85 99 80 102 72 C96 78 88 79 78 78 C62 77 40 82 24 76Z" fill="#000" opacity=".16" />
+            <path d="M76 61 C80 47 87 37 96 30 C102 26 107 24 113 25 C117 27 119 30 117 32 C111 30 105 34 101 41 C96 49 91 57 86 63Z" fill="@mane" stroke="@Line" stroke-width="1" />
+            <path class="tk-leg is-back" d="M25 74 C22 88 26 93 19 101 C15 105 10 108 6 116 L2 118 L7 123 L13 118 C17 111 27 107 33 100 C39 94 45 90 47 80Z" fill="@coat" stroke="@Line" stroke-width="1.6" />
+            <path class="tk-leg is-front" d="M86 76 C96 87 104 88 111 92 C115 95 115 102 113 110 L119 114 L122 109 C123 100 123 91 117 86 C110 81 105 78 103 70Z" fill="@coat" stroke="@Line" stroke-width="1.6" />
+            <circle cx="117.5" cy="37" r="2" fill="#120b06" /><circle cx="131" cy="50" r="1" fill="#120b06" />
+
+            @* Bridle, and red tassels on the breast and tail straps *@
+            <g fill="none" stroke="#6b1f14" stroke-width="2.2"><path d="M110 30 C112 38 114 44 114 49 M112 40 L129 46 M125 42 L122 52" /><path d="M105 65 C96 72 88 70 78 65 M24 73 C34 69 42 70 52 70" /></g>
+            <g fill="#c23b22" stroke="@Line" stroke-width=".7"><path d="M100 68 l-2.6 9 h5.2Z M91 69.500 l-2.600 9 h5.200Z M83 67.500 l-2.600 9 h5.200Z M32 70.500 l-2.600 9 h5.200Z M41 70 l-2.600 9 h5.200Z" /></g>
+
+            @* The lord's colours: a cloak in the wind and a saddle cloth *@
+            <path d="M58 22 C46 27 34 28 14 23 C19 31 16 37 6 43 C18 44 20 50 14 57 C30 60 46 58 56 50Z" fill="var(--seat)" stroke="@Line" stroke-width="1.6" />
+            <path d="M52 28 C42 34 32 36 20 35 M52 38 C42 45 32 48 22 48" fill="none" stroke="#000" stroke-width="1.300" opacity=".3" />
+            <path d="M50 62 C60 66 70 65 77 60 L82 82 C71 87 58 86 47 82Z" fill="var(--seat)" stroke="@Line" stroke-width="1.6" /><path d="M50.500 78.500 C60 82 71 82.500 79.500 79" fill="none" stroke="#f3d98f" stroke-width="2.4" />
+            <path d="M48 64 C44 55 47 49 51 49 C53 56 58 59 64 59 C71 59 75 55 76 48 C81 49 81 57 78 63 C68 67 58 67 48 64Z" fill="#5b2415" stroke="@Line" stroke-width="1.5" />
+
+            @if (leads)
+            {
+                @Banner
+            }
+            else
+            {
+                <path d="M34 76 L112 -14" stroke="#5a3316" stroke-width="3" />
+                <g transform="translate(112 -14) rotate(41)" stroke="@Line" stroke-width="1">
+                    <path d="M-2 5 C-7 12 -5 18 -9 24 C-1 21 4 16 3 5Z" fill="#c23b22" />
+                    <path d="M-1 1 L12 -3 L15 -9 L17 -1 L13 3 L1 6Z M0 5 L-3.400 -5 L0 -23 L3.400 -5Z" fill="#dbe1e4" />
+                </g>
+            }
+
+            @* The rider: red trousers, black boot, skirt and coat of iron plates, shoulder guard, sleeve *@
+            <path d="M58 56 C70 52 81 59 81 68 C81 74 78 78 77 83 L67 82 C68 76 67 73 63 71 C56 68 54 61 58 56Z" fill="#9c2f20" stroke="@Line" stroke-width="1.5" />
+            <path d="M67 80 L78 81 C77 87 79 90 86 91 C89 93 87 96 84 96 L67 94Z" fill="#1f1a18" stroke="@Line" stroke-width="1.200" />
+            <path d="M52 45 H75 L82 65 C71 70 58 69 48 63Z" fill="url(#tk-plates)" stroke="@Line" stroke-width="1.6" /><path d="M48.500 62 C58 68 71 69 81.500 64" fill="none" stroke="#c23b22" stroke-width="2.2" />
+            <path d="M53 23 C58 20 69 20 74 24 C77 33 76 42 75 49 C67 52 59 52 52 48 C50 40 50 31 53 23Z" fill="url(#tk-plates)" stroke="@Line" stroke-width="1.6" />
+            <path d="M51.500 45 C60 49 68 49 75.500 46" fill="none" stroke="#5b2415" stroke-width="4" /><path d="M64 45.500 h5 v4.500 h-5Z" fill="#e2b24a" stroke="@Line" stroke-width=".8" />
+            <path d="M70 38 C77 42 83 47 91 49 L89 55.500 C79 55 71 50 65 43Z" fill="#9c2f20" stroke="@Line" stroke-width="1.4" /><circle cx="91.500" cy="52.500" r="3.500" fill="#e3b384" stroke="@Line" stroke-width="1.200" />
+            <path d="M122 50 C112 57 102 57 92 53" fill="none" stroke="#6b1f14" stroke-width="1.800" />
+            <path d="M65 23 C75 22 82 30 82 41 C76 45 68 44 62 40 C60 33 61 27 65 23Z" fill="url(#tk-plates)" stroke="@Line" stroke-width="1.6" /><path d="M62.500 39 C68 43 76 44 81.500 40.500" fill="none" stroke="#c23b22" stroke-width="2" />
+
+            @* Head: face with a short beard, iron helmet with cheek and neck guard, tassel *@
+            <path d="M60 6 H74 C76 10 76 12 78 14 L75.500 16 C75.500 21 72 24 67 23 C62 22 59 16 60 6Z" fill="#e3b384" stroke="@Line" stroke-width="1.200" />
+            <path d="M67 18.500 C70 17.500 73 18 75 17.500 C75 22 73 27 70 28 C67 26 66 22 67 18.500Z" fill="#231812" /><path d="M70.500 10.500 L74.500 11.500" stroke="#231812" stroke-width="1.500" /><circle cx="73" cy="13" r=".9" fill="#120b06" />
+            <path d="M61 8 L65.500 9 C65 15 66 19 67 23 C61 26 55 26 50 23 C54 18 55 13 56 7Z" fill="url(#tk-plates)" stroke="@Line" stroke-width="1.300" />
+            <path d="M55 9 C53 -3 60 -10 67 -10 C75 -10 80 -3 79 7 L76 8 C70 5 62 6 55 9Z" fill="#5f6972" stroke="@Line" stroke-width="1.6" /><path d="M61 -7 C59 -3 59 2 60 6 M67 -10 V5 M73 -7 C75 -3 75 2 75 6" fill="none" stroke="#2b3036" stroke-width="1" /><path d="M55 8.500 C62 5 70 4.500 79 7" fill="none" stroke="#c89a3c" stroke-width="2.200" />
+            <path d="M67 -10 V-16" stroke="#c89a3c" stroke-width="2.500" /><path d="M67 -15 C58 -23 46 -20 39 -9 C47 -13 52 -10 55 -6 C59 -9 64 -11 68 -11Z" fill="#c23b22" stroke="@Line" stroke-width="1.200" />
+        </g>
+    };
+}

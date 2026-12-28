@@ -2,7 +2,7 @@ using GameWeb.Games.Xiangqi;
 
 namespace GameWeb.Games.Archive;
 
-public enum GameType : byte { Mahjong = 1, Xiangqi = 2, DouDizhu = 3, Sichuan = 4, Junqi = 5, Guandan = 6, BigTwo = 7, Gomoku = 8, DarkChess = 9, Jungle = 10, Checkers = 11, ChinesePoker = 12, TaiwaneseMahjong = 13, RiichiMahjong = 14, Go = 15, TienLen = 16, Tractor = 17, RunFast = 18, Junqi4 = 19 }
+public enum GameType : byte { Mahjong = 1, Xiangqi = 2, DouDizhu = 3, Sichuan = 4, Junqi = 5, Guandan = 6, BigTwo = 7, Gomoku = 8, DarkChess = 9, Jungle = 10, Checkers = 11, ChinesePoker = 12, TaiwaneseMahjong = 13, RiichiMahjong = 14, Go = 15, TienLen = 16, Tractor = 17, RunFast = 18, Junqi4 = 19, ThreeKingdoms = 20 }
 
 /// <param name="Side">Xiangqi: 0 Red, 1 Black. Mahjong: null.</param>
 /// <param name="PlayerId">The browser's player id; the store keeps only a hash of it.</param>

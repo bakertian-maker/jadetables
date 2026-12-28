@@ -1,0 +1,472 @@
+/* 富甲三国 (Three Kingdoms Tycoon): the board, the panel beside it and the lord picker. */
+.tk-table.is-fast { --step: .21s; --roll: .5s; --sail-time: .75s; }
+.tk-table { --s0: #e2532f; --s1: #16a3a0; --s2: #e9a51e; --s3: #8d5bd1; }
+.seat-0, .owner-0 { --seat: var(--s0); } .seat-1, .owner-1 { --seat: var(--s1); }
+.seat-2, .owner-2 { --seat: var(--s2); } .seat-3, .owner-3 { --seat: var(--s3); }
+.realm-shu { --realm: #2f7a4b; } .realm-wei { --realm: #2f5488; } .realm-wu { --realm: #b23a2c; }
+.realm-contested { --realm: #b88a1f; } .realm-imperial { --realm: #67407f; }
+
+.tk-layout {
+    flex: 1; display: grid; grid-template-columns: auto minmax(300px, 380px); justify-content: center; align-items: start;
+    gap: 18px; padding: 14px 16px 24px;
+}
+.tk-pic { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tk-pic-glyph { font: 900 26px var(--font-zh); fill: #fdf6e0; }
+
+/* Money: 1 gold = 10 silver = 100 copper */
+.tk-money { display: inline-flex; gap: .4em; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; vertical-align: baseline; }
+.tk-money > span:not(.tk-sr) { display: inline-flex; align-items: center; gap: .18em; }
+.tk-coin {
+    display: inline-block; width: .95em; height: .95em; border-radius: 50%; flex: none;
+    background: radial-gradient(circle at 32% 28%, var(--shine), var(--metal) 62%); box-shadow: inset 0 0 0 1.5px var(--edge); position: relative;
+}
+.tk-coin.is-gold { --shine: #fff0a8; --metal: #eab42d; --edge: #a9750d; }
+.tk-coin.is-silver { --shine: #fff; --metal: #c3cad0; --edge: #7e8890; }
+.tk-coin.is-copper { --shine: #f3b98d; --metal: #b96a37; --edge: #74391a; }
+/* Copper coins have a square hole. */
+.tk-coin.is-copper::after { content: ""; position: absolute; inset: 34%; background: #3b2415; }
+
+/* The map. Spaces, tokens and names are placed in percent (see TkRoute.cs); the road is drawn over the picture.
+   Lacquer frame with a key-fret border (回纹). */
+.tk-world { position: relative; }
+.tk-view { display: contents; }
+.tk-over, .tk-zoom, .tk-more, .tk-hand-open, .tk-dock-hand, .tk-player-open { display: none; }
+.tk-board {
+    position: relative; box-sizing: border-box; width: min(calc((100svh - 130px) * 1.6), calc(100vw - 372px), 1360px); min-width: 620px; aspect-ratio: 16 / 10;
+    border: 16px solid #541c14; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cdefs%3E%3Cpath id='a' d='M3 17V3h14v14H7V7.5h6V13' fill='none' stroke='%23d6a94a' stroke-width='1.7'/%3E%3C/defs%3E%3Crect width='60' height='60' fill='%23541c14'/%3E%3Cuse href='%23a'/%3E%3Cuse href='%23a' x='20'/%3E%3Cuse href='%23a' x='40'/%3E%3Cuse href='%23a' y='20'/%3E%3Cuse href='%23a' x='40' y='20'/%3E%3Cuse href='%23a' y='40'/%3E%3Cuse href='%23a' x='20' y='40'/%3E%3Cuse href='%23a' x='40' y='40'/%3E%3C/svg%3E") 20 / 16px / 0 round;
+    background: #dcc48f; box-shadow: 0 0 0 2px #2c0e09, 0 14px 34px rgba(0, 0, 0, .45); color: #2a2113; container-type: inline-size; overflow: hidden;
+}
+.tk-land, .tk-roads { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tk-land { object-fit: cover; }
+/* The sea moves behind the picture of the land; the rivers, boats and clouds move over it. Only transforms, and slow steps for the
+   rivers, so it costs a phone little. */
+.tk-sea { position: absolute; left: 60%; top: -12%; width: 60%; height: 124%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 8 4'%3E%3Cg fill='none' stroke='%233f7073' stroke-width='.28' opacity='.8'%3E%3Cpath d='M0 4a4 4 0 0 1 8 0M1.3 4a2.7 2.7 0 0 1 5.4 0M2.6 4a1.4 1.4 0 0 1 2.8 0M-4 2a4 4 0 0 1 8 0M-2.7 2a2.7 2.7 0 0 1 5.4 0M4 2a4 4 0 0 1 8 0M5.3 2a2.7 2.7 0 0 1 5.4 0'/%3E%3C/g%3E%3C/svg%3E") #a4bfae; background-size: 6cqw 3cqw; animation: tk-tide 14s linear infinite; }
+.tk-sea.is-near { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 8 4'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='.28' opacity='.75'%3E%3Cpath d='M1 2.6q1-.9 2 0M5.2 1.2q.8-.7 1.6 0'/%3E%3C/g%3E%3C/svg%3E"); background-size: 11cqw 5.5cqw; animation: tk-tide-back 17s linear infinite, tk-shine 5s ease-in-out infinite alternate; }
+@keyframes tk-tide { 50% { transform: translate(-3cqw, .7cqw); } to { transform: translate(-6cqw, 0); } }
+@keyframes tk-tide-back { from { transform: translate(-11cqw, 0); } to { transform: none; } }
+@keyframes tk-shine { from { opacity: .35; } }
+.tk-roads .tk-current { stroke: #fffbe8; stroke-width: .28cqw; stroke-dasharray: 1.6cqw 3cqw .7cqw 2.7cqw; opacity: .75; animation: tk-flow 4s steps(32) infinite; }
+@keyframes tk-flow { to { stroke-dashoffset: -8cqw; } }
+.tk-tide { position: absolute; inset: 0; overflow: hidden; -webkit-mask: var(--sea) 0 0 / 100% 100% no-repeat; mask: var(--sea) 0 0 / 100% 100% no-repeat; }
+.tk-boat, .tk-cloud { position: absolute; pointer-events: none; }
+.tk-boat svg, .tk-cloud svg { display: block; width: 100%; height: 100%; }
+.tk-boat { width: 6.4cqw; height: 5.7cqw; animation: tk-sail 48s linear infinite; }
+.tk-boat svg { animation: tk-bob 3.6s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+.tk-boat.is-one { left: 83%; top: 40%; --sail: 11cqw; }
+.tk-boat.is-two { left: 74%; top: 89%; --sail: 20cqw; animation-duration: 64s; animation-delay: -30s; width: 5.2cqw; height: 4.6cqw; }
+.tk-boat.is-three { left: 88%; top: 8%; --sail: 9cqw; animation-duration: 56s; animation-delay: -20s; width: 4.6cqw; height: 4cqw; }
+.tk-boat.is-river { left: 41%; top: 71%; --sail: 11cqw; animation-duration: 16s; width: 2.8cqw; height: 2.5cqw; }
+@keyframes tk-sail { 0% { opacity: 0; } 8%, 92% { opacity: 1; } 100% { transform: translateX(var(--sail)); opacity: 0; } }
+@keyframes tk-bob { from { transform: rotate(-3deg) translateY(4%); } to { transform: rotate(3deg) translateY(-4%); } }
+.tk-cloud { left: -14%; width: 12cqw; height: 4.6cqw; opacity: .92; animation: tk-drift 120s linear infinite; }
+.tk-cloud.is-one { top: 2%; }
+.tk-cloud.is-two { top: 36%; width: 9cqw; height: 3.4cqw; animation-duration: 150s; animation-delay: -70s; }
+.tk-cloud.is-three { top: 60%; width: 10cqw; height: 3.8cqw; animation-duration: 135s; animation-delay: -110s; }
+.tk-cloud.is-four { top: 90%; width: 13cqw; height: 5cqw; animation-duration: 165s; animation-delay: -25s; }
+@keyframes tk-drift { to { transform: translateX(116cqw); } }
+.tk-roads path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.tk-road-edge { stroke: #6a421c; stroke-width: 2.1cqw; }
+.tk-road { stroke: #f8e7b6; stroke-width: 1.55cqw; }
+.tk-road-ruts { stroke: #a67c44; stroke-width: .22cqw; stroke-dasharray: 1cqw .7cqw; opacity: .8; }
+.tk-short-edge { stroke: #3b2412; stroke-width: 1.5cqw; }
+.tk-roads .tk-short { stroke: #c08a4c; stroke-width: 1.2cqw; stroke-dasharray: .45cqw .22cqw; stroke-linecap: butt; }
+.tk-short-edge.is-1 { stroke: #24505c; } .tk-roads .tk-short.is-1 { stroke: #d8ecea; stroke-width: .5cqw; stroke-dasharray: 1cqw .7cqw; }
+.tk-short-edge.is-2 { stroke: #5d3f1e; } .tk-roads .tk-short.is-2 { stroke: #f3cf72; stroke-width: 1cqw; stroke-dasharray: .8cqw .5cqw; }
+.tk-road-name, .tk-realm-name { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-family: var(--font-zh); line-height: 1; }
+.tk-road-name { z-index: 1; font-weight: 600; font-size: 1.12cqw; color: #6d1f12; background: rgba(247, 236, 205, .88); padding: .25cqw .5cqw; border: 1px solid rgba(109, 31, 18, .45); }
+.tk-realm-name { font-weight: 900; font-size: 4.4cqw; color: var(--realm); opacity: .6; }
+/* The title slip, as on the cover of an old book */
+.tk-title {
+    position: absolute; right: 2.4%; top: 5%; writing-mode: vertical-rl; font: 900 3.3cqw/1.2 var(--font-zh); letter-spacing: .12em; color: #2a1c10; background: #f3e4bd;
+    padding: 1.1cqw .5cqw .8cqw; border: .16cqw solid #4b2c14; outline: .1cqw solid #4b2c14; outline-offset: .22cqw; display: flex; align-items: center; gap: .6cqw;
+}
+.tk-title i { font: 600 1.15cqw/1.1 var(--font-zh); letter-spacing: 0; color: #fbefd2; background: #a8321f; padding: .3cqw .2cqw; border-radius: .25cqw; }
+
+/* A place stands on the map without a frame: a cut-out picture with its name on a slip of paper. The owner's colour is
+   on the slip, on the ground under the city and on the flag beside it. */
+.tk-tile {
+    --pic: 9cqw; position: absolute; width: 7.5%; height: 11%; transform: translate(-50%, -50%); padding: 0; border: 0; cursor: pointer;
+    background: none; color: inherit; font: inherit; display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+}
+.tk-tile .tk-pic { position: absolute; left: 50%; bottom: .9cqw; width: var(--pic); height: var(--pic); margin-left: calc(var(--pic) / -2); }
+.tk-tile::before { content: ""; position: absolute; left: 50%; bottom: .6cqw; width: var(--pic); height: calc(var(--pic) * .62); margin-left: calc(var(--pic) / -2); }
+.tk-tile[class*="owner-"]::before { background: radial-gradient(closest-side, var(--seat) 35%, transparent); opacity: .85; }
+.tk-tile-name {
+    position: relative; display: flex; flex-direction: column; align-items: center; padding: .12cqw .5cqw .2cqw; line-height: 1.05; background: #f8edcf; border-radius: .3cqw;
+    border: .1cqw solid #6a4a26; border-top: .26cqw solid var(--realm, #a08a5c); box-shadow: 0 .15cqw .35cqw rgba(50, 30, 8, .45);
+}
+.tk-tile-name b { font: 900 1.45cqw/1.12 var(--font-zh); white-space: nowrap; }
+.tk-tile-name small { font-size: max(8px, .86cqw); white-space: nowrap; letter-spacing: -.02em; }
+.tk-tile[class*="owner-"] .tk-tile-name { background: color-mix(in srgb, var(--seat) 38%, #fffaf0); border-color: var(--seat); border-width: .26cqw; }
+/* The owner's flag */
+.tk-tile[class*="owner-"]::after {
+    content: ""; position: absolute; left: -.3cqw; bottom: 2.1cqw; width: 2.1cqw; height: 3.4cqw; background: linear-gradient(90deg, #3b2412 11%, var(--seat) 0);
+    clip-path: polygon(0 0, 100% 6%, 78% 26%, 100% 46%, 11% 52%, 11% 100%, 0 100%); pointer-events: none;
+}
+.tk-tile:hover { z-index: 2; } .tk-tile:hover .tk-tile-name { box-shadow: 0 .2cqw 1cqw rgba(50, 30, 8, .9); }
+.tk-tile.is-mortgaged .tk-pic { filter: grayscale(1) opacity(.45); } .tk-tile.is-mortgaged::before, .tk-tile.is-mortgaged::after { opacity: .3; }
+.tk-tile:focus-visible { outline: 3px solid var(--focus); z-index: 3; }
+.tk-tile.is-end { z-index: 3; } .tk-tile.is-end::before { background: radial-gradient(closest-side, #ffe07a 45%, transparent); opacity: 1; width: calc(var(--pic) * 1.3); height: var(--pic); margin-left: calc(var(--pic) * -.65); }
+.tk-tile.is-end .tk-tile-name { box-shadow: 0 0 0 .25cqw #fff, 0 0 0 .55cqw #c23b22; }
+.tk-end { display: grid; place-items: center; flex: none; width: 1.7em; height: 1.7em; border-radius: 50%; background: #c23b22; color: #fff; font-weight: 700; font-size: .9rem; line-height: 1; }
+.tk-tile .tk-end { position: absolute; left: 0; top: -8%; font-size: max(11px, 1.2cqw); }
+.tk-stage {
+    position: absolute; right: -.4cqw; bottom: 2.4cqw; padding: 0 .3cqw; border-radius: .6cqw; background: rgba(30, 22, 8, .8); color: #ffd769;
+    font-size: .95cqw; line-height: 1.5; letter-spacing: -.05em;
+}
+.tk-stage.is-capital { background: #c23b22; color: #ffe9a6; font: 900 1.3cqw/1.4 var(--font-zh); }
+
+.tk-plot {
+    position: absolute; right: -.4cqw; bottom: 4.1cqw; width: 1.7cqw; height: 1.7cqw; display: grid; place-items: center; border-radius: .4cqw;
+    background: #a8321f; color: #ffeec2; font: 900 1.15cqw/1 var(--font-zh); box-shadow: 0 0 0 1px #ffeec2;
+}
+
+.tk-dice { position: absolute; left: 90%; top: 70%; transform: translate(-50%, -50%); display: flex; gap: 1.2cqw; }
+.tk-die { width: 6cqw; filter: drop-shadow(0 3px 4px rgba(20, 40, 40, .45)); animation: tk-roll var(--roll, .8s) cubic-bezier(.2, .8, .3, 1.1) both; }
+.tk-die + .tk-die { animation-duration: calc(var(--roll, .8s) + .1s); animation-name: tk-roll-2; }
+@keyframes tk-roll { from { transform: translate(-16cqw, -9cqw) rotate(-540deg) scale(.6); opacity: 0; } }
+@keyframes tk-roll-2 { from { transform: translate(-12cqw, -12cqw) rotate(500deg) scale(.6); opacity: 0; } }
+.tk-news { list-style: none; margin: 10px 0 0; padding: 8px 14px; background: #f3e4bd; border: 1px solid #4b2c14; outline: 1px solid rgba(75, 44, 20, .6); outline-offset: -5px; text-align: center; font-size: .9rem; line-height: 1.45; min-height: 5.4em; }
+.tk-news li { color: #75603c; }
+.tk-news li:last-child { color: #2a2113; font-weight: 600; }
+
+.tk-token {
+    position: absolute; width: 4%; aspect-ratio: 1; transform: translate(-50%, -50%); z-index: 4; pointer-events: none;
+    transition: left var(--step, .41s) linear, top var(--step, .41s) linear;
+}
+.tk-token-face {
+    position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
+    border: .32cqw solid var(--seat); background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .55); transition: transform .2s ease-out;
+}
+.tk-token.is-riding { z-index: 6; }
+.tk-token.is-sailing { transition: left var(--sail-time, 1.3s) ease-in-out, top var(--sail-time, 1.3s) ease-in-out; }
+.tk-horse { position: absolute; left: 50%; top: 50%; translate: -50% -82%; width: 230%; height: auto; overflow: visible; filter: drop-shadow(0 2px 2px rgba(50, 30, 10, .45)); }
+.tk-token.is-left .tk-horse { scale: -1 1; }
+.tk-horse.is-boat { animation: tk-bob .8s ease-in-out infinite alternate; }
+.tk-rider { animation: tk-gallop .4s ease-in-out infinite; }
+.tk-rider.is-second { animation-delay: -.13s; } .tk-rider.is-third { animation-delay: -.27s; }
+.tk-banner { transform-origin: 46px -35px; animation: tk-wave .5s ease-in-out infinite alternate; }
+.tk-banner-name { font: 900 32px var(--font-zh); fill: #fff6dc; transform-box: fill-box; transform-origin: center; }
+.tk-token.is-left .tk-banner-name { scale: -1 1; }
+@keyframes tk-wave { from { transform: skewY(-4deg); } to { transform: skewY(5deg) scaleX(.94); } }
+/* The portrait steps forward when the riders arrive. */
+.tk-token.is-turn .tk-token-face { animation: tk-arrive .35s ease-out; }
+@keyframes tk-arrive { from { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } }
+.tk-leg { transform-box: fill-box; transform-origin: 50% 0; animation: tk-stride .4s ease-in-out infinite alternate; }
+.tk-leg.is-back { --swing: 20deg; } .tk-leg.is-front { --swing: -20deg; }
+.tk-leg.is-far { animation-delay: -.12s; }
+.tk-dust { animation: tk-dust .4s ease-out infinite; }
+@keyframes tk-gallop { 50% { transform: translateY(-8px) rotate(-2deg); } }
+@keyframes tk-stride { from { transform: rotate(var(--swing)); } to { transform: rotate(calc(var(--swing) * -1)); } }
+@keyframes tk-dust { from { transform: translate(8px, 0); opacity: .9; } to { transform: translate(-14px, -6px); opacity: 0; } }
+.tk-token.is-turn { z-index: 5; }
+.tk-token.is-turn.is-riding { z-index: 6; }
+.tk-token.is-turn .tk-token-face { box-shadow: 0 0 0 .28cqw #fff, 0 0 1.6cqw .6cqw #ffd769; }
+.tk-token.is-jailed { filter: grayscale(.8); }
+
+/* The panel */
+.tk-tip { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 12px 0 0; padding: 8px 10px; border-radius: 10px; background: #e3efe0; color: #17382d; font-size: .86rem; line-height: 1.4; }
+.tk-tip p { flex: 1 1 100%; margin: 0; }
+.tk-tip-off { border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; padding: 6px 2px; min-height: 34px; cursor: pointer; }
+.tk-money-help { margin-top: 12px !important; }
+.tk-side { display: grid; gap: 12px; min-width: 0; }
+.tk-side h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.tk-side p { margin: 0 0 8px; }
+.tk-sub { font-size: .8rem; opacity: .8; font-weight: 400; }
+.tk-dock { background: rgba(0, 0, 0, .22); border-radius: 12px; padding: 14px; min-height: 92px; }
+.tk-dock.is-mine { background: #fbf5e4; color: #2a2113; box-shadow: 0 0 0 3px var(--gold); }
+.tk-dock.is-mine .btn-ghost { color: #2a2113; border-color: #c8b78c; }
+.tk-dock.is-mine .btn-ghost:hover { background: #efe3c3; color: #2a2113; }
+.tk-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tk-buttons .btn { gap: .5em; }
+.tk-buttons .btn .tk-money { margin-left: .35em; }
+.tk-place { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 8px; }
+.tk-place-pic { flex: none; width: 96px; height: 96px; border-radius: 10px; overflow: hidden; }
+.tk-tolls { width: 100%; border-collapse: collapse; font-size: .88rem; margin-bottom: 8px; }
+.tk-tolls caption { text-align: left; font-size: .8rem; opacity: .8; padding-bottom: 2px; }
+.tk-tolls th { text-align: left; font-weight: 500; padding: 3px 6px; }
+.tk-tolls td { text-align: right; padding: 3px 6px; }
+.tk-tolls tr + tr > * { border-top: 1px solid rgba(120, 95, 40, .2); }
+.tk-tolls .is-next > * { background: rgba(201, 162, 74, .28); font-weight: 700; }
+.tk-small { font: 600 .82rem var(--font); padding: 6px 10px; border-radius: 8px; border: 1px solid #c8b78c; background: #fffdf5; color: #2a2113; cursor: pointer; min-height: 34px; }
+.tk-small.is-build { background: var(--jade-500); border-color: var(--jade-500); color: #fff; }
+.tk-small:disabled { opacity: .45; cursor: default; }
+.tk-manage { list-style: none; margin: 12px 0 6px; padding: 0; display: grid; gap: 6px; max-height: 320px; overflow: auto; }
+.tk-manage li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tk-manage:has(.tk-plots) { max-height: none; }
+.tk-plot-open { flex: 1 1 100%; }
+.tk-plots { flex: 1 1 100%; display: grid; gap: 6px; }
+.tk-plots .tk-way:disabled { opacity: .5; cursor: default; }
+.tk-plot-pic { flex: none; width: 40px; height: 40px; border-radius: 8px; overflow: hidden; }
+.tk-manage-name { flex: 1 1 84px; border-left: 4px solid var(--realm, #a08a5c); padding-left: 8px; display: grid; line-height: 1.25; }
+
+.tk-players { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tk-player { display: grid; grid-template-columns: 44px 1fr auto; gap: 2px 10px; align-items: center; background: rgba(0, 0, 0, .2); border-radius: 10px; padding: 6px 10px 6px 6px; border-left: 5px solid var(--seat); }
+.tk-player.is-turn { background: rgba(255, 255, 255, .15); }
+.tk-player.is-out { opacity: .5; }
+.tk-face { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; flex: none; }
+.tk-who { display: grid; min-width: 0; line-height: 1.25; }
+.tk-purse { display: grid; justify-items: end; line-height: 1.3; }
+.tk-marks { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
+.tk-marks:empty { display: none; }
+.tk-marks span { font-size: .72rem; background: rgba(255, 255, 255, .16); border-radius: 999px; padding: 1px 8px; }
+.tk-hand { display: grid; gap: 6px; }
+.tk-hand h3 { margin: 4px 0 0; }
+.tk-hand-card { display: flex; gap: 10px; align-items: center; padding: 6px 10px 6px 6px; border-radius: 10px; background: rgba(0, 0, 0, .2); }
+.tk-hand-card.is-ready { background: rgba(201, 162, 74, .28); }
+.tk-hand-card .tk-face { border-radius: 8px; }
+.tk-hand-card .tk-who { flex: 1; }
+.tk-offer { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.tk-card {
+    display: grid; gap: 4px; justify-items: center; align-content: start; text-align: center; padding: 10px; border-radius: 12px; border: 2px solid var(--gold);
+    background: #fffaf0; color: #2a2113; font: inherit; font-size: .82rem; line-height: 1.35;
+}
+button.tk-card { cursor: pointer; }
+button.tk-card:hover { background: #f8ecc8; }
+.tk-card strong { font-size: .95rem; }
+.tk-card-art { width: 76px; height: 76px; border-radius: 10px; overflow: hidden; }
+.tk-ways { display: grid; gap: 8px; }
+.tk-way { display: flex; gap: 10px; align-items: center; padding: 8px 12px 8px 8px; border-radius: 10px; border: 1.5px solid #c8b78c; background: #fffdf5; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.tk-way:hover { border-color: #c23b22; background: #fff6e0; }
+.tk-way .tk-who { flex: 1; }
+.tk-way > .tk-sub { text-align: right; }
+.tk-card.is-event { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 7; width: min(260px, 88%); box-shadow: 0 8px 22px rgba(60, 40, 10, .35); animation: tk-flip .45s ease-out; }
+@keyframes tk-flip { from { transform: rotateY(90deg); } }
+.tk-log { background: rgba(0, 0, 0, .18); border-radius: 10px; padding: 8px 12px; font-size: .86rem; }
+.tk-log ol { margin: 8px 0 0; padding-left: 0; list-style: none; max-height: 260px; overflow: auto; }
+.tk-log li { padding: 2px 0; }
+.tk-log .tk-log-month { margin-top: 6px; font-weight: 700; color: var(--gold); }
+.tk-war { background: #9e2d18; }
+.tk-table .mj-overlay { position: fixed; z-index: 60; }
+.tk-standings li { align-items: center; gap: 10px; }
+.tk-standings li > span:nth-child(2) { flex: 1; }
+.tk-standings li > .tk-face { flex: 0 0 44px; }
+
+/* Lord picker */
+.tk-lords { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; margin: 8px 0 14px; }
+.tk-lord { display: grid; gap: 4px; align-content: start; justify-items: center; text-align: center; padding: 8px 8px 10px; border-radius: 12px; border: 2px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
+.tk-lord:hover:not(:disabled) { border-color: var(--gold); }
+.tk-lord.is-chosen { border-color: var(--jade-500); box-shadow: 0 0 0 2px var(--jade-500); }
+.tk-lord:disabled { opacity: .45; cursor: default; }
+.tk-lord-face { width: 100%; aspect-ratio: 1; border-radius: 8px; overflow: hidden; }
+.tk-lord-power { font-size: .78rem; line-height: 1.35; color: var(--ink-2); }
+.tk-lord-any { align-content: center; }
+.tk-waiting { max-width: 860px; padding-top: 0; }
+.tk-hero { display: flex; gap: 8px; }
+.tk-hero span { width: 84px; height: 84px; border-radius: 50%; overflow: hidden; border: 3px solid var(--gold); margin-left: -18px; }
+.tk-preview { display: inline-flex; }
+.tk-preview span { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; border: 2px solid #fff; margin-left: -8px; }
+.tk-lobby-cover { width: min(420px, 100%); min-width: 0; flex: 0 1 420px; border-radius: 14px; }
+@media (max-width: 700px) {
+    .lobby-hero-inner:has(.tk-lobby-cover) { flex-direction: column; align-items: flex-start; padding-top: 28px; padding-bottom: 28px; }
+    .tk-lobby-cover { flex: none; width: 100%; }
+}
+
+@media (max-width: 1000px) {
+    .tk-layout { grid-template-columns: minmax(0, 1fr); padding: 6px 6px 20px; gap: 10px; }
+    .tk-board { width: 100%; min-width: 0; border-width: 10px; border-image-width: 10px; }
+    .tk-side { width: min(100%, 700px); margin: 0 auto; }
+}
+/* Phones: the same map, much enlarged, in a window that follows the lord who moves (gameweb.followMap).
+   The lords are one slim row above it, and the panel stays at the bottom of the screen. */
+@media (max-width: 700px), (orientation: landscape) and (max-height: 520px) and (max-width: 1000px) {
+    .tk-table .mj-topbar { position: relative; flex-wrap: nowrap; min-height: 40px; }
+    .tk-more { display: grid; place-items: center; width: 44px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .09); color: inherit; font: 700 1.2rem/1 var(--font); cursor: pointer; }
+    .tk-table .mj-topbar-links { display: none; }
+    .tk-table .mj-topbar-links.is-open { display: grid; gap: 0; position: absolute; right: 8px; top: 100%; z-index: 12; min-width: 150px; padding: 6px; border-radius: 12px; background: #123b30; box-shadow: 0 10px 28px rgba(0, 0, 0, .5); }
+    .tk-table .mj-topbar-links.is-open > * { display: block; padding: 10px 12px; text-align: left; }
+
+    .tk-layout { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; padding: 4px 6px 0; }
+    .tk-side { display: contents; }
+    .tk-players { order: 0; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 4px; }
+    .tk-player { position: relative; display: flex; justify-content: center; gap: 4px; padding: 2px; border-left: 0; border-bottom: 3px solid var(--seat); border-radius: 8px; height: 43px; box-sizing: border-box; align-items: center; min-width: 0; }
+    .tk-player.is-turn { background: rgba(255, 255, 255, .22); box-shadow: 0 0 0 1.5px var(--gold); }
+    .tk-player .tk-face { width: 26px; height: 26px; } .tk-player .tk-who, .tk-player .tk-sub, .tk-player .tk-marks { display: none; }
+    .tk-player .tk-purse { font-size: .72rem; line-height: 1.35; } .tk-player .tk-money { flex-wrap: wrap; gap: 0 .3em; justify-content: flex-start; max-width: 5.2em; }
+    .tk-player-open { display: block; position: absolute; inset: 0; border: 0; padding: 0; border-radius: 8px; background: none; cursor: pointer; }
+    .tk-world { order: 1; }
+    .tk-hand { display: none; }
+    .tk-log { order: 2; }
+    .tk-dock {
+        order: 3; position: sticky; bottom: 0; z-index: 10; margin: 0 -6px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; min-height: 64px;
+        max-height: 58vh; max-height: 58svh; overflow: auto; background: #174a3b; box-shadow: 0 -6px 18px rgba(0, 0, 0, .35);
+    }
+    .tk-dock.is-mine { box-shadow: 0 -3px 0 var(--gold), 0 -8px 20px rgba(0, 0, 0, .4); }
+    .tk-manage { max-height: none; }
+    /* Buying and building: the tolls in one row, so the map can still be seen. */
+    .tk-dock .tk-place { margin-bottom: 6px; } .tk-dock .tk-place-pic { width: 48px; height: 48px; } .tk-dock .tk-place .tk-sub { display: none; }
+    .tk-dock .tk-tolls, .tk-dock .tk-tolls caption { display: block; margin-bottom: 4px; }
+    .tk-dock .tk-tolls tbody { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+    .tk-dock .tk-tolls tr { display: grid; grid-template-rows: 1fr auto; text-align: center; border-left: 1px solid rgba(120, 95, 40, .2); }
+    .tk-dock .tk-tolls tr > * { border-top: 0; padding: 3px 2px; text-align: center; font-size: .72rem; line-height: 1.2; }
+    .tk-dock .tk-tolls .tk-money { flex-wrap: wrap; justify-content: center; gap: 0 .3em; }
+    .tk-hand-open { display: block; position: absolute; right: 12px; top: 16px; }
+    .tk-hand-open ~ h3 ~ .tk-buttons, .tk-hand-open ~ h3 ~ .tk-ways { margin-top: 18px; }
+    .tk-hand-open ~ h3, .tk-hand-open ~ .tk-place { padding-right: 104px; }
+    .tk-dock > .tk-ways { grid-template-columns: 1fr 1fr; margin-top: 12px; }
+    .tk-dock > .tk-ways > :only-child, .tk-dock > .tk-ways > :nth-child(odd):last-child { grid-column: 1 / -1; }
+    .tk-way { gap: 8px; padding: 6px 8px; min-width: 0; }
+    .tk-dock-hand { display: grid; gap: 6px; margin-top: 10px; }
+    .tk-dock:not(.is-mine) .tk-dock-hand { color: inherit; }
+
+    .tk-view { display: block; overflow: auto; container-type: size; height: calc(100vh - 292px); height: calc(100svh - 292px); min-height: 280px; border-radius: 6px; scrollbar-width: none; }
+    .tk-view::-webkit-scrollbar { display: none; }
+    .tk-board { width: 400cqw; }
+    .tk-view.is-whole { overflow: hidden; display: grid; align-items: start; }
+    .tk-view.is-whole .tk-board { width: 100cqw; margin-top: 52px; }
+    .tk-zoom { display: block; position: absolute; right: 8px; top: 8px; z-index: 8; min-height: 36px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid #4b2c14; background: #f3e4bd; color: #2a2113; font: 700 .8rem var(--font); box-shadow: 0 2px 8px rgba(0, 0, 0, .4); cursor: pointer; }
+    .tk-over { display: block; position: absolute; inset: 0; z-index: 7; pointer-events: none; container-type: inline-size; }
+    .tk-board > .tk-dice, .tk-board > .tk-card.is-event { display: none; }
+    .tk-board { border-width: 6px; border-image-width: 6px; }
+    /* The land is four screens wide but the cities keep their size, so there is open road between them. */
+    .tk-tile { --pic: 6.4cqw; width: 4.6%; height: 9.2%; }
+    .tk-tile-name { padding: 0 .4cqw 1px; border-width: 1px; border-top-width: 2.5px; border-radius: 3px; }
+    .tk-tile-name b { font-size: 1.05cqw; letter-spacing: -.02em; } .tk-tile-name small { font-size: .62cqw; }
+    .tk-tile[class*="owner-"] .tk-tile-name { border-width: 2.5px; }
+    .tk-tile[class*="owner-"]::after { left: -.4cqw; bottom: 1.6cqw; width: 1.6cqw; height: 2.6cqw; }
+    .tk-stage { font-size: .85cqw; bottom: 1.8cqw; } .tk-stage.is-capital { font-size: 1.15cqw; }
+    .tk-plot { width: 1.5cqw; height: 1.5cqw; font-size: 1.1cqw; bottom: 3.3cqw; }
+    .tk-token { width: 3.6%; } .tk-horse { width: 270%; } .tk-token-face { border-width: 2px; }
+    .tk-road-edge { stroke-width: 1.45cqw; } .tk-road { stroke-width: 1.05cqw; } .tk-road-ruts { stroke-width: .15cqw; }
+    .tk-short-edge { stroke-width: 1.2cqw; } .tk-roads .tk-short { stroke-width: .9cqw; }
+    .tk-road-name { font-size: .85cqw; } .tk-realm-name { font-size: 3.6cqw; }
+    .tk-title { font-size: 2.4cqw; } .tk-title i { font-size: .9cqw; }
+    .tk-boat { width: 4.6cqw; height: 4.1cqw; } .tk-boat.is-river { width: 2.6cqw; height: 2.3cqw; }
+    .tk-cloud { width: 8cqw; height: 3cqw; }
+    .tk-sea.is-near { background-size: 6cqw 3cqw; }
+    .is-whole {
+        .tk-tile { --pic: 9.6cqw; width: 8%; height: 13%; } .tk-tile-name small, .tk-road-name, .tk-title { display: none; }
+        .tk-tile-name b { font-size: 2.2cqw; } .tk-tile .tk-end { font-size: 10px; }
+        .tk-token { width: 6%; margin-top: -2cqw; } .tk-token-face { border-width: 1.5px; } .tk-stage { display: none; } .tk-plot { display: none; }
+        .tk-boat { width: 7cqw; height: 6.2cqw; } .tk-boat.is-river { display: none; }
+    }
+    .tk-dice { left: auto; right: 10px; top: auto; bottom: 10px; transform: none; gap: 8px; } .tk-die { width: 42px; }
+    .tk-news { position: absolute; left: 8px; top: 8px; z-index: 7; max-width: calc(100% - 128px); margin: 0; font-size: 12.5px; padding: 6px 10px; min-height: 0; outline: 0; border-radius: 8px; text-align: left; opacity: .95; pointer-events: none; }
+    .tk-news li:not(:last-child) { display: none; }
+}
+/* Phones held sideways: the map fills the height on the left; the lords and the panel are beside it. */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 1000px) {
+    .tk-table .mj-topbar { min-height: 36px; box-sizing: border-box; height: 40px; }
+    .tk-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 36%); grid-template-rows: auto auto 1fr; align-items: start; gap: 6px; padding: 2px max(6px, env(safe-area-inset-right)) 6px max(6px, env(safe-area-inset-left)); }
+    .tk-world { grid-column: 1; grid-row: 1 / span 3; }
+    .tk-players { grid-column: 2; grid-row: 1; grid-template-columns: 1fr 1fr; }
+    .tk-player { height: 34px; } .tk-player .tk-money { max-width: none; flex-wrap: nowrap; }
+    .tk-dock { grid-column: 2; grid-row: 2; position: relative; margin: 0; border-radius: 12px; padding: 10px 12px; max-height: calc(100vh - 128px); max-height: calc(100svh - 128px); }
+    .tk-dock.is-mine { box-shadow: inset 0 0 0 2px var(--gold); }
+    .tk-log { grid-column: 2; grid-row: 3; }
+    .tk-hand-open { top: 13px; right: 10px; }
+    .tk-buttons .btn { padding: 8px 12px; min-height: 40px; font-size: .9rem; }
+    .tk-dock > .tk-ways { grid-template-columns: 1fr; }
+    .tk-dock h3 { font-size: .95rem; margin: 0 0 2px; } .tk-dock .tk-place { margin-bottom: 2px; gap: 8px; } .tk-dock .tk-place-pic { width: 34px; height: 34px; }
+    .tk-dock .tk-tolls { margin-bottom: 0; } .tk-dock .tk-place ~ .tk-buttons { margin-top: 6px; }
+    .tk-view { height: calc(100vh - 48px); height: calc(100svh - 48px); min-height: 0; }
+    .tk-board { width: 265cqw; }
+    .tk-view.is-whole { align-items: center; justify-items: center; }
+    .tk-view.is-whole .tk-board { width: min(100cqw, 160cqh); margin: 0; }
+}
+@media (max-width: 600px) {
+    .tk-card.is-event { font-size: 12px; padding: 6px; } .tk-card.is-event .tk-card-art { width: 48px; height: 48px; }
+    .tk-place-pic { width: 72px; height: 72px; }
+    .tk-hero span { width: 54px; height: 54px; }
+    .tk-lords { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .tk-die, .tk-card.is-event { animation: none; } .tk-token, .tk-token-face { transition: none; } .tk-token .tk-token-face, .tk-horse, .tk-rider, .tk-banner, .tk-leg, .tk-dust { animation: none !important; } .tk-sea, .tk-current, .tk-boat, .tk-boat svg, .tk-cloud { animation: none !important; } .tk-cloud.is-two { left: 80%; } .tk-cloud.is-three { left: 1%; } }
+.tk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tk-quick { grid-column: 1 / -1; }
+.tk-rules-pic { display: inline-block; width: 44px; height: 44px; border-radius: 8px; overflow: hidden; vertical-align: middle; }
+.tk-rules-scroll { overflow-x: auto; }
+.tk-rules-scroll td, .tk-rules-scroll th { white-space: nowrap; }
+.tk-rules-realm { border-left: 5px solid var(--realm, #a08a5c); }
+
+/* ---- Deals ---- */
+.tk-trade { max-width: 640px; display: flex; flex-direction: column; max-height: min(92vh, 760px); max-height: min(92svh, 760px); }
+.tk-trade h2 { margin: 0 0 10px; }
+.tk-trade-with { display: flex; gap: 8px; }
+.tk-partner { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 2px solid #c8b78c; border-radius: 10px; background: #fffdf5; color: #2a2113; font: inherit; text-align: left; cursor: pointer; }
+.tk-partner.is-on { border-color: var(--jade-500); background: #e3efe0; }
+.tk-partner .tk-face { width: 36px; height: 36px; }
+.tk-trade-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; overflow-y: auto; min-height: 120px; }
+.tk-trade-side { min-width: 0; }
+.tk-trade-side h3 { margin: 0 0 6px; font-size: 1rem; }
+.tk-trade-side ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 5px; }
+.tk-trade-money { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.tk-trade-sum { flex: 1 0 100%; font-weight: 700; min-height: 1.5em; }
+.tk-trade-money .tk-small { flex: 1 1 0; padding: 6px 4px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+.tk-pick { width: 100%; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 5px 8px; border: 1px solid #d8c99f; border-left: 4px solid var(--realm, #a08a5c); border-radius: 8px; background: #fffdf5; color: #2a2113; font: inherit; line-height: 1.25; text-align: left; cursor: pointer; }
+.tk-pick.is-on { background: #e3efe0; border-color: var(--jade-500); border-left-color: var(--realm, #a08a5c); }
+.tk-pick-box { flex: none; width: 20px; height: 20px; border: 1.5px solid #a08a5c; border-radius: 5px; display: grid; place-items: center; font-size: .85rem; line-height: 1; }
+.tk-pick.is-on .tk-pick-box { background: var(--jade-500); border-color: var(--jade-500); color: #fff; }
+.tk-trade-word { margin: 12px 0 0; padding: 8px 10px; border-radius: 8px; background: #f1e7cb; color: #2a2113; font-size: .92rem; }
+.tk-trade .mj-dialog-actions { margin-top: 14px; }
+.tk-trade-word.is-yes { background: #dcecd8; color: #14402c; }
+.tk-trade-word.is-close { background: #fbe9b8; color: #4d3600; }
+.tk-trade-word.is-no { background: #f6ddd5; color: #6b1d10; }
+.tk-deal { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.tk-deal-side ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; }
+.tk-deal-money { font-weight: 700; }
+.tk-deal-note { margin: 8px 0 0; font-weight: 600; }
+@media (max-width: 700px) {
+    .tk-trade { padding: 14px 12px; }
+    .tk-trade-sides { gap: 8px; margin-top: 10px; }
+    .tk-partner { padding: 5px; gap: 5px; font-size: .85rem; } .tk-partner .tk-face { width: 28px; height: 28px; }
+    .tk-pick { gap: 6px; padding: 4px 6px; font-size: .9rem; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+    .tk-trade { padding: 10px 14px; } .tk-trade h2 { display: none; } .tk-trade-sides { min-height: 70px; margin-top: 8px; }
+    .tk-trade-word { margin-top: 6px; padding: 4px 8px; font-size: .85rem; } .tk-partner .tk-face { width: 26px; height: 26px; }
+    .tk-trade .mj-dialog-actions { margin-top: 8px; }
+}
+/* The button for my cards lies in the corner of the panel. */
+@media (max-width: 700px), (orientation: landscape) and (max-height: 520px) and (max-width: 1000px) { .tk-hand-open ~ .mj-thinking { padding-right: 112px; min-height: 38px; } }
+
+/* ---- The end of a game ---- */
+.tk-final { width: min(620px, 100%); padding-bottom: 0; }
+.tk-final h3 { margin: 18px 0 8px; }
+.tk-final-head { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.tk-final-head .tk-sub { margin: 0; }
+.tk-final-pic { flex: none; width: 84px; height: 84px; border-radius: 50%; overflow: hidden; border: 3px solid var(--gold); box-shadow: 0 0 22px rgba(233, 190, 80, .55); }
+.tk-final-pic ~ .tk-final-pic { margin-left: -34px; }
+.tk-standings li { border-left: 5px solid var(--seat); }
+.tk-final-actions { position: sticky; bottom: 0; background: var(--paper); margin: 14px -24px 0; padding: 12px 24px; border-top: 1px solid var(--line); }
+.tk-awards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.tk-awards li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--ivory-2); }
+.tk-awards .tk-who { display: grid; line-height: 1.3; min-width: 0; }
+.tk-chart { margin: 0; --s2: #d9960f; }
+.tk-chart figcaption { font-weight: 700; }
+.tk-chart-key { list-style: none; display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 4px 0 6px; padding: 0; font-size: .85rem; color: var(--ink-2); }
+.tk-chart-key i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: var(--seat); margin-right: 5px; vertical-align: middle; }
+.tk-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.tk-chart-grid { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.tk-chart-text { fill: var(--muted); font: 10.5px var(--font); }
+.tk-chart-text.is-name, .tk-chart-text.is-value { fill: var(--ink); } .tk-chart-text.is-value { font-weight: 700; }
+.tk-chart-line { fill: none; stroke: var(--seat); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.tk-chart-tip { visibility: hidden; pointer-events: none; }
+.tk-chart-tip > line:first-child { stroke: var(--muted); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.tk-chart-tip circle { fill: var(--seat); stroke: var(--paper); stroke-width: 2; }
+.tk-chart-tip rect { fill: var(--paper); stroke: var(--line); }
+.tk-chart-month { outline: none; }
+.tk-chart-month:hover .tk-chart-tip { visibility: visible; }
+.tk-chart svg:not(:hover) .tk-chart-month:focus .tk-chart-tip { visibility: visible; }
+.tk-chart details { margin-top: 6px; font-size: .88rem; }
+.tk-chart summary { cursor: pointer; min-height: 32px; display: list-item; align-content: center; }
+.tk-chart-table { max-height: 240px; overflow: auto; }
+.tk-chart-table table { width: 100%; border-collapse: collapse; }
+.tk-chart-table th, .tk-chart-table td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: right; font-weight: 400; font-variant-numeric: tabular-nums; }
+.tk-chart-table th:first-child { text-align: left; }
+.tk-chart-table thead th { font-weight: 700; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tk-chart { --s2: #c4850a; } }
+@media (max-width: 700px) { .tk-final { padding: 16px 14px 0; } .tk-final-actions { margin: 12px -14px 0; padding: 10px 14px; gap: 6px; } .tk-final-actions .btn { padding: 10px 12px; font-size: .88rem; flex: 1 1 auto; } .tk-final-pic { width: 64px; height: 64px; } }
+
+/* ---- The short guide ---- */
+.tk-guide { width: min(440px, 100%); text-align: center; }
+.tk-guide-pic { display: block; width: min(240px, 70%); aspect-ratio: 4 / 3; margin: 0 auto 14px; border-radius: 14px; overflow: hidden; background: var(--ivory-2); }
+.tk-guide-pic[hidden] { display: none; }
+.tk-guide p { line-height: 1.55; }
+.tk-guide-dots { display: flex; justify-content: center; gap: 8px; margin: 14px 0; }
+.tk-guide-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.tk-guide-dots i.is-on { background: var(--red); }
+.tk-guide .mj-dialog-actions { justify-content: space-between; }
+@media (orientation: landscape) and (max-height: 520px) {
+    .tk-guide { width: min(620px, 100%); padding: 14px 18px; display: grid; grid-template-columns: 170px 1fr; column-gap: 18px; text-align: left; align-items: center; }
+    .tk-guide-pic { width: 170px; grid-row: 1 / 4; margin: 0; } .tk-guide h2, .tk-guide p { margin: 0 0 6px; } .tk-guide .mj-dialog-actions { grid-column: 1 / -1; } .tk-guide-dots { justify-content: start; }
+}

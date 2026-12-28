@@ -13,7 +13,7 @@ namespace GameWeb.Seo;
 public static class SearchFiles
 {
     /// <summary>Public pages, in the order search engines should see them.</summary>
-    public static readonly string[] Pages = ["/", "/mahjong", "/mahjong/rules", "/mahjong-solitaire", "/mahjong-solitaire/rules", "/xiangqi", "/xiangqi/rules", "/xiangqi-puzzle", "/xiangqi-classics", "/doudizhu", "/doudizhu/rules", "/taiwanese-mahjong", "/taiwanese-mahjong/rules", "/riichi-mahjong", "/riichi-mahjong/rules", "/sichuan", "/sichuan/rules", "/junqi", "/junqi/rules", "/gomoku", "/gomoku/rules", "/go", "/go/rules", "/dark-chess", "/dark-chess/rules", "/jungle-chess", "/jungle-chess/rules", "/chinese-checkers", "/chinese-checkers/rules", "/guandan", "/guandan/rules", "/big-two", "/big-two/rules", "/tien-len", "/tien-len/rules", "/tractor", "/tractor/rules", "/run-fast", "/run-fast/rules", "/junqi-4", "/junqi-4/rules", "/chinese-poker", "/chinese-poker/rules", "/leaderboard", "/leaderboard/junqi", "/leaderboard/gomoku", "/leaderboard/dark-chess", "/leaderboard/jungle-chess", "/leaderboard/chinese-checkers", "/privacy"];
+    public static readonly string[] Pages = ["/", "/mahjong", "/mahjong/rules", "/mahjong-solitaire", "/mahjong-solitaire/rules", "/xiangqi", "/xiangqi/rules", "/xiangqi-puzzle", "/xiangqi-classics", "/three-kingdoms", "/three-kingdoms/rules", "/doudizhu", "/doudizhu/rules", "/taiwanese-mahjong", "/taiwanese-mahjong/rules", "/riichi-mahjong", "/riichi-mahjong/rules", "/sichuan", "/sichuan/rules", "/junqi", "/junqi/rules", "/gomoku", "/gomoku/rules", "/go", "/go/rules", "/dark-chess", "/dark-chess/rules", "/jungle-chess", "/jungle-chess/rules", "/chinese-checkers", "/chinese-checkers/rules", "/guandan", "/guandan/rules", "/big-two", "/big-two/rules", "/tien-len", "/tien-len/rules", "/tractor", "/tractor/rules", "/run-fast", "/run-fast/rules", "/junqi-4", "/junqi-4/rules", "/chinese-poker", "/chinese-poker/rules", "/leaderboard", "/leaderboard/junqi", "/leaderboard/gomoku", "/leaderboard/dark-chess", "/leaderboard/jungle-chess", "/leaderboard/chinese-checkers", "/privacy"];
 
     static readonly IReadOnlyDictionary<string, GameType> Leaderboards = new Dictionary<string, GameType>
     {
@@ -26,7 +26,7 @@ public static class SearchFiles
     };
 
     /// <summary>Paths crawlers should skip, in every language: private rooms, Blazor's connection, the error page.</summary>
-    static readonly string[] BlockedInEachLanguage = ["/mahjong/room/", "/xiangqi/room/", "/doudizhu/room/", "/taiwanese-mahjong/room/", "/riichi-mahjong/room/", "/sichuan/room/", "/junqi/room/", "/gomoku/room/", "/go/room/", "/dark-chess/room/", "/jungle-chess/room/", "/chinese-checkers/room/", "/guandan/room/", "/big-two/room/", "/tien-len/room/", "/tractor/room/", "/run-fast/room/", "/junqi-4/room/", "/chinese-poker/room/", "/_blazor", "/Error"];
+    static readonly string[] BlockedInEachLanguage = ["/mahjong/room/", "/xiangqi/room/", "/three-kingdoms/room/", "/doudizhu/room/", "/taiwanese-mahjong/room/", "/riichi-mahjong/room/", "/sichuan/room/", "/junqi/room/", "/gomoku/room/", "/go/room/", "/dark-chess/room/", "/jungle-chess/room/", "/chinese-checkers/room/", "/guandan/room/", "/big-two/room/", "/tien-len/room/", "/tractor/room/", "/run-fast/room/", "/junqi-4/room/", "/chinese-poker/room/", "/_blazor", "/Error"];
 
     /// <summary>Paths crawlers should skip: the above under each language prefix, and the language switch.</summary>
     public static readonly string[] Blocked =

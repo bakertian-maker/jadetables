@@ -1,0 +1,13 @@
+@* An amount as gold, silver and copper coins: 1 gold = 10 silver = 100 copper. *@
+@inject TkText K
+<span class="tk-money" title="@K.Money(Amount)">
+    <span class="tk-sr">@K.Money(Amount)</span>
+    @if (gold > 0) { <span aria-hidden="true">@gold<i class="tk-coin is-gold"></i></span> }
+    @if (silver > 0) { <span aria-hidden="true">@silver<i class="tk-coin is-silver"></i></span> }
+    @if (copper > 0 || Amount == 0) { <span aria-hidden="true">@copper<i class="tk-coin is-copper"></i></span> }
+</span>
+@code {
+    [Parameter, EditorRequired] public int Amount { get; set; }
+    int gold, silver, copper;
+    protected override void OnParametersSet() => (gold, silver, copper) = TkText.Split(Amount);
+}

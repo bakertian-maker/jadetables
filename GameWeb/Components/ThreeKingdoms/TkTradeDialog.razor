@@ -1,0 +1,143 @@
+@* Putting together a deal: who with, what I give and what I get. *@
+@inject TkText K
+<div class="mj-overlay" role="dialog" aria-modal="true" aria-labelledby="tk-trade-title" @onclick="OnClose">
+    <div class="mj-dialog tk-dialog tk-trade" @onclick:stopPropagation>
+        <h2 id="tk-trade-title">@L["Offer a deal"]</h2>
+        <div class="tk-trade-with" role="group" aria-label="@L["Who with?"]">
+            @foreach (var s in Rivals)
+            {
+                <button type="button" class="tk-partner @(s.Seat == with ? "is-on" : "")" aria-pressed="@(s.Seat == with ? "true" : "false")" @key="s.Seat" @onclick="() => Choose(s.Seat)">
+                    <span class="tk-face"><TkLordPic Lord="s.Lord" Small="true" /></span>
+                    <span class="tk-who"><strong>@TkText.Lord(s.Lord)</strong><TkMoney Amount="s.Money" /></span>
+                </button>
+            }
+        </div>
+        <div class="tk-trade-sides">
+            @Side(View.MySeat, L["You give"])
+            @Side(with, L["You get"])
+        </div>
+        <p class="tk-trade-word @Word.Class" role="status">@Word.Text</p>
+        <div class="mj-dialog-actions">
+            <button type="button" class="btn btn-ghost" @onclick="OnClose">@L["Cancel"]</button>
+            <button type="button" class="btn btn-primary" disabled="@(!Allowed)" @onclick="() => OnOffer.InvokeAsync(Draft)">@L["Make the offer"]</button>
+        </div>
+    </div>
+</div>
+@code {
+    [Parameter, EditorRequired] public TkView View { get; set; } = default!;
+    /// <summary>What a computer lord would say; null for a person.</summary>
+    [Parameter] public Func<TkTrade, TkMood?>? Judge { get; set; }
+    [Parameter] public EventCallback<TkTrade> OnOffer { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    /// <summary>A place to start with: a rival's that I'd like to have.</summary>
+    [Parameter] public int? Wanted { get; set; }
+
+    int with = -1;
+    readonly HashSet<int> chosen = [];
+    /// <summary>Above 0 I pay, below 0 I'm paid.</summary>
+    int pays;
+
+    IEnumerable<TkSeatView> Rivals => View.Seats.Where(s => s.Seat != View.MySeat && !s.Out);
+    IEnumerable<int> PlacesOf(int seat) => Enumerable.Range(0, View.Board.Count).Where(i => View.Board[i].Owner == seat && View.Board[i].Stage <= TkGame.MaxTakeOverStage);
+    TkTrade Draft => new(View.MySeat, with, PlacesOf(View.MySeat).Where(chosen.Contains).ToList(), PlacesOf(with).Where(chosen.Contains).ToList(), pays);
+    bool GivesSomething => pays > 0 || PlacesOf(View.MySeat).Any(chosen.Contains);
+    bool GetsSomething => pays < 0 || PlacesOf(with).Any(chosen.Contains);
+    bool Allowed => GivesSomething && GetsSomething;
+    int Purse(int seat) => View.Seats[seat].Money;
+
+    protected override void OnInitialized()
+    {
+        if (Wanted is { } space && View.Board[space].Owner is var owner and >= 0 && owner != View.MySeat)
+        {
+            with = owner;
+            chosen.Add(space);
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        // Somebody may have left, or money been spent, while the deal was being put together.
+        if (!Rivals.Any(s => s.Seat == with)) Choose(Rivals.Select(s => s.Seat).FirstOrDefault(-1));
+        if (with >= 0) pays = Math.Clamp(pays, -Purse(with), Purse(View.MySeat));
+    }
+
+    void Choose(int seat)
+    {
+        if (seat == with) return;
+        with = seat;
+        chosen.RemoveWhere(i => View.Board[i].Owner != View.MySeat);
+        if (pays < 0) pays = 0;
+    }
+
+    void Toggle(int space)
+    {
+        if (!chosen.Remove(space)) chosen.Add(space);
+    }
+
+    /// <summary>More or less money from one side. Only one side pays, so it first takes away from what the other was paying.</summary>
+    void Pay(int seat, int more)
+    {
+        int sign = seat == View.MySeat ? 1 : -1, now = Math.Max(0, pays * sign);
+        pays = sign * Math.Clamp(now + more, 0, Purse(seat));
+    }
+
+    (string Text, string Class) Word
+    {
+        get
+        {
+            if (!Allowed) return (L["Choose what you give and what you get. Either side can add money."], "");
+            var whole = Draft.NewProvinces(i => View.Board[i].Owner).ToList();
+            string text = string.Join(" ", whole.Select(w => (w.Seat == View.MySeat ? L["You would own all of {0}.", TkText.Province(w.Province)] : L["{0} would own all of {1}.", TkText.Lord(View.Seats[w.Seat].Lord), TkText.Province(w.Province)]).Value));
+            string lord = TkText.Lord(View.Seats[with].Lord);
+            var (answer, look) = Judge?.Invoke(Draft) switch
+            {
+                TkMood.Yes => (L["{0} would agree.", lord].Value, "is-yes"),
+                TkMood.Close => (L["{0} hesitates: a little more, perhaps.", lord].Value, "is-close"),
+                TkMood.No => (L["{0} would say no.", lord].Value, "is-no"),
+                _ => (L["{0} has up to {1} seconds to answer.", lord, View.Settings.SecondsFor(TkPhase.Trade)].Value, ""),
+            };
+            return (text.Length > 0 ? text + " " + answer : answer, look);
+        }
+    }
+
+    RenderFragment Side(int seat, string title) => __builder =>
+    {
+        if (seat < 0) return;
+        int money = Math.Max(0, seat == View.MySeat ? pays : -pays);
+        <section class="tk-trade-side">
+            <h3>@title</h3>
+            <div class="tk-trade-money">
+                <span class="tk-trade-sum"><TkMoney Amount="money" /></span>
+                @foreach (int step in new[] { -100, -10, 10, 100 })
+                {
+                    <button type="button" class="tk-small" disabled="@(step < 0 ? money == 0 : money >= Purse(seat))" aria-label="@(step < 0 ? L["{0} less", K.Money(-step)] : L["{0} more", K.Money(step)])" @onclick="() => Pay(seat, step)">
+                        @(step < 0 ? "−" : "+")<i class="tk-coin @(Math.Abs(step) == 100 ? "is-gold" : "is-silver")"></i>
+                    </button>
+                }
+            </div>
+            @if (!PlacesOf(seat).Any())
+            {
+                <p class="tk-sub">@L["No places to trade."]</p>
+            }
+            <ul>
+                @foreach (int i in PlacesOf(seat))
+                {
+                    var s = TkBoard.Spaces[i];
+                    var h = View.Board[i];
+                    <li @key="i">
+                        <button type="button" class="tk-pick @TkText.RealmClass(s) @(chosen.Contains(i) ? "is-on" : "")" aria-pressed="@(chosen.Contains(i) ? "true" : "false")" @onclick="() => Toggle(i)">
+                            <span class="tk-pick-box" aria-hidden="true">@(chosen.Contains(i) ? "✓" : "")</span>
+                            <span class="tk-who">
+                                <strong>@TkText.Place(i)</strong>
+                                <span class="tk-sub">@(s.Province is { } p ? $"{TkText.Province(p)} {Count(p, seat)}/{TkBoard.CitiesOf(p).Count}" : L["{0} toll", K.Money(h.Toll)])@(h.Stage > 0 ? " · " + TkText.Stage(h.Stage) : "")@(h.Building != TkBuilding.None ? " · " + TkText.Building(h.Building) : "")@(h.Mortgaged ? " · " + L["Mortgaged"] : "")</span>
+                            </span>
+                        </button>
+                    </li>
+                }
+            </ul>
+        </section>
+    };
+
+    /// <summary>How many of a province's cities a seat owns.</summary>
+    int Count(TkProvince p, int seat) => TkBoard.CitiesOf(p).Count(i => View.Board[i].Owner == seat);
+}

@@ -1,0 +1,23 @@
+@* The six lords with portrait, name and power, for the lobby and the waiting room. *@
+@using GameWeb.Games.ThreeKingdoms
+<div class="tk-lords" role="group" aria-label="@L["Choose your lord"]">
+    @foreach (var lord in Enum.GetValues<TkLord>())
+    {
+        var info = TkContent.Lords[lord];
+        bool taken = Taken?.Contains(lord) == true && Chosen != lord;
+        <button type="button" class="tk-lord @(Chosen == lord ? "is-chosen" : "")" aria-pressed="@(Chosen == lord ? "true" : "false")" disabled="@taken" @onclick="() => OnChoose.InvokeAsync(lord)">
+            <span class="tk-lord-face"><TkLordPic Lord="lord" /></span>
+            <strong>@info.Name.Chinese @(Languages.IsChinese ? "" : info.Name.En)</strong>
+            <span class="tk-lord-power">@(taken ? L["Taken"].Value : info.Effect.Current)</span>
+        </button>
+    }
+    <button type="button" class="tk-lord tk-lord-any @(Chosen is null ? "is-chosen" : "")" aria-pressed="@(Chosen is null ? "true" : "false")" @onclick="() => OnChoose.InvokeAsync(null)">
+        <strong>@L["Any lord"]</strong>
+        <span class="tk-lord-power">@L["Picked at random"]</span>
+    </button>
+</div>
+@code {
+    [Parameter] public TkLord? Chosen { get; set; }
+    [Parameter] public IReadOnlyCollection<TkLord>? Taken { get; set; }
+    [Parameter] public EventCallback<TkLord?> OnChoose { get; set; }
+}

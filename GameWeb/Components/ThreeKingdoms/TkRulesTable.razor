@@ -1,0 +1,86 @@
+@* The tables on the rules pages, straight from the game's own data, so they can't disagree with it. *@
+@using GameWeb.Games.ThreeKingdoms
+@switch (Kind)
+{
+    case "lords":
+        <table class="rules-table">
+            <tbody>
+                @foreach (var (lord, info) in TkContent.Lords)
+                {
+                    <tr><td><span class="tk-rules-pic"><TkLordPic Lord="lord" Small="true" /></span></td><td><strong>@Name(info.Name)</strong><br />@Name(info.Power)</td><td>@info.Effect.Current</td></tr>
+                }
+            </tbody>
+        </table>
+        break;
+    case "cards":
+        <table class="rules-table">
+            <tbody>
+                @foreach (var (card, info) in TkContent.Cards)
+                {
+                    <tr><td><strong>@Name(info.Name)</strong>@(TkCards.Copies(card) > 1 ? " ×" + TkCards.Copies(card) : "")</td><td>@info.Effect.Current</td></tr>
+                }
+            </tbody>
+        </table>
+        break;
+    case "events":
+        <table class="rules-table">
+            <tbody>
+                @foreach (var (e, info) in TkContent.Events)
+                {
+                    <tr><td><strong>@Name(info.Name)</strong>@(TkCards.Copies(e) > 1 ? " ×" + TkCards.Copies(e) : "")</td><td>@info.Effect.Current</td></tr>
+                }
+            </tbody>
+        </table>
+        break;
+    case "homes":
+        <table class="rules-table">
+            <thead><tr><th>@L["Lord"]</th><th>@L["City"]</th><th>@L["Extra money"]</th></tr></thead>
+            <tbody>
+                @foreach (var (lord, info) in TkContent.Lords)
+                {
+                    var (home, extra) = TkBoard.HomeOf(lord);
+                    <tr><td><strong>@Name(info.Name)</strong></td><td>@TkText.Place(home)</td><td><TkMoney Amount="extra" /></td></tr>
+                }
+            </tbody>
+        </table>
+        break;
+    case "salary":
+        <table class="rules-table">
+            <tbody>
+                @for (int r = 0; r < TkGame.SalaryByRank.Length; r++)
+                {
+                    <tr><td><strong>@Name(TkContent.Ranks[r])</strong></td><td>@Cities(r)</td><td><TkMoney Amount="TkGame.SalaryByRank[r]" /></td></tr>
+                }
+            </tbody>
+        </table>
+        break;
+    case "cities":
+        <div class="tk-rules-scroll">
+            <table class="rules-table">
+                <thead><tr><th>@L["City"]</th><th>@L["Price"]</th>@foreach (var st in TkContent.Stages) { <th>@st.Current</th> }<th>@L["Each stage costs"]</th></tr></thead>
+                <tbody>
+                    @foreach (var s in TkBoard.Spaces.Where(s => s.IsCity))
+                    {
+                        <tr>
+                            <td class="tk-rules-realm realm-@TkBoard.RealmOf(s.Province!.Value).ToString().ToLowerInvariant()"><strong>@TkText.Place(s.Index)</strong><br />@TkText.Province(s.Province!.Value)</td>
+                            <td><TkMoney Amount="s.Price" /></td>
+                            @for (int st = 0; st < 5; st++)
+                            {
+                                <td><TkMoney Amount="s.CityToll(st, false)" /></td>
+                            }
+                            <td><TkMoney Amount="s.UpgradeCost" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        break;
+}
+@code {
+    [Parameter, EditorRequired] public string Kind { get; set; } = "";
+    static string Name(Tri t) => Languages.IsChinese ? t.Current : $"{t.En} ({t.Hans})";
+    string Cities(int rank) => rank switch
+    {
+        0 => L["{0} cities", "0–3"], 1 => L["{0} cities", "4–7"], 2 => L["{0} cities", "8–11"], _ => L["12 or more cities, or any capital"],
+    };
+}

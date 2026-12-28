@@ -96,6 +96,8 @@ builder.Services.AddScoped<GoText>();
 builder.Services.AddScoped<TlText>();
 builder.Services.AddScoped<TrText>();
 builder.Services.AddScoped<RfText>();
+builder.Services.AddScoped<TkText>();
+builder.Services.AddSingleton<GameWeb.Games.ThreeKingdoms.TkArt>();
 builder.Services.AddScoped<J4Text>();
 // Every Go computer move runs on these low-priority threads, so Go never uses more CPU cores than this.
 GameWeb.Games.Go.GoEngine.Configure(builder.Configuration.GetValue("Go:EngineThreads", 1));

@@ -3,6 +3,23 @@
 **Period:** 18 December 2026 – 18 March 2027  
 **Website:** https://www.jadetables.com
 
+## Status at 28 December 2026
+
+The collection is seven weeks ahead of plan and traffic is growing, but no gameplay is being measured yet.
+
+| Measure | Plan baseline (18 Dec) | 28 Dec 2026 | March target |
+|---|---:|---:|---:|
+| Live games | 8 | 20 | 15 |
+| Weekly active users (21–27 Dec) | 37 | 68 (+89% on the week before) | 150–250 |
+| Weekly sessions (21–27 Dec) | 59 | 119 (+98%) | 300–500 |
+| Sessions per active user | 1.59 | 1.75 | 2.0 |
+| Key events in Google Analytics | – | 0 | Tracked for every game |
+
+- Games 9–20 are built: Chinese Dark Chess, Jungle Chess, Chinese Checkers, Chinese Poker, Taiwanese Mahjong, Sichuan Mahjong, Riichi Mahjong, Go (9×9, 13×13, 19×19), Tiến lên, Tractor, Run Fast and Four-player Junqi.
+- The daily Xiangqi puzzle and 18+ classic endgames with a "classic of the week" are live (section 16, first candidate).
+- Game 21, the Three Kingdoms city game (富甲三国), is in development.
+- Gaps: the analytics events in section 6 are not sent yet (Google Analytics shows 0 key events), so starts, completions and abandoned games cannot be measured. Daily users peaked on 24 and 27 December (about 22 and 19).
+
 ## 1. Project objectives
 
 Complete the 15-game collection, establish reliable gameplay, increase Google visibility and collect player data to guide future development.
@@ -293,8 +310,58 @@ Modern commercial games (Uno, Rummikub, Catan) have protected names and artwork.
 - [ ] If they do well, continue down the list.
 - [ ] If they attract a clearly separate group of players, consider a second website.
 
+## 17. Plan from 28 December 2026
+
+*Added 28 December 2026.* With 20 games live, the next three months move from adding games to measuring and improving them, with the Three Kingdoms series as the one big new line.
+
+### Priorities, in order
+
+| Order | Work | Timing | Why |
+|---|---|---|---|
+| 1 | Send the section 6 analytics events from every game and mark `game_started`, `game_completed` and `room_created` as key events | First week of January | Every later decision depends on knowing which games are played and finished |
+| 2 | Finish and release game 21, the Three Kingdoms city game (富甲三国) | January | Already in development; our own design and a story for promotion |
+| 3 | Improvement round 1: score all 20 games with section 9 and fix the lowest first | January–February | The plan's own next phase, now started early |
+| 4 | Chinese New Year campaign (6 February 2027) | Prepare from mid-January | Family multiplayer invitations, festive home page, seasonal posts |
+| 5 | Search pages: a beginner guide for each game in three languages | January–March | Every game has a lobby and rules page in three languages; none has a separate beginner guide yet |
+| 6 | Game 22, the Three Kingdoms strategy campaign (starter) | Start after the New Year campaign | Largest project so far; see its plan |
+
+### Improvement round order
+
+Start with the games most people play; until analytics data arrives, use this order: Mahjong games (Hong Kong, Taiwanese, Sichuan, Riichi), Xiangqi, Big Two, Dou Dizhu, Guandan, then the rest. For each game check rules and edge cases, phone layout, computer opponents, first-time help and translation, aiming for 85/100 (section 9). Known items to include: Four-player Junqi labels are small on phones; Go bots on 19×19 are weaker than on small boards.
+
+### The Three Kingdoms series
+
+| Game | Plan | Status |
+|---|---|---|
+| 21. Three Kingdoms city game (富甲三国): buy and upgrade cities, collect tolls, salary from the court | [Plan, spec, rules and content](https://claude.ai/artifact/C7BgPApCLzYRxAaV4MHg4R) | In development |
+| 22. Three Kingdoms strategy campaign (群雄逐鹿): single-player campaign from 190 AD, with saves | [Starter plan](https://claude.ai/artifact/GHcnv6PZEF3gpg5oZGEJiW) | Planned; 7 open questions |
+| Legendary battles: 20 short stages from the novel | Part of game 22's plan | Option to build before the full campaign |
+
+Both games share one set of art (map, cities, officer portraits), so the art made for game 21 lowers the cost of game 22.
+
+### Updated targets
+
+| KPI | 28 Dec | March | June |
+|---|---:|---:|---:|
+| Live games | 20 | 21–22, all 20 improved once | 22+ |
+| Weekly active users | 68 | 200–300 | 1,000 |
+| Weekly sessions | 119 | 400–600 | 2,000 |
+| Game completion rate | Unknown | Measured for every game | 85% |
+| Day-7 retention | Unknown | Measured | 20% |
+
+### Next seven days
+
+- [ ] Add the analytics events and key events; check them in Google Analytics' real-time view.
+- [ ] Push the latest commits and deploy.
+- [ ] Continue game 21 to a first playable release.
+- [ ] Write the improvement scorecard for all 20 games.
+- [ ] Choose the New Year campaign's featured games and posts.
+- [ ] Sunday review with the template in section 15.
+
 ## Planning assumptions and version notes
 
 This Markdown edition preserves the original 90-day plan, rather than silently replacing it with the later discussion about international games. The seven proposed additions, dates, branding and traffic targets are provisional; source code and development capacity have not been reviewed. Interactive trackers, images and charts from the conversation are represented as static tables or suggested Markdown checklists; missing tracker details have been reconstructed as practical suggestions rather than claimed as original content.
 
 A later discussion proposed testing international Chess, Reversi and Solitaire within the first 15 games and retaining a single domain. That proposal is not incorporated into the original schedule above. Section 16 now covers expansion after the first 15 games, with international Chess and Reversi as later candidates.
+
+Updated 28 December 2026: added the status table at the top and section 17. The original sections are kept as written; where they disagree, section 17 is current.

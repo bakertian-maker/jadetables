@@ -92,9 +92,9 @@
                 </label>
                 <label>
                     @L["Special 13-card hands"]
-                    <select @bind="specials">
-                        <option value="true">@L["On"]</option>
-                        <option value="false">@L["Off"]</option>
+                    <select value="@(specials ? "on" : "off")" @onchange="@(e => specials = e.Value as string == "on")">
+                        <option value="on">@L["On"]</option>
+                        <option value="off">@L["Off"]</option>
                     </select>
                 </label>
             </div>

@@ -1,0 +1,1094 @@
+@* 富甲三国: the 36-space board with the map in the middle, and the panel with what to do now, the lords, my cards and the log. *@
+@using GameWeb.Games.ThreeKingdoms
+@inject GameText T
+@inject TkText K
+@inject TkArt Art
+@inject IJSRuntime JS
+
+<div class="mj-table tk-table @(View.Settings.Fast ? "is-fast" : "")">
+    <div class="mj-topbar">
+        <div class="mj-topbar-info">
+            <span class="mj-chip tk-date">@TkText.Date(L, View.Round)</span>
+            <span class="mj-chip">@(View.Settings.Rounds > 0 ? L["Round {0} / {1}", View.Round, View.Settings.Rounds] : L["Round no. {0}", View.Round])</span>
+            @if (View.WarTolls > 1)
+            {
+                <span class="mj-chip tk-war">@L["Age of war: tolls +{0}%", (int)Math.Round((View.WarTolls - 1) * 100)]</span>
+            }
+            @if (View.Seats.Any(s => s.IsBot))
+            {
+                <span class="mj-chip mj-hide-sm">@L["Computer · {0}", K.LevelName(View.Settings.BotLevel)]</span>
+            }
+            <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
+        </div>
+        <button type="button" class="tk-more" aria-expanded="@(more ? "true" : "false")" aria-label="@L["More"]" @onclick="() => more = !more">⋯</button>
+        <div class="mj-topbar-links @(more ? "is-open" : "")">
+            @if (View.IsHost)
+            {
+                <button type="button" class="mj-link-button" @onclick="() => OnSetFast.InvokeAsync(!View.Settings.Fast)"
+                        title="@L["How fast lords ride and computer lords play. You always have as long to decide."]">@(View.Settings.Fast ? L["Fast speed"] : L["Normal speed"])</button>
+            }
+            <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
+                    title="@L["Dice, horses and coins, and a chime when it's your turn"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+            <button type="button" class="mj-link-button" @onclick="() => { guide = true; more = false; }">@L["Short guide"]</button>
+            <a href="three-kingdoms/rules" target="_blank">@L["Rules"]</a>
+            @if (View.Me is { Out: false } && View.Phase != TkPhase.GameOver)
+            {
+                <button type="button" class="mj-link-button" @onclick="() => { resigning = true; more = false; }">@L["Resign"]</button>
+            }
+            <a href="three-kingdoms">@L["Leave"]</a>
+        </div>
+    </div>
+
+    <div class="tk-layout">
+        <div class="tk-world">
+            <div class="tk-view @(WholeMap ? "is-whole" : "")" @ref="viewport">
+            <div class="tk-board">
+                @Land
+                @foreach (var s in TkBoard.Spaces)
+                {
+                    @Tile(s)
+                }
+                @foreach (var s in View.Seats.Where(s => !s.Out))
+                {
+                    <span class="tk-token seat-@s.Seat @(s.Seat == View.Actor ? "is-turn" : "") @(s.InDungeon ? "is-jailed" : "") @Riding(s)" style="@TokenStyle(s)" title="@NameOf(s.Seat)" @key="@($"t{s.Seat}")">
+                        @* On the road only the riders show; the lord's portrait is back at the end of it. *@
+                        @if (IsRiding(s))
+                        {
+                            <TkHorse Lord="s.Lord" Boat="ByBoat(s)" />
+                        }
+                        else
+                        {
+                            <span class="tk-token-face"><TkLordPic Lord="s.Lord" Small="true" /></span>
+                        }
+                    </span>
+                }
+                @DiceAndEvent
+            </div>
+            </div>
+            @* On a phone the map scrolls, so the dice and the event card lie over it instead. *@
+            <div class="tk-over">@DiceAndEvent</div>
+            <button type="button" class="tk-zoom" @onclick="() => whole = !whole">@(WholeMap ? L["Zoom in"] : L["Whole map"])</button>
+            <ol class="tk-news" aria-live="polite">
+                @foreach (var (line, n) in News())
+                {
+                    <li @key="n">@K.LogLine(line, NameOf)</li>
+                }
+            </ol>
+        </div>
+
+        <div class="tk-side">
+            <section class="tk-dock @(View.MyMove ? "is-mine" : "")" aria-live="polite">
+                @if (View.SecondsLeft is { } left)
+                {
+                    <div class="mj-timer" @key="View.Version"><div class="mj-timer-fill" style="@timerStyle"></div></div>
+                }
+                @if (View.Me is { Out: false } && View.Hand.Count > 0 && View.Phase != TkPhase.GameOver)
+                {
+                    <button type="button" class="tk-small tk-hand-open" aria-expanded="@(showHand ? "true" : "false")" @onclick="() => showHand = !showHand">@L["My cards"] @View.Hand.Count</button>
+                }
+                @Dock()
+                @if (Tip is { } tip)
+                {
+                    <div class="tk-tip" @key="tip">
+                        <p><strong>@L["Tip"]</strong> @TipText(tip)</p>
+                        <button type="button" class="tk-small" @onclick="() => SeenTips(tip)">@L["Got it"]</button>
+                        <button type="button" class="tk-tip-off" @onclick="() => SeenTips(AllTips)">@L["No more tips"]</button>
+                    </div>
+                }
+                @if (showHand && View.Me is { Out: false })
+                {
+                    <div class="tk-dock-hand">
+                        @foreach (var (card, n) in View.Hand.Select((c, i) => (c, i)))
+                        {
+                            @HandCard(card, n)
+                        }
+                    </div>
+                }
+            </section>
+
+            <ul class="tk-players">
+                @foreach (var s in View.Seats)
+                {
+                    <li class="tk-player seat-@s.Seat @(s.Out ? "is-out" : "") @(s.Seat == View.Current ? "is-turn" : "")">
+                        <span class="tk-face"><TkLordPic Lord="s.Lord" Small="true" /></span>
+                        <span class="tk-who">
+                            <strong>@TkText.Lord(s.Lord)</strong>
+                            <span class="tk-sub">@(s.Seat == View.MySeat ? L["You"] : s.IsBot ? L["Computer"] : s.Name)@(s.Away ? " · " + L["Away"].Value : "")</span>
+                        </span>
+                        <span class="tk-purse">
+                            @if (s.Out)
+                            {
+                                <span>@L["Out"]</span>
+                            }
+                            else
+                            {
+                                <TkMoney Amount="s.Money" />
+                                <span class="tk-sub" title="@L["Salary each turn: {0}", K.Money(s.Salary)]">@TkText.Rank(s.Rank) · @(s.Cities == 1 ? L["1 city"] : L["{0} cities", s.Cities]) · @(s.CardCount == 1 ? L["1 card"] : L["{0} cards", s.CardCount])</span>
+                            }
+                        </span>
+                        @if (!s.Out)
+                        {
+                            <span class="tk-marks">
+                                @if (s.InDungeon) { <span>@L["In the Dungeon"]</span> }
+                                @if (s.DoubleNextToll) { <span>@TkText.Card(TkCard.SelfWound)</span> }
+                                @if (s.Chained is { } province) { <span>@TkText.Card(TkCard.ChainedShips) · @TkText.Province(province)</span> }
+                                @if (s.FreePasses) { <span>@TkText.Card(TkCard.FivePasses)</span> }
+                                @if (s.FreeUpgrade) { <span>@TkText.Event(TkEvent.CallForTalent)</span> }
+                            </span>
+                        }
+                        <button type="button" class="tk-player-open" aria-label="@L["About {0}", NameOf(s.Seat)]" @onclick="() => openSeat = s.Seat"></button>
+                    </li>
+                }
+            </ul>
+
+            @if (View.Me is { Out: false })
+            {
+                <section class="tk-hand" aria-label="@L["My stratagem cards"]">
+                    <h3>@L["My stratagem cards"] <span class="tk-sub">@View.Hand.Count / @TkCards.HandLimit</span></h3>
+                    @if (View.Hand.Count == 0)
+                    {
+                        <p class="tk-sub">@L["None yet. Stop on 锦囊 or in the Peach Garden to draw one."]</p>
+                    }
+                    @foreach (var (card, n) in View.Hand.Select((c, i) => (c, i)))
+                    {
+                        @HandCard(card, n)
+                    }
+                </section>
+            }
+
+            <details class="tk-log">
+                <summary>@L["Game log"]</summary>
+                <ol>
+                    @foreach (var (line, n) in View.Log.Reverse().Select((l, i) => (l, i)))
+                    {
+                        @if (n == 0 || View.Log[^n].Round != line.Round)
+                        {
+                            <li class="tk-log-month">@TkText.Date(L, line.Round)</li>
+                        }
+                        <li>@K.LogLine(line, NameOf)</li>
+                    }
+                </ol>
+            </details>
+        </div>
+    </div>
+
+    @if (openSpace is { } at)
+    {
+        @SpaceDialog(TkBoard.Spaces[at])
+    }
+    @if (openSeat is { } seat && seat < View.Seats.Count)
+    {
+        @SeatDialog(View.Seats[seat])
+    }
+    @if (trading && View.CanTrade)
+    {
+        <TkTradeDialog View="View" Judge="Judge" Wanted="wanted" OnOffer="SendOffer" OnClose="() => trading = false" />
+    }
+    @if (resigning && View.Phase != TkPhase.GameOver)
+    {
+        <div class="mj-overlay" role="dialog" aria-modal="true" aria-labelledby="tk-resign-title">
+            <div class="mj-dialog">
+                <h2 id="tk-resign-title">@L["Resign?"]</h2>
+                <p>@L["Your cities go back to the court and the others play on."]</p>
+                <div class="mj-dialog-actions">
+                    <button class="btn btn-ghost" @onclick="() => resigning = false">@L["Keep playing"]</button>
+                    <button class="btn btn-primary" @onclick="Resign">@L["Resign"]</button>
+                </div>
+            </div>
+        </div>
+    }
+    @if (View.Phase == TkPhase.GameOver && !seeMap)
+    {
+        @GameOverDialog()
+    }
+    else if (guide)
+    {
+        <TkGuide OnClose="CloseGuide" />
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public TkView View { get; set; } = default!;
+    [Parameter] public EventCallback<TkAction> OnAction { get; set; }
+    /// <summary>What a computer lord would say to a deal.</summary>
+    [Parameter] public Func<TkTrade, TkMood?>? Judge { get; set; }
+    [Parameter] public EventCallback OnPlayAgain { get; set; }
+    [Parameter] public EventCallback OnResign { get; set; }
+    [Parameter] public bool SoundOn { get; set; } = true;
+    [Parameter] public EventCallback OnToggleSound { get; set; }
+    [Parameter] public EventCallback<bool> OnSetFast { get; set; }
+
+    int? openSpace;
+    TkCard? aiming;
+    /// <summary>The city whose special buildings are open to choose from.</summary>
+    int plot = -1;
+    Panel panel;
+    bool resigning, trading;
+    /// <summary>After the game: the map instead of the result.</summary>
+    bool seeMap;
+    /// <summary>The short guide is open: by itself in somebody's first game, or from the menu.</summary>
+    bool guide;
+    /// <summary>A rival's place that the deal starts with.</summary>
+    int? wanted;
+    /// <summary>Only phones show these: the menu, my cards inside the panel, and a map that is zoomed in until asked for whole.</summary>
+    bool more, showHand, whole;
+    int? openSeat;
+    ElementReference viewport;
+    (int, int, TkPhase, bool) lastLook;
+    /// <summary>At a fork the whole map shows, so both ends can be seen.</summary>
+    bool WholeMap => whole || (View.MyMove && View.Phase == TkPhase.Fork);
+
+    /// <summary>On a phone, keeps the lord whose turn it is in sight.</summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var sounds = SoundOn ? TkSounds.Between(heard, View) : [];
+        heard = View;
+        if (sounds.Count > 0) await Play(sounds);
+        if (firstRender) await LoadTips();
+        // While a rival thinks about a deal the map stays where it is.
+        int who = View.Phase == TkPhase.Trade ? View.Current : View.Actor;
+        int at = who >= 0 && who < View.Seats.Count ? View.Seats[who].Position : -1;
+        var look = (who, at, View.Phase, WholeMap);
+        if (at < 0 || look == lastLook) return;
+        bool jump = firstRender || look.Item4 != lastLook.Item4;
+        lastLook = look;
+        try
+        {
+            await JS.InvokeVoidAsync("gameweb.followMap", viewport, jump, View.MyMove);
+        }
+        catch (Exception e) when (e is JSDisconnectedException or TaskCanceledException)
+        {
+            // The browser has gone.
+        }
+    }
+
+    /// <summary>The last view whose sounds have been played.</summary>
+    TkView? heard;
+
+    async Task Play(IReadOnlyList<string> sounds)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("gameweb.play", sounds);
+        }
+        catch (Exception e) when (e is JSDisconnectedException or TaskCanceledException)
+        {
+            // The browser has gone.
+        }
+    }
+
+    async Task LoadTips()
+    {
+        try
+        {
+            tipsSeen = [.. (await JS.InvokeAsync<string?>("gameweb.getPref", TipsKey) ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries)];
+            guide = tipsSeen.Count == 0 && View.Me is { Out: false } && View.Phase != TkPhase.GameOver;
+            if (guide || Tip is not null) StateHasChanged();
+        }
+        catch (Exception e) when (e is JSDisconnectedException or TaskCanceledException)
+        {
+            // The browser has gone.
+        }
+    }
+
+    int lastVersion = -1;
+    string timerStyle = "";
+
+    protected override void OnParametersSet()
+    {
+        if (View.Version == lastVersion) return;
+        lastVersion = View.Version;
+        if (aiming is { } a && !View.Playable.ContainsKey(a)) aiming = null;
+        if (View.Phase != TkPhase.GameOver) seeMap = false;
+        if (!View.CanTrade) trading = false;
+        if (!View.CanManage || (panel == Panel.Build && !TkBoard.Spaces.Any(CanBuildIn))) panel = Panel.None;
+        if (!View.CanBuildNow || !View.BuildingCosts.ContainsKey(plot)) plot = -1;
+        timerStyle = View.SecondsLeft is double left && View.Settings.SecondsFor(View.Phase) is var limit and > 0
+            ? FormattableString.Invariant($"--from:{Math.Clamp(left / limit * 100, 0, 100):0.#}%;animation-duration:{left:0.##}s") : "";
+    }
+
+    string NameOf(int seat) => seat >= 0 && seat < View.Seats.Count ? TkText.Lord(View.Seats[seat].Lord) : "";
+    static string CardTitle(Tri name) => Languages.IsChinese ? name.Current : $"{name.Hans} {name.En}";
+
+    async Task Send(TkActionType type, int a = -1, int b = -1, TkTrade? trade = null)
+    {
+        string? tip = Tip;
+        aiming = null;
+        showHand = false;
+        await OnAction.InvokeAsync(new TkAction(type, a, b, trade));
+        // Whoever has done what a tip is about doesn't need it again.
+        if (tip is not null) await SeenTips(tip);
+    }
+
+    void StartTrade(int? space = null)
+    {
+        wanted = space;
+        trading = true;
+        openSpace = null;
+        openSeat = null;
+    }
+
+    Task SendOffer(TkTrade trade)
+    {
+        trading = false;
+        return Send(TkActionType.OfferTrade, trade: trade);
+    }
+
+    async Task Resign()
+    {
+        resigning = false;
+        await OnResign.InvokeAsync();
+    }
+
+    // ---- The board ----
+
+    /// <summary>The map under the spaces: the picture, the road, the shortcuts and the names written on it. It never changes during a game.</summary>
+    RenderFragment Land => __builder =>
+    {
+        bool drawn = Art.Find("map") is null;
+        @if (drawn)
+        {
+            <span class="tk-sea" aria-hidden="true"></span>
+            <span class="tk-sea is-near" aria-hidden="true"></span>
+        }
+        <img class="tk-land" src="@Assets[Art.Find("map") ?? "img/three-kingdoms/map-drawn.webp"]" alt="" decoding="async" />
+        @if (!drawn && Art.Find("map-sea") is { } sea)
+        {
+            @* Waves over the painted sea, and nowhere else *@
+            <span class="tk-tide" style="--sea:url('@Assets[sea]')" aria-hidden="true"><span class="tk-sea is-near"></span></span>
+        }
+        <svg class="tk-roads" viewBox="0 0 @TkRoute.Width @TkRoute.Height" preserveAspectRatio="none" aria-hidden="true">
+            @foreach (string river in drawn ? TkRivers.Courses : TkRoute.PaintedRivers)
+            {
+                <path class="tk-current" d="@river" />
+            }
+            <path class="tk-road-edge" d="@TkRoute.Road" /><path class="tk-road" d="@TkRoute.Road" /><path class="tk-road-ruts" d="@TkRoute.Road" />
+            @foreach (var (s, n) in TkBoard.Shortcuts.Select((s, i) => (s, i)))
+            {
+                <path class="tk-short-edge is-@n" d="@TkRoute.Line(s)" /><path class="tk-short is-@n" d="@TkRoute.Line(s)" />
+            }
+        </svg>
+        <TkSky />
+        <span class="tk-realm-name realm-wei" style="@TkRoute.At(109, 23)" aria-hidden="true">魏</span>
+        <span class="tk-realm-name realm-shu" style="@TkRoute.At(28, 74.5)" aria-hidden="true">蜀</span>
+        <span class="tk-realm-name realm-wu" style="@TkRoute.At(103, 86)" aria-hidden="true">@(Languages.IsTraditional ? "吳" : "吴")</span>
+        @foreach (var (s, x, y) in new[] { (TkBoard.Shortcuts[0], 37d, 37.3), (TkBoard.Shortcuts[1], 75.7, 79.5), (TkBoard.Shortcuts[2], 100d, 41.5) })
+        {
+            <span class="tk-road-name" style="@TkRoute.At(x, y)" title="@TkText.Shortcut(s)">@(Languages.IsTraditional ? s.Hant : s.Hans)</span>
+        }
+        <span class="tk-title" aria-hidden="true">@(Languages.IsTraditional ? "富甲三國" : "富甲三国")<i>玉桌</i></span>
+    };
+
+    bool IsRiding(TkSeatView s) => View.RidingFrom >= 0 && s.Seat == View.Actor;
+    /// <summary>The Yangtze shortcut goes by water.</summary>
+    bool ByBoat(TkSeatView s) => TkBoard.IsBoatTrip(View.RidingFrom, s.Position);
+    string Riding(TkSeatView s) => !IsRiding(s) ? "" : TkRoute.Points[s.Position].X < TkRoute.Points[View.RidingFrom].X ? "is-riding is-left" : ByBoat(s) ? "is-riding is-sailing" : "is-riding";
+
+    RenderFragment DiceAndEvent => __builder =>
+    {
+        @if (View.RollNumber > 0 && View.Dice.B > 0)
+        {
+            <div class="tk-dice" @key="View.RollNumber" aria-label="@L["Dice: {0} and {1}", View.Dice.A, View.Dice.B]">
+                @Die(View.Dice.A)
+                @Die(View.Dice.B)
+            </div>
+        }
+        @if (View.OpenEvent is { } open)
+        {
+            <div class="tk-card is-event" @key="@($"e{View.LogCount}")">
+                <span class="tk-card-art"><TkPic Name="@TkArt.NameOf(open)" Glyph="天" Ink="#2f5488" /></span>
+                <strong>@CardTitle(TkContent.Events[open].Name)</strong>
+                <span>@TkContent.Events[open].Effect.Current</span>
+            </div>
+        }
+    };
+
+    string TokenStyle(TkSeatView s)
+    {
+        var (x, y) = TkRoute.Points[s.Position];
+        if (IsRiding(s)) return TkRoute.At(x, y);
+        // Lords on the same space stand side by side.
+        var here = View.Seats.Where(o => !o.Out && o.Position == s.Position).Select(o => o.Seat).ToList();
+        int n = here.IndexOf(s.Seat);
+        double dx = here.Count == 1 ? 0 : (n % 2 == 0 ? -2.6 : 2.6), dy = here.Count <= 2 ? -2.8 : (n < 2 ? -4.6 : 1);
+        return TkRoute.At(x + dx, y + dy);
+    }
+
+    static string RealmClass(TkSpace s) => TkText.RealmClass(s);
+
+    static (string Ink, string Sky) Colours(TkSpace s) => s.Province is not { } p ? (s.Kind is TkKind.Dungeon or TkKind.Huarong ? "#3a3a38" : "#a8321f", "#eedfb8") : TkBoard.RealmOf(p) switch
+    {
+        TkRealm.Shu => ("#3b7a5b", "#eee2bd"),
+        TkRealm.Wei => ("#2f5f8a", "#eee2bd"),
+        TkRealm.Wu => ("#a8321f", "#eee2bd"),
+        TkRealm.Contested => ("#b98a24", "#eee2bd"),
+        _ => ("#67407f", "#eee2bd"),
+    };
+
+    static string? GlyphOf(TkSpace s) => s.Kind switch
+    {
+        TkKind.City or TkKind.Pass or TkKind.Works => null,
+        TkKind.Court => "朝", TkKind.Dungeon => "牢", TkKind.Garden => Languages.IsTraditional ? "園" : "园", TkKind.Huarong => "道",
+        TkKind.Stratagem => "策", TkKind.Fortune => "天", _ => "兵",
+    };
+
+    RenderFragment Tile(TkSpace s) => __builder =>
+    {
+        var h = View.Board[s.Index];
+        int road = View.Roads.Select((r, i) => (End: r[^1], i)).Where(r => r.End == s.Index).Select(r => r.i + 1).FirstOrDefault();
+        var (ink, sky) = Colours(s);
+        <button type="button" class="tk-tile @RealmClass(s) @(s.CanOwn ? "" : "is-special") @(road > 0 ? "is-end" : "") @(h.Owner >= 0 ? $"owner-{h.Owner}" : "") @(h.Mortgaged ? "is-mortgaged" : "")"
+                style="@TkRoute.At(TkRoute.Points[s.Index].X, TkRoute.Points[s.Index].Y)" @onclick="() => openSpace = s.Index"
+                aria-label="@TileLabel(s, h)">
+            <TkPic Name="@TkArt.NameOf(s.Index)" Small="true" OnMap="true" Glyph="@GlyphOf(s)" Ink="@ink" Sky="@sky" />
+            <span class="tk-tile-name">
+                <b>@TkText.Chinese(s)</b>
+                @if (!Languages.IsChinese)
+                {
+                    <small>@s.Name</small>
+                }
+            </span>
+            @if (road > 0)
+            {
+                <span class="tk-end" aria-hidden="true">@road</span>
+            }
+            @if (h.Stage > 0)
+            {
+                <span class="tk-stage @(h.Stage == TkBoard.Capital ? "is-capital" : "")" aria-hidden="true">@(h.Stage == TkBoard.Capital ? "都" : new string('▲', h.Stage))</span>
+            }
+            @if (h.Building != TkBuilding.None)
+            {
+                <span class="tk-plot" aria-hidden="true">@TkText.BuildingGlyph(h.Building)</span>
+            }
+        </button>
+    };
+
+    string TileLabel(TkSpace s, TkHolding h) => TkText.Place(s.Index)
+        + (h.Owner >= 0 ? $", {NameOf(h.Owner)}, {(s.IsCity ? TkText.Stage(h.Stage) + ", " + (h.Building == TkBuilding.None ? "" : TkText.Building(h.Building) + ", ") : "")}{L["toll {0}", K.Money(h.Toll)]}" : s.CanOwn ? $", {K.Money(s.Price)}" : "");
+
+    /// <summary>The last few things that happened, newest last.</summary>
+    IEnumerable<(TkLogEntry Line, int Number)> News()
+    {
+        int from = Math.Max(0, View.Log.Count - 3);
+        for (int i = from; i < View.Log.Count; i++)
+            yield return (View.Log[i], View.LogCount - View.Log.Count + i);
+    }
+
+    static readonly int[][] Pips = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
+
+    RenderFragment Die(int n) => __builder =>
+    {
+        <svg class="tk-die" viewBox="0 0 40 40" aria-hidden="true">
+            <rect x="1" y="1" width="38" height="38" rx="8" fill="#fffdf5" stroke="#b99f63" />
+            @foreach (int p in Pips[Math.Clamp(n, 0, 6)])
+            {
+                <circle cx="@(10 + p % 3 * 10)" cy="@(10 + p / 3 * 10)" r="@(n == 1 ? 5 : 3.6)" fill="@(n is 1 or 4 ? "#c23b22" : "#1d2422")" />
+            }
+        </svg>
+    };
+
+    // ---- What to do now ----
+
+    RenderFragment Dock() => __builder =>
+    {
+        if (View.Phase == TkPhase.GameOver)
+        {
+            <p>@L["The game is over."]</p>
+            <div class="tk-buttons"><button class="btn btn-primary" @onclick="() => seeMap = false">@L["Show the result"]</button></div>
+            return;
+        }
+        if (View.MySeat < 0)
+        {
+            <p>@L["You're watching this game."] @L["{0}'s turn", NameOf(View.Current)]</p>
+            return;
+        }
+        if (View.Me is { Out: true })
+        {
+            <p>@L["You're out of the game. You can watch how it ends."] @L["{0}'s turn", NameOf(View.Current)]</p>
+            return;
+        }
+        if (!View.MyMove && View.OpenTrade is { } asked)
+        {
+            <p class="mj-thinking">@(asked.From == View.MySeat ? L["{0} is thinking about your offer", NameOf(asked.To)] : L["{0} is thinking about {1}'s offer", NameOf(asked.To), NameOf(asked.From)])</p>
+            <div class="tk-deal">
+                <TkDealSide View="View" Trade="asked" Giver="asked.From" Title="@(asked.From == View.MySeat ? L["You give"] : L["{0} gives", NameOf(asked.From)])" />
+                <TkDealSide View="View" Trade="asked" Giver="asked.To" Title="@(asked.From == View.MySeat ? L["You get"] : L["{0} gives", NameOf(asked.To)])" />
+            </div>
+            return;
+        }
+        if (!View.MyMove)
+        {
+            <p class="mj-thinking">@(View.Phase == TkPhase.Moving && View.Actor == View.MySeat ? L["On the road…"] : L["{0}'s turn", NameOf(View.Actor)])</p>
+            return;
+        }
+        if (aiming is { } card)
+        {
+            @Aim(card)
+            return;
+        }
+        var me = View.Me!;
+        var here = TkBoard.Spaces[me.Position];
+        switch (View.Phase)
+        {
+            case TkPhase.Roll:
+                <h3>@(me.InDungeon ? L["You're in the Dungeon"] : L["Your turn"])</h3>
+                @if (me.InDungeon)
+                {
+                    <p>@L["Roll a double to get out, or pay {0} and then roll.", K.Money(TkGame.BailMoney)]</p>
+                }
+                <div class="tk-buttons">
+                    <button class="btn btn-primary btn-lg" @onclick="() => Send(TkActionType.Roll)">@L["Roll the dice"]</button>
+                    @if (me.InDungeon)
+                    {
+                        <button class="btn btn-ghost" disabled="@(me.Money < TkGame.BailMoney)" @onclick="() => Send(TkActionType.PayBail)">@L["Pay"] <TkMoney Amount="TkGame.BailMoney" /></button>
+                    }
+                    @ManageButtons()
+                </div>
+                break;
+            case TkPhase.Reroll:
+                <h3>@L["You rolled {0}. Keep it?", View.Dice.A + View.Dice.B]</h3>
+                <p>@L["It takes you to {0}.", string.Join(" / ", TkBoard.Ends(me.Position, View.Dice.A + View.Dice.B).Select(TkText.Place))]</p>
+                <div class="tk-buttons">
+                    <button class="btn btn-primary" @onclick="() => Send(TkActionType.KeepRoll)">@L["Keep it"]</button>
+                    <button class="btn btn-ghost" @onclick="() => Send(TkActionType.Reroll)">@L["Roll again"]</button>
+                </div>
+                break;
+            case TkPhase.Fork:
+                <h3>@L["The road forks. Which way?"]</h3>
+                <div class="tk-ways">
+                    @foreach (var (way, n) in View.Roads.Select((r, i) => (r, i)))
+                    {
+                        var end = TkBoard.Spaces[way[^1]];
+                        <button type="button" class="tk-way" @key="n" @onclick="() => Send(TkActionType.TakeRoad, n)">
+                            <span class="tk-end" aria-hidden="true">@(n + 1)</span>
+                            <span class="tk-who">
+                                <span class="tk-sub">@(string.Join(" + ", TkBoard.ShortcutsOn(me.Position, way).Select(TkText.Shortcut)) is { Length: > 0 } names ? names : L["Main road"])</span>
+                                <strong>@TkText.Place(end.Index)</strong>
+                                <span class="tk-sub">@WhatWaits(end)</span>
+                            </span>
+                        </button>
+                    }
+                </div>
+                break;
+            case TkPhase.Buy:
+                @PlaceHead(here, L["Buy {0}?", TkText.Place(here.Index)])
+                @TollTable(here, 0)
+                <div class="tk-buttons">
+                    <button class="btn btn-primary" disabled="@(me.Money < here.Price)" @onclick="() => Send(TkActionType.Buy)">@L["Buy"] <TkMoney Amount="here.Price" /></button>
+                    @if (View.Playable.ContainsKey(TkCard.ThreeVisits))
+                    {
+                        <button class="btn btn-primary" @onclick="() => Send(TkActionType.PlayCard, (int)TkCard.ThreeVisits)">@TkText.Card(TkCard.ThreeVisits) <TkMoney Amount="here.VisitPrice" /></button>
+                    }
+                    <button class="btn btn-ghost" @onclick="() => Send(TkActionType.Decline)">@L["No thanks"]</button>
+                    @ManageButtons()
+                </div>
+                break;
+            case TkPhase.Upgrade:
+                int stage = View.Board[here.Index].Stage, cost = View.UpgradeCosts.GetValueOrDefault(here.Index);
+                @PlaceHead(here, L["Build in {0}?", TkText.Place(here.Index)], stage + 1)
+                @TollTable(here, stage + 1)
+                <div class="tk-buttons">
+                    <button class="btn btn-primary" disabled="@(me.Money < cost)" @onclick="() => Send(TkActionType.Upgrade)">@TkText.Stage(stage + 1) <TkMoney Amount="cost" /></button>
+                    <button class="btn btn-ghost" @onclick="() => Send(TkActionType.Decline)">@L["No thanks"]</button>
+                    @ManageButtons()
+                </div>
+                break;
+            case TkPhase.TakeOver:
+                @PlaceHead(here, L["Win {0} over from {1}?", TkText.Place(here.Index), NameOf(View.Board[here.Index].Owner)])
+                <p>@L["You have paid the toll. For half as much again as was spent on the city, it becomes yours."]</p>
+                <div class="tk-buttons">
+                    <button class="btn btn-primary" disabled="@(me.Money < View.TakeOverCost)" @onclick="() => Send(TkActionType.TakeOver)">@L["Win it over"] <TkMoney Amount="View.TakeOverCost" /></button>
+                    <button class="btn btn-ghost" @onclick="() => Send(TkActionType.Decline)">@L["No thanks"]</button>
+                    @ManageButtons()
+                </div>
+                break;
+            case TkPhase.Answer:
+                <h3>@DebtText()</h3>
+                <div class="tk-buttons">
+                    @foreach (var answer in View.Playable.Keys)
+                    {
+                        <button class="btn btn-primary" @onclick="() => Send(TkActionType.PlayCard, (int)answer)">@L["Play {0}", TkText.Card(answer)]</button>
+                    }
+                    <button class="btn btn-ghost" @onclick="() => Send(TkActionType.Pay)">@L["Pay"] <TkMoney Amount="View.DebtAmount" /></button>
+                </div>
+                break;
+            case TkPhase.Raise:
+                <h3>@DebtText()</h3>
+                <p>@L["You are {0} short. Sell upgrades or mortgage places to raise it.", K.Money(View.DebtAmount - me.Money)]</p>
+                break;
+            case TkPhase.Trade when View.OpenTrade is { } deal:
+                <h3>@L["{0} offers you a deal", NameOf(deal.From)]</h3>
+                <div class="tk-deal">
+                    <TkDealSide View="View" Trade="deal" Giver="deal.From" Title="@L["You get"]" />
+                    <TkDealSide View="View" Trade="deal" Giver="View.MySeat" Title="@L["You give"]" />
+                </div>
+                @foreach (var (seat, province) in deal.NewProvinces(i => View.Board[i].Owner))
+                {
+                    <p class="tk-deal-note">@(seat == View.MySeat ? L["You would own all of {0}.", TkText.Province(province)] : L["{0} would own all of {1}.", NameOf(seat), TkText.Province(province)])</p>
+                }
+                <div class="tk-buttons">
+                    <button class="btn btn-primary" @onclick="() => Send(TkActionType.AcceptTrade)">@L["Agree"]</button>
+                    <button class="btn btn-ghost" @onclick="() => Send(TkActionType.RefuseTrade)">@L["No thanks"]</button>
+                </div>
+                break;
+            case TkPhase.Choose:
+                <h3>@L["Keep one of these two"]</h3>
+                <div class="tk-offer">
+                    @foreach (var (offered, n) in View.Offer.Select((c, i) => (c, i)))
+                    {
+                        <button type="button" class="tk-card" @key="n" @onclick="() => Send(TkActionType.ChooseCard, (int)offered)">@CardFace(offered)</button>
+                    }
+                </div>
+                break;
+            case TkPhase.Discard:
+                <h3>@L["You can hold three cards. Choose one to throw away."]</h3>
+                <div class="tk-offer">
+                    @foreach (var (held, n) in View.Hand.Select((c, i) => (c, i)))
+                    {
+                        <button type="button" class="tk-card" @key="n" @onclick="() => Send(TkActionType.DiscardCard, (int)held)">@CardFace(held)</button>
+                    }
+                </div>
+                break;
+        }
+        if (View.Phase == TkPhase.Raise || (panel == Panel.Money && View.CanManage))
+        {
+            @MoneyPanel(me)
+        }
+        else if (panel == Panel.Build && TkBoard.Spaces.Any(CanBuildIn))
+        {
+            @BuildPanel(me)
+        }
+    };
+
+    /// <summary>What stopping on a space would mean for me, in a few words.</summary>
+    string WhatWaits(TkSpace s)
+    {
+        var h = View.Board[s.Index];
+        return s.Kind == TkKind.Dungeon ? L["Just visiting"] : !s.CanOwn ? "" : h.Owner < 0 ? L["For sale: {0}", K.Money(s.Price)] : h.Owner == View.MySeat ? L["Yours"]
+            : h.Mortgaged ? L["Mortgaged"] : L["{0}: toll {1}", NameOf(h.Owner), K.Money(h.Toll)];
+    }
+
+    string DebtText() => View.DebtKind switch
+    {
+        TkDebt.Toll => View.DebtTo >= 0 ? L["You owe {0} a toll of {1}", NameOf(View.DebtTo), K.Money(View.DebtAmount)] : L["You must pay {0}", K.Money(View.DebtAmount)],
+        TkDebt.Levy => L["The levy: {0}", K.Money(View.DebtAmount)],
+        _ => L["You must pay {0}", K.Money(View.DebtAmount)],
+    };
+
+    enum Panel { None, Build, Money }
+
+    bool CanTradeNow => View.CanTrade && TkBoard.Spaces.Any(s => View.Board[s.Index].Owner >= 0 && View.Board[s.Index].Stage <= TkGame.MaxTakeOverStage);
+    /// <summary>A rival's place that I could ask for now.</summary>
+    bool CanAskFor(int space) => View.CanTrade && View.Board[space] is { Stage: <= TkGame.MaxTakeOverStage } h && h.Owner >= 0 && h.Owner != View.MySeat;
+    /// <summary>A rival's city that would finish a province of mine.</summary>
+    bool HasMissingCity => Enum.GetValues<TkProvince>().Any(p => TkBoard.CitiesOf(p) is var cities
+        && cities.Count(i => View.Board[i].Owner == View.MySeat) == cities.Count - 1 && cities.Any(CanAskFor));
+    bool Mine(TkSpace s) => View.Board[s.Index].Owner == View.MySeat;
+    bool CanBuildIn(TkSpace s) => View.CanBuildNow && (View.UpgradeCosts.ContainsKey(s.Index) || View.BuildingCosts.ContainsKey(s.Index));
+
+    RenderFragment ManageButtons() => __builder =>
+    {
+        if (TkBoard.Spaces.Any(CanBuildIn))
+        {
+            <button class="btn btn-ghost" aria-expanded="@(panel == Panel.Build ? "true" : "false")" @onclick="() => Open(Panel.Build)">@L["Build"]</button>
+        }
+        if (CanTradeNow)
+        {
+            <button class="btn btn-ghost" aria-haspopup="dialog" @onclick="() => StartTrade()">@L["Trade"]</button>
+        }
+        if (TkBoard.Spaces.Any(Mine))
+        {
+            <button class="btn btn-ghost" aria-expanded="@(panel == Panel.Money ? "true" : "false")" @onclick="() => Open(Panel.Money)">@L["Need money?"]</button>
+        }
+    };
+
+    void Open(Panel which) => panel = panel == which ? Panel.None : which;
+
+    RenderFragment PlaceName(TkSpace s) => __builder =>
+    {
+        var h = View.Board[s.Index];
+        <span class="tk-manage-name @RealmClass(s)">
+            <strong>@TkText.Place(s.Index)</strong>
+            <span class="tk-sub">@(h.Mortgaged ? L["Mortgaged"] : s.IsCity ? TkText.Stage(h.Stage) + (h.Building == TkBuilding.None ? "" : " · " + TkText.Building(h.Building)) : L["{0} toll", K.Money(h.Toll)])</span>
+        </span>
+    };
+
+    /// <summary>The cities I can build in now, each with its next stage and its special building.</summary>
+    RenderFragment BuildPanel(TkSeatView me) => __builder =>
+    {
+        <ul class="tk-manage">
+            @foreach (var s in TkBoard.Spaces.Where(CanBuildIn))
+            {
+                var h = View.Board[s.Index];
+                <li @key="s.Index">
+                    @PlaceName(s)
+                    @if (View.UpgradeCosts.TryGetValue(s.Index, out int cost))
+                    {
+                        <button class="tk-small is-build" disabled="@(me.Money < cost)" @onclick="() => Send(TkActionType.Build, s.Index)">@TkText.Stage(h.Stage + 1) <TkMoney Amount="cost" /></button>
+                    }
+                    @if (View.BuildingCosts.TryGetValue(s.Index, out var kinds))
+                    {
+                        <button class="tk-small tk-plot-open" aria-expanded="@(plot == s.Index ? "true" : "false")" @onclick="() => plot = plot == s.Index ? -1 : s.Index">@(h.Building == TkBuilding.None ? L["Add a special building"] : L["Change the special building"])</button>
+                        @if (plot == s.Index)
+                        {
+                            <div class="tk-plots">
+                                @foreach (var (kind, price) in kinds)
+                                {
+                                    <button type="button" class="tk-way" @key="kind" disabled="@(me.Money < price)" @onclick="() => Send(TkActionType.Construct, s.Index, (int)kind)">
+                                        <span class="tk-plot-pic"><TkPic Name="@TkArt.NameOf(kind)" Small="true" Glyph="@TkText.BuildingGlyph(kind)" Ink="#a8321f" Sky="#eedfb8" /></span>
+                                        <span class="tk-who">
+                                            <strong>@TkText.Building(kind) <TkMoney Amount="price" /></strong>
+                                            <span class="tk-sub">@K.BuildingEffect(s, kind)</span>
+                                        </span>
+                                    </button>
+                                }
+                            </div>
+                        }
+                    }
+                </li>
+            }
+        </ul>
+        <p class="tk-sub">@L["Each turn before rolling you can build one stage or one special building. A city needs walls before a special building."]</p>
+    };
+
+    /// <summary>What my places can raise now, and the mortgaged ones to buy back.</summary>
+    RenderFragment MoneyPanel(TkSeatView me) => __builder =>
+    {
+        <p class="tk-sub tk-money-help">@L["Mortgage a place to borrow half its price from the court. You keep it, but it earns no tolls until you buy it back for 10% more."]</p>
+        <ul class="tk-manage">
+            @foreach (var s in TkBoard.Spaces.Where(Mine))
+            {
+                var h = View.Board[s.Index];
+                <li @key="s.Index">
+                    @PlaceName(s)
+                    @if (h.Mortgaged)
+                    {
+                        <button class="tk-small" disabled="@(me.Money < s.RedeemCost || View.Phase == TkPhase.Raise)" @onclick="() => Send(TkActionType.Redeem, s.Index)">@L["Buy back"] <TkMoney Amount="s.RedeemCost" /></button>
+                    }
+                    else if (h.Stage > 0)
+                    {
+                        <button class="tk-small" @onclick="() => Send(TkActionType.SellUpgrade, s.Index)">@L["Sell a stage"] +<TkMoney Amount="s.StageValue" /></button>
+                    }
+                    else
+                    {
+                        <button class="tk-small" @onclick="() => Send(TkActionType.Mortgage, s.Index)">@L["Mortgage"] +<TkMoney Amount="s.MortgageValue" /></button>
+                    }
+                </li>
+            }
+        </ul>
+    };
+
+    // ---- Tips in a player's first games ----
+
+    const string TipsKey = "tk.tips";
+    static readonly string[] AllTips = ["guide", "roll", "road", "buy", "build", "cards", "trade", "dungeon", "takeover"];
+    /// <summary>The tips this browser has shown; null until that is known.</summary>
+    HashSet<string>? tipsSeen;
+
+    /// <summary>The tip for what I'm looking at now, if I haven't had it before.</summary>
+    string? Tip => tipsSeen is null || !View.MyMove || aiming is not null || guide || panel != Panel.None ? null : View.Phase switch
+    {
+        TkPhase.Roll when View.Me is { InDungeon: false } => !tipsSeen.Contains("roll") ? "roll"
+            : View.CanBuildNow && View.UpgradeCosts.Count > 0 && !tipsSeen.Contains("build") ? "build"
+            : View.Playable.Count > 0 && !tipsSeen.Contains("cards") ? "cards"
+            : HasMissingCity && !tipsSeen.Contains("trade") ? "trade" : null,
+        TkPhase.Roll when !tipsSeen.Contains("dungeon") => "dungeon",
+        TkPhase.TakeOver when !tipsSeen.Contains("takeover") => "takeover",
+        TkPhase.Fork when !tipsSeen.Contains("road") => "road",
+        TkPhase.Buy when TkBoard.Spaces[View.Me!.Position].IsCity && !tipsSeen.Contains("buy") => "buy",
+        _ => null,
+    };
+
+    string TipText(string tip) => tip switch
+    {
+        "roll" => L["Roll the dice to travel round the map. Buy cities and collect tolls from your rivals to grow rich."],
+        "road" => L["A shortcut leads somewhere else than the main road. Look at what waits at the end of each way."],
+        "buy" => L["Rivals who stop in your city pay you a toll. Own a whole province and its cities with nothing built charge double."],
+        "build" => L["Press Build to make a city bigger. Its toll rises quickly with every stage."],
+        "dungeon" => L["Early on, pay to get out and buy cities while they last. Late in the game the Dungeon is a safe place: you pay no tolls and still collect yours."],
+        "takeover" => L["Winning a city over is dear, but worth it if it completes your province or breaks up a rival's."],
+        "trade" => L["A rival has the last city you need for a province. Press Trade to offer them a deal for it."],
+        _ => L["You can use a stratagem card now, before you roll. One card each turn."],
+    };
+
+    Task CloseGuide()
+    {
+        guide = false;
+        return SeenTips("guide");
+    }
+
+    async Task SeenTips(params string[] tips)
+    {
+        if (tipsSeen is null || tips.All(tipsSeen.Contains)) return;
+        tipsSeen.UnionWith(tips);
+        try
+        {
+            await JS.InvokeVoidAsync("gameweb.setPref", TipsKey, string.Join(' ', tipsSeen));
+        }
+        catch (Exception e) when (e is JSDisconnectedException or TaskCanceledException)
+        {
+            // The browser has gone.
+        }
+    }
+
+    RenderFragment PlaceHead(TkSpace s, string title, int stage = 0) => __builder =>
+    {
+        var (ink, sky) = Colours(s);
+        bool grown = stage > 0 && Art.Find($"stage-{stage}") is not null;
+        <div class="tk-place">
+            <span class="tk-place-pic"><TkPic Name="@(grown ? $"stage-{stage}" : TkArt.NameOf(s.Index))" Glyph="@GlyphOf(s)" Ink="@ink" Sky="@sky" /></span>
+            <div>
+                <h3>@title</h3>
+                @if (TkContent.Histories.TryGetValue(s.Index, out var history))
+                {
+                    <p class="tk-sub">@history.Current</p>
+                }
+            </div>
+        </div>
+    };
+
+    RenderFragment TollTable(TkSpace s, int mark) => __builder =>
+    {
+        if (s.IsCity)
+        {
+            <table class="tk-tolls">
+                <caption>@TkText.Province(s.Province!.Value): @string.Join(Languages.IsChinese ? "、" : ", ", TkBoard.CitiesOf(s.Province!.Value).Select(i => TkText.Chinese(TkBoard.Spaces[i])))</caption>
+                <tbody>
+                    @for (int st = 0; st < TkContent.Stages.Length; st++)
+                    {
+                        <tr class="@(st == mark ? "is-next" : "")"><th scope="row">@TkText.Stage(st)</th><td><TkMoney Amount="s.CityToll(st, false)" /></td></tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else if (s.Kind == TkKind.Pass)
+        {
+            <table class="tk-tolls">
+                <caption>@L["Toll by how many passes you own"]</caption>
+                <tbody>
+                    @for (int n = 1; n <= 4; n++)
+                    {
+                        <tr><th scope="row">@n</th><td><TkMoney Amount="TkBoard.PassToll[n]" /></td></tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else if (s.Kind == TkKind.Works)
+        {
+            <p>@L["Toll: 4 copper per point on the dice, or 1 silver per point if you own both works."]</p>
+        }
+    };
+
+    // ---- Cards ----
+
+    RenderFragment CardFace(TkCard card) => __builder =>
+    {
+        <span class="tk-card-art"><TkPic Name="@TkArt.NameOf(card)" Glyph="策" Ink="#155243" /></span>
+        <strong>@CardTitle(TkContent.Cards[card].Name)</strong>
+        <span>@TkContent.Cards[card].Effect.Current</span>
+    };
+
+    RenderFragment HandCard(TkCard card, int n) => __builder =>
+    {
+        bool can = View.Playable.ContainsKey(card);
+        <div class="tk-hand-card @(can ? "is-ready" : "")" @key="@($"{card}{n}")">
+            <span class="tk-face"><TkPic Name="@TkArt.NameOf(card)" Small="true" Glyph="策" Ink="#155243" /></span>
+            <span class="tk-who"><strong>@CardTitle(TkContent.Cards[card].Name)</strong><span class="tk-sub">@TkContent.Cards[card].Effect.Current</span></span>
+            @if (can)
+            {
+                <button class="tk-small is-build" @onclick="() => PlayOrAim(card)">@L["Use"]</button>
+            }
+        </div>
+    };
+
+    Task PlayOrAim(TkCard card)
+    {
+        if (TkCards.TargetOf(card) == TkTarget.None) return Send(TkActionType.PlayCard, (int)card);
+        aiming = card;
+        showHand = false;
+        return Task.CompletedTask;
+    }
+
+    RenderFragment Aim(TkCard card) => __builder =>
+    {
+        <h3>@CardTitle(TkContent.Cards[card].Name)</h3>
+        <p>@TkContent.Cards[card].Effect.Current</p>
+        <div class="tk-buttons">
+            @foreach (int target in View.Playable.GetValueOrDefault(card) ?? [])
+            {
+                <button class="btn btn-primary" @onclick="() => Send(TkActionType.PlayCard, (int)card, target)">@TargetName(card, target)</button>
+            }
+            <button class="btn btn-ghost" @onclick="() => aiming = null">@L["Cancel"]</button>
+        </div>
+    };
+
+    string TargetName(TkCard card, int target) => TkCards.TargetOf(card) switch
+    {
+        TkTarget.Rival => NameOf(target),
+        TkTarget.RivalCity => $"{TkText.Place(target)} ({NameOf(View.Board[target].Owner)}, {TkText.Stage(View.Board[target].Stage)})",
+        TkTarget.Province => TkText.Province((TkProvince)target),
+        _ => $"{target} → {TkText.Place(((View.Me?.Position ?? 0) + target) % TkBoard.Size)}",
+    };
+
+    // ---- Dialogs ----
+
+    RenderFragment SpaceDialog(TkSpace s) => __builder =>
+    {
+        var h = View.Board[s.Index];
+        <div class="mj-overlay" role="dialog" aria-modal="true" aria-label="@TkText.Place(s.Index)" @onclick="() => openSpace = null">
+            <div class="mj-dialog tk-dialog" @onclick:stopPropagation>
+                @PlaceHead(s, TkText.Place(s.Index), h.Stage)
+                @if (s.CanOwn)
+                {
+                    <p>
+                        @(h.Owner >= 0 ? L["Owned by {0}", NameOf(h.Owner)] : L["Nobody owns it"]) ·
+                        @L["Price"] <TkMoney Amount="s.Price" />
+                        @if (h.Mortgaged)
+                        {
+                            <span> · @L["Mortgaged"]</span>
+                        }
+                        else if (h.Owner >= 0)
+                        {
+                            <span> · @L["Toll now"] <TkMoney Amount="h.Toll" /></span>
+                        }
+                    </p>
+                    @TollTable(s, h.Owner >= 0 ? h.Stage : -1)
+                    @if (h.Building != TkBuilding.None)
+                    {
+                        <p><strong>@TkText.Building(h.Building)</strong> · @K.BuildingEffect(s, h.Building)</p>
+                    }
+                    @if (s.IsCity)
+                    {
+                        <p class="tk-sub">@L["Each stage costs"] <TkMoney Amount="s.UpgradeCost" />. @L["Owning the whole province doubles the toll of its open cities, and lets you build a capital."]</p>
+                    }
+                }
+                else
+                {
+                    <p>@SpaceText(s)</p>
+                }
+                <div class="mj-dialog-actions">
+                    @if (CanAskFor(s.Index))
+                    {
+                        <button class="btn btn-ghost" @onclick="() => StartTrade(s.Index)">@L["Offer a deal"]</button>
+                    }
+                    <button class="btn btn-primary" @onclick="() => openSpace = null">@L["Close"]</button>
+                </div>
+            </div>
+        </div>
+    };
+
+    /// <summary>A lord's details; phones only have room for the money in the list.</summary>
+    RenderFragment SeatDialog(TkSeatView s) => __builder =>
+    {
+        <div class="mj-overlay" role="dialog" aria-modal="true" aria-label="@NameOf(s.Seat)" @onclick="() => openSeat = null">
+            <div class="mj-dialog tk-dialog" @onclick:stopPropagation>
+                <div class="tk-place">
+                    <span class="tk-place-pic"><TkLordPic Lord="s.Lord" /></span>
+                    <div>
+                        <h3>@NameOf(s.Seat)</h3>
+                        <p class="tk-sub">@(s.Seat == View.MySeat ? L["You"] : s.IsBot ? L["Computer"] : s.Name)@(s.Out ? " · " + L["Out"].Value : s.InDungeon ? " · " + L["In the Dungeon"].Value : "")</p>
+                        @if (!s.Out)
+                        {
+                            <p><TkMoney Amount="s.Money" /></p>
+                        }
+                    </div>
+                </div>
+                @if (!s.Out)
+                {
+                    <p>@TkText.Rank(s.Rank) · @L["Salary each turn: {0}", K.Money(s.Salary)] · @(s.CardCount == 1 ? L["1 card"] : L["{0} cards", s.CardCount])</p>
+                    @if (TkBoard.Spaces.Where(p => View.Board[p.Index].Owner == s.Seat).ToList() is { Count: > 0 } places)
+                    {
+                        <ul class="tk-manage">
+                            @foreach (var p in places)
+                            {
+                                var h = View.Board[p.Index];
+                                <li>
+                                    <span class="tk-manage-name @RealmClass(p)">
+                                        <strong>@TkText.Place(p.Index)</strong>
+                                        <span class="tk-sub">@(h.Mortgaged ? L["Mortgaged"] : (p.IsCity ? TkText.Stage(h.Stage) + (h.Building == TkBuilding.None ? "" : " · " + TkText.Building(h.Building)) + " · " : "") + L["toll {0}", K.Money(h.Toll)])</span>
+                                    </span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                }
+                <div class="mj-dialog-actions"><button class="btn btn-primary" @onclick="() => openSeat = null">@L["Close"]</button></div>
+            </div>
+        </div>
+    };
+
+    string SpaceText(TkSpace s) => s.Kind switch
+    {
+        TkKind.Court => L["Stop here for an audience with the Emperor: collect 2 gold."],
+        TkKind.Dungeon => L["Just visiting, unless you were sent here."],
+        TkKind.Garden => L["Rest here and draw a stratagem card."],
+        TkKind.Huarong => L["Ambushed! Go to the Dungeon."],
+        TkKind.Stratagem => L["Draw a stratagem card and keep it."],
+        TkKind.Fortune => L["Draw an event card. It happens at once."],
+        _ => L["Pay 1 gold to the court for new soldiers."],
+    };
+
+    RenderFragment GameOverDialog() => __builder =>
+    {
+        bool iWon = View.Winners.Contains(View.MySeat);
+        <div class="mj-overlay" role="dialog" aria-modal="true" aria-labelledby="tk-final-title">
+            <div class="mj-dialog tk-dialog tk-final">
+                <div class="tk-final-head">
+                    @foreach (int w in View.Winners)
+                    {
+                        <span class="tk-final-pic seat-@w"><TkLordPic Lord="View.Seats[w].Lord" /></span>
+                    }
+                    <div>
+                        <p class="tk-sub">@TkText.Date(L, View.Round)</p>
+                        <h2 id="tk-final-title">@(iWon ? L["You unite the realm!"] : L["{0} unites the realm.", string.Join(", ", View.Winners.Select(NameOf))])</h2>
+                    </div>
+                </div>
+                <p class="mj-dialog-sub">@L["Wealth is money, cities, upgrades and 5 silver for each card held."]</p>
+                <ol class="mj-standings tk-standings">
+                    @foreach (var s in View.Seats.OrderByDescending(s => s.Out ? -1 : s.Wealth))
+                    {
+                        <li class="seat-@s.Seat @(s.Seat == View.MySeat ? "is-me" : "")">
+                            <span class="tk-face"><TkLordPic Lord="s.Lord" Small="true" /></span>
+                            <span>@NameOf(s.Seat) <span class="tk-sub">@(s.Seat == View.MySeat ? L["You"] : s.IsBot ? L["Computer"] : s.Name)</span></span>
+                            <strong>
+                                @if (s.Out)
+                                {
+                                    @L["Out"]
+                                }
+                                else
+                                {
+                                    <TkMoney Amount="s.Wealth" />
+                                }
+                            </strong>
+                        </li>
+                    }
+                </ol>
+                @if (View.Summary is { } summary)
+                {
+                    @if (summary.Months.Count > 2)
+                    {
+                        <TkWealthChart View="View" Months="summary.Months" />
+                    }
+                    <h3>@L["Honours"]</h3>
+                    <ul class="tk-awards">
+                        @foreach (var award in summary.Awards)
+                        {
+                            <li class="seat-@award.Seat">
+                                <span class="tk-face"><TkLordPic Lord="View.Seats[award.Seat].Lord" Small="true" /></span>
+                                <span class="tk-who"><span class="tk-sub">@K.AwardName(award.Kind)</span><strong>@NameOf(award.Seat)</strong><span class="tk-sub">@K.AwardText(award, NameOf)</span></span>
+                            </li>
+                        }
+                    </ul>
+                }
+                <div class="mj-dialog-actions tk-final-actions">
+                    <a class="btn btn-ghost" href="three-kingdoms">@L["Back to lobby"]</a>
+                    <button class="btn btn-ghost" @onclick="() => seeMap = true">@L["See the map"]</button>
+                    @if (View.MySeat >= 0)
+                    {
+                        <button class="btn btn-primary" @onclick="OnPlayAgain">@L["Play again"]</button>
+                    }
+                </div>
+            </div>
+        </div>
+    };
+}

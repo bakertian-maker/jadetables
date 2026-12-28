@@ -1,0 +1,11 @@
+@using GameWeb.Games.ThreeKingdoms
+<TkPic Name="@TkArt.NameOf(Lord)" Small="Small" Glyph="@TkContent.Lords[Lord].Name.Chinese[..1]" Ink="@Ink" />
+@code {
+    [Parameter, EditorRequired] public TkLord Lord { get; set; }
+    [Parameter] public bool Small { get; set; }
+    string Ink => Lord switch
+    {
+        TkLord.CaoCao => "#2f5488", TkLord.LiuBei => "#2f7a4b", TkLord.SunQuan => "#b23a2c",
+        TkLord.YuanShao => "#9a7420", TkLord.LuBu => "#6b2d5c", _ => "#33706d",
+    };
+}

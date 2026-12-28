@@ -22,6 +22,9 @@ LANGUAGES = {
 
 # Keys used through variables rather than literals (catalog entries, wind names).
 DYNAMIC_KEYS = [
+    "Three Kingdoms",
+    "Buy cities, build capitals, collect tolls.",
+    "Choose Cao Cao, Liu Bei, Sun Quan or another lord, roll the dice round ancient China and buy its famous cities. Play your stratagems, and become the richest lord in the realm.",
     "Ambush from Ten Sides",
     "Six Campaigns to Mount Qi",
     "Angering Zhou Yu Three Times",

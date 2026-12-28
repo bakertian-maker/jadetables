@@ -13,6 +13,7 @@ using GameWeb.Games.Mahjong;
 using GameWeb.Games.Riichi;
 using GameWeb.Games.Rooms;
 using GameWeb.Games.RunFast;
+using GameWeb.Games.ThreeKingdoms;
 using GameWeb.Games.Sichuan;
 using GameWeb.Games.Taiwanese;
 using GameWeb.Games.TienLen;
@@ -65,6 +66,7 @@ public sealed class UpdateModeTests : IDisposable
         ["mahjong"] = c => new MahjongRoom(c, new MjRoomSettings()),
         ["riichi-mahjong"] = c => new RcRoom(c, new RcRoomSettings()),
         ["run-fast"] = c => new RfRoom(c, new RfRoomSettings()),
+        ["three-kingdoms"] = c => new TkRoom(c, new TkRoomSettings()),
         ["sichuan"] = c => new ScRoom(c, new ScRoomSettings()),
         ["taiwanese-mahjong"] = c => new TwRoom(c, new TwRoomSettings()),
         ["tien-len"] = c => new TlRoom(c, new TlRoomSettings()),

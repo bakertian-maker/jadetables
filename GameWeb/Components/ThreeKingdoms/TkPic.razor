@@ -1,0 +1,76 @@
+@* A 富甲三国 picture, or a simple drawn stand-in until the real one has been added. *@
+@using GameWeb.Games.ThreeKingdoms
+@inject TkArt Art
+
+@if (((OnMap ? Art.FindOnMap(Name) : null) ?? Art.Find(Name, Small)) is { } path)
+{
+    <img class="tk-pic" src="@Assets[path]" alt="" loading="@(Eager ? "eager" : "lazy")" decoding="async" />
+}
+else
+{
+    <svg class="tk-pic" viewBox="@(IsSeal ? "8 8 48 48" : "0 0 64 64")" style="background:@Sky" aria-hidden="true" preserveAspectRatio="xMidYMid @(IsSeal ? "meet" : "slice")">
+        <rect width="64" height="64" fill="@Sky" />
+        @if (Glyph is not null && !IsSeal)
+        {
+            <circle cx="32" cy="32" r="25" fill="@Ink" opacity=".92" />
+            <circle cx="32" cy="32" r="22" fill="none" stroke="#f3e3b3" stroke-width="1.5" />
+            @((MarkupString)$"<text x=\"32\" y=\"33\" class=\"tk-pic-glyph\" text-anchor=\"middle\" dominant-baseline=\"central\">{Glyph}</text>")
+        }
+        else if (Glyph is not null)
+        {
+            @* A carved seal *@
+            <path d="M14 11 L50 10 Q54 11 53 15 L54 49 Q53 54 49 53 L15 54 Q10 53 11 49 L10 15 Q10 11 14 11Z" fill="@Ink" />
+            <path d="M16 15 L49 14.5 L49.5 49 L15.5 49.5Z" fill="none" stroke="#f6e7c4" stroke-width="1.6" />
+            @((MarkupString)$"<text x=\"32\" y=\"33\" class=\"tk-pic-glyph\" text-anchor=\"middle\" dominant-baseline=\"central\">{Glyph}</text>")
+        }
+        else
+        {
+            <path d="M-2 40 Q6 20 13 24 Q17 13 23 26 Q28 32 32 40Z M30 40 Q40 16 46 22 Q52 12 57 26 Q62 28 68 40Z" fill="#5f8f86" opacity=".5" />
+            <path d="M-2 45 Q12 37 26 43 T66 40 V64 H-2Z" fill="@Sky" opacity=".75" />
+            @if (Name.StartsWith("pass"))
+            {
+                <path d="M-2 64 V22 Q6 12 12 26 Q18 34 21 64Z M66 64 V20 Q58 11 52 26 Q46 34 43 64Z" fill="#4c7a6c" stroke="#2f2a20" stroke-width="1.2" />
+                <path d="M17 58 L18.5 40 H45.5 L47 58Z" fill="#c9b48a" stroke="#2f2a20" stroke-width="1.4" />
+                <path d="M27.5 58 V51 A4.5 4.5 0 0 1 36.5 51 V58Z" fill="#2f2a20" />
+                <path d="M22 40 V33 H42 V40Z" fill="#b4472f" stroke="#2f2a20" stroke-width="1.2" />
+                <path d="M15 34 Q22 32 26 26 H38 Q42 32 49 34 L47.5 35.5 H16.5Z" fill="#3a3a38" stroke="#2f2a20" />
+            }
+            else if (Name == "works-salt")
+            {
+                <path d="M-2 58 Q16 49 32 53 T66 50 V64 H-2Z" fill="#8fb9b6" />
+                <path d="M7 55 Q14 38 19 36 Q25 38 31 55Z M23 57 Q32 34 38 32 Q44 35 52 57Z M41 56 Q48 43 52 41 Q56 44 60 56Z" fill="#fdfaf0" stroke="#2f2a20" stroke-width="1.3" />
+            }
+            else if (Name == "works-iron")
+            {
+                <path d="M18 57 Q19 38 25 27 H39 Q45 38 46 57Z" fill="#8a5a3c" stroke="#2f2a20" stroke-width="1.5" />
+                <path d="M26 57 V49 A6 6 0 0 1 38 49 V57Z" fill="#f0a03c" stroke="#2f2a20" /><path d="M32 57 Q27 52 32 45 Q37 52 32 57Z" fill="#c23b22" />
+                <path d="M29 26 Q24 18 31 14 Q37 10 33 4" fill="none" stroke="#6b665a" stroke-width="3" stroke-linecap="round" opacity=".6" />
+            }
+            else
+            {
+                @* A gate tower on a rammed-earth wall, with upturned eaves in the kingdom's colour *@
+                <path d="M3 59 L5 46 H59 L61 59Z" fill="#c9b48a" stroke="#2f2a20" stroke-width="1.4" />
+                <path d="M5 46 V43 H9 V46 M13 46 V43 H17 V46 M47 46 V43 H51 V46 M55 46 V43 H59 V46" fill="#c9b48a" stroke="#2f2a20" stroke-width="1.1" />
+                <path d="M27 59 V53 A5 5 0 0 1 37 53 V59Z" fill="#2f2a20" />
+                <path d="M19 46 V36 H45 V46Z M24 29 V23 H40 V29Z" fill="#b4472f" stroke="#2f2a20" stroke-width="1.1" />
+                <path d="M25 46 V37 M32 46 V37 M39 46 V37 M29 29 V23 M35 29 V23" stroke="#f6e7c4" stroke-width="1" />
+                <path d="M9 34 Q18 34 22 28 H42 Q46 34 55 34 L52.5 37 H11.5Z M16 21 Q25 20 28 12.5 H36 Q39 20 48 21 L46 24 H18Z" fill="@Ink" stroke="#2f2a20" stroke-width="1.1" stroke-linejoin="round" />
+            }
+        }
+    </svg>
+}
+
+@code {
+    /// <summary>Load at once, even while it is not in sight.</summary>
+    [Parameter] public bool Eager { get; set; }
+    bool IsSeal => Glyph is not null && !Name.StartsWith("lord");
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter] public bool Small { get; set; }
+    /// <summary>The cut-out picture without sky or frame, for the board.</summary>
+    [Parameter] public bool OnMap { get; set; }
+    /// <summary>One character for the stand-in, e.g. 曹. Without it the stand-in is a small landscape.</summary>
+    [Parameter] public string? Glyph { get; set; }
+    /// <summary>Colours of the stand-in.</summary>
+    [Parameter] public string Ink { get; set; } = "#5b4a2f";
+    [Parameter] public string Sky { get; set; } = "#f3e8cd";
+}

@@ -1,0 +1,16 @@
+@page "/three-kingdoms/rules"
+
+<PageMeta Title="@L["Three Kingdoms Tycoon Rules: How to Play 富甲三国 | Jade Tables"]" Description="@L["Three Kingdoms Tycoon (富甲三国) rules: the board, buying and building cities, tolls, stratagem and event cards, the six lords and how to win."]" />
+
+@if (Languages.Current == Script.Traditional)
+{
+    <ThreeKingdomsRulesZhHant />
+}
+else if (Languages.Current == Script.Simplified)
+{
+    <ThreeKingdomsRulesZhHans />
+}
+else
+{
+    <ThreeKingdomsRulesEn />
+}

@@ -39,3 +39,6 @@ GameWeb/wwwroot/js/
 
 # Release zips made by Deploy/build-release.ps1
 Deploy/out/
+
+# Full-size pictures for 富甲三国 (the web-sized ones are in GameWeb/wwwroot/img/three-kingdoms)
+Art/

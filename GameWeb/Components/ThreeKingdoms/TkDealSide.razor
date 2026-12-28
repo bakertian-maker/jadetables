@@ -1,0 +1,27 @@
+@* One side of a deal: the places and the money that a lord hands over. *@
+<div class="tk-deal-side">
+    <span class="tk-sub">@Title</span>
+    <ul>
+        @foreach (int i in Trade.GivenBy(Giver))
+        {
+            var s = TkBoard.Spaces[i];
+            var h = View.Board[i];
+            <li class="tk-manage-name @TkText.RealmClass(s)">
+                <strong>@TkText.Place(i)</strong>
+                <span class="tk-sub">@(h.Mortgaged ? L["Mortgaged"] : L["toll {0}", K.Money(h.Toll)])@(h.Stage > 0 ? " · " + TkText.Stage(h.Stage) : "")@(h.Building != TkBuilding.None ? " · " + TkText.Building(h.Building) : "")</span>
+            </li>
+        }
+        @if (Trade.PaidBy(Giver) is var money and > 0)
+        {
+            <li class="tk-deal-money"><TkMoney Amount="money" /></li>
+        }
+    </ul>
+</div>
+@code {
+    [Parameter, EditorRequired] public TkView View { get; set; } = default!;
+    [Parameter, EditorRequired] public TkTrade Trade { get; set; } = default!;
+    /// <summary>The seat that hands these over.</summary>
+    [Parameter, EditorRequired] public int Giver { get; set; }
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Inject] TkText K { get; set; } = default!;
+}

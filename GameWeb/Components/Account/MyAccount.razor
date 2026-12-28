@@ -16,6 +16,7 @@
 @inject TlText Tl
 @inject TrText Trx
 @inject RfText Rfx
+@inject TkText Tkx
 
 <PageTitle>@L["My games · Jade Tables"]</PageTitle>
 
@@ -156,7 +157,7 @@
                                     }
                                 </td>
                                 <td>@Opponents(g)</td>
-                                <td>@(g.Type is GameType.Xiangqi or GameType.Junqi or GameType.DarkChess or GameType.Jungle ? L["{0} moves", (g.Length + 1) / 2] : g.Type == GameType.Checkers ? L["{0} moves", (g.Length + g.Opponents.Count) / (g.Opponents.Count + 1)] : g.Type is GameType.Guandan or GameType.ChinesePoker ? L["{0} rounds", g.Length] : g.Type is GameType.BigTwo or GameType.TienLen or GameType.Tractor or GameType.RunFast ? L["{0} deals", g.Length] : g.Type == GameType.Gomoku ? L["{0} stones", g.Length] : g.Type is GameType.Go or GameType.Junqi4 ? L["{0} moves", g.Length] : L["{0} hands", g.Length])
+                                <td>@(g.Type is GameType.Xiangqi or GameType.Junqi or GameType.DarkChess or GameType.Jungle ? L["{0} moves", (g.Length + 1) / 2] : g.Type == GameType.Checkers ? L["{0} moves", (g.Length + g.Opponents.Count) / (g.Opponents.Count + 1)] : g.Type is GameType.Guandan or GameType.ChinesePoker ? L["{0} rounds", g.Length] : g.Type == GameType.ThreeKingdoms ? L["Round no. {0}", g.Length] : g.Type is GameType.BigTwo or GameType.TienLen or GameType.Tractor or GameType.RunFast ? L["{0} deals", g.Length] : g.Type == GameType.Gomoku ? L["{0} stones", g.Length] : g.Type is GameType.Go or GameType.Junqi4 ? L["{0} moves", g.Length] : L["{0} hands", g.Length])
                                     @if (g.Type == GameType.Xiangqi && g.Length > 0)
                                     {
                                         <a class="history-replay" href="@($"account/game/{g.Id}")">@L["Replay"]</a>
@@ -394,6 +395,7 @@
         GameType.TienLen => L["Tiến lên"],
         GameType.Tractor => L["Tractor"],
         GameType.RunFast => L["Run Fast"],
+        GameType.ThreeKingdoms => L["Three Kingdoms Tycoon"],
         GameType.ChinesePoker => L["Chinese Poker"],
         GameType.Gomoku => L["Gomoku"],
         GameType.Go => L["Go"],
@@ -405,7 +407,7 @@
 
     string ResultText(HistoryEntry g) => g.Type == GameType.Checkers && g.Place is int checkersPlace ? L["Place {0}", checkersPlace]
         : g.Type is not (GameType.Xiangqi or GameType.Junqi or GameType.Guandan or GameType.Tractor or GameType.Junqi4 or GameType.Gomoku or GameType.Go or GameType.DarkChess or GameType.Jungle or GameType.Checkers)
-        ? (g.Place is int place ? L["Place {0} · {1} points", place, g.Score ?? 0] : L["Played"])
+        ? (g.Place is int place ? g.Type == GameType.ThreeKingdoms ? L["Place {0} · {1}", place, Tkx.Money(g.Score ?? 0)] : L["Place {0} · {1} points", place, g.Score ?? 0] : L["Played"])
         : g.Outcome switch
         {
             GameOutcome.Win => L["Won"],
@@ -434,6 +436,7 @@
                 : g.Type == GameType.TienLen && grp.Key.BotLevel is byte tlLevel ? L["Computer · {0}", Tl.LevelName((TlLevel)tlLevel)]
                 : g.Type == GameType.Tractor && grp.Key.BotLevel is byte trLevel ? L["Computer · {0}", Trx.LevelName((TrLevel)trLevel)]
                 : g.Type == GameType.RunFast && grp.Key.BotLevel is byte rfLevel ? L["Computer · {0}", Rfx.LevelName((RfLevel)rfLevel)]
+                : g.Type == GameType.ThreeKingdoms && grp.Key.BotLevel is byte tkLevel ? L["Computer · {0}", Tkx.LevelName((TkLevel)tkLevel)]
                 : L["Computer"];
             return grp.Count() > 1 ? $"{name} ×{grp.Count()}" : name;
         }));
