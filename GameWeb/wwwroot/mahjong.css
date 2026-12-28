@@ -45,8 +45,9 @@ button.mj-tile:focus-visible { outline: 3px solid var(--focus, #e3b341); outline
 .mj-tile.is-claimed { background: linear-gradient(180deg, #fff7d9 0%, #f3e3b0 100%); }
 .mj-tile.is-hinted::after {
     content: "Hint"; position: absolute; left: 50%; top: -20px; transform: translateX(-50%);
-    font-size: 11px; font-weight: 700; color: #1d2422; background: #f2c94c; padding: 1px 6px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; color: #1d2422; background: #f2c94c; padding: 1px 6px; border-radius: 999px; white-space: nowrap;
 }
+:lang(zh) .mj-tile.is-hinted::after { content: "提示"; }
 .mj-tile.is-hinted { box-shadow: 0 0 0 3px #f2c94c, 0 calc(var(--tw) * .07) 0 #d6cba9; }
 
 .t-num, .t-wan, .t-big { font-family: var(--font-zh); text-anchor: middle; font-weight: 900; }
@@ -354,4 +355,112 @@ button.mj-tile:focus-visible { outline: 3px solid var(--focus, #e3b341); outline
     .tw-table .mj-opp .tw-flowers .mj-tile { --tw: 13px; }
     .tw-table .tw-myplate { order: -1; flex: none; max-width: 45%; flex-wrap: nowrap; }
     .tw-table .tw-myplate .mj-plate { max-width: 100%; }
+}
+
+/* ---------- The four mahjong tables: my hand never leaves the screen ---------- */
+.mj-tiles .mj-me {
+    position: sticky; bottom: 0; z-index: 5; margin: 0 -16px -16px; padding: 6px 16px 16px;
+    background: linear-gradient(180deg, rgba(18, 82, 63, 0) 0, #12523f 14px);
+}
+.mj-tiles .mj-log { z-index: 6; }
+/* Results cover the screen rather than the table, with the buttons always in sight. */
+.mj-tiles .mj-overlay { position: fixed; z-index: 30; }
+.mj-tiles .mj-dialog { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); padding-bottom: 0; }
+.mj-tiles .mj-dialog-actions {
+    position: sticky; bottom: 0; margin: 0 -24px; padding: 12px 24px 16px;
+    background: var(--paper); border-top: 1px solid var(--line);
+}
+.mj-tiles .mj-winhand .mj-meld { flex-wrap: wrap; row-gap: 4px; }
+
+/* Phones held upright: small opponents, discards across the full width, my hand in two rows of tiles big enough to tap. */
+@media (max-width: 600px) and (orientation: portrait) {
+    .mj-tiles { min-height: 100vh; min-height: 100dvh; }
+    .mj-tiles .mj-topbar { padding: 6px 10px; }
+    .mj-tiles .mj-topbar-links { gap: 12px; }
+    .mj-tiles .mj-chip { padding: 3px 8px; font-size: .8rem; }
+    .mj-tiles .mj-board { gap: 6px; padding: 6px 8px 0; }
+
+    .mj-tiles .mj-opp { position: relative; gap: 4px; }
+    .mj-tiles .mj-opp .mj-plate { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 6px; padding: 4px 6px; line-height: 1.25; }
+    .mj-tiles .mj-opp .mj-plate-wind { width: 24px; height: 24px; font-size: 13px; grid-row: 1 / 3; align-self: center; }
+    .mj-tiles .mj-opp .mj-plate-name { grid-column: 2; }
+    .mj-tiles .mj-opp .mj-plate-score { grid-column: 2; grid-row: 2; margin: 0; }
+    .mj-tiles .mj-opp .mj-tag { grid-column: 1 / -1; justify-self: center; }
+    .mj-tiles .mj-opp .mj-tag-dealer { display: none; }   /* the red wind shows the dealer */
+    /* How many tiles they hold sits in the corner of the name plate. */
+    .mj-tiles .mj-backs:has(.is-back) { position: absolute; right: 8px; top: 21px; pointer-events: none; }
+    .mj-tiles .mj-count { font-size: .75rem; opacity: .75; }
+
+    .mj-tiles .mj-center {
+        grid-template-areas: "ptop ptop ptop" "pleft compass pright" "pbottom pbottom pbottom";
+        padding: 6px; gap: 5px; align-content: center;
+    }
+    .mj-tiles.mj-table .mj-pond { min-height: 0; gap: 2px; }
+    .mj-tiles.mj-table .mj-pond.pond-top, .mj-tiles.mj-table .mj-pond.pond-bottom { grid-template-columns: repeat(14, auto); min-height: 28px; }
+    .mj-tiles.mj-table .mj-pond.pond-left, .mj-tiles.mj-table .mj-pond.pond-right { grid-template-columns: repeat(5, auto); }
+    .mj-tiles.mj-table .mj-pond .mj-tile { --tw: 20px; }
+    .mj-tiles.rc-table .mj-pond .mj-tile { --tw: 18px; }
+    .mj-tiles .rc-compass { width: 108px; height: 108px; }
+    .mj-tiles .rc-compass .mj-compass-core { inset: 20px; }
+    .mj-tiles .sc-compass-title { font-size: 18px; white-space: nowrap; }
+
+    .mj-tiles .mj-me { margin: 0 -8px; padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); gap: 6px; }
+    .mj-tiles .mj-actions { min-height: 78px; gap: 6px; justify-content: flex-end; }
+    .mj-tiles .mj-status { font-size: .9rem; }
+    .mj-tiles .mj-status .mj-tile { --tw: 26px; }
+    .mj-tiles .mj-buttons .btn { min-height: 44px; }
+    .mj-tiles .mj-hand { flex-wrap: wrap; justify-content: center; gap: 6px 3px; padding-top: 8px; }
+    .mj-tiles .mj-hand .mj-tile { --tw: min(46px, calc((100vw - 48px) / 8)); }
+    .mj-tiles.tw-table .mj-hand .mj-tile { --tw: min(40px, calc((100vw - 48px) / 9)); }
+    .mj-tiles .mj-hand .mj-tile.is-drawn { margin-left: 8px; }
+    .mj-tiles .mj-hand .mj-tile.is-hinted { z-index: 1; }
+
+    .mj-tiles .mj-overlay { padding: 10px; }
+    .mj-tiles .mj-dialog { padding: 18px 16px 0; max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); }
+    .mj-tiles .mj-dialog-actions { margin: 0 -16px; padding: 10px 16px 12px; }
+    .mj-tiles .mj-dialog .mj-winhand .mj-tile { --tw: 28px; }
+    .mj-tiles .mj-dialog td, .mj-tiles .mj-dialog th { padding-top: 5px; padding-bottom: 5px; }
+}
+@media (max-width: 600px) and (max-height: 760px) and (orientation: portrait) { .mj-tiles .mj-log { display: none; } }
+/* Short or narrow phones: a smaller middle. */
+@media (max-width: 600px) and (max-height: 600px) and (orientation: portrait), (max-width: 350px) and (orientation: portrait) {
+    .mj-tiles.mj-table .mj-pond .mj-tile { --tw: 16px; }
+    .mj-tiles.mj-table .mj-pond.pond-top, .mj-tiles.mj-table .mj-pond.pond-bottom { grid-template-columns: repeat(16, auto); min-height: 22px; }
+    .mj-tiles.mj-table .mj-pond.pond-left, .mj-tiles.mj-table .mj-pond.pond-right { grid-template-columns: repeat(6, auto); }
+    .mj-tiles .mj-compass { width: 76px; height: 76px; }
+    .mj-tiles .mj-compass-core { inset: 17px; }
+    .mj-tiles .mj-compass-round { font-size: 17px; }
+    .mj-tiles .sc-compass-title { font-size: 14px; }
+    .mj-tiles .mj-compass-wall { margin-top: 0; }
+    .mj-tiles .rc-compass { width: 92px; height: 92px; }
+    .mj-tiles .rc-compass .mj-compass-core { inset: 16px; }
+}
+
+/* Phones held sideways: a wide, low table centre with its text on one line. */
+@media (orientation: landscape) and (max-height: 520px) {
+    .mj-tiles { min-height: 100vh; min-height: 100dvh; }
+    .mj-tiles .mj-board { padding-bottom: 0; }
+    .mj-tiles .mj-me { margin: 0 -8px; padding: 4px 8px calc(6px + env(safe-area-inset-bottom)); }
+    .mj-tiles .rc-myplate { order: -1; flex: none; max-width: 45%; flex-wrap: nowrap; }
+    .mj-tiles .rc-myplate .mj-plate { max-width: 100%; }
+    .mj-tiles .mj-center { grid-template-areas: "ptop ptop ptop" "pleft compass pright" "pbottom pbottom pbottom"; }
+    .mj-tiles.mj-table .mj-pond { min-height: 22px; gap: 2px; }
+    .mj-tiles.mj-table .mj-pond.pond-top, .mj-tiles.mj-table .mj-pond.pond-bottom { grid-template-columns: repeat(18, auto); }
+    .mj-tiles.mj-table .mj-pond.pond-left, .mj-tiles.mj-table .mj-pond.pond-right { grid-template-columns: repeat(6, auto); }
+    .mj-tiles.mj-table .mj-pond .mj-tile { --tw: 16px; }
+    .mj-tiles .mj-compass { width: 124px; height: 62px; }
+    .mj-tiles .mj-compass-core { inset: 17px 18px; display: flex; align-items: center; justify-content: center; gap: 6px; background: none; white-space: nowrap; }
+    .mj-tiles .mj-compass-round { font-size: 18px; }
+    .mj-tiles .mj-compass-wall { font-size: .65rem; margin: 0; }
+    .mj-tiles .rc-compass { width: 156px; }
+    .mj-tiles .rc-compass .mj-compass-core { inset: 17px 18px; gap: 5px; }
+    .mj-tiles .rc-compass .mj-compass-round { font-size: 17px; }
+    /* A player in riichi: the tag goes under the name, so the score still fits. */
+    .mj-tiles .pos-left .mj-plate:has(.rc-riichi-tag), .mj-tiles .pos-right .mj-plate:has(.rc-riichi-tag) { flex-wrap: wrap; justify-content: center; border-radius: 12px; }
+    .mj-tiles .pos-left .rc-riichi-tag, .mj-tiles .pos-right .rc-riichi-tag { order: 1; }
+    .mj-tiles .mj-status .mj-tile { --tw: 24px; }
+    .mj-tiles .mj-buttons .btn { min-height: 38px; }
+    .mj-tiles .mj-overlay { padding: 8px; }
+    .mj-tiles .mj-dialog { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); padding-top: 14px; }
+    .mj-tiles .mj-dialog-actions { padding: 8px 24px 10px; }
 }

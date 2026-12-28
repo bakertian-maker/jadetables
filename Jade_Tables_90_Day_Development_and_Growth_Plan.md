@@ -344,6 +344,33 @@ Modern commercial games (Uno, Rummikub, Catan) have protected names and artwork.
 
 Start with the games most people play; until analytics data arrives, use this order: Mahjong games (Hong Kong, Taiwanese, Sichuan, Riichi), Xiangqi, Big Two, Dou Dizhu, Guandan, then the rest. For each game check rules and edge cases, phone layout, computer opponents, first-time help and translation, aiming for 85/100 (section 9). Known items to include: Four-player Junqi labels are small on phones; Go bots on 19×19 are weaker than on small boards.
 
+### Improvement round 1: Mahjong scorecard (28 December 2026)
+
+Marks out of 100 for each area, before any fixes; the total uses the section 9 weights. The marks are a judgement based on reading the code, computer-only matches, and trying each game in a desktop browser set to phone and computer screen sizes. No real phone was used.
+
+| Area | Weight | Hong Kong | Taiwanese | Sichuan | Riichi |
+|---|---:|---:|---:|---:|---:|
+| Rules and reliability | 25% | 72 | 78 | 76 | 84 |
+| Phone use | 20% | 45 | 48 | 45 | 38 |
+| Computer players | 15% | 60 | 62 | 58 | 82 |
+| Graphics and animation | 15% | 55 | 58 | 50 | 62 |
+| Playing with friends | 15% | 80 | 80 | 80 | 80 |
+| Instructions | 10% | 60 | 60 | 62 | 65 |
+| **Total** | | **62** | **65** | **62** | **69** |
+
+What to fix, in order (ticked items were fixed on 28 December; the marks above are from before):
+
+1. [x] All four: pressing Discard twice quickly on the last tile in the hand stops the page with "Something went wrong" (reloading brings the table back).
+2. [x] All four, phone upright: later in a hand the player's own tiles are below the bottom of the screen; outside Taiwanese they are only 24 px wide.
+3. [x] Riichi, phone sideways: the hand is below the bottom of the screen.
+4. [x] All four: the hand result's "Next hand" button is out of sight on phones.
+5. [ ] Hong Kong, Taiwanese, Sichuan: add difficulty levels (Riichi has three).
+6. [ ] All four: tile sounds and movement when tiles are drawn, discarded and claimed.
+7. [ ] Hong Kong, Taiwanese, Sichuan: show which tiles a ready hand is waiting for, as Riichi does.
+8. [ ] All four: short first-game guide.
+9. [ ] Small: Nine Gates (九蓮寶燈) as a Hong Kong limit hand; "1 points" in Sichuan results. (The English "Hint" label and the overlapping text in the table centre are fixed.)
+10. [ ] Options to consider: three-tile exchange (换三张) in Sichuan, flowers in Hong Kong, announcing a ready hand in Taiwanese.
+
 ### The Three Kingdoms series
 
 | Game | Plan | Status |

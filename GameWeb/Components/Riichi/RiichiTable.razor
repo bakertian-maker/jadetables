@@ -2,7 +2,7 @@
 @inject GameText T
 @inject RcText R
 
-<div class="mj-table rc-table">
+<div class="mj-table mj-tiles rc-table">
     <div class="mj-topbar">
         <div class="mj-topbar-info">
             <span class="mj-chip">@R.HandLabel(View.RoundWind, View.DealerNumber, View.Honba)</span>
@@ -197,6 +197,7 @@
 
     async Task ClickTile(int idx)
     {
+        if (!CanDiscard || idx >= HandItems.Count) return;   // a tap that arrives after the tile has gone
         if (selected == idx) await Discard(HandItems[idx].Tile);
         else selected = idx;
     }
@@ -268,7 +269,8 @@
                 }
                 @if (selected is int sIdx && sIdx < HandItems.Count)
                 {
-                    <button class="btn btn-primary" @onclick="() => Discard(HandItems[sIdx].Tile)">@(riichiMode ? L["Declare riichi"] : L["Discard"])</button>
+                    var chosen = HandItems[sIdx].Tile;   // read now: by a second, quick press the hand is one tile shorter
+                    <button class="btn btn-primary" @onclick="() => Discard(chosen)">@(riichiMode ? L["Declare riichi"] : L["Discard"])</button>
                 }
                 @if (!turn.MustDiscardDrawn)
                 {
