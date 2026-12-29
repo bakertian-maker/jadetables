@@ -42,6 +42,9 @@ public sealed class MjView
     public int? DrawnTile { get; init; }
     public TurnOptions? Turn { get; init; }
     public ClaimOptions? Claim { get; init; }
+    /// <summary>What my ready hand waits for, and while I choose a discard, what each one would leave me waiting for.</summary>
+    public IReadOnlyList<MjWait> Waits { get; init; } = [];
+    public IReadOnlyDictionary<int, IReadOnlyList<MjWait>>? WaitsAfter { get; init; }
     public bool Responded { get; init; }
     public HandResult? Result { get; init; }
     public IReadOnlyList<MjLogEntry> Log { get; init; } = [];
@@ -264,6 +267,8 @@ public sealed class MahjongRoom : Room
                 }
             }
 
+            var waits = me >= 0 && g.Phase is MjPhase.Turn or MjPhase.Claim or MjPhase.RobKong ? g.WaitsOf(me) : null;
+
             return new MjView
             {
                 Code = Code,
@@ -284,6 +289,8 @@ public sealed class MahjongRoom : Room
                 DrawnTile = me >= 0 && g.CurrentSeat == me ? g.DrawnTile : null,
                 Turn = me >= 0 ? g.GetTurnOptions(me) : null,
                 Claim = me >= 0 ? g.GetClaimOptions(me) : null,
+                Waits = waits?.Now() ?? [],
+                WaitsAfter = waits?.AfterDiscard(),
                 Responded = me >= 0 && g.HasResponded(me),
                 Result = g.LastResult,
                 Log = g.Log.TakeLast(8).ToList(),

@@ -326,6 +326,15 @@ public sealed class TwGame
         return new TwTurnOptions { CanSelfDraw = score is not null, SelfDrawScore = score, ConcealedKongs = concealed, AddKongs = add };
     }
 
+    /// <summary>What a player's ready hand is waiting for, from what that player can see.</summary>
+    public MjWaits WaitsOf(int seat)
+    {
+        var p = Players[seat];
+        return new MjWaits(p.Hand, p.Melds, MjWaits.OnTable(Players.Select(x => (x.Discards.AsEnumerable(), x.Melds.AsEnumerable()))),
+            counts => HandAnalyzer.Shanten(counts, p.Melds.Count, SetCount),
+            (_, _) => MjWaitWin.Any);
+    }
+
     TwScore? EvaluateWin(int seat, int[] counts, int winTile, bool selfDrawn, bool robbing)
     {
         var p = Players[seat];

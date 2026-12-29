@@ -44,6 +44,9 @@ public sealed class TwView
     public int? DrawnTile { get; init; }
     public TwTurnOptions? Turn { get; init; }
     public TwClaimOptions? Claim { get; init; }
+    /// <summary>What my ready hand waits for, and while I choose a discard, what each one would leave me waiting for.</summary>
+    public IReadOnlyList<MjWait> Waits { get; init; } = [];
+    public IReadOnlyDictionary<int, IReadOnlyList<MjWait>>? WaitsAfter { get; init; }
     public bool Responded { get; init; }
     public TwHandResult? Result { get; init; }
     public IReadOnlyList<TwLogEntry> Log { get; init; } = [];
@@ -267,6 +270,8 @@ public sealed class TwRoom : Room
                 }
             }
 
+            var waits = me >= 0 && g.Phase is MjPhase.Turn or MjPhase.Claim or MjPhase.RobKong ? g.WaitsOf(me) : null;
+
             return new TwView
             {
                 Code = Code,
@@ -288,6 +293,8 @@ public sealed class TwRoom : Room
                 DrawnTile = me >= 0 && g.CurrentSeat == me ? g.DrawnTile : null,
                 Turn = me >= 0 ? g.GetTurnOptions(me) : null,
                 Claim = me >= 0 ? g.GetClaimOptions(me) : null,
+                Waits = waits?.Now() ?? [],
+                WaitsAfter = waits?.AfterDiscard(),
                 Responded = me >= 0 && g.HasResponded(me),
                 Result = g.LastResult,
                 Log = g.Log.TakeLast(8).ToList(),

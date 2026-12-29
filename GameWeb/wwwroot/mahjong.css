@@ -59,6 +59,14 @@ button.mj-tile:focus-visible { outline: 3px solid var(--focus, #e3b341); outline
 .t-green { fill: #1f7a4d; }
 .t-index { font-family: var(--font); font-size: 10px; font-weight: 700; fill: #9b8e6e; }
 
+/* What a ready hand is waiting for */
+.mj-waits { margin: 0; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 8px; font-size: .85rem; color: #cfd8d2; }
+.mj-waits-group { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 7px; }
+.mj-wait { display: inline-flex; align-items: center; gap: 2px; }
+.mj-wait .mj-tile { --tw: 20px; }
+.mj-waits-group.is-short .mj-wait { opacity: .65; }
+.mj-waits-short { background: #e5533d; color: #fff; }
+
 /* The copy of a tile on its way to its place (gameweb.ts, "Mahjong tiles") */
 .mj-tile.mj-flying { position: fixed; z-index: 60; margin: 0; pointer-events: none; opacity: 1; transition: none; }
 

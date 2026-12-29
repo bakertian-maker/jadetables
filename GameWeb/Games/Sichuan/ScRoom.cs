@@ -47,6 +47,9 @@ public sealed class ScView
     public int? DrawnTile { get; init; }
     public ScTurnOptions? Turn { get; init; }
     public ScClaimOptions? Claim { get; init; }
+    /// <summary>What my ready hand waits for, and while I choose a discard, what each one would leave me waiting for.</summary>
+    public IReadOnlyList<MjWait> Waits { get; init; } = [];
+    public IReadOnlyDictionary<int, IReadOnlyList<MjWait>>? WaitsAfter { get; init; }
     public bool Responded { get; init; }
     /// <summary>Wins so far in this hand (blood battle: play goes on after them).</summary>
     public IReadOnlyList<ScWin> Wins { get; init; } = [];
@@ -280,6 +283,8 @@ public sealed class ScRoom : Room
                 if (total > 0) left = Math.Max(0, total - elapsed);
             }
 
+            var waits = me >= 0 && g.Phase is ScPhase.Turn or ScPhase.Claim or ScPhase.RobKong && g.Players[me].Active ? g.WaitsOf(me) : null;
+
             return new ScView
             {
                 Code = Code,
@@ -299,6 +304,8 @@ public sealed class ScRoom : Room
                 DrawnTile = me >= 0 && g.CurrentSeat == me ? g.DrawnTile : null,
                 Turn = me >= 0 ? g.GetTurnOptions(me) : null,
                 Claim = me >= 0 ? g.GetClaimOptions(me) : null,
+                Waits = waits?.Now() ?? [],
+                WaitsAfter = waits?.AfterDiscard(),
                 Responded = me >= 0 && g.HasResponded(me),
                 Wins = g.Wins.ToList(),
                 Result = g.LastResult,

@@ -1,0 +1,36 @@
+@* The tiles a ready hand is waiting for (Hong Kong, Taiwanese, Sichuan), with how many of each are still unseen. *@
+@if (Waits is { Count: > 0 })
+{
+    <p class="mj-waits">
+        <span>@(Choosing ? L["Then waiting on"] : L["Waiting on"])</span>
+        @foreach (var group in Waits.GroupBy(w => w.Win).OrderBy(g => g.Key))
+        {
+            <span class="mj-waits-group @(group.Key == MjWaitWin.None ? "is-short" : "")">
+                @foreach (var w in group)
+                {
+                    <span class="mj-wait" title="@L["{0} not seen yet", w.Left]"><MjTile Kind="w.Tile" Size="xs" ShowIndex="false" Dim="w.Left == 0" /><small>×@w.Left</small></span>
+                }
+                @if (group.Key == MjWaitWin.SelfDraw)
+                {
+                    <span class="mj-tag" title="@SelfDrawReason">@L["Self-draw only"]</span>
+                }
+                else if (group.Key == MjWaitWin.None)
+                {
+                    <span class="mj-tag mj-waits-short" title="@L["These tiles complete your hand, but it needs at least {0} faan to win.", MinFaan]">@L["Under {0} faan", MinFaan]</span>
+                }
+            </span>
+        }
+    </p>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<MjWait>? Waits { get; set; }
+    /// <summary>True while a discard is being chosen: these are the waits it would leave.</summary>
+    [Parameter] public bool Choosing { get; set; }
+    /// <summary>Hong Kong only: the faan a win needs.</summary>
+    [Parameter] public int MinFaan { get; set; }
+
+    string SelfDrawReason => MinFaan > 0
+        ? L["You need to draw these yourself to reach {0} faan.", MinFaan]
+        : L["You passed up a win, so until your next turn you can only win on a tile you draw."];
+}

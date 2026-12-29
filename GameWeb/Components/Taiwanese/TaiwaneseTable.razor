@@ -47,6 +47,7 @@
 
         <div class="mj-me">
             <div class="mj-actions" aria-live="polite">
+                <WaitsRow Waits="ShownWaits" Choosing="CanDiscard" />
                 @ActionBar()
                 @if (View.SecondsLeft is not null && View.SecondsTotal > 0)
                 {
@@ -173,6 +174,10 @@
     }
 
     string TimerStyle() => timerStyle;
+
+    /// <summary>What I'm waiting for, or while a tile is picked, what discarding it would leave me waiting for.</summary>
+    IReadOnlyList<MjWait>? ShownWaits => !CanDiscard ? View.Waits
+        : selected is int s && s < HandItems.Count ? View.WaitsAfter?.GetValueOrDefault(HandItems[s].Tile) : null;
 
     async Task ClickTile(int idx)
     {

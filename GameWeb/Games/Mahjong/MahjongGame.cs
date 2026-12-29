@@ -238,6 +238,29 @@ public sealed class MahjongGame
         return new TurnOptions { CanSelfDraw = score is not null, SelfDrawScore = score, ConcealedKongs = concealed, AddKongs = add };
     }
 
+    /// <summary>What a player's ready hand is waiting for, from what that player can see.</summary>
+    public MjWaits WaitsOf(int seat)
+    {
+        var p = Players[seat];
+        return new MjWaits(p.Hand, p.Melds, MjWaits.OnTable(Players.Select(x => (x.Discards.AsEnumerable(), x.Melds.AsEnumerable()))),
+            counts => HandAnalyzer.Shanten(counts, p.Melds.Count),
+            (counts, tile) => Reaches(counts, tile, selfDrawn: false) ? MjWaitWin.Any
+                : Reaches(counts, tile, selfDrawn: true) ? MjWaitWin.SelfDraw : MjWaitWin.None);
+
+        // Leaves out luck such as a kong replacement or robbing a kong, which can add a faan on the day.
+        bool Reaches(int[] counts, int tile, bool selfDrawn) => Scoring.Evaluate(new WinContext
+        {
+            Concealed = counts,
+            Melds = p.Melds,
+            WinTile = tile,
+            SelfDrawn = selfDrawn,
+            SeatWind = SeatWind(seat),
+            PrevailingWind = PrevailingWind,
+            LastTile = _wall.Count == (selfDrawn ? 1 : 0),
+            LimitFaan = Settings.LimitFaan,
+        }) is { } s && s.Total >= Settings.MinFaan;
+    }
+
     ScoreResult? EvaluateWin(int seat, int[] counts, int winTile, bool selfDrawn, bool robbing)
     {
         var p = Players[seat];

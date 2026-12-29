@@ -298,6 +298,15 @@ public sealed class ScGame
         };
     }
 
+    /// <summary>What a player's ready hand is waiting for, from what that player can see. Never a tile of the missing suit.</summary>
+    public MjWaits WaitsOf(int seat)
+    {
+        var p = Players[seat];
+        return new MjWaits(p.Hand, p.Melds, MjWaits.OnTable(Players.Select(x => (x.Discards.AsEnumerable(), x.Melds.AsEnumerable()))),
+            counts => ScScoring.HoldsSuit(counts, p.Missing) ? 8 : ScBot.Shanten(counts, p.Melds.Count),
+            (_, _) => p.PassedWin ? MjWaitWin.SelfDraw : MjWaitWin.Any);
+    }
+
     ScScore? Evaluate(int seat, int[] counts, int winTile, bool selfDrawn, bool robbing)
     {
         var p = Players[seat];

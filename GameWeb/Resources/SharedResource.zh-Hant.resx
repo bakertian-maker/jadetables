@@ -948,6 +948,7 @@
   <data name="See the map" xml:space="preserve"><value>看地圖</value></data>
   <data name="See the result" xml:space="preserve"><value>查看結果</value></data>
   <data name="Select two free tiles with the same face to remove them." xml:space="preserve"><value>選擇兩張牌面相同且可選的牌，即可消除。</value></data>
+  <data name="Self-draw only" xml:space="preserve"><value>只可自摸</value></data>
   <data name="Self-drawn" xml:space="preserve"><value>自摸</value></data>
   <data name="Self-drawn, paid by everyone still playing" xml:space="preserve"><value>自摸，還在牌局中的每家付分</value></data>
   <data name="Sell a stage" xml:space="preserve"><value>賣一級</value></data>
@@ -1153,8 +1154,10 @@
   <data name="The wall ran out: exhaustive draw." xml:space="preserve"><value>牌山摸完，荒牌流局。</value></data>
   <data name="Their marshal is lost: their flag is shown on the board." xml:space="preserve"><value>對方司令陣亡，對方軍旗已亮出。</value></data>
   <data name="Them" xml:space="preserve"><value>對方</value></data>
+  <data name="Then waiting on" xml:space="preserve"><value>打出後聽</value></data>
   <data name="There is already an account with {0}." xml:space="preserve"><value>{0} 已經註冊過帳戶。</value></data>
   <data name="These games are for practice: they don't change your rating and are not saved in My games." xml:space="preserve"><value>這些對局僅供練習：不影響等級分，也不會存入「我的對局」。</value></data>
+  <data name="These tiles complete your hand, but it needs at least {0} faan to win." xml:space="preserve"><value>這些牌能湊成糊牌，但至少要 {0} 番才可食糊。</value></data>
   <data name="They win the match." xml:space="preserve"><value>對方贏得整場。</value></data>
   <data name="They won at {0} with the partner not last." xml:space="preserve"><value>在打 {0} 時獲勝，且隊友不是末游。</value></data>
   <data name="Thinking" xml:space="preserve"><value>思考中</value></data>
@@ -1237,6 +1240,7 @@
   <data name="Two teams, trumps, and the race to A." xml:space="preserve"><value>兩隊對抗，亮主搶分，看誰先打到 A。</value></data>
   <data name="Two teams, two packs, wild hearts." xml:space="preserve"><value>兩隊對抗，兩副牌，逢人配。</value></data>
   <data name="Two triples in a row" xml:space="preserve"><value>鋼板</value></data>
+  <data name="Under {0} faan" xml:space="preserve"><value>未夠 {0} 番</value></data>
   <data name="Undo" xml:space="preserve"><value>復原</value></data>
   <data name="Unite the realm" xml:space="preserve"><value>一統天下</value></data>
   <data name="Up {0}: {1} → {2}." xml:space="preserve"><value>升 {0} 級：{1} → {2}。</value></data>
@@ -1336,7 +1340,9 @@
   <data name="You lost this hand." xml:space="preserve"><value>這一局你輸了。</value></data>
   <data name="You must pay {0}" xml:space="preserve"><value>你要付{0}</value></data>
   <data name="You must throw away every tile of it before you can win." xml:space="preserve"><value>要先把這門牌全部打出才能食糊。</value></data>
+  <data name="You need to draw these yourself to reach {0} faan." xml:space="preserve"><value>這些牌要自摸才夠 {0} 番。</value></data>
   <data name="You owe {0} a toll of {1}" xml:space="preserve"><value>你要付{0}過路費{1}</value></data>
+  <data name="You passed up a win, so until your next turn you can only win on a tile you draw." xml:space="preserve"><value>你放過了一次食糊，到你下一次摸牌前不能食別人打出的牌，只可自摸。</value></data>
   <data name="You play" xml:space="preserve"><value>你執</value></data>
   <data name="You play Red and move first. No timer." xml:space="preserve"><value>你執紅先走，不限時。</value></data>
   <data name="You play Red. Find the moves that force checkmate, however Black replies." xml:space="preserve"><value>你執紅先行。找出無論黑方怎樣應對都能將死的着法。</value></data>
@@ -1612,6 +1618,7 @@
   <data name="{0} moves played." xml:space="preserve"><value>共走了 {0} 回合。</value></data>
   <data name="{0} moves without a battle: a draw." xml:space="preserve"><value>連續 {0} 步沒有碰子，和棋。</value></data>
   <data name="{0} moves without a battle: the game is drawn at {1}." xml:space="preserve"><value>已連續 {0} 步沒有碰子，到 {1} 步判和。</value></data>
+  <data name="{0} not seen yet" xml:space="preserve"><value>還有 {0} 張未見</value></data>
   <data name="{0} of {1}" xml:space="preserve"><value>{1}{0}</value></data>
   <data name="{0} offers a draw." xml:space="preserve"><value>{0}提議和棋。</value></data>
   <data name="{0} offers you a deal" xml:space="preserve"><value>{0}想和你交易</value></data>
