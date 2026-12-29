@@ -56,6 +56,7 @@ else if (view is { Started: false })
 else if (view is not null)
 {
     <XiangqiBoard View="view" OnMove="Move" OnResign="Resign" OnHint="Hint" OnRematch="Rematch" HintMove="hint"
+                  OnTakeBack="() => room?.TakeBack(identity.Id)" SignedIn="signedIn"
                   OnOfferDraw="() => room?.OfferDraw(identity.Id)" OnAnswerDraw="accept => room?.AnswerDraw(identity.Id, accept)"
                   Letters="letters" OnToggleLetters="ToggleLetters" SoundOn="soundOn" OnToggleSound="ToggleSound" />
 }
@@ -79,6 +80,7 @@ else if (view is not null)
     readonly ViewerCulture culture = ViewerCulture.Capture();
     bool soundOn = true;
     bool letters;
+    bool signedIn;
     bool needsMe;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -94,7 +96,11 @@ else if (view is not null)
         identity = await JS.InvokeAsync<Identity>("gameweb.identity", L["Guest"].Value);
         // Signed in: play under the account's name, and games played in this browser belong to the
         // account (see AccountStore.LinkAsync).
-        if (await Links.CurrentAsync() is { DisplayName.Length: > 0 } me) identity = identity with { Name = me.DisplayName };
+        if (await Links.CurrentAsync() is { } me)
+        {
+            signedIn = true;
+            if (me.DisplayName is { Length: > 0 } name) identity = identity with { Name = name };
+        }
         _ = Links.LinkCurrentAsync(identity.Id);
         inviteUrl = Nav.BaseUri + room.Url;   // keeps the language: https://…/zh-hk/xiangqi/room/ABCDE
         soundOn = await JS.InvokeAsync<bool>("gameweb.soundEnabled");

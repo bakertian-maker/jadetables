@@ -70,7 +70,7 @@
                     <span class="xq-mark xq-mark-from" style="@Pos(last.From)"></span>
                     <span class="xq-mark xq-mark-to" style="@Pos(last.To)"></span>
                     @* A captured piece fades out where it stood, under the piece sliding in. *@
-                    @if (View.History.Count > 0 && View.History[^1].Captured is int captured and not 0)
+                    @if (!View.JustTookBack && View.History.Count > 0 && View.History[^1].Captured is int captured and not 0)
                     {
                         <span class="xq-piece is-captured-ghost" style="@Pos(last.To)" aria-hidden="true" @key="@($"ghost-{View.Version}")">
                             <XqPiece Piece="captured" Letters="Letters" />
@@ -90,7 +90,7 @@
                     if (piece == 0) continue;
                     bool movable = View.MyTurn && View.MyMoves.ContainsKey(square);
                     // The piece that just moved slides in from where it was; a new key per move restarts the animation.
-                    bool justMoved = View.LastMove is XqMove lm && lm.To == square;
+                    bool justMoved = !View.JustTookBack && View.LastMove is XqMove lm && lm.To == square;
                     string css = $"xq-piece{(selected == square ? " is-selected" : "")}{(View.CheckSquare == square ? " is-check" : "")}{(movable ? " is-movable" : "")}{(justMoved ? " is-moved" : "")}";
                     string style = justMoved ? Pos(square) + ";" + FromVars(View.LastMove!.Value.From) : Pos(square);
                     object key = justMoved ? $"{square}-{View.Version}" : square;
@@ -142,12 +142,27 @@
 
             @DrawNotice()
 
+            @if (confirmTakeBack && View.CanTakeBack)
+            {
+                <div class="xq-draw-offer" role="alert">
+                    <p>@L["Take back? This game won't change your rating."]</p>
+                    <div class="mj-buttons">
+                        <button class="btn btn-primary btn-sm" @onclick="TakeBack">@L["Take back"]</button>
+                        <button class="btn btn-ghost btn-sm" @onclick="() => confirmTakeBack = false">@L["Keep playing"]</button>
+                    </div>
+                </div>
+            }
+
             @if (View.MySide is not null && !View.IsOver)
             {
                 <div class="mj-buttons xq-actions">
                     @if (View.MyTurn)
                     {
                         <button class="btn btn-ghost btn-sm" @onclick="OnHint">@L["Hint"]</button>
+                    }
+                    @if (View.CanTakeBack && !confirmTakeBack)
+                    {
+                        <button class="btn btn-ghost btn-sm" @onclick="AskTakeBack">@L["Take back"]</button>
                     }
                     @if (View.CanOfferDraw)
                     {
@@ -203,6 +218,9 @@
     [Parameter] public EventCallback OnResign { get; set; }
     [Parameter] public EventCallback OnHint { get; set; }
     [Parameter] public EventCallback OnRematch { get; set; }
+    [Parameter] public EventCallback OnTakeBack { get; set; }
+    /// <summary>The viewer plays with an account, so the game would count for a rating.</summary>
+    [Parameter] public bool SignedIn { get; set; }
     [Parameter] public EventCallback OnOfferDraw { get; set; }
     [Parameter] public EventCallback<bool> OnAnswerDraw { get; set; }
     [Parameter] public XqMove? HintMove { get; set; }
@@ -240,6 +258,7 @@
 
     int? selected;
     bool confirmResign;
+    bool confirmTakeBack;
     bool hideResult;
     int lastVersion = -1;
     int lastGame = -1;
@@ -263,6 +282,7 @@
             lastVersion = View.Version;
             selected = null;
             confirmResign = false;
+            confirmTakeBack = false;
             timerStyle = View.SecondsLeft is double left && View.SecondsTotal > 0
                 ? FormattableString.Invariant($"--from:{Math.Clamp(left / View.SecondsTotal * 100, 0, 100):0.#}%;animation-duration:{left:0.##}s")
                 : "";
@@ -317,6 +337,19 @@
     {
         selected = null;
         await OnMove.InvokeAsync(new XqMove(from, to));
+    }
+
+    /// <summary>Full games by players with accounts are rated: say what a take-back means, once per game.</summary>
+    async Task AskTakeBack()
+    {
+        if (SignedIn && Classic is null && !View.MovesTakenBack) confirmTakeBack = true;
+        else await TakeBack();
+    }
+
+    async Task TakeBack()
+    {
+        confirmTakeBack = false;
+        await OnTakeBack.InvokeAsync();
     }
 
     async Task Resign()
@@ -436,6 +469,10 @@
                 @if (Classic is not null && View.Result == XqResult.Draw && View.MySide is not null)
                 {
                     <p>@(Classic.Goal == XqClassicGoal.Draw ? L["Well held! A draw is a good result in this classic."] : L["The old book says Red can win this one."])</p>
+                }
+                @if (SignedIn && Classic is null && View.MovesTakenBack && View.MySide is not null)
+                {
+                    <p>@L["You took back a move, so your rating didn't change."]</p>
                 }
                 <p class="mj-muted">@L["{0} moves played.", (View.History.Count + 1) / 2]</p>
                 <div class="mj-dialog-actions">

@@ -61,6 +61,12 @@ public sealed class XqView
     /// <summary>My last draw offer was turned down (shown until my next move).</summary>
     public bool MyDrawDeclined { get; init; }
     public bool CanOfferDraw { get; init; }
+    /// <summary>I can take back my last move (only against the computer).</summary>
+    public bool CanTakeBack { get; init; }
+    /// <summary>Moves have been taken back in this game, so it doesn't count for ratings.</summary>
+    public bool MovesTakenBack { get; init; }
+    /// <summary>The latest change on the board was a move being taken back, so no piece should slide in.</summary>
+    public bool JustTookBack { get; init; }
 
     public double ClockOf(XqSide side) => side == XqSide.Red ? RedClock : BlackClock;
 
@@ -95,6 +101,8 @@ public sealed class XiangqiRoom : Room
     readonly int[] _lastOfferPly = new int[2];
     XqSide? _drawOffer;
     XqSide? _drawDeclined;
+    bool _movesTakenBack;
+    int _takeBackVersion = -1;
 
     public XiangqiRoom(string code, XqRoomSettings settings) : base(code, 2)
     {
@@ -155,6 +163,8 @@ public sealed class XiangqiRoom : Room
         _clock[0] = _clock[1] = TimeSpan.FromMinutes(Settings.ClockMinutes);
         _lastOfferPly[0] = _lastOfferPly[1] = -DrawOfferGap;
         _drawOffer = _drawDeclined = null;
+        _movesTakenBack = false;
+        _takeBackVersion = -1;
     }
 
     static int Index(XqSide side) => side == XqSide.Red ? 0 : 1;
@@ -300,7 +310,8 @@ public sealed class XiangqiRoom : Room
             GameType.Xiangqi, Code, _gameStartedAt, DateTime.UtcNow,
             (byte)g.Result, (byte)g.Reason, g.History.Count,
             string.Join(' ', g.History.Select(h => h.Move.ToString())),
-            null, players, XqBook.Entries(g, Trusted)));
+            // Second tries would flatter a rating and teach the book the wrong lesson.
+            null, players, _movesTakenBack ? [] : XqBook.Entries(g, Trusted), Rated: !_movesTakenBack));
     }
 
     XqSide SideOfSeat(int seat) => seat == _redSeat ? XqSide.Red : XqSide.Black;
@@ -317,6 +328,38 @@ public sealed class XiangqiRoom : Room
         }
         if (ok) NotifyChanged();
         return ok;
+    }
+
+    int PliesToTakeBack(XqGame g, int seat) =>
+        seat >= 0 && Seats[1 - seat].IsBot ? g.PliesToTakeBack(SideOfSeat(seat)) : 0;
+
+    /// <summary>
+    /// Takes back the player's last move, with the computer's answer if it has given one. Only against the
+    /// computer, and only while the game is going on. A computer still thinking drops its move (see
+    /// <see cref="StartBotMove"/>).
+    /// </summary>
+    public bool TakeBack(string playerId)
+    {
+        lock (Sync)
+        {
+            int seat = SeatOfPlayer(playerId);
+            if (_game is not { } g || PliesToTakeBack(g, seat) is not (> 0 and var plies)) return false;
+            var now = Clock();
+            SyncClock(g, now);
+            if (g.SideToMove == SideOfSeat(seat))
+            {
+                if (TimeLeft(g, now) <= TimeSpan.Zero) return false;   // the flag has fallen: the next tick ends the game
+                if (Settings.HasClock) _clock[Index(g.SideToMove)] -= now - _turnStart;
+            }
+            if (!g.TakeBack(plies)) return false;
+            _movesTakenBack = true;
+            _takeBackVersion = _clockVersion = g.Version;
+            _turnStart = now;
+            _drawOffer = _drawDeclined = null;
+            for (int i = 0; i < 2; i++) _lastOfferPly[i] = Math.Min(_lastOfferPly[i], g.History.Count);
+        }
+        NotifyChanged();
+        return true;
     }
 
     public bool Resign(string playerId)
@@ -502,6 +545,9 @@ public sealed class XiangqiRoom : Room
                 DrawOfferBy = g.IsOver ? null : _drawOffer,
                 MyDrawDeclined = !g.IsOver && mySide is not null && _drawDeclined == mySide,
                 CanOfferDraw = mySide is XqSide side && CanOffer(g, side),
+                CanTakeBack = PliesToTakeBack(g, me) > 0,
+                MovesTakenBack = _movesTakenBack,
+                JustTookBack = g.Version == _takeBackVersion,
             };
         }
     }

@@ -9,11 +9,13 @@ public enum GameType : byte { Mahjong = 1, Xiangqi = 2, DouDizhu = 3, Sichuan = 
 public sealed record FinishedPlayer(int Seat, byte? Side, string? PlayerId, bool IsBot, byte? BotLevel, int? Score);
 
 /// <param name="BookMoves">Xiangqi opening moves to add to the book: position hash and move (from * 90 + to).</param>
+/// <param name="Rated">False when the game is saved but must not change anyone's rating (moves were taken back).</param>
 public sealed record FinishedGame(
     GameType Type, string RoomCode, DateTime StartedAt, DateTime EndedAt,
     byte Result, byte Reason, int PlyCount, string? Moves, string? Details,
     IReadOnlyList<FinishedPlayer> Players,
-    IReadOnlyList<(ulong Hash, int Move)> BookMoves);
+    IReadOnlyList<(ulong Hash, int Move)> BookMoves,
+    bool Rated = true);
 
 /// <summary>Stores finished games. <see cref="Save"/> only queues the game, so it never slows a room down.</summary>
 public interface IGameArchive

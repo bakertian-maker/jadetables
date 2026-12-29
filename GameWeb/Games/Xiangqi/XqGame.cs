@@ -68,6 +68,7 @@ public sealed class XqGame
     readonly List<ulong> _hashes = [];
     readonly List<bool> _checks = [];
     readonly List<bool> _chases = [];
+    readonly List<XqUndo> _undos = [];
     readonly XqSide _firstMover;
     List<XqMove>? _legal;
 
@@ -86,7 +87,7 @@ public sealed class XqGame
     public bool IsOver => Result != XqResult.Ongoing;
     public XqSide SideToMove => Position.SideToMove;
     public bool InCheck => Position.InCheck(SideToMove);
-    /// <summary>Changes on every move and when the game ends.</summary>
+    /// <summary>Changes on every move, when moves are taken back and when the game ends.</summary>
     public int Version { get; private set; }
 
     public IReadOnlyList<XqMove> LegalMoves() => IsOver ? [] : _legal ??= Position.LegalMoves();
@@ -103,9 +104,39 @@ public sealed class XqGame
         _hashes.Add(XqZobrist.Hash(Position));
         _checks.Add(gaveCheck);
         _chases.Add(XqRepetition.IsChasing(Position, mover));
+        _undos.Add(undo);
         _legal = null;
         Version++;
         CheckForEnd();
+        return true;
+    }
+
+    /// <summary>
+    /// Half-moves to take back so that <paramref name="side"/> can choose its last move again: 1 while the
+    /// opponent is still to answer, otherwise 2. 0 when the game is over or the side hasn't moved yet.
+    /// </summary>
+    public int PliesToTakeBack(XqSide side)
+    {
+        if (IsOver) return 0;
+        int last = _history.FindLastIndex(h => Pieces.SideOf(h.Piece) == side);
+        return last < 0 ? 0 : _history.Count - last;
+    }
+
+    /// <summary>Undoes the last moves of an unfinished game, as if they had never been played.</summary>
+    public bool TakeBack(int plies)
+    {
+        if (IsOver || plies < 1 || plies > _history.Count) return false;
+        for (int i = 0; i < plies; i++)
+        {
+            Position.Unmake(_history[^1].Move, _undos[^1]);
+            _history.RemoveAt(_history.Count - 1);
+            _undos.RemoveAt(_undos.Count - 1);
+            _hashes.RemoveAt(_hashes.Count - 1);
+            _checks.RemoveAt(_checks.Count - 1);
+            _chases.RemoveAt(_chases.Count - 1);
+        }
+        _legal = null;
+        Version++;   // never goes down: clocks, hints and a computer still thinking compare it
         return true;
     }
 

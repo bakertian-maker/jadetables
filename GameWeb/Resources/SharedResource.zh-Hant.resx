@@ -438,6 +438,7 @@
   <data name="Game not found" xml:space="preserve"><value>找不到這局棋</value></data>
   <data name="Game over" xml:space="preserve"><value>對局結束</value></data>
   <data name="Games" xml:space="preserve"><value>遊戲</value></data>
+  <data name="Games in which you take back a move don't count." xml:space="preserve"><value>悔過棋的對局不計分。</value></data>
   <data name="Games played" xml:space="preserve"><value>已玩局數</value></data>
   <data name="General" xml:space="preserve"><value>將帥</value></data>
   <data name="Get a link for a friend. If nobody joins, the computer takes the other seat." xml:space="preserve"><value>取得連結邀請朋友。沒有人加入時，由電腦坐另一邊。</value></data>
@@ -1067,6 +1068,8 @@
   <data name="Taiwanese Mahjong room {0} · Jade Tables" xml:space="preserve"><value>台灣麻將房間 {0} · 玉桌</value></data>
   <data name="Taiwanese rules · 16 tiles" xml:space="preserve"><value>台灣規則 · 十六張</value></data>
   <data name="Take a step" xml:space="preserve"><value>走一步</value></data>
+  <data name="Take back" xml:space="preserve"><value>悔棋</value></data>
+  <data name="Take back? This game won't change your rating." xml:space="preserve"><value>要悔棋嗎？本局將不計入等級分。</value></data>
   <data name="Take both flags" xml:space="preserve"><value>奪下兩面軍旗</value></data>
   <data name="Take turns" xml:space="preserve"><value>輪流落子</value></data>
   <data name="Take turns placing black and white stones: the first to line up five wins. Quick to learn, with a computer opponent from beginner to strong." xml:space="preserve"><value>黑白輪流落子，先連成五顆的贏。簡單易學，電腦對手從入門到高手都有。</value></data>
@@ -1368,6 +1371,7 @@
   <data name="You rolled {0}. Keep it?" xml:space="preserve"><value>擲出{0}點，保留嗎？</value></data>
   <data name="You share first place!" xml:space="preserve"><value>你並列第一！</value></data>
   <data name="You sign in with Google. To add a password as well, use" xml:space="preserve"><value>你使用 Google 登入。如果也想設定密碼，請用</value></data>
+  <data name="You took back a move, so your rating didn't change." xml:space="preserve"><value>本局悔過棋，等級分不變。</value></data>
   <data name="You took the kitty: pick 8 cards to bury." xml:space="preserve"><value>你拿了底牌：選 8 張扣下。</value></data>
   <data name="You unite the realm!" xml:space="preserve"><value>你一統天下！</value></data>
   <data name="You win the deal!" xml:space="preserve"><value>這局你贏了！</value></data>

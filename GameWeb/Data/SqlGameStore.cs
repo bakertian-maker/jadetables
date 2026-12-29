@@ -80,7 +80,7 @@ public sealed class SqlGameStore(IDbContextFactory<GamesDbContext> dbFactory, IL
         // Ratings for the accounts that played (a failure here doesn't lose the saved game).
         try
         {
-            await Ratings.ApplyAsync(db, record);
+            if (game.Rated) await Ratings.ApplyAsync(db, record);
         }
         catch (Exception ex)
         {

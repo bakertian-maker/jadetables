@@ -58,6 +58,10 @@ else
         }
         @L["Ratings start at {0}. Games against the computer count against a fixed rating for its level (Beginner {1}, Medium {2}, Difficult {3}), and games between players with accounts count too. Players appear here after {4} rated games.",
             Ratings.Start, beginner, medium, difficult, Ratings.LeaderboardMinGames]
+        @if (Game == GameType.Xiangqi)
+        {
+            @L["Games in which you take back a move don't count."]
+        }
     </p>
 
     @if (!Features.Enabled)
