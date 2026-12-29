@@ -6,18 +6,21 @@ namespace GameWeb.Games.Taiwanese;
 /// Rule-based computer player. Any complete hand may win, so it plays for speed: the fewest tiles from
 /// ready, then the most tiles that help, leaning towards one-suit hands and honour pungs when they are close.
 /// Playing safe tiles was tried and measured: with hands this short it neither won nor lost points.
+/// That is the Difficult level; the easier ones sometimes play carelessly (<see cref="MjSlips"/>).
 /// </summary>
 public static class TwBot
 {
-    public static MjAction Decide(TwGame g, int seat)
+    public static MjAction Decide(TwGame g, int seat, MjLevel level = MjLevel.Difficult, Random? rng = null)
     {
+        rng ??= Random.Shared;
+        double slips = MjSlips.Rate(level);
         switch (g.Phase)
         {
             case MjPhase.Turn when g.CurrentSeat == seat:
-                return DecideTurn(g, seat);
+                return DecideTurn(g, seat, slips, rng);
             case MjPhase.Claim or MjPhase.RobKong:
                 var o = g.GetClaimOptions(seat);
-                return o is null ? new MjAction(MjActionType.Pass) : DecideClaim(g, seat, o);
+                return o is null || (!o.Win && MjSlips.MissesClaim(slips, rng)) ? new MjAction(MjActionType.Pass) : DecideClaim(g, seat, o);
             default:
                 return new MjAction(MjActionType.Ready);
         }
@@ -28,7 +31,7 @@ public static class TwBot
 
     static int Shanten(int[] counts, int meldCount) => HandAnalyzer.Shanten(counts, meldCount, TwGame.SetCount);
 
-    static MjAction DecideTurn(TwGame g, int seat)
+    static MjAction DecideTurn(TwGame g, int seat, double slips, Random rng)
     {
         var opts = g.GetTurnOptions(seat)!;
         if (opts.CanSelfDraw) return new MjAction(MjActionType.SelfDrawWin);
@@ -50,7 +53,8 @@ public static class TwBot
             counts[k] += 4;
             if (after <= before) return new MjAction(MjActionType.ConcealedKong, k);
         }
-        return new MjAction(MjActionType.Discard, ChooseDiscard(g, seat));
+        return new MjAction(MjActionType.Discard,
+            MjSlips.CarelessDiscard(slips, p.Hand, p.Hand, c => Shanten(c, p.Melds.Count), rng) ?? ChooseDiscard(g, seat));
     }
 
     static MjAction DecideClaim(TwGame g, int seat, TwClaimOptions o)

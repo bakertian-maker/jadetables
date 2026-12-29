@@ -12,6 +12,7 @@
 @inject JgText Jg
 @inject CcText Cc
 @inject RcText Rc
+@inject GameText T
 @inject GoText Gt
 @inject TlText Tl
 @inject TrText Trx
@@ -432,6 +433,7 @@
                 : g.Type == GameType.Jungle && grp.Key.BotLevel is byte jgLevel ? L["Computer · {0}", Jg.LevelName((JgLevel)jgLevel)]
                 : g.Type == GameType.Checkers && grp.Key.BotLevel is byte ccLevel ? L["Computer · {0}", Cc.LevelName((CcLevel)ccLevel)]
                 : g.Type == GameType.RiichiMahjong && grp.Key.BotLevel is byte rcLevel ? L["Computer · {0}", Rc.LevelName((RcLevel)rcLevel)]
+                : g.Type is GameType.Mahjong or GameType.TaiwaneseMahjong or GameType.Sichuan && grp.Key.BotLevel is byte mjLevel ? L["Computer · {0}", T.LevelName((GameWeb.Games.Mahjong.MjLevel)mjLevel)]
                 : g.Type == GameType.Go && grp.Key.BotLevel is byte goLevel ? L["Computer · {0}", Gt.LevelName((GoLevel)goLevel)]
                 : g.Type == GameType.TienLen && grp.Key.BotLevel is byte tlLevel ? L["Computer · {0}", Tl.LevelName((TlLevel)tlLevel)]
                 : g.Type == GameType.Tractor && grp.Key.BotLevel is byte trLevel ? L["Computer · {0}", Trx.LevelName((TrLevel)trLevel)]

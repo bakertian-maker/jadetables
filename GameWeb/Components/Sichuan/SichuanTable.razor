@@ -7,6 +7,10 @@
             <span class="mj-chip">@L["Hand {0} of {1}", View.HandNumber, View.Settings.Hands]</span>
             <span class="mj-chip">@L["Wall"] <strong>@View.WallCount</strong></span>
             <span class="mj-chip mj-hide-sm">@L["Cap {0} fan", View.Settings.MaxFan]</span>
+            @if (View.Seats.Any(s => s.IsBot))
+            {
+                <span class="mj-chip mj-hide-sm">@L["Computer · {0}", T.LevelName(View.Settings.BotLevel)]</span>
+            }
             <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
         </div>
         <div class="mj-topbar-links">

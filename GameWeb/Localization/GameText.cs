@@ -14,6 +14,13 @@ public sealed class GameText(IStringLocalizer<SharedResource> l)
     static readonly string[] HansBots = ["林", "陈", "黄", "何", "刘", "张"];
     static readonly string[] HantBots = ["林", "陳", "黃", "何", "劉", "張"];
 
+    public string LevelName(MjLevel level) => level switch
+    {
+        MjLevel.Beginner => l["Beginner"],
+        MjLevel.Medium => l["Medium"],
+        _ => l["Difficult"],
+    };
+
     public string TileName(int k)
     {
         var script = Languages.Current;

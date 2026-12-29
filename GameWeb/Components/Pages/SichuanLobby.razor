@@ -4,6 +4,7 @@
 @inject NavigationManager Nav
 @inject IJSRuntime JS
 @inject GameWeb.Accounts.PlayerAccountLinker Links
+@inject GameText T
 
 <PageMeta Title="@L["Play Sichuan Mahjong (Blood Battle) Online Free | Jade Tables"]" Description="@L["Play Sichuan blood-battle mahjong online for free: 108 tiles, a missing suit, and play on until three players win. Play the computer or open a private room for friends."]" />
 
@@ -47,6 +48,16 @@
         <article class="card card-feature">
             <h2>@L["Play the computer"]</h2>
             <p>@L["You and three computer players, four hands. Starts straight away."]</p>
+            <div class="form-grid">
+                <label>
+                    @L["Level"]
+                    <select @bind="quickLevel">
+                        <option value="@MjLevel.Beginner">@T.LevelName(MjLevel.Beginner)</option>
+                        <option value="@MjLevel.Medium">@T.LevelName(MjLevel.Medium)</option>
+                        <option value="@MjLevel.Difficult">@T.LevelName(MjLevel.Difficult)</option>
+                    </select>
+                </label>
+            </div>
             <button class="btn btn-primary btn-lg" @onclick="QuickPlay" disabled="@busy">@L["Play now"]</button>
         </article>
 
@@ -75,6 +86,14 @@
                         <option value="30">@L["{0} seconds", 30]</option>
                         <option value="15">@L["{0} seconds", 15]</option>
                         <option value="0">@L["No timer"]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Computer level (if a seat stays empty)"]
+                    <select @bind="roomLevel">
+                        <option value="@MjLevel.Beginner">@T.LevelName(MjLevel.Beginner)</option>
+                        <option value="@MjLevel.Medium">@T.LevelName(MjLevel.Medium)</option>
+                        <option value="@MjLevel.Difficult">@T.LevelName(MjLevel.Difficult)</option>
                     </select>
                 </label>
             </div>
@@ -112,6 +131,8 @@
     int maxFan = 4;
     int hands = 4;
     int turnSeconds = 30;
+    MjLevel quickLevel = MjLevel.Medium;
+    MjLevel roomLevel = MjLevel.Medium;
     string joinCode = "";
     string? joinError;
     string? createError;
@@ -134,9 +155,9 @@
         await JS.InvokeVoidAsync("gameweb.setName", nickname);
     }
 
-    void QuickPlay() => Open(new ScRoomSettings { QuickPlay = true, MaxFan = 4, Hands = 4, TurnSeconds = 0 });
+    void QuickPlay() => Open(new ScRoomSettings { QuickPlay = true, MaxFan = 4, Hands = 4, TurnSeconds = 0, BotLevel = quickLevel });
 
-    void CreateRoom() => Open(new ScRoomSettings { MaxFan = maxFan, Hands = hands, TurnSeconds = turnSeconds });
+    void CreateRoom() => Open(new ScRoomSettings { MaxFan = maxFan, Hands = hands, TurnSeconds = turnSeconds, BotLevel = roomLevel });
 
     void Open(ScRoomSettings settings)
     {

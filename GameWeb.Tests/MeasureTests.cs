@@ -60,11 +60,11 @@ public class MeasureTests
     }
 
     [Fact]
-    public void GamesWithoutLevels_SayNone_AndClassicsAreCountedOnTheirOwn()
+    public void MahjongSaysItsLevel_AndClassicsAreCountedOnTheirOwn()
     {
-        using var mahjong = new MahjongRoom("MEAS4", new MjRoomSettings { QuickPlay = true });
+        using var mahjong = new MahjongRoom("MEAS4", new MjRoomSettings { QuickPlay = true, BotLevel = MjLevel.Difficult });
         mahjong.Connect("me", "Me");
-        Assert.True(mahjong.PlayOf("me") is { Game: "mahjong", Started: true, Difficulty: null });
+        Assert.True(mahjong.PlayOf("me") is { Game: "mahjong", Started: true, Difficulty: "difficult" });
 
         using var classic = new XiangqiRoom("MEAS5", new XqRoomSettings { QuickPlay = true, Classic = XqClassics.All[0].Key });
         classic.Connect("me", "Me");

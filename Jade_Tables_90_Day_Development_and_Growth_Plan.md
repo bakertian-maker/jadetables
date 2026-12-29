@@ -364,7 +364,7 @@ What to fix, in order (ticked items were fixed on 28 December; the marks above a
 2. [x] All four, phone upright: later in a hand the player's own tiles are below the bottom of the screen; outside Taiwanese they are only 24 px wide.
 3. [x] Riichi, phone sideways: the hand is below the bottom of the screen.
 4. [x] All four: the hand result's "Next hand" button is out of sight on phones.
-5. [ ] Hong Kong, Taiwanese, Sichuan: add difficulty levels (Riichi has three).
+5. [x] Hong Kong, Taiwanese, Sichuan: add difficulty levels (Riichi has three). Done 29 December 2026: Beginner, Medium, Difficult, each measured to beat the level below.
 6. [ ] All four: tile sounds and movement when tiles are drawn, discarded and claimed.
 7. [ ] Hong Kong, Taiwanese, Sichuan: show which tiles a ready hand is waiting for, as Riichi does.
 8. [ ] All four: short first-game guide.

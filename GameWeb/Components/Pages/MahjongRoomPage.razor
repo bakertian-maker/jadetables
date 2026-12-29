@@ -44,6 +44,7 @@ else if (view is { Started: false })
         <Summary>
             @L["Hong Kong rules · minimum {0} faan", view.Settings.MinFaan] ·
             @(view.Settings.Rounds == 1 ? L["East round"] : L["Full game, four rounds"]) ·
+            @L["Computer · {0}", T.LevelName(view.Settings.BotLevel)] ·
             @(view.Settings.TurnSeconds == 0 ? L["no turn timer"] : L["{0}s per turn", view.Settings.TurnSeconds])
         </Summary>
     </WaitingRoom>

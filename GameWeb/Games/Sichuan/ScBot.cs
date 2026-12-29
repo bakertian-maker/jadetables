@@ -6,20 +6,23 @@ namespace GameWeb.Games.Sichuan;
 /// Rule-based computer player for Sichuan mahjong. Declares its shortest suit missing, throws that suit
 /// out first, then discards to get closer to a ready hand (standard or seven pairs), leaning towards a
 /// one-suit hand when most of its tiles are already in one suit. Always takes a win and kongs it can afford.
+/// That is the Difficult level; the easier ones sometimes play carelessly (<see cref="MjSlips"/>).
 /// </summary>
 public static class ScBot
 {
-    public static ScAction Decide(ScGame g, int seat)
+    public static ScAction Decide(ScGame g, int seat, MjLevel level = MjLevel.Difficult, Random? rng = null)
     {
+        rng ??= Random.Shared;
+        double slips = MjSlips.Rate(level);
         switch (g.Phase)
         {
             case ScPhase.ChooseMissing:
                 return new ScAction(ScActionType.ChooseMissing, ScGame.SuggestMissing(g.Players[seat].Hand));
             case ScPhase.Turn when g.CurrentSeat == seat:
-                return DecideTurn(g, seat);
+                return DecideTurn(g, seat, slips, rng);
             case ScPhase.Claim or ScPhase.RobKong:
                 var o = g.GetClaimOptions(seat);
-                return o is null ? new ScAction(ScActionType.Pass) : DecideClaim(g, seat, o);
+                return o is null || (!o.Win && MjSlips.MissesClaim(slips, rng)) ? new ScAction(ScActionType.Pass) : DecideClaim(g, seat, o);
             default:
                 return new ScAction(ScActionType.Ready);
         }
@@ -47,7 +50,7 @@ public static class ScBot
         return 6 - pairs + Math.Max(0, 7 - kinds);
     }
 
-    static ScAction DecideTurn(ScGame g, int seat)
+    static ScAction DecideTurn(ScGame g, int seat, double slips, Random rng)
     {
         var opts = g.GetTurnOptions(seat)!;
         if (opts.CanSelfDraw) return new ScAction(ScActionType.SelfDrawWin);
@@ -66,7 +69,8 @@ public static class ScBot
                 if (after <= before) return new ScAction(ScActionType.ConcealedKong, k);
             }
         }
-        return new ScAction(ScActionType.Discard, ChooseDiscard(g, seat, opts));
+        return new ScAction(ScActionType.Discard,
+            MjSlips.CarelessDiscard(slips, opts.Discardable, p.Hand, c => Shanten(c, p.Melds.Count), rng) ?? ChooseDiscard(g, seat, opts));
     }
 
     static ScAction DecideClaim(ScGame g, int seat, ScClaimOptions o)

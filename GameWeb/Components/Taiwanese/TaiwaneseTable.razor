@@ -7,6 +7,10 @@
             <span class="mj-chip">@L["{0} round · Hand {1}", T.WindName(View.PrevailingWind), View.HandNumber]</span>
             <span class="mj-chip">@L["Wall"] <strong>@View.WallCount</strong></span>
             <span class="mj-chip mj-hide-sm">@L["Dealer +{0} tai", 1 + 2 * View.Streak]</span>
+            @if (View.Seats.Any(s => s.IsBot))
+            {
+                <span class="mj-chip mj-hide-sm">@L["Computer · {0}", T.LevelName(View.Settings.BotLevel)]</span>
+            }
             <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
         </div>
         <div class="mj-topbar-links">

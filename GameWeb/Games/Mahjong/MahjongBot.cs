@@ -3,20 +3,25 @@ namespace GameWeb.Games.Mahjong;
 /// <summary>
 /// Rule-based computer player. Discards to get closer to a ready hand (shanten, then tile acceptance),
 /// and steers towards hands that reach the faan minimum: one-suit hands, all pungs, and honour pungs.
+/// That is the Medium level. Beginner often plays carelessly (<see cref="MjSlips"/>). Difficult works out the last
+/// steps exactly (<see cref="MjThinker"/>): what each hand would score, and what each discard might cost.
 /// </summary>
 public static class MahjongBot
 {
     enum Plan { Open, Flush, Pungs }
 
-    public static MjAction Decide(MahjongGame g, int seat)
+    public static MjAction Decide(MahjongGame g, int seat, MjLevel level = MjLevel.Medium, Random? rng = null)
     {
+        rng ??= Random.Shared;
+        double slips = level == MjLevel.Beginner ? 0.3 : 0;   // the faan minimum already makes careless hands hard to win
         switch (g.Phase)
         {
             case MjPhase.Turn when g.CurrentSeat == seat:
-                return DecideTurn(g, seat);
+                return (level == MjLevel.Difficult ? ExpertTurn(g, seat) : null) ?? DecideTurn(g, seat, slips, rng);
             case MjPhase.Claim or MjPhase.RobKong:
                 var o = g.GetClaimOptions(seat);
-                return o is null ? new MjAction(MjActionType.Pass) : DecideClaim(g, seat, o);
+                if (o is null || (!o.Win && MjSlips.MissesClaim(slips, rng))) return new MjAction(MjActionType.Pass);
+                return (level == MjLevel.Difficult ? ExpertClaim(g, seat, o) : null) ?? DecideClaim(g, seat, o);
             default:
                 return new MjAction(MjActionType.Ready);
         }
@@ -25,7 +30,7 @@ public static class MahjongBot
     /// <summary>The tile the bot would discard; used for the beginner hint button.</summary>
     public static int SuggestDiscard(MahjongGame g, int seat) => ChooseDiscard(g, seat);
 
-    static MjAction DecideTurn(MahjongGame g, int seat)
+    static MjAction DecideTurn(MahjongGame g, int seat, double slips, Random rng)
     {
         var opts = g.GetTurnOptions(seat)!;
         if (opts.CanSelfDraw) return new MjAction(MjActionType.SelfDrawWin);
@@ -41,7 +46,162 @@ public static class MahjongBot
             counts[k] += 4;
             if (after <= before) return new MjAction(MjActionType.ConcealedKong, k);
         }
-        return new MjAction(MjActionType.Discard, ChooseDiscard(g, seat));
+        return new MjAction(MjActionType.Discard,
+            MjSlips.CarelessDiscard(slips, p.Hand, p.Hand, c => HandAnalyzer.Shanten(c, p.Melds.Count), rng) ?? ChooseDiscard(g, seat));
+    }
+
+    /// <summary>The best move when the hand is ready or one step away; null when it is further off.</summary>
+    static MjAction? ExpertTurn(MahjongGame g, int seat)
+    {
+        var opts = g.GetTurnOptions(seat)!;
+        if (opts.CanSelfDraw) return null;
+
+        var p = g.Players[seat];
+        var counts = Tiles.ToCounts(p.Hand);
+        if (BestAfterDiscard(counts, p.Melds.Count) > 1) return null;
+        var visible = VisibleCounts(g, seat, counts);
+        var think = new Thinker(g, seat, visible);
+        var (tile, value) = think.BestDiscard(counts, p.Melds, k => Danger(g, seat, k, visible));
+        foreach (var k in opts.AddKongs.Concat(opts.ConcealedKongs))
+        {
+            bool add = opts.AddKongs.Contains(k);
+            int used = add ? 1 : 4;
+            var melds = p.Melds.Where(m => !add || m.Tile != k || m.Type != MeldType.Pung).Append(new Meld(MeldType.Kong, k, !add)).ToList();
+            counts[k] -= used;
+            double after = think.Value(counts, melds);
+            counts[k] += used;
+            if (after >= value) return new MjAction(add ? MjActionType.AddKong : MjActionType.ConcealedKong, k);
+        }
+        return new MjAction(MjActionType.Discard, tile);
+    }
+
+    /// <summary>Whether to claim when the hand is ready or one step away; null when it is further off.</summary>
+    static MjAction? ExpertClaim(MahjongGame g, int seat, ClaimOptions o)
+    {
+        if (o.Win || g.Phase == MjPhase.RobKong) return null;
+
+        var p = g.Players[seat];
+        var counts = Tiles.ToCounts(p.Hand);
+        if (HandAnalyzer.Shanten(counts, p.Melds.Count) > 1) return null;
+        var visible = VisibleCounts(g, seat, counts);
+        var think = new Thinker(g, seat, visible);
+        var best = new MjAction(MjActionType.Pass);
+        double bestValue = think.Value(counts, p.Melds) * 1.05 + 0.02;   // a claim shows the hand, so it must be worth it
+        void Try(MjAction action, Meld meld, int[] from)
+        {
+            foreach (var k in from) counts[k]--;
+            List<Meld> melds = [.. p.Melds, meld];
+            double v = action.Type == MjActionType.Kong
+                ? think.Value(counts, melds)
+                : think.BestDiscard(counts, melds, k => Danger(g, seat, k, visible)).Value;
+            foreach (var k in from) counts[k]++;
+            if (v > bestValue) { bestValue = v; best = action; }
+        }
+        int t = o.Tile;
+        if (o.Pung) Try(new MjAction(MjActionType.Pung), new Meld(MeldType.Pung, t, false), [t, t]);
+        if (o.Kong) Try(new MjAction(MjActionType.Kong), new Meld(MeldType.Kong, t, false), [t, t, t]);
+        foreach (var start in o.Chows)
+            Try(new MjAction(MjActionType.Chow, start), new Meld(MeldType.Chow, start, false),
+                Enumerable.Range(start, 3).Where(k => k != t).ToArray());
+        return best;
+    }
+
+    /// <summary>Points this discard can be expected to lose at once; the discarder pays double.</summary>
+    static double Danger(MahjongGame g, int seat, int k, int[] visible)
+    {
+        double sum = 0;
+        for (int s = 0; s < 4; s++)
+            if (s != seat) sum += MjThinker.WinsOn(k, g.Players[s].Melds, g.Players[s].Discards, visible[k], g.Players[s].Discards.Count);
+        return sum * 2 * Scoring.BasePoints(Math.Max(3, g.Settings.MinFaan)) * 1.5;
+    }
+
+    sealed class Thinker(MahjongGame g, int seat, int[] visible) : MjThinker(visible, g.WallCount / 4.0, g.Settings.MinFaan >= 3 ? 0.08 : 0.18)
+    {
+        /// <summary>Winning also means that nobody else wins.</summary>
+        const double WinBonus = 6;
+        readonly int _min = g.Settings.MinFaan;
+
+        protected override (double, double) Odds(double rounds) => (Math.Min(0.6, 0.2 + 0.022 * rounds), Math.Min(0.6, 0.25 + 0.02 * rounds));
+
+        protected override int Shanten(int[] counts, int meldCount) => HandAnalyzer.Shanten(counts, meldCount);
+
+        protected override (double, double) Worth(int[] counts, IReadOnlyList<Meld> melds, int winTile)
+        {
+            int Points(bool self)
+            {
+                var r = Scoring.Evaluate(new WinContext
+                {
+                    Concealed = counts, Melds = melds, WinTile = winTile, SelfDrawn = self,
+                    SeatWind = g.SeatWind(seat), PrevailingWind = g.PrevailingWind, LimitFaan = g.Settings.LimitFaan,
+                });
+                return r is null || (r.Total < _min && !r.IsLimit) ? 0 : Scoring.BasePoints(r.Total);
+            }
+            int discard = Points(false), self = Points(true);
+            return (discard > 0 ? 2 * discard + WinBonus : 0, self > 0 ? 3 * self + WinBonus : 0);
+        }
+
+        int HonourFaan(int k) => (Tiles.IsDragon(k) ? 1 : 0) + (k == Tiles.WindTile(g.SeatWind(seat)) ? 1 : 0)
+            + (k == Tiles.WindTile(g.PrevailingWind) ? 1 : 0);
+
+        /// <summary>Average points for a hand with these faan for certain and these pairs that may add more.</summary>
+        double Pay(int faan, List<int> maybe, int i = 0)
+        {
+            if (i == maybe.Count || i == 3) return faan < _min ? 0 : WinBonus + 2.3 * Scoring.BasePoints(Math.Min(faan, g.Settings.LimitFaan));
+            return 0.5 * Pay(faan, maybe, i + 1) + 0.5 * Pay(faan + maybe[i], maybe, i + 1);
+        }
+
+        protected override double Outlook(int[] counts, IReadOnlyList<Meld> melds, int steps)
+        {
+            int honours = 0;
+            var maybe = new List<int>();
+            foreach (var m in melds) if (m.IsPungLike) honours += HonourFaan(m.Tile);
+            for (int k = Tiles.East; k < Tiles.KindCount; k++)
+                if (HonourFaan(k) is int f and > 0)
+                    if (counts[k] >= 3) honours += f;
+                    else if (counts[k] == 2 && Left(k) > 0) maybe.Add(f);
+            bool concealed = melds.All(m => m.Concealed);
+            bool chowed = melds.Any(m => m.Type == MeldType.Chow);
+            double best = 0, rest = 0;
+            void Plan(double v) { if (v > best) { rest += best; best = v; } else rest += v; }
+
+            // Any hand, relying on honour pungs (and on being concealed) for its faan.
+            double any = steps <= 1 ? 0 : Chance(steps, Speed(Acceptance(counts, steps, c => Shanten(c, melds.Count)), steps));
+            Plan(any * Pay(honours + (concealed ? 1 : 0), maybe));
+            if (concealed && honours + 3 >= _min && honours + 1 < _min) Plan(any * 0.3 * Pay(Math.Max(_min, honours + 3), []));
+
+            // One suit, with or without honours.
+            var meldSuits = melds.Where(m => Tiles.IsSuited(m.Tile)).Select(m => m.Tile / 9).Distinct().ToList();
+            for (int s = 0; s < 3; s++)
+            {
+                if (meldSuits.Any(x => x != s)) continue;
+                int suit = s;
+                var only = Only(counts, k => k / 9 == suit || Tiles.IsHonor(k));
+                int mixed = HandAnalyzer.Shanten(only, melds.Count);
+                if (mixed > 5 || (steps <= 1 && mixed <= steps)) continue;
+                double speed = mixed <= 3 ? Speed(Acceptance(only, mixed, c => HandAnalyzer.Shanten(c, melds.Count)), mixed) : 0.9;
+                Plan(Chance(mixed, speed, 0.5) * Pay(3 + honours, maybe));
+                if (melds.All(m => Tiles.IsSuited(m.Tile)))
+                {
+                    for (int k = Tiles.East; k < Tiles.KindCount; k++) only[k] = 0;
+                    int pure = HandAnalyzer.Shanten(only, melds.Count);
+                    if (pure <= 4 && (steps > 1 || pure > steps)) Plan(Chance(pure, 0.9, 0.6) * Pay(7, []));
+                }
+            }
+
+            if (!chowed)
+            {
+                int pungs = PungShanten(counts, melds.Count, 4);
+                if (pungs <= 4 && (steps > 1 || pungs > steps)) Plan(Chance(pungs, 1, 0.65) * Pay(3 + honours, maybe));
+            }
+            return best + 0.2 * rest;
+        }
+
+        static int[] Only(int[] counts, Func<int, bool> keep)
+        {
+            var c = new int[Tiles.KindCount];
+            for (int k = 0; k < c.Length; k++) if (counts[k] > 0 && keep(k)) c[k] = counts[k];
+            return c;
+        }
     }
 
     static MjAction DecideClaim(MahjongGame g, int seat, ClaimOptions o)

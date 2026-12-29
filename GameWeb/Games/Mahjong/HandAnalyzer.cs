@@ -91,35 +91,36 @@ public static class HandAnalyzer
     {
         int need = setCount - meldCount;
         // Combine per-group tables: best[p][m] = most partial sets with m sets and p pairs.
-        var acc = new int[2, MaxSets + 1];
-        for (int p = 0; p < 2; p++) for (int m = 0; m <= MaxSets; m++) acc[p, m] = -1;
-        acc[0, 0] = 0;
+        const int Width = MaxSets + 1;
+        Span<int> acc = stackalloc int[2 * Width], next = stackalloc int[2 * Width];
+        acc.Fill(-1);
+        acc[0] = 0;
         for (int g = 0; g < 4; g++)
         {
             var table = GroupTable(counts, g);
-            var next = new int[2, MaxSets + 1];
-            for (int p = 0; p < 2; p++) for (int m = 0; m <= MaxSets; m++) next[p, m] = -1;
+            next.Fill(-1);
             for (int p1 = 0; p1 < 2; p1++)
                 for (int m1 = 0; m1 <= MaxSets; m1++)
                 {
-                    if (acc[p1, m1] < 0) continue;
+                    if (acc[p1 * Width + m1] < 0) continue;
                     for (int p2 = 0; p1 + p2 < 2; p2++)
                         for (int m2 = 0; m1 + m2 <= MaxSets; m2++)
                         {
-                            int t2 = table[p2 * (MaxSets + 1) + m2];
+                            int t2 = table[p2 * Width + m2];
                             if (t2 < 0) continue;
-                            int t = acc[p1, m1] + t2;
-                            if (t > next[p1 + p2, m1 + m2]) next[p1 + p2, m1 + m2] = t;
+                            int t = acc[p1 * Width + m1] + t2;
+                            int to = (p1 + p2) * Width + m1 + m2;
+                            if (t > next[to]) next[to] = t;
                         }
                 }
-            acc = next;
+            next.CopyTo(acc);
         }
         int best = 2 * need;
         for (int p = 0; p < 2; p++)
             for (int m = 0; m <= need; m++)
             {
-                if (acc[p, m] < 0) continue;
-                int s = 2 * need - 2 * m - Math.Min(acc[p, m], need - m) - p;
+                if (acc[p * Width + m] < 0) continue;
+                int s = 2 * need - 2 * m - Math.Min(acc[p * Width + m], need - m) - p;
                 if (s < best) best = s;
             }
         return setCount == 4 ? Math.Min(best, OrphansShanten(counts, meldCount)) : best;

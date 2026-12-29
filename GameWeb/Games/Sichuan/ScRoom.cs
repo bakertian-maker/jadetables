@@ -13,6 +13,8 @@ public sealed class ScRoomSettings
     public int TurnSeconds { get; set; } = 30;
     /// <summary>Fill empty seats with bots and start as soon as the creator arrives.</summary>
     public bool QuickPlay { get; set; }
+    /// <summary>How well the computer players play.</summary>
+    public MjLevel BotLevel { get; set; } = MjLevel.Medium;
 
     public int ClaimSeconds => TurnSeconds == 0 ? 20 : 10;
     public int ChooseSeconds => TurnSeconds == 0 ? 30 : 15;
@@ -75,7 +77,7 @@ public sealed class ScRoom : Room
     }
 
     public override string GameKey => "sichuan";
-    protected override (bool QuickPlay, string? BotLevel) Setup => (Settings.QuickPlay, null);
+    protected override (bool QuickPlay, string? BotLevel) Setup => (Settings.QuickPlay, Settings.BotLevel.ToString());
     public ScRoomSettings Settings { get; }
 
     protected override void OnPlayerSeated(int seat)
@@ -118,8 +120,9 @@ public sealed class ScRoom : Room
         if (_game is not { Phase: ScPhase.MatchOver } g || _matchArchived) return;
         _matchArchived = true;
         var players = Enumerable.Range(0, 4).Select(seat => new FinishedPlayer(
-            seat, null, Seats[seat].PlayerId, Seats[seat].IsBot, null, g.Players[seat].Score)).ToList();
-        string details = JsonSerializer.Serialize(new { maxFan = Settings.MaxFan, hands = Settings.Hands });
+            seat, null, Seats[seat].PlayerId, Seats[seat].IsBot,
+            Seats[seat].IsBot ? (byte)Settings.BotLevel : null, g.Players[seat].Score)).ToList();
+        string details = JsonSerializer.Serialize(new { maxFan = Settings.MaxFan, hands = Settings.Hands, botLevel = Settings.BotLevel.ToString() });
         Archive.Save(new FinishedGame(
             GameType.Sichuan, Code, _matchStartedAt, DateTime.UtcNow,
             Result: 1, Reason: 0, g.HandNumber, Moves: null, details, players, BookMoves: []));
@@ -183,7 +186,7 @@ public sealed class ScRoom : Room
                 {
                     if (g.Players[s].Missing >= 0) continue;
                     bool auto = IsBotControlled(s, now) ? elapsed >= BotChooseDelay : timedOut;
-                    if (auto) changed |= g.Apply(s, ScBot.Decide(g, s));
+                    if (auto) changed |= g.Apply(s, ScBot.Decide(g, s, Seats[s].IsBot ? Settings.BotLevel : MjLevel.Difficult));
                 }
                 break;
             }
@@ -192,7 +195,7 @@ public sealed class ScRoom : Room
                 int s = g.CurrentSeat;
                 if (IsBotControlled(s, now))
                 {
-                    if (elapsed >= BotTurnDelay) changed = g.Apply(s, ScBot.Decide(g, s));
+                    if (elapsed >= BotTurnDelay) changed = g.Apply(s, ScBot.Decide(g, s, Seats[s].IsBot ? Settings.BotLevel : MjLevel.Difficult));
                 }
                 else if (Settings.TurnSeconds > 0 && elapsed.TotalSeconds >= Settings.TurnSeconds)
                     changed = g.Apply(s, g.AutoAction(s));
@@ -206,7 +209,7 @@ public sealed class ScRoom : Room
                 foreach (var s in pending)
                 {
                     if (g.Phase is not (ScPhase.Claim or ScPhase.RobKong)) break;
-                    if (IsBotControlled(s, now)) changed |= g.Apply(s, ScBot.Decide(g, s));
+                    if (IsBotControlled(s, now)) changed |= g.Apply(s, ScBot.Decide(g, s, Seats[s].IsBot ? Settings.BotLevel : MjLevel.Difficult));
                     else if (timedOut) changed |= g.Apply(s, g.AutoAction(s));
                 }
                 break;
