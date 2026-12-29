@@ -44,6 +44,7 @@ else if (view is { Started: false })
         </SeatBadge>
         <Summary>
             @L["{0} deals", view.Settings.Deals] ·
+            @if (view.Settings.LowStraights) { @L["A-2-3-4-5 straights"] @(" · ") }
             @L["Computer: {0}", G.LevelName(view.Settings.BotLevel)] ·
             @(view.Settings.TurnSeconds == 0 ? L["no turn timer"] : L["{0}s per turn", view.Settings.TurnSeconds])
         </Summary>

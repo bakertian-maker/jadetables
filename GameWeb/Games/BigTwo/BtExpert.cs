@@ -28,8 +28,8 @@ static class BtExpert
         ulong hand = BtBot.MaskOf(g.Hands[seat]), known = hand | BtBot.MaskOf(g.Played);
         var hidden = Enumerable.Range(0, BtCards.Count).Where(c => (known >> c & 1) == 0).ToArray();
         // My own plan after each option is the same on every deal.
-        var mine = options.Select(o => { var p = new Plan(); p.Make(o is null ? hand : hand & ~BtBot.MaskOf(o.Cards)); return p; }).ToArray();
-        var others = Enumerable.Range(0, BtGame.Players).Select(_ => new Plan()).ToArray();
+        var mine = options.Select(o => { var p = new Plan(g.Settings.LowStraights); p.Make(o is null ? hand : hand & ~BtBot.MaskOf(o.Cards)); return p; }).ToArray();
+        var others = Enumerable.Range(0, BtGame.Players).Select(_ => new Plan(g.Settings.LowStraights)).ToArray();
         var playout = new Playout(g, seat);
         var gain = new double[options.Count];      // compared with the first option, on the same deals
         var squares = new double[options.Count];
@@ -115,7 +115,7 @@ static class BtExpert
     /// plan as <see cref="BtBot.Planner"/> makes for a Medium player, found faster. A hand has at most two five-card
     /// plays; what they leave is split rank by rank.
     /// </summary>
-    internal sealed class Plan
+    internal sealed class Plan(bool lowStraights = false)
     {
         public readonly Group[] Plays = new Group[BtGame.HandSize];
         public int Count;
@@ -164,12 +164,15 @@ static class BtExpert
             _fives.Add(new Group(cards, 5, Group.FiveStrength(kind, key), BtBot.FiveControl(kind, key)));
 
         const ulong EveryRank = 0x1111111111111;
+        /// <summary>A-2-3-4-5 and 2-3-4-5-6 in one suit.</summary>
+        const ulong AceToFive = 0x1100000000111, TwoToSix = 0x1000000001111;
 
         void FindFives(ulong hand)
         {
             _fives.Clear();
             if (BitOperations.PopCount(hand) < 5) return;
-            for (int low = 0; low + 4 <= BtCards.RankAce; low++) Straights(hand, low, 0, 0);
+            // Below 0 the ranks before 3 are 2 (-1) and A (-2).
+            for (int low = lowStraights ? -2 : 0; low + 4 <= BtCards.RankAce; low++) Straights(hand, low, 0, 0);
             for (int suit = 0; suit < 4; suit++)
             {
                 ulong same = hand & (EveryRank << suit);
@@ -203,11 +206,12 @@ static class BtExpert
         {
             if (step == 5)
             {
-                int top = 63 - BitOperations.LeadingZeroCount(picked), suit = top % 4;
+                int topRank = low + 4, suit = BitOperations.TrailingZeroCount(picked >> (topRank * 4)) % 4, top = topRank * 4 + suit;
                 Add((picked & ~(EveryRank << suit)) == 0 ? BtKind.StraightFlush : BtKind.Straight, BtCards.Power(top), picked);
                 return;
             }
-            for (ulong m = hand & (15UL << ((low + step) * 4)); m != 0; m &= m - 1) Straights(hand, low, step + 1, picked | (m & (0 - m)));
+            int rank = low + step < 0 ? low + step + BtCards.RankTwo + 1 : low + step;
+            for (ulong m = hand & (15UL << (rank * 4)); m != 0; m &= m - 1) Straights(hand, low, step + 1, picked | (m & (0 - m)));
         }
 
         /// <summary>Every five of these cards of one suit, except straight flushes, which are found as straights.</summary>
@@ -216,7 +220,9 @@ static class BtExpert
             if (more == 0)
             {
                 int top = 63 - BitOperations.LeadingZeroCount(picked), bottom = BitOperations.TrailingZeroCount(picked);
-                if (top - bottom != 16 || BtCards.Rank(top) > BtCards.RankAce) Add(BtKind.Flush, BtCards.Power(top), picked);
+                bool straight = top - bottom == 16 && BtCards.Rank(top) <= BtCards.RankAce
+                    || lowStraights && (picked >> (bottom % 4)) is AceToFive or TwoToSix;
+                if (!straight) Add(BtKind.Flush, BtCards.Power(top), picked);
                 return;
             }
             for (; BitOperations.PopCount(from) >= more; from &= from - 1) Flushes(from & (from - 1), picked | (from & (0 - from)), more - 1);

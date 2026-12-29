@@ -47,6 +47,7 @@
   <data name="A shortcut leads somewhere else than the main road. Look at what waits at the end of each way." xml:space="preserve"><value>走近路和走大路，停的地方不一樣。先看看每條路的終點是什麼。</value></data>
   <data name="A tile is free when nothing covers it and at least one side, left or right, is open." xml:space="preserve"><value>一張牌上方沒有蓋牌，且左側或右側至少有一邊空着，就可以選取。</value></data>
   <data name="A win here needs at least {0} faan. Good ways to get there: one suit plus winds and dragons, or every set three of the same tile." xml:space="preserve"><value>這檯至少要 {0} 番才可食糊。常用的方法：只留一門牌加字牌，或每組都是三張相同的牌。</value></data>
+  <data name="A-2-3-4-5 straights" xml:space="preserve"><value>A-2-3-4-5 順子</value></data>
   <data name="Abandon hand (nine terminals)" xml:space="preserve"><value>九種九牌流局</value></data>
   <data name="Abortive draw: all four players in riichi" xml:space="preserve"><value>途中流局：四家立直</value></data>
   <data name="Abortive draw: four kans by different players" xml:space="preserve"><value>途中流局：四槓散了</value></data>
@@ -81,6 +82,7 @@
   <data name="All the seats in room {0} are taken." xml:space="preserve"><value>房間 {0} 已坐滿。</value></data>
   <data name="All three seats in room {0} are taken." xml:space="preserve"><value>房間 {0} 的三個座位都已坐滿。</value></data>
   <data name="All three solved. Come back tomorrow for new ones!" xml:space="preserve"><value>三道都解開了，明天再來挑戰新殘局！</value></data>
+  <data name="Allowed" xml:space="preserve"><value>容許</value></data>
   <data name="Already have an account?" xml:space="preserve"><value>已經有帳戶？</value></data>
   <data name="Also called 升级 or 80 Points: declare trumps, win tricks with pairs and tractors, collect the 5s, 10s and kings, and climb the levels." xml:space="preserve"><value>也叫升級或打 80 分：亮主，用對子和拖拉機贏墩，搶 5、10 和 K，一級級往上打。</value></data>
   <data name="Ambush from Ten Sides" xml:space="preserve"><value>十面埋伏</value></data>
@@ -549,6 +551,7 @@
   <data name="In development" xml:space="preserve"><value>開發中</value></data>
   <data name="In riichi" xml:space="preserve"><value>已立直</value></data>
   <data name="In the Dungeon" xml:space="preserve"><value>在天牢</value></data>
+  <data name="In this game A-2-3-4-5 and 2-3-4-5-6 are straights too. They are the two lowest." xml:space="preserve"><value>這一場 A-2-3-4-5 和 2-3-4-5-6 也算順子，是最細的兩種。</value></data>
   <data name="Include 3♠" xml:space="preserve"><value>要包含 3♠</value></data>
   <data name="Include 3♦" xml:space="preserve"><value>要包含方塊 3</value></data>
   <data name="Invite a friend" xml:space="preserve"><value>邀請朋友</value></data>
@@ -738,6 +741,7 @@
   <data name="Normal speed" xml:space="preserve"><value>速度：正常</value></data>
   <data name="North" xml:space="preserve"><value>北</value></data>
   <data name="Not a valid play" xml:space="preserve"><value>不是有效牌型</value></data>
+  <data name="Not allowed" xml:space="preserve"><value>不容許</value></data>
   <data name="Not ready" xml:space="preserve"><value>未準備</value></data>
   <data name="Nothing beats it: pass." xml:space="preserve"><value>沒有牌壓得過，只能不出。</value></data>
   <data name="Nothing there? Look in your spam folder, or" xml:space="preserve"><value>沒收到？看看垃圾郵件，或者</value></data>

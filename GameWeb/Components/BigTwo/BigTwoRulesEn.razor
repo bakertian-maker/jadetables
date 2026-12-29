@@ -31,7 +31,7 @@
     <h2 id="five">Five-card hands</h2>
     <p>From lowest to highest. A hand of a higher kind beats any hand of a lower kind:</p>
     <ol>
-        <li><strong>Straight</strong>: five ranks in a row, <BtCardRow Cards="5D 6C 7S 8H 9D" />. From 3-4-5-6-7 up to 10-J-Q-K-A; a 2 can't be part of one. Compared by the top card, suit included.</li>
+        <li><strong>Straight</strong>: five ranks in a row, <BtCardRow Cards="5D 6C 7S 8H 9D" />. From 3-4-5-6-7 up to 10-J-Q-K-A; a 2 can't be part of one unless the game allows <a href="big-two/rules#low">A-2-3-4-5 straights</a>. Compared by the top card, suit included.</li>
         <li><strong>Flush</strong>: five of one suit, <BtCardRow Cards="3H 8H 9H JH KH" />. Compared by the top card.</li>
         <li><strong>Full house</strong>: three of a kind with a pair, <BtCardRow Cards="6D 6H 6S 9C 9D" />. Compared by the three.</li>
         <li><strong>Four of a kind</strong> with any fifth card, <BtCardRow Cards="QD QC QH QS 4D" />. Compared by the four.</li>
@@ -65,7 +65,8 @@
     <ul>
         <li>A match is 8 deals. Private rooms can also play 4 or 16.</li>
         <li>Tap cards to pick them, then press <strong>Play cards</strong>. You can pick them before your turn, while the others play. <strong>Hint</strong> shows what the best computer player would do in your place, which may be to pass; press it again for other plays that work.</li>
-        <li>Rules differ from place to place. Here 2s can't be in straights, and four of a kind or a straight flush can't beat a single 2.</li>
+        <li id="low">When you start a game you can allow <strong>A-2-3-4-5 straights</strong>. Then <BtCardRow Cards="AS 2H 3C 4D 5S" /> and <BtCardRow Cards="2C 3H 4S 5D 6C" /> are straights too. They are the two lowest: their top cards are the 5 and the 6. In one suit they are straight flushes. J-Q-K-A-2 is still not a straight.</li>
+        <li>Rules differ from place to place. Here 2s can't be in straights unless you allow it, and four of a kind or a straight flush can't beat a single 2.</li>
         <li>If your turn timer runs out, you pass, or play your lowest card if you're leading. Empty seats are taken by computer players.</li>
     </ul>
     <p><a class="btn btn-primary" href="big-two">Play Big Two</a></p>

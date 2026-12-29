@@ -60,6 +60,13 @@
                         <option value="@BtLevel.Difficult">@D.LevelName(BtLevel.Difficult)</option>
                     </select>
                 </label>
+                <label>
+                    @L["A-2-3-4-5 straights"]
+                    <select @bind="quickLow">
+                        <option value="off">@L["Not allowed"]</option>
+                        <option value="on">@L["Allowed"]</option>
+                    </select>
+                </label>
             </div>
             <button class="btn btn-primary btn-lg" @onclick="QuickPlay" disabled="@busy">@L["Play now"]</button>
         </article>
@@ -74,6 +81,13 @@
                         <option value="8">@L["{0} deals", 8]</option>
                         <option value="4">@L["{0} deals", 4]</option>
                         <option value="16">@L["{0} deals", 16]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["A-2-3-4-5 straights"]
+                    <select @bind="roomLow">
+                        <option value="off">@L["Not allowed"]</option>
+                        <option value="on">@L["Allowed"]</option>
                     </select>
                 </label>
                 <label>
@@ -128,6 +142,8 @@
     int turnSeconds = 30;
     BtLevel quickLevel = BtLevel.Medium;
     BtLevel roomLevel = BtLevel.Medium;
+    // Strings: a bool can't be bound to a select.
+    string quickLow = "off", roomLow = "off";
     string joinCode = "";
     string? joinError;
     string? createError;
@@ -150,9 +166,9 @@
         await JS.InvokeVoidAsync("gameweb.setName", nickname);
     }
 
-    void QuickPlay() => Open(new BtRoomSettings { QuickPlay = true, Deals = 8, TurnSeconds = 0, BotLevel = quickLevel });
+    void QuickPlay() => Open(new BtRoomSettings { QuickPlay = true, Deals = 8, TurnSeconds = 0, BotLevel = quickLevel, LowStraights = quickLow == "on" });
 
-    void CreateRoom() => Open(new BtRoomSettings { Deals = deals, TurnSeconds = turnSeconds, BotLevel = roomLevel });
+    void CreateRoom() => Open(new BtRoomSettings { Deals = deals, TurnSeconds = turnSeconds, BotLevel = roomLevel, LowStraights = roomLow == "on" });
 
     void Open(BtRoomSettings settings)
     {

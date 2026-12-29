@@ -31,7 +31,7 @@
     <h2 id="five">五張牌型</h2>
     <p>從小到大，牌型大的壓牌型小的：</p>
     <ol>
-        <li><strong>順子</strong>：五張連續，<BtCardRow Cards="5D 6C 7S 8H 9D" />。從 3-4-5-6-7 到 10-J-Q-K-A，不能帶 2。比最大的一張，包括花色。</li>
+        <li><strong>順子</strong>：五張連續，<BtCardRow Cards="5D 6C 7S 8H 9D" />。從 3-4-5-6-7 到 10-J-Q-K-A，一般不能帶 2，除非開局時選了<a href="big-two/rules#low">容許 A-2-3-4-5</a>。比最大的一張，包括花色。</li>
         <li><strong>同花</strong>：五張同一花色，<BtCardRow Cards="3H 8H 9H JH KH" />。比最大的一張。</li>
         <li><strong>葫蘆</strong>（三帶二）：<BtCardRow Cards="6D 6H 6S 9C 9D" />。比三條的點數。</li>
         <li><strong>鐵支</strong>（四條帶一張）：<BtCardRow Cards="QD QC QH QS 4D" />。比四條的點數。</li>
@@ -65,7 +65,8 @@
     <ul>
         <li>一場 8 局。私人房間也可以選 4 局或 16 局。</li>
         <li>點牌選中，再按<strong>出牌</strong>。還沒輪到你時也可以先選好牌。<strong>提示</strong>會顯示最強的電腦在你的位置會怎麼出，有時是「過」；再按一次換其他能出的牌。</li>
-        <li>各地規則不同。這裏 2 不能組成順子，鐵支和同花順也不能壓單張的 2。</li>
+        <li id="low">開局時可以選擇容許 <strong>A-2-3-4-5 順子</strong>。這樣 <BtCardRow Cards="AS 2H 3C 4D 5S" /> 和 <BtCardRow Cards="2C 3H 4S 5D 6C" /> 也算順子，而且是最細的兩種，分別比 5 和 6 這一張。同一花色就是同花順。J-Q-K-A-2 仍然不算順子。</li>
+        <li>各地規則不同。這裏 2 一般不能組成順子（除非選了容許），鐵支和同花順也不能壓單張的 2。</li>
         <li>出牌時間用完時，自動不要；輪到你先出時，自動出最小的一張。空位由電腦玩家補上。</li>
     </ul>
     <p><a class="btn btn-primary" href="big-two">開始鋤大地</a></p>

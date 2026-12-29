@@ -28,7 +28,8 @@ public static class BtBot
         var hand = g.Hands[seat];
         bool leading = g.LastCombo is null;
 
-        var candidates = (leading ? BtCombos.Plays(hand) : BtCombos.Beating(hand, g.LastCombo!))
+        bool low = g.Settings.LowStraights;
+        var candidates = (leading ? BtCombos.Plays(hand, low) : BtCombos.Beating(hand, g.LastCombo!, low))
             .Where(p => g.CheckPlay(seat, p.Cards) is not null)
             .ToList();
         if (candidates.Count == 0) return leading ? g.AutoAction(seat) : new BtAction(BtActionType.Pass);
@@ -69,10 +70,10 @@ public static class BtBot
         readonly List<(ulong Mask, double Cost, BtCombo Play)>[] _byLowCard = new List<(ulong, double, BtCombo)>[BtCards.Count];
         readonly Dictionary<ulong, (double Cost, ulong First, BtCombo? Play)> _memo = [];
 
-        public Planner(IReadOnlyList<int> hand, Func<BtCombo, double> control)
+        public Planner(IReadOnlyList<int> hand, Func<BtCombo, double> control, bool lowStraights = false)
         {
             for (int c = 0; c < BtCards.Count; c++) _byLowCard[c] = [];
-            foreach (var p in BtCombos.Plays(hand))
+            foreach (var p in BtCombos.Plays(hand, lowStraights))
             {
                 int low = p.Cards.MinBy(BtCards.Power);
                 _byLowCard[low].Add((MaskOf(p.Cards), 1.0 - control(p), p));
@@ -154,7 +155,7 @@ public static class BtBot
     {
         public BtCombo? Single, Pair, Triple, Five;
 
-        public Outstanding(IEnumerable<int> unseen)
+        public Outstanding(IEnumerable<int> unseen, bool lowStraights)
         {
             var cards = unseen.ToList();
             var byRank = cards.GroupBy(BtCards.Rank).ToDictionary(g => g.Key, g => g.OrderBy(BtCards.Power).ToList());
@@ -163,11 +164,11 @@ public static class BtBot
             if (pairRank >= 0) Pair = BtCombos.Read(byRank[pairRank].TakeLast(2).ToList());
             var tripleRank = byRank.Where(kv => kv.Value.Count >= 3).Select(kv => kv.Key).DefaultIfEmpty(-1).Max();
             if (tripleRank >= 0) Triple = BtCombos.Read(byRank[tripleRank].Take(3).ToList());
-            Five = BestFive(cards, byRank);
+            Five = BestFive(cards, byRank, lowStraights);
         }
 
         /// <summary>Walks the five-card kinds from the top and stops at the first one these cards can make.</summary>
-        static BtCombo? BestFive(List<int> cards, Dictionary<int, List<int>> byRank)
+        static BtCombo? BestFive(List<int> cards, Dictionary<int, List<int>> byRank, bool lowStraights)
         {
             if (cards.Count < 5) return null;
             BtCombo? best = null;
@@ -176,9 +177,9 @@ public static class BtBot
             foreach (var suit in cards.GroupBy(BtCards.Suit))
             {
                 var ranks = suit.ToDictionary(BtCards.Rank);
-                for (int low = 0; low + 4 <= BtCards.RankAce; low++)
-                    if (Enumerable.Range(low, 5).All(ranks.ContainsKey))
-                        Consider(BtCombos.Read(Enumerable.Range(low, 5).Select(r => ranks[r]).ToList()));
+                foreach (var straight in BtCombos.Straights(lowStraights))
+                    if (straight.All(ranks.ContainsKey))
+                        Consider(BtCombos.Read(straight.Select(r => ranks[r]).ToList(), lowStraights));
             }
             if (best is not null) return best;
 
@@ -196,9 +197,9 @@ public static class BtBot
                 Consider(BtCombos.Read(suit.OrderByDescending(BtCards.Power).Take(5).ToList()));
             if (best is not null) return best;
 
-            for (int low = 0; low + 4 <= BtCards.RankAce; low++)
-                if (Enumerable.Range(low, 5).All(byRank.ContainsKey))
-                    Consider(BtCombos.Read(Enumerable.Range(low, 5).Select(r => byRank[r][^1]).ToList()));
+            foreach (var straight in BtCombos.Straights(lowStraights))
+                if (straight.All(byRank.ContainsKey))
+                    Consider(BtCombos.Read(straight.Select(r => byRank[r][^1]).ToList(), lowStraights));
             return best;
         }
 
@@ -221,10 +222,10 @@ public static class BtBot
         if (difficult)
         {
             var seen = new HashSet<int>(g.Played.Concat(hand));
-            outstanding = new Outstanding(Enumerable.Range(0, BtCards.Count).Where(c => !seen.Contains(c)));
+            outstanding = new Outstanding(Enumerable.Range(0, BtCards.Count).Where(c => !seen.Contains(c)), g.Settings.LowStraights);
             control = p => outstanding.IsSure(p) ? 1.0 : StaticControl(p) * 0.85;
         }
-        var planner = new Planner(hand, control);
+        var planner = new Planner(hand, control, g.Settings.LowStraights);
         ulong all = MaskOf(hand);
         double baseCost = planner.Cost(all);
         double After(BtCombo p) => planner.Cost(all & ~MaskOf(p.Cards));

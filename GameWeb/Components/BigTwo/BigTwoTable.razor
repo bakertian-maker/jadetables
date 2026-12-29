@@ -158,7 +158,7 @@
         legal = [];
         usable = null;
         if (!MyTurn || Me?.Hand is not { } hand) return;
-        var plays = View.LastCombo is { } last ? BtCombos.Beating(hand, last) : BtCombos.Plays(hand);
+        var plays = View.LastCombo is { } last ? BtCombos.Beating(hand, last, LowStraights) : BtCombos.Plays(hand, LowStraights);
         legal = plays.Where(Allowed)
             .OrderBy(p => p.Cards.Count).ThenBy(p => p.Kind).ThenBy(p => p.Key).ToList();
         if (View.LastCombo is not null) usable = legal.SelectMany(p => p.Cards).ToHashSet();
@@ -172,7 +172,8 @@
         return true;
     }
 
-    BtCombo? SelectedRead => selected.Count == 0 ? null : BtCombos.Read(selected.ToList());
+    bool LowStraights => View.Settings.LowStraights;
+    BtCombo? SelectedRead => selected.Count == 0 ? null : BtCombos.Read(selected.ToList(), LowStraights);
     BtCombo? SelectedPlay => SelectedRead is { } p && (View.LastCombo is null || p.Beats(View.LastCombo)) && Allowed(p) ? p : null;
 
     bool IsDim(int card) => usable is not null && !usable.Contains(card);
@@ -205,7 +206,7 @@
                 selected.Clear();
                 return;
             }
-            if (advice?.Cards is { } best && BtCombos.Read(best) is { } first)
+            if (advice?.Cards is { } best && BtCombos.Read(best, LowStraights) is { } first)
                 hints = [first, .. plays.Where(p => !p.Cards.ToHashSet().SetEquals(best))];
         }
         passAdvised = false;
@@ -236,7 +237,12 @@
             else
                 yield return new("lead", L["You lead: play one card, a pair, three of a kind or a five-card hand. Try to get rid of low cards first."]);
         }
-        else yield return new("early", L["You can pick cards while the others play. When your turn comes, just press Play cards."]);
+        else
+        {
+            if (LowStraights)
+                yield return new("low", L["In this game A-2-3-4-5 and 2-3-4-5-6 are straights too. They are the two lowest."]);
+            yield return new("early", L["You can pick cards while the others play. When your turn comes, just press Play cards."]);
+        }
         if (View.Seats.Any(s => s.Seat != View.MySeat && s.CardCount <= 3))
             yield return new("cost", L["Someone is nearly out. Every card you still hold at the end costs you points, so play as many as you can."]);
     }
@@ -387,7 +393,7 @@
         var combo = s.Trick.Combo!;
         <div class="ddz-play @(s.Seat == View.LastSeat ? "is-latest" : "")" @key="@($"{s.Seat}-{combo.Cards.Count}-{combo.Cards[0]}")">
             <div class="ddz-play-cards">
-                @foreach (var c in combo.Cards.OrderBy(BtCards.Power))
+                @foreach (var c in combo.Cards)
                 {
                     <DdzCard Card="c" Size="md" />
                 }

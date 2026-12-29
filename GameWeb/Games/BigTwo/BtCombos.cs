@@ -25,9 +25,11 @@ public static class BtCombos
 {
     /// <summary>
     /// Reads cards as a play: a single, a pair, three of a kind, or a five-card hand. Straights are
-    /// five ranks in a row from 3-4-5-6-7 up to 10-J-Q-K-A; a 2 cannot be part of one.
+    /// five ranks in a row from 3-4-5-6-7 up to 10-J-Q-K-A; a 2 cannot be part of one, unless
+    /// <paramref name="lowStraights"/> also allows A-2-3-4-5 and 2-3-4-5-6. Those are the two lowest: the top
+    /// card is the 5 or the 6.
     /// </summary>
-    public static BtCombo? Read(IReadOnlyList<int> cards)
+    public static BtCombo? Read(IReadOnlyList<int> cards, bool lowStraights = false)
     {
         if (cards.Count == 0 || cards.Distinct().Count() != cards.Count || cards.Any(c => c is < 0 or >= BtCards.Count))
             return null;
@@ -39,16 +41,30 @@ public static class BtCombos
             case 1: return new BtCombo(BtKind.Single, top, list);
             case 2: return sameRank ? new BtCombo(BtKind.Pair, top, list) : null;
             case 3: return sameRank ? new BtCombo(BtKind.Triple, BtCards.Rank(list[0]), list) : null;
-            case 5: return ReadFive(list);
+            case 5: return ReadFive(list, lowStraights);
             default: return null;
         }
     }
 
-    static BtCombo? ReadFive(List<int> list)
+    /// <summary>Lowest rank of the lowest straight. Below 0, the ranks before 3 are 2 (-1) and A (-2).</summary>
+    static int FirstLow(bool lowStraights) => lowStraights ? -2 : 0;
+
+    /// <summary>The five ranks of the straight that starts at <paramref name="low"/>, in order.</summary>
+    static IEnumerable<int> StraightRanks(int low) => Enumerable.Range(low, 5).Select(r => (r + BtCards.RankTwo + 1) % (BtCards.RankTwo + 1));
+
+    static BtCombo? ReadFive(List<int> list, bool lowStraights)
     {
         var ranks = list.Select(BtCards.Rank).ToList();
         bool flush = list.All(c => BtCards.Suit(c) == BtCards.Suit(list[0]));
         bool straight = ranks.Distinct().Count() == 5 && ranks[^1] - ranks[0] == 4 && ranks[^1] <= BtCards.RankAce;
+        if (lowStraights && !straight && ranks[^1] == BtCards.RankTwo)
+            for (int low = -2; low < 0; low++)
+            {
+                var order = StraightRanks(low).ToList();
+                if (!ranks.SequenceEqual(order.Order())) continue;
+                straight = true;
+                list = list.OrderBy(c => order.IndexOf(BtCards.Rank(c))).ToList();   // A or 2 first, so the top card is last
+            }
         int top = BtCards.Power(list[^1]);
         if (straight && flush) return new BtCombo(BtKind.StraightFlush, top, list);
         var groups = ranks.GroupBy(r => r).OrderByDescending(g => g.Count()).ToList();
@@ -60,7 +76,7 @@ public static class BtCombos
     }
 
     /// <summary>Every play that can be made from <paramref name="hand"/>.</summary>
-    public static List<BtCombo> Plays(IReadOnlyList<int> hand)
+    public static List<BtCombo> Plays(IReadOnlyList<int> hand, bool lowStraights = false)
     {
         var result = new List<BtCombo>();
         var byRank = hand.GroupBy(BtCards.Rank).ToDictionary(g => g.Key, g => g.OrderBy(BtCards.Power).ToList());
@@ -70,30 +86,36 @@ public static class BtCombos
             foreach (var pair in Choose(cards, 2)) result.Add(Read(pair)!);
             foreach (var triple in Choose(cards, 3)) result.Add(Read(triple)!);
         }
-        result.AddRange(FiveCardHands(hand, byRank));
+        result.AddRange(FiveCardHands(hand, byRank, lowStraights));
         return result;
     }
 
-    /// <summary>All five-card hands in <paramref name="hand"/>.</summary>
-    public static List<BtCombo> FiveCardHands(IReadOnlyList<int> hand) =>
-        FiveCardHands(hand, hand.GroupBy(BtCards.Rank).ToDictionary(g => g.Key, g => g.OrderBy(BtCards.Power).ToList()));
+    /// <summary>The ranks of every straight, lowest straight first.</summary>
+    internal static IEnumerable<int[]> Straights(bool lowStraights)
+    {
+        for (int low = FirstLow(lowStraights); low + 4 <= BtCards.RankAce; low++) yield return StraightRanks(low).ToArray();
+    }
 
-    static List<BtCombo> FiveCardHands(IReadOnlyList<int> hand, Dictionary<int, List<int>> byRank)
+    /// <summary>All five-card hands in <paramref name="hand"/>.</summary>
+    public static List<BtCombo> FiveCardHands(IReadOnlyList<int> hand, bool lowStraights = false) =>
+        FiveCardHands(hand, hand.GroupBy(BtCards.Rank).ToDictionary(g => g.Key, g => g.OrderBy(BtCards.Power).ToList()), lowStraights);
+
+    static List<BtCombo> FiveCardHands(IReadOnlyList<int> hand, Dictionary<int, List<int>> byRank, bool lowStraights)
     {
         var result = new List<BtCombo>();
         if (hand.Count < 5) return result;
 
         // Straights (and straight flushes): every way of picking one card of each of five ranks in a row.
-        for (int low = 0; low + 4 <= BtCards.RankAce; low++)
+        foreach (var ranks in Straights(lowStraights))
         {
-            if (!Enumerable.Range(low, 5).All(byRank.ContainsKey)) continue;
-            foreach (var pick in Product(Enumerable.Range(low, 5).Select(r => byRank[r]).ToList()))
-                result.Add(Read(pick)!);
+            if (!ranks.All(byRank.ContainsKey)) continue;
+            foreach (var pick in Product(ranks.Select(r => byRank[r]).ToList()))
+                result.Add(Read(pick, lowStraights)!);
         }
         // Flushes that are not straights.
         foreach (var suit in hand.GroupBy(BtCards.Suit).Where(g => g.Count() >= 5))
             foreach (var five in Choose(suit.ToList(), 5))
-                if (Read(five) is { Kind: BtKind.Flush } f) result.Add(f);
+                if (Read(five, lowStraights) is { Kind: BtKind.Flush } f) result.Add(f);
         // Full houses and four of a kind.
         foreach (var (rank, cards) in byRank)
         {
@@ -111,8 +133,8 @@ public static class BtCombos
     }
 
     /// <summary>The plays in <paramref name="hand"/> that beat <paramref name="last"/>.</summary>
-    public static List<BtCombo> Beating(IReadOnlyList<int> hand, BtCombo last) =>
-        last.IsFive ? FiveCardHands(hand).Where(p => p.Beats(last)).ToList()
+    public static List<BtCombo> Beating(IReadOnlyList<int> hand, BtCombo last, bool lowStraights = false) =>
+        last.IsFive ? FiveCardHands(hand, lowStraights).Where(p => p.Beats(last)).ToList()
                     : Plays(hand).Where(p => p.Cards.Count == last.Cards.Count && p.Beats(last)).ToList();
 
     internal static IEnumerable<List<int>> Choose(List<int> items, int k)

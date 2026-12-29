@@ -12,6 +12,8 @@ public sealed class BtSettings
     public int Deals { get; init; } = 8;
     /// <summary>When the next player has one card left, a single must be your highest card.</summary>
     public bool OneCardRule { get; init; } = true;
+    /// <summary>A-2-3-4-5 and 2-3-4-5-6 are straights too, the two lowest.</summary>
+    public bool LowStraights { get; init; }
 }
 
 /// <summary>What one seat did in the current trick: played cards, or passed.</summary>
@@ -157,7 +159,7 @@ public sealed class BtGame
         reason = null;
         if (Phase != BtPhase.Playing || CurrentSeat != seat || cards.Count == 0) return null;
         if (cards.Distinct().Count() != cards.Count || !cards.All(Hands[seat].Contains)) return null;
-        if (BtCombos.Read(cards) is not { } combo) return null;
+        if (BtCombos.Read(cards, Settings.LowStraights) is not { } combo) return null;
         if (LastCombo is not null && !combo.Beats(LastCombo)) return null;
         if (MustPlayThreeOfDiamonds && !cards.Contains(BtCards.ThreeOfDiamonds)) { reason = "3d"; return null; }
         if (combo.Kind == BtKind.Single && NextHasOneCard(seat) && combo.Cards[0] != Hands[seat].MaxBy(BtCards.Power))

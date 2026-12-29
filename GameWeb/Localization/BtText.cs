@@ -31,7 +31,7 @@ public sealed class BtText(IStringLocalizer<SharedResource> l)
     public static string CardShort(int card) => DdzCards.RankLabel(card) + DdzCards.SuitSymbol(card);
 
     public string PlayText(BtCombo c) =>
-        KindName(c.Kind) + " " + string.Join(" ", c.Cards.OrderBy(BtCards.Power).Select(CardShort));
+        KindName(c.Kind) + " " + string.Join(" ", c.Cards.Select(CardShort));
 
     public string LogLine(BtLogEntry e, Func<int, string> name) => e.Kind switch
     {

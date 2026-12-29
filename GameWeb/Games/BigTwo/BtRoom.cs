@@ -8,6 +8,8 @@ public sealed class BtRoomSettings
 {
     /// <summary>How many deals make a match.</summary>
     public int Deals { get; set; } = 8;
+    /// <summary>A-2-3-4-5 and 2-3-4-5-6 are straights too, the two lowest.</summary>
+    public bool LowStraights { get; set; }
     /// <summary>Seconds a player has to play; 0 = no limit.</summary>
     public int TurnSeconds { get; set; } = 30;
     /// <summary>Fill empty seats with computer players and start as soon as the creator arrives.</summary>
@@ -101,7 +103,7 @@ public sealed class BtRoom : Room
 
     void NewMatch()
     {
-        _game = new BtGame(new BtSettings { Deals = Settings.Deals });
+        _game = new BtGame(new BtSettings { Deals = Settings.Deals, LowStraights = Settings.LowStraights });
         _game.StartMatch();
         _matchStartedAt = DateTime.UtcNow;
         CountMatch();
@@ -118,7 +120,7 @@ public sealed class BtRoom : Room
         var players = Enumerable.Range(0, BtGame.Players).Select(seat => new FinishedPlayer(
             seat, null, Seats[seat].PlayerId, Seats[seat].IsBot,
             Seats[seat].IsBot ? (byte)Settings.BotLevel : null, g.Scores[seat])).ToList();
-        string details = JsonSerializer.Serialize(new { deals = Settings.Deals, level = Settings.BotLevel.ToString() });
+        string details = JsonSerializer.Serialize(new { deals = Settings.Deals, level = Settings.BotLevel.ToString(), lowStraights = Settings.LowStraights });
         Archive.Save(new FinishedGame(
             GameType.BigTwo, Code, _matchStartedAt, DateTime.UtcNow,
             Result: 0, Reason: 0, g.DealNumber, Moves: null, details, players, BookMoves: []));
