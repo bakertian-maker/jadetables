@@ -252,6 +252,7 @@ ZH_HANT = {
     "Your turn": "輪到你了",
     "Sound on": "聲音：開",
     "Sound off": "聲音：關",
+    "Tile sounds, and a chime when it's your turn and this tab is in the background": "出牌音效；輪到你而此頁在背景時播放提示音",
     "Play a chime when it's your turn and this tab is in the background": "輪到你而此頁在背景時播放提示音",
 
     # Lobby: continue your game

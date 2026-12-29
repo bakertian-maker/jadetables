@@ -1,0 +1,30 @@
+@* Tile sounds and movement for the four mahjong tables. The browser compares what is on the table before and after
+   each move (watchTiles in gameweb.ts), so playing them costs the server nothing. Goes inside the .mj-tiles table. *@
+@inject IJSRuntime JS
+
+<span hidden @ref="state" data-wall="@Wall" data-wins="@Wins" data-mine="@Mine" data-riichi="@Riichi"></span>
+
+@code {
+    /// <summary>Tiles left; it only goes up when a new hand is dealt.</summary>
+    [Parameter, EditorRequired] public int Wall { get; set; }
+    /// <summary>Wins so far in this hand, and how many of them are the viewer's.</summary>
+    [Parameter] public int Wins { get; set; }
+    [Parameter] public int Mine { get; set; }
+    /// <summary>Players who have declared riichi.</summary>
+    [Parameter] public int Riichi { get; set; }
+
+    ElementReference state;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            await JS.InvokeVoidAsync("gameweb.watchTiles", state);
+        }
+        catch (Exception e) when (e is JSDisconnectedException or TaskCanceledException)
+        {
+            // The browser has gone.
+        }
+    }
+}

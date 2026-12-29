@@ -1196,6 +1196,7 @@
   <data name="Tick the box to confirm." xml:space="preserve"><value>请勾选确认。</value></data>
   <data name="Tiger" xml:space="preserve"><value>虎</value></data>
   <data name="Tile numbers in the corner, a hint button and plain-English rules with the Chinese names alongside." xml:space="preserve"><value>牌角标有数字，有提示按钮，规则说明也简单易懂。</value></data>
+  <data name="Tile sounds, and a chime when it's your turn and this tab is in the background" xml:space="preserve"><value>出牌音效；轮到你而此页在后台时播放提示音</value></data>
   <data name="Tiles remaining" xml:space="preserve"><value>剩余牌数</value></data>
   <data name="Time for each decision" xml:space="preserve"><value>每次决定的时间</value></data>
   <data name="Time limit" xml:space="preserve"><value>限时</value></data>

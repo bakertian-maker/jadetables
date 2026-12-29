@@ -20,6 +20,7 @@ interface GameWebApi {
     syncPrefs(soundOn: boolean, letters: boolean | null): void;
     followMap(view: HTMLElement | null, jump: boolean, mine: boolean): void;
     play(names: string[]): void;
+    watchTiles(state: HTMLElement | null): void;
 }
 
 declare global {
@@ -102,7 +103,8 @@ function chime(): void {
 }
 
 // ---- Game sounds --------------------------------------------------------------------
-// Made here from plain waves and noise, so there is nothing to download. Three Kingdoms Tycoon names them in TkSounds.cs.
+// Made here from plain waves and noise, so there is nothing to download.
+// Three Kingdoms Tycoon names them in TkSounds.cs, the mahjong tables below in "Mahjong tiles".
 
 let mixer: AudioNode | null = null;
 let noise: AudioBuffer | null = null;
@@ -169,6 +171,14 @@ function drum(at: number, volume: number = 0.8): void {
     rustle(at, 400, volume * 0.4, 0.06, "lowpass");
 }
 
+/** One mahjong tile put down on another or on the table. No two sound quite the same. */
+function clack(at: number, volume: number): void {
+    const pitch = 0.94 + Math.random() * 0.12;
+    tone(at, 2350 * pitch, volume * 0.5, 0.05, "triangle", 1500 * pitch);
+    tone(at, 780 * pitch, volume * 0.6, 0.07, "sine", 420);
+    rustle(at, 3800 * pitch, volume * 0.8, 0.025);
+}
+
 const sounds: Record<string, (at: number) => void> = {
     dice: (at) => [0, 0.07, 0.13, 0.22, 0.29, 0.4].forEach((t, i) => rustle(at + t, 2200 + (i % 3) * 500, 0.7 - i * 0.07, 0.045)),
     hooves: (at) => [0, 0.06, 0.13].forEach((t, i) => {
@@ -188,6 +198,12 @@ const sounds: Record<string, (at: number) => void> = {
     card: (at) => [587.33, 659.25, 880].forEach((freq, i) => pluck(at + i * 0.07, freq, 0.22)),
     event: (at) => { drum(at); drum(at + 0.16, 0.6); drum(at + 0.42); },
     gate: (at) => { drum(at, 0.9); tone(at, 71, 0.4, 0.9, "sawtooth", 48); rustle(at + 0.05, 240, 0.5, 0.5, "lowpass"); },
+    tile: (at) => clack(at, 0.5),
+    claim: (at) => { clack(at, 0.45); clack(at + 0.07, 0.55); clack(at + 0.15, 0.6); },
+    draw: (at) => clack(at, 0.16),
+    flower: (at) => { clack(at, 0.25); pluck(at + 0.05, 1046.5, 0.12); },
+    riichi: (at) => { clack(at, 0.5); pluck(at + 0.12, 523.25, 0.25); pluck(at + 0.24, 783.99, 0.25); },
+    shuffle: (at) => { for (let i = 0; i < 16; i++) clack(at + i * 0.055 + Math.random() * 0.04, 0.12 + Math.random() * 0.16); },
     turn: (at) => { pluck(at, 440); pluck(at + 0.13, 659.25); },
     win: (at) => {
         [440, 523.25, 587.33, 659.25, 783.99, 880].forEach((freq, i) => pluck(at + i * 0.13, freq, 0.32));
@@ -233,6 +249,101 @@ function glide(view: HTMLElement, left: number, top: number, time: number): void
         if (done < 1) mapGlide = requestAnimationFrame(step);
     };
     mapGlide = requestAnimationFrame(step);
+}
+
+// ---- Mahjong tiles ------------------------------------------------------------------
+// The four mahjong tables are redrawn after every move. By comparing the table with how it was before, this finds
+// what has just been thrown, claimed or drawn, moves that tile from where it came from, and plays the sound.
+
+interface TableState {
+    wall: number; wins: number; mine: number; riichi: number; flowers: number;
+    /** Tiles thrown and tiles in claimed sets, for the bottom, right, top and left player. */
+    ponds: number[]; melds: number[];
+    drawn: boolean;
+    /** Where the chosen (or drawn) tile in the hand is, and where the latest thrown tile lies. */
+    chosen: DOMRect | null; thrown: DOMRect | null;
+}
+
+const places = ["bottom", "right", "top", "left"];
+const pondOf = (table: Element, i: number) => table.querySelector(`.mj-pond.pond-${places[i]}`);
+const meldsOf = (table: Element, i: number) => table.querySelector(i === 0 ? ".mj-melds.mine" : `.mj-opp.pos-${places[i]} .mj-melds`);
+
+function readTable(table: Element, state: HTMLElement): TableState {
+    const chosen = table.querySelector(".mj-hand .is-selected") ?? table.querySelector(".mj-hand .is-drawn");
+    return {
+        wall: Number(state.dataset.wall), wins: Number(state.dataset.wins), mine: Number(state.dataset.mine), riichi: Number(state.dataset.riichi),
+        flowers: table.querySelectorAll(".tw-flowers .mj-tile").length,
+        ponds: places.map((_, i) => pondOf(table, i)?.childElementCount ?? 0),
+        melds: places.map((_, i) => meldsOf(table, i)?.querySelectorAll(".mj-tile").length ?? 0),
+        drawn: table.querySelector(".mj-hand .is-drawn") !== null,
+        chosen: chosen?.getBoundingClientRect() ?? null,
+        thrown: table.querySelector(".mj-pond .is-highlight")?.getBoundingClientRect() ?? null,
+    };
+}
+
+const FLIGHT = 230;
+
+/** Moves a copy of the tile from there to its place, above everything else; the tile itself shows when it lands. */
+function fly(tile: Element | null | undefined, from: DOMRect | null | undefined, grown: boolean = true): void {
+    const to = tile?.getBoundingClientRect();
+    if (!tile || !from?.width || !to?.width) return;
+    const copy = tile.cloneNode(true) as HTMLElement;
+    copy.classList.add("mj-flying");
+    copy.classList.remove("is-highlight");
+    copy.setAttribute("aria-hidden", "true");
+    copy.removeAttribute("title");
+    // A tile laid sideways (riichi) is measured as it lies; the copy flies upright.
+    const width = Math.min(to.width, to.height);
+    copy.style.setProperty("--tw", `${width}px`);
+    copy.style.left = `${to.left + (to.width - width) / 2}px`;
+    copy.style.top = `${to.top}px`;
+    document.body.append(copy);
+    const x = from.left + from.width / 2 - to.left - to.width / 2, y = from.top + from.height / 2 - to.top - to.height / 2;
+    // From the hand or the table the tile starts at the size it had there; from a player's name plate, at its own.
+    const size = grown ? Math.min(2.6, Math.max(0.7, Math.min(from.width, from.height) / width)) : 1;
+    tile.animate([{ opacity: 0 }, { opacity: 0 }], FLIGHT);
+    const flight = copy.animate([{ transform: `translate(${x}px, ${y}px) scale(${size})` }, { transform: "none" }], { duration: FLIGHT, easing: "cubic-bezier(.25,.7,.35,1)" });
+    flight.onfinish = flight.oncancel = () => copy.remove();
+    window.setTimeout(() => copy.remove(), FLIGHT * 3);   // in case the browser stops drawing
+}
+
+function showMoves(table: Element, was: TableState, now: TableState): void {
+    if (document.hidden) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const heard: string[] = [];
+
+    if (now.wall > was.wall) {
+        heard.push("shuffle");
+        if (!still) table.querySelectorAll(".mj-hand .mj-tile").forEach((tile, i) =>
+            tile.animate([{ opacity: 0, translate: "0 -18px" }, { opacity: 1, translate: "0 0" }], { duration: 220, delay: i * 35, easing: "ease-out", fill: "backwards" }));
+    } else {
+        for (let i = 0; i < 4; i++) {
+            if (now.melds[i] > was.melds[i]) {
+                heard.push("claim");
+                const sets = meldsOf(table, i);
+                const set = sets?.lastElementChild;
+                if (still || !set) continue;
+                if (now.melds[i] - was.melds[i] > 1) fly(set.querySelector(".is-claimed"), was.thrown);
+                set.animate([{ scale: 1.3 }, { scale: 1 }], { duration: 320, easing: "ease-out" });
+            }
+        }
+        for (let i = 0; i < 4; i++) {
+            if (now.ponds[i] <= was.ponds[i]) continue;
+            heard.push(now.riichi > was.riichi ? "riichi" : "tile");
+            if (still) continue;
+            const tile = pondOf(table, i)?.lastElementChild;
+            if (i === 0 && was.chosen) fly(tile, was.chosen);
+            else fly(tile, table.querySelector(i === 0 ? ".mj-hand" : `.mj-opp.pos-${places[i]} .mj-plate`)?.getBoundingClientRect(), false);
+        }
+        if (now.flowers > was.flowers) heard.push("flower");
+        if (now.drawn && (!was.drawn || now.wall < was.wall)) {
+            heard.push("draw");
+            if (!still) table.querySelector(".mj-hand .is-drawn")?.animate([{ opacity: 0, translate: "0 -22px" }, { opacity: 1, translate: "0 0" }], { duration: 200, easing: "ease-out" });
+        }
+    }
+    if (now.wins > was.wins) heard.push(now.mine > was.mine ? "win" : "gong");
+    // A thrown tile is heard as it lands.
+    if (heard.length) window.setTimeout(() => window.gameweb.play(heard), still ? 0 : FLIGHT - 70);
 }
 
 window.gameweb = {
@@ -343,6 +454,23 @@ window.gameweb = {
             if (audio.state === "suspended" && audio.currentTime > 0) return;
         }
         names.forEach((name, i) => sounds[name]?.(audio!.currentTime + 0.01 + i * 0.22));
+    },
+
+    /** Mahjong tables: from now on, tiles move and sound when they are played. The state element lies inside the table. */
+    watchTiles(state: HTMLElement | null): void {
+        const table = state?.closest(".mj-tiles");
+        if (!state || !table) return;
+        let was = readTable(table, state);
+        const watcher = new MutationObserver(() => {
+            if (!table.isConnected) {
+                watcher.disconnect();
+                return;
+            }
+            const now = readTable(table, state);
+            showMoves(table, was, now);
+            was = now;
+        });
+        watcher.observe(table, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "data-wall", "data-wins", "data-riichi"] });
     },
 
     setSound(on: boolean): void {

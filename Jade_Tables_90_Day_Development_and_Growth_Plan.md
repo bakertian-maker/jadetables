@@ -365,7 +365,7 @@ What to fix, in order (ticked items were fixed on 28 December; the marks above a
 3. [x] Riichi, phone sideways: the hand is below the bottom of the screen.
 4. [x] All four: the hand result's "Next hand" button is out of sight on phones.
 5. [x] Hong Kong, Taiwanese, Sichuan: add difficulty levels (Riichi has three). Done 29 December 2026: Beginner, Medium, Difficult, each measured to beat the level below.
-6. [ ] All four: tile sounds and movement when tiles are drawn, discarded and claimed.
+6. [x] All four: tile sounds and movement when tiles are drawn, discarded and claimed. Done 29 December 2026.
 7. [ ] Hong Kong, Taiwanese, Sichuan: show which tiles a ready hand is waiting for, as Riichi does.
 8. [ ] All four: short first-game guide.
 9. [ ] Small: Nine Gates (九蓮寶燈) as a Hong Kong limit hand; "1 points" in Sichuan results. (The English "Hint" label and the overlapping text in the table centre are fixed.)
