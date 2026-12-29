@@ -1,0 +1,99 @@
+@* The first-game guide: one small tip at a time above the player's tiles, at the moment it is useful (see MjGuide).
+   The browser remembers which tips were shown, so it needs no account. *@
+@inject IJSRuntime JS
+
+@if (shown is MjTip tip)
+{
+    <div class="mj-guide" @key="tip">
+        <p>@Text(tip)</p>
+        <div class="mj-guide-buttons">
+            <button type="button" class="mj-guide-ok" @onclick="GotIt">@L["Got it"]</button>
+            <button type="button" class="mj-link-button" @onclick="Skip">@L["Skip tips"]</button>
+        </div>
+    </div>
+}
+
+@code {
+    const string Pref = "mj.tips";
+
+    [Parameter, EditorRequired] public MjRules Rules { get; set; }
+    /// <summary>The tips that fit what is happening at the table now.</summary>
+    [Parameter, EditorRequired] public IEnumerable<MjTip> Fitting { get; set; } = [];
+    [Parameter] public int MinFaan { get; set; }
+
+    MjGuide? guide;   // null until the browser has said which tips it has shown
+    MjTip? shown;
+
+    protected override void OnParametersSet() => shown = guide?.Next(Fitting);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            var loaded = new MjGuide(Rules);
+            loaded.Load(await JS.InvokeAsync<string?>("gameweb.getPref", Pref));
+            guide = loaded;
+            shown = guide.Next(Fitting);
+            StateHasChanged();
+        }
+        catch (Exception e) when (e is JSDisconnectedException or TaskCanceledException)
+        {
+            // The browser has gone.
+        }
+    }
+
+    /// <summary>The player made a move: whatever the tip said, they have moved on.</summary>
+    public Task Acted() => shown is null ? Task.CompletedTask : GotIt();
+
+    public Task ShowAgain() => Change(g => g.Restart());
+
+    Task GotIt() => Change(g => { if (shown is MjTip t) g.MarkSeen(t); });
+
+    Task Skip() => Change(g => g.TurnOff());
+
+    async Task Change(Action<MjGuide> change)
+    {
+        if (guide is null) return;
+        change(guide);
+        shown = guide.Next(Fitting);
+        StateHasChanged();
+        try
+        {
+            await JS.InvokeVoidAsync("gameweb.setPref", Pref, guide.Saved);
+        }
+        catch (Exception e) when (e is JSDisconnectedException or TaskCanceledException)
+        {
+            // The browser has gone.
+        }
+    }
+
+    string Text(MjTip tip) => tip switch
+    {
+        MjTip.Win => L["This tile completes your hand. Press the gold button to win!"],
+        MjTip.Riichi => L["You are one tile from winning. Declaring riichi costs 1,000 points and locks your hand, but it gives you the yaku you need to win."],
+        MjTip.Claim => Rules switch
+        {
+            MjRules.Riichi => L["You can take this tile to finish a set, but then you can't declare riichi this hand. If you're not sure, press Pass."],
+            MjRules.Sichuan => L["You can take this tile to finish a set of the same tile. The set then stays face up. If you're not sure, press Pass."],
+            _ => L["You can take this tile to finish a set. The set then stays face up. If you're not sure, press Pass."],
+        },
+        MjTip.Missing => L["First give up one suit, usually the one you hold fewest of. You throw those tiles away first, and can't win while you hold any."],
+        MjTip.Goal => Rules switch
+        {
+            MjRules.Taiwanese => L["Your goal: five sets of three and a pair. A set is three of the same tile, or three in a row in one suit."],
+            MjRules.Riichi => L["Your goal: four sets of three and a pair, plus a scoring pattern (yaku). The easiest way: claim nothing, get one tile from winning, then declare riichi."],
+            _ => L["Your goal: four sets of three and a pair. A set is three of the same tile, or three in a row in one suit."],
+        },
+        MjTip.Discard => L["Tap a tile to pick it, then tap it again to throw it away. Keep pairs and tiles that are close in number. Hint suggests a tile."],
+        MjTip.Kong => L["You hold four of the same tile. Press Kong to lay them down as a set and draw an extra tile."],
+        MjTip.MinFaan => L["A win here needs at least {0} faan. Good ways to get there: one suit plus winds and dragons, or every set three of the same tile.", MinFaan],
+        MjTip.Flowers => L["Flower tiles are put aside and replaced for you. Your own flowers add to your score if you win."],
+        MjTip.Ready => Rules == MjRules.Riichi
+            ? L["You are one tile from winning. The tiles you need are shown next to your name."]
+            : L["You are one tile from winning. The row below shows the tiles you need, and how many of each you haven't seen."],
+        MjTip.Furiten => L["Furiten: you can't win on another player's tile now, because you threw away or passed a tile you need. You can still win on a tile you draw."],
+        MjTip.BloodBattle => L["Someone has won, but the hand goes on. The others keep playing until three have won or the tiles run out."],
+        _ => "",
+    };
+}

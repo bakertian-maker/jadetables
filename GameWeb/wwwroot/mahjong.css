@@ -59,6 +59,21 @@ button.mj-tile:focus-visible { outline: 3px solid var(--focus, #e3b341); outline
 .t-green { fill: #1f7a4d; }
 .t-index { font-family: var(--font); font-size: 10px; font-weight: 700; fill: #9b8e6e; }
 
+/* First-game tips, above my tiles */
+.mj-guide {
+    display: flex; align-items: center; justify-content: center; gap: 8px 16px; max-width: 680px;
+    padding: 9px 14px; border-radius: 12px; background: #fbf6e9; color: #1d2422; box-shadow: 0 4px 14px rgba(0, 0, 0, .3);
+    font-size: .92rem; line-height: 1.4; text-align: left;
+}
+.mj-guide p { margin: 0; }
+.mj-guide-buttons { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; }
+.mj-guide-ok { border: 0; border-radius: 999px; padding: 7px 16px; background: #1f7a4d; color: #fff; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.mj-guide-ok:hover { background: #1a6841; }
+.mj-guide .mj-link-button { color: #55605a; font-size: .85rem; padding: 4px 6px; white-space: nowrap; }
+.mj-guide .mj-link-button:hover { color: #1d2422; }
+.mj-tips-short { width: 22px; height: 22px; line-height: 20px; border: 1px solid currentColor; border-radius: 50%; font-size: .85rem; text-align: center; }
+.mj-show-sm { display: none; }
+
 /* What a ready hand is waiting for */
 .mj-waits { margin: 0; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 8px; font-size: .85rem; color: #cfd8d2; }
 .mj-waits-group { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 7px; }
@@ -269,6 +284,9 @@ button.mj-tile:focus-visible { outline: 3px solid var(--focus, #e3b341); outline
     .mj-compass-wall { font-size: .62rem; }
     .mj-compass-wind { width: 20px; height: 20px; font-size: 12px; }
     .mj-hide-sm { display: none; }
+    .mj-show-sm { display: block; }
+    .mj-tiles .mj-topbar-links { align-items: center; }
+    .mj-guide { padding: 7px 10px; gap: 10px; font-size: .86rem; line-height: 1.35; }
     .mj-melds.mine .mj-tile { --tw: 22px; }
     .mj-myrow { gap: 8px; }
     .mj-hand .mj-tile { --tw: clamp(20px, calc((100vw - 40px) / 14.6), 44px); }
