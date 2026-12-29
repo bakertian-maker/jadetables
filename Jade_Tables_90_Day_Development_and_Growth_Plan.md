@@ -371,6 +371,33 @@ What to fix, in order (ticked items were fixed on 28 December; the marks above a
 9. [x] Done 29 December 2026. Small: Nine Gates (九蓮寶燈) as a Hong Kong limit hand; "1 points" in Sichuan results. (The English "Hint" label and the overlapping text in the table centre are fixed.)
 10. [ ] Options to consider: three-tile exchange (换三张) in Sichuan, flowers in Hong Kong, announcing a ready hand in Taiwanese.
 
+### Improvement round 1: Xiangqi, Big Two and Dou Dizhu scorecard (29 December 2026)
+
+Marked the same way as the Mahjong games, before any fixes: a judgement based on reading the code, computer-only matches, and trying each game in a desktop browser set to five phone and computer screen sizes. No real phone was used, and rooms with two or more people were read in the code, not played.
+
+| Area | Weight | Xiangqi | Big Two | Dou Dizhu |
+|---|---:|---:|---:|---:|
+| Rules and reliability | 25% | 88 | 80 | 78 |
+| Phone use | 20% | 58 | 35 | 62 |
+| Computer players | 15% | 84 | 68 | 74 |
+| Graphics and animation | 15% | 68 | 50 | 58 |
+| Playing with friends | 15% | 82 | 80 | 78 |
+| Instructions | 10% | 66 | 60 | 64 |
+| **Total** | | **75** | **63** | **70** |
+
+What to fix, in order (ticked items were fixed on 29 December; the marks above are from before):
+
+1. [x] Big Two, all phones: the player's cards and the Play, Hint and Pass buttons are partly or fully below the bottom of the screen, upright and sideways. Guandan, Tiến lên and Tractor use the same table layout, and had the same problem. Done for all four, and for short laptop screens.
+2. [x] Dou Dizhu: a winning play can be missed. When the extra cards of an airplane would have to be a pair (444555 with 66), the table says "Nothing beats it: pass", Hint is switched off, and the computer players miss it too. The cards can still be picked and played by hand. Rare: no case in about 2,000 computer hands.
+3. [x] Big Two and Dou Dizhu, small phones: the result's "Next" button is out of sight, and so are Dou Dizhu's own cards on a small phone held upright. Done for all seven card games.
+4. [x] Xiangqi, phones: held sideways the pieces are only 17–22 px wide; upright, the "your turn" line and the Hint, draw and resign buttons are below the board, off the screen. Done: sideways the pieces are now 29–34 px.
+5. [ ] Xiangqi: take back a move against the computer (悔棋).
+6. [ ] All three: sounds for cards and pieces, and cards that move from the hand to the table. (Xiangqi pieces already slide.)
+7. [ ] Hints: Big Two and Dou Dizhu offer the lowest play that is allowed, not a good one; Xiangqi hints come from the Medium computer player.
+8. [ ] All three: first-game tips at the table, as Mahjong now has.
+9. [ ] Computer players: Dou Dizhu Medium farmers work together poorly (the landlord wins 74% of all-Medium hands); Big Two Difficult is only a little better than Medium (wins 53% of deals).
+10. [ ] Options to consider: robbing the landlord (抢地主) and doubling in Dou Dizhu, A-2-3-4-5 straights in Big Two, picking cards before your turn.
+
 ### The Three Kingdoms series
 
 | Game | Plan | Status |

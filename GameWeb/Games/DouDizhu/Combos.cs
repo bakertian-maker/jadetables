@@ -206,7 +206,7 @@ public static class Combos
                     var cards = Enumerable.Range(low, length).SelectMany(r => Take(r, per)).ToList();
                     if (kind is DdzKind.AirplaneSingles or DdzKind.AirplanePairs)
                     {
-                        var wings = Kickers(byRank, [.. Enumerable.Range(low, length)], length, kind == DdzKind.AirplanePairs);
+                        var wings = Kickers(byRank, [.. Enumerable.Range(low, length)], length, kind == DdzKind.AirplanePairs, fourthCards: true);
                         if (wings is null) continue;
                         cards.AddRange(wings);
                     }
@@ -237,30 +237,38 @@ public static class Combos
 
     /// <summary>
     /// The cheapest <paramref name="count"/> kicker cards (or pairs) from ranks not in <paramref name="exclude"/>:
-    /// lone cards before breaking pairs or triples, never breaking a bomb or using both jokers if it can be
-    /// helped. Null if the hand can't supply them.
+    /// lone cards before breaking pairs or triples, bombs only if there is nothing else, and never both jokers.
+    /// Two kickers may be the same rank (444555 with 66), but only when the hand has no other way.
+    /// <paramref name="fourthCards"/>: an airplane may also carry the fourth card of one of its own ranks.
+    /// Null if the hand can't supply them.
     /// </summary>
-    static List<int>? Kickers(List<int>[] byRank, int[] exclude, int count, bool pairs)
+    static List<int>? Kickers(List<int>[] byRank, int[] exclude, int count, bool pairs, bool fourthCards = false)
     {
-        var options = new List<(int Rank, int Cost)>();
+        const int SameRankAgain = 1000;   // dearer than any first kicker
+        var options = new List<(int Rank, int Skip, int Cost)>();
         for (int r = 0; r < Cards.RankCount; r++)
         {
             int have = byRank[r].Count;
-            if (exclude.Contains(r) || have == 0) continue;
+            if (have == 0) continue;
+            if (exclude.Contains(r))
+            {
+                if (fourthCards && !pairs && have == 4) options.Add((r, 3, SameRankAgain + 300 + r * 2));
+                continue;
+            }
             if (pairs && (have < 2 || r > Cards.RankTwo)) continue;
             // Cheaper: exactly the size needed, lower ranks; dearer: breaking bigger groups, 2s and jokers.
             int need = pairs ? 2 : 1;
             int cost = (have == need ? 0 : have == 4 ? 300 : 100 * (have - need)) + r * 2 + (r >= Cards.RankTwo ? 60 : 0);
-            options.Add((r, cost));
+            for (int skip = 0; skip + need <= have; skip += need)
+                options.Add((r, skip, cost + SameRankAgain * (skip / need)));
         }
         var picked = new List<int>();
         bool usedSmallJoker = false;
-        foreach (var (r, _) in options.OrderBy(o => o.Cost))
+        foreach (var (r, skip, _) in options.OrderBy(o => o.Cost))
         {
             if (picked.Count >= count * (pairs ? 2 : 1)) break;
             if (!pairs && r == Cards.RankBigJoker && usedSmallJoker) continue;   // not both jokers as wings
-            int take = pairs ? 2 : 1;
-            picked.AddRange(byRank[r].Take(take));
+            picked.AddRange(byRank[r].Skip(skip).Take(pairs ? 2 : 1));
             if (r == Cards.RankSmallJoker) usedSmallJoker = true;
         }
         return picked.Count == count * (pairs ? 2 : 1) ? picked : null;

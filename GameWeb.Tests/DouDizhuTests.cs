@@ -97,6 +97,46 @@ public class DouDizhuTests
         Assert.Equal(new[] { 4, 4, 4, 0 }, tripleSingle.Cards.Select(Cards.Rank).OrderByDescending(r => r).ToArray());
     }
 
+    [Theory]
+    [InlineData("3 3 3 4 4 4 7 8", "4 4 4 5 5 5 6 6")]          // the wings have to be a pair
+    [InlineData("3 3 3 4 4 4 7 8", "4 4 4 5 5 5 6 6 6")]        // or part of a triple
+    [InlineData("3 3 3 4 4 4 7 8", "4 4 4 4 5 5 5 9")]          // or the fourth card of the airplane itself
+    [InlineData("3 3 3 4 4 4 7 7 8 8", "4 4 4 5 5 5 9 9 9 9")]  // or a four, as two pairs
+    [InlineData("3 3 3 3 7 8", "4 4 4 4 6 6")]
+    public void Beating_FindsPlaysWhoseExtraCardsShareARank(string lead, string hand)
+    {
+        var toBeat = Combos.Analyze(H(lead))[0];
+        Assert.Contains(Combos.Beating(H(hand), toBeat), b => b.Kind == toBeat.Kind && Combos.Read(b.Cards, toBeat) is not null);
+    }
+
+    /// <summary>Tries every set of cards in small hands: if any of them is a legal answer, the search must find one too.</summary>
+    [Fact]
+    public void Beating_NeverMissesALegalAnswer()
+    {
+        var rng = new Random(7);
+        string[] leads = ["3 3 3 4 4 4 7 8", "3 3 3 4 4 4 7 7 8 8", "3 3 3 3 7 8", "3 3 3 3 7 7 8 8", "3 3 3 9", "3 3 3 9 9", "3 4 5 6 7", "3 3 4 4 5 5"];
+        int answers = 0;
+        for (int n = 0; n < 400; n++)
+        {
+            var toBeat = Combos.Analyze(H(leads[n % leads.Length]))[0];
+            // Few ranks, so that big plays are common; now and then the jokers as well.
+            var pool = Enumerable.Range(0, Cards.Count).Where(c => Cards.Rank(c) is >= 1 and <= 4 || (n % 3 == 0 && Cards.Rank(c) >= Cards.RankSmallJoker)).ToList();
+            var hand = pool.OrderBy(_ => rng.Next()).Take(11).ToList();
+            bool legal = false;
+            for (int mask = 1; mask < 1 << hand.Count && !legal; mask++)
+            {
+                if (System.Numerics.BitOperations.PopCount((uint)mask) != toBeat.Cards.Count) continue;
+                var cards = hand.Where((_, i) => (mask >> i & 1) == 1).ToList();
+                legal = Combos.Read(cards, toBeat) is { IsBomb: false };
+            }
+            var found = Combos.Beating(hand, toBeat);
+            Assert.All(found, f => Assert.NotNull(Combos.Read(f.Cards, toBeat)));
+            Assert.Equal(legal, found.Any(f => !f.IsBomb));
+            if (legal) answers++;
+        }
+        Assert.InRange(answers, 50, 399);
+    }
+
     static DdzGame NewGame(int seed, int hands = 1)
     {
         var g = new DdzGame(new DdzSettings { Hands = hands }, new Random(seed));

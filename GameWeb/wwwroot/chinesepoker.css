@@ -122,3 +122,8 @@
     .cp-tray .ddz-hand { padding-top: 8px; }
     .cp-tray .ddz-hand, .cp-tray .ddz-lg { --cw: 34px; }
 }
+
+/* Phones: the buttons stay on the screen while the rows scroll. */
+@media (max-width: 600px) and (orientation: portrait), (orientation: landscape) and (max-height: 520px) {
+    .cp-table .mj-actions { position: sticky; bottom: 0; z-index: 5; padding: 6px 0 8px; background: #12523f; }
+}

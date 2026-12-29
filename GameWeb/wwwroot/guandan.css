@@ -58,3 +58,63 @@
 /* Rules page: keep each example play on one line (six-card examples wrapped in the narrow column). */
 .gd-rules-table td:nth-child(2) { min-width: 9.5rem; }
 .gd-rules-table td:nth-child(2) > * { flex-wrap: nowrap; }
+
+/* ---------- Four players on a phone (Guandan, Big Two, Tien len, Tractor) ---------- */
+/* Upright: the three others side by side in turn order, my cards at the bottom of the screen. */
+@media (max-width: 600px) and (orientation: portrait) {
+    .gd-table .gd-board {
+        grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1fr auto; gap: 6px;
+        grid-template-areas: "left top right" "center center center" "me me me";
+    }
+    .gd-table .ddz-md { --cw: 25px; }
+    .gd-table .ddz-played { min-height: calc(25px * 1.4 + 22px); }
+    .gd-table .ddz-play-cards .ddz-card + .ddz-card { margin-left: calc(var(--cw) * -0.5); }
+    .gd-table .ddz-play-cards:has(> :nth-child(7)) .ddz-card + .ddz-card { margin-left: calc(var(--cw) * -0.68); }
+    .gd-table .ddz-opp .ddz-kind { font-size: .7rem; padding: 1px 6px; text-align: center; }
+}
+/* Sideways: the player opposite in one line at the top, and the whole hand in one row. */
+@media (orientation: landscape) and (max-height: 520px) {
+    .gd-table .gd-board {
+        grid-template-columns: minmax(120px, 1fr) minmax(0, 1.8fr) minmax(120px, 1fr); grid-template-rows: auto 1fr auto; gap: 4px; padding: 4px 8px 6px;
+        grid-template-areas: "left top right" "left center right" "me me me";
+    }
+    .gd-table .pos-top { flex-direction: row; justify-content: center; gap: 18px; }
+    .gd-table .pos-top .ddz-played { min-width: 60px; }
+    .gd-table .pos-top .ddz-play { flex-direction: row; }
+    .gd-table .gd-center { flex-direction: row; gap: 10px; }
+    .gd-table .bt-suits { font-size: 18px; padding: 4px 10px; }
+    .gd-table .bt-suits-note, .gd-table .gd-level-note { margin-top: 0; }
+    .gd-table .gd-level { display: flex; align-items: center; gap: 8px; width: auto; height: auto; padding: 5px 12px; border-radius: 12px; }
+    .gd-table .gd-level-big { font-size: 22px; }
+    .gd-table .tr-trump, .gd-table .tr-points { flex-direction: row; align-items: baseline; gap: 8px; margin: 0; padding: 4px 10px; }
+    .gd-table .tr-trump-big { font-size: 20px; }
+    .gd-table .tr-points strong { font-size: 1.1rem; }
+    .gd-table .gd-hand { display: flex; --cw: clamp(34px, 6.2vw, 48px); padding-top: 12px; }
+    .gd-table .gd-hand .ddz-card + .ddz-card { margin-left: min(2px, calc((100% - var(--n) * var(--cw)) / (var(--n) - 1))); }
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+    .gd-table .gd-level-chip { display: none; }   /* the middle of the table shows it */
+    .gd-table .gd-center { gap: 6px; }
+    .gd-table .tr-trump, .gd-table .tr-points { flex-direction: row; align-items: baseline; gap: 8px; margin: 0; padding: 4px 12px; }
+}
+@media (max-width: 600px) and (max-height: 600px) and (orientation: portrait) {
+    .gd-table .gd-level { display: flex; align-items: center; gap: 8px; width: auto; height: auto; padding: 4px 12px; border-radius: 12px; }
+    .gd-table .gd-level-big { font-size: 20px; }
+    .gd-table .gd-level-note { margin: 0; }
+    .gd-table .bt-suits { padding: 4px 10px; }
+    .gd-table .tr-trump-big { font-size: 20px; }
+}
+/* Laptops: the player opposite in one line, so the whole table fits above my cards. */
+@media (min-width: 761px) and (min-height: 521px) and (max-height: 820px) {
+    .gd-table .gd-board { gap: 6px; padding: 8px 16px 12px; }
+    .gd-table .pos-top { flex-direction: row; justify-content: center; gap: 22px; }
+    .gd-table .pos-top .ddz-play { flex-direction: row; }
+    .gd-table .ddz-opp, .gd-table .ddz-me { gap: 6px; }
+    .gd-table .ddz-played.mine .ddz-play { flex-direction: row; }
+    .gd-table .ddz-hand, .gd-table .ddz-hand .ddz-lg { --cw: 50px; }
+    .gd-table .mj-actions { min-height: 0; gap: 6px; }
+    .gd-table .gd-level { width: 78px; height: 78px; }
+    .gd-table .gd-level-big { font-size: 32px; }
+    .gd-table .tr-trump, .gd-table .tr-points { flex-direction: row; align-items: baseline; gap: 8px; margin: 0; padding: 4px 12px; }
+}

@@ -252,3 +252,42 @@ button.xq-piece:focus-visible { outline: 3px solid #f2c94c; outline-offset: 2px;
 .xqc-week > span { display: grid; gap: 2px; min-width: 0; }
 .xqc-week small { color: #f2c94c; font-size: .85rem; }
 .xqc-week strong { font-size: 1.15rem; }
+
+/* ---------- Playing on a phone ---------- */
+.xq-live .mj-overlay { position: fixed; z-index: 30; }
+/* Upright: the board leaves room for whose turn it is and the buttons right under it. */
+@media (max-width: 600px) and (orientation: portrait) {
+    .xq-live { min-height: 100vh; min-height: 100dvh; }
+    .xq-live .xq-topbar { padding: 5px 10px; min-height: 40px; }
+    .xq-live .mj-topbar-links { gap: 10px; }
+    .xq-live .xq-layout { padding: 4px 8px 8px; gap: 6px; }
+    .xq-live .xq-board-col { gap: 5px; max-width: max(300px, calc((100svh - 226px) * 92 / 102)); }
+    .xq-live .xq-player { min-height: 36px; padding: 2px 10px 2px 4px; font-size: .9rem; }
+    .xq-live .xq-player-side { width: 26px; height: 26px; }
+    .xq-live .xq-side { padding: 6px 10px 8px; gap: 6px; }
+    .xq-live .xq-draw-offer { order: -1; }
+    .xq-live .xq-status-text { font-size: .85rem; }
+    .xq-live .xq-actions .btn { min-height: 40px; }
+}
+/* Sideways: the board as tall as the screen, everything else beside it. */
+@media (orientation: landscape) and (max-height: 520px) {
+    .xq-live {
+        --bw: calc((100svh - 12px) * 92 / 102);
+        display: grid; box-sizing: border-box; height: 100svh; min-height: 0; padding: 6px 10px; gap: 5px 12px; justify-content: center;
+        grid-template-columns: var(--bw) minmax(0, 420px); grid-template-rows: auto auto minmax(0, 1fr) auto;
+        grid-template-areas: "board bar" "board far" "board side" "board near";
+    }
+    .xq-live .xq-layout, .xq-live .xq-board-col { display: contents; }
+    .xq-live .xq-topbar { grid-area: bar; padding: 0 2px; background: none; }
+    .xq-live .xq-board { grid-area: board; width: var(--bw); }
+    .xq-live .xq-board-col > .xq-player:first-child { grid-area: far; }
+    .xq-live .xq-board-col > .xq-player:last-child { grid-area: near; }
+    .xq-live .xq-side { grid-area: side; padding: 8px 10px; gap: 6px; max-height: none; align-content: start; }
+    .xq-live .xq-draw-offer { order: -1; padding: 6px 10px; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 760px) {
+    .xq-live .xq-topbar .mj-chip { font-size: .72rem; }
+    .xq-live .xq-topbar .mj-topbar-links { gap: 9px; font-size: .76rem; }
+}
+.xq-live .xq-actions .btn-ghost { border-color: rgba(255, 255, 255, .35); }

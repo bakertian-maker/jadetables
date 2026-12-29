@@ -4,7 +4,7 @@
 @inject XqText X
 @inject GameText T
 
-<div class="xq-table">
+<div class="xq-table @(ReplayPanel is null ? "xq-live" : "")">
     @if (ReplayPanel is null)
     {
         <div class="xq-topbar">
