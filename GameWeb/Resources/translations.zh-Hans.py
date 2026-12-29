@@ -552,6 +552,7 @@ ZH_HANS = {
     "Nobody bid: the cards are dealt again.": "没人叫分，重新发牌。",
     "Not a valid play": "不是有效牌型",
     "Nothing beats it: pass.": "没有牌能压过，只能不出。",
+    "Hint: pass this time": "提示：这手选“过”",
     "Pair": "对子",
     "Pairs in a row": "连对",
     "Play Dou Dizhu": "开始斗地主",

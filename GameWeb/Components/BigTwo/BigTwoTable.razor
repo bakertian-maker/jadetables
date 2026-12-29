@@ -102,6 +102,8 @@
 @code {
     [Parameter, EditorRequired] public BtView View { get; set; } = default!;
     [Parameter] public EventCallback<BtAction> OnAction { get; set; }
+    /// <summary>Asks the best computer player what it would do here.</summary>
+    [Parameter] public Func<Task<BtAction?>>? Suggest { get; set; }
     [Parameter] public EventCallback OnPlayAgain { get; set; }
     [Parameter] public bool SoundOn { get; set; } = true;
     [Parameter] public EventCallback OnToggleSound { get; set; }
@@ -109,6 +111,8 @@
     readonly HashSet<int> selected = [];
     int lastPhaseVersion = -1;
     int hintIndex = -1;
+    List<BtCombo> hints = [];
+    bool thinking, passAdvised;
     List<BtCombo> legal = [];
     HashSet<int>? usable;
     string timerStyle = "";
@@ -130,6 +134,8 @@
             lastPhaseVersion = View.PhaseVersion;
             selected.Clear();
             hintIndex = -1;
+            hints = [];
+            passAdvised = false;
             timerStyle = View.SecondsLeft is double left && View.SecondsTotal > 0
                 ? FormattableString.Invariant($"--from:{Math.Clamp(left / View.SecondsTotal * 100, 0, 100):0.#}%;animation-duration:{left:0.##}s")
                 : "";
@@ -168,13 +174,36 @@
         if (!selected.Remove(card)) selected.Add(card);
     }
 
-    /// <summary>Hint: select the next play that would work (the lowest first), cycling round.</summary>
-    void Hint()
+    /// <summary>
+    /// Hint: first what the best computer player would do, which may be to pass. Pressed again, the other plays
+    /// that would work, the lowest first, cycling round.
+    /// </summary>
+    async Task Hint()
     {
-        if (legal.Count == 0) return;
-        hintIndex = (hintIndex + 1) % legal.Count;
+        if (thinking || Me?.Hand is not { } hand) return;
+        if (hints.Count == 0)
+        {
+            var plays = legal;
+            if (plays.Count == 0) return;
+            int version = View.PhaseVersion;
+            thinking = true;
+            var advice = Suggest is null ? null : await Suggest();
+            thinking = false;
+            if (View.PhaseVersion != version) return;   // the turn has passed meanwhile
+            hints = plays;
+            if (advice is { Type: BtActionType.Pass })
+            {
+                passAdvised = true;
+                selected.Clear();
+                return;
+            }
+            if (advice?.Cards is { } best && BtCombos.Read(best) is { } first)
+                hints = [first, .. plays.Where(p => !p.Cards.ToHashSet().SetEquals(best))];
+        }
+        passAdvised = false;
+        hintIndex = (hintIndex + 1) % hints.Count;
         selected.Clear();
-        selected.UnionWith(legal[hintIndex].Cards);
+        selected.UnionWith(hints[hintIndex].Cards);
     }
 
     bool NoPlayPossible => MyTurn && View.LastCombo is not null && legal.Count == 0;
@@ -227,6 +256,10 @@
             {
                 <span class="mj-muted">@L["Nothing beats it: pass."]</span>
             }
+            else if (passAdvised)
+            {
+                <span class="ddz-kind">@L["Hint: pass this time"]</span>
+            }
             else if (View.HighestSingleOnly)
             {
                 <span class="mj-muted">@L["{0} has one card left: a single must be your highest.", NameOf(BtGame.NextSeat(View.MySeat))]</span>
@@ -237,7 +270,7 @@
             {
                 <button class="btn btn-ghost" @onclick="Pass">@L["Pass"]</button>
             }
-            <button class="btn btn-ghost" @onclick="Hint" disabled="@(legal.Count == 0)">@L["Hint"]</button>
+            <button class="btn btn-ghost" @onclick="Hint" disabled="@(legal.Count == 0 || thinking)">@L["Hint"]</button>
             @if (selected.Count > 0)
             {
                 <button class="btn btn-ghost" @onclick="() => selected.Clear()">@L["Clear"]</button>

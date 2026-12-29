@@ -158,6 +158,22 @@ public sealed class DdzRoom : Room
         return ok;
     }
 
+    /// <summary>What the best computer player would do in this player's place: a play, or a pass. Null when it isn't their turn to play.</summary>
+    public DdzAction? Hint(string playerId)
+    {
+        DdzGame copy;
+        int seat;
+        lock (Sync)
+        {
+            seat = Array.FindIndex(Seats, s => s.PlayerId == playerId);
+            if (_game is not { Phase: DdzPhase.Playing } g || seat < 0 || g.CurrentSeat != seat) return null;
+            // Only what this player can see, so the thinking can be done without holding the room up. The same
+            // numbers every time, so asking twice gives the same answer.
+            copy = g.Imagine(seat, new Random(1));
+        }
+        return DdzBot.Decide(copy, seat, DdzLevel.Difficult, new Random(1));
+    }
+
     protected override bool Tick(DateTime now)
     {
         var g = _game;

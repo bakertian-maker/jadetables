@@ -49,7 +49,7 @@ else if (view is { Started: false })
 }
 else if (view is not null)
 {
-    <DouDizhuTable View="view" OnAction="Act" OnPlayAgain="PlayAgain" SoundOn="soundOn" OnToggleSound="ToggleSound" />
+    <DouDizhuTable View="view" OnAction="Act" OnPlayAgain="PlayAgain" Suggest="Suggest" SoundOn="soundOn" OnToggleSound="ToggleSound" />
 }
 
 @code {
@@ -137,6 +137,8 @@ else if (view is not null)
     }
 
     void Act(DdzAction action) => room?.Act(identity.Id, action);
+
+    Task<DdzAction?> Suggest() => Task.Run(() => room?.Hint(identity.Id));
 
     void PlayAgain() => room?.PlayAgain(identity.Id);
 

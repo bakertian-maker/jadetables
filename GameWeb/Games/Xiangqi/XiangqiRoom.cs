@@ -101,6 +101,10 @@ public sealed class XiangqiRoom : Room
     readonly int[] _lastOfferPly = new int[2];
     XqSide? _drawOffer;
     XqSide? _drawDeclined;
+    static readonly TimeSpan HintBudget = TimeSpan.FromMilliseconds(1200);
+    Lazy<XqMove>? _hint;
+    XqGame? _hintGame;
+    int _hintVersion;
     bool _movesTakenBack;
     int _takeBackVersion = -1;
 
@@ -391,22 +395,29 @@ public sealed class XiangqiRoom : Room
         return true;
     }
 
-    /// <summary>A suggested move, from the Medium engine with a short think. Null when it is not their turn.</summary>
+    /// <summary>
+    /// A suggested move, from the Difficult engine with a shorter think. Null when it is not their turn. Asking again in
+    /// the same position gives the same answer without searching again.
+    /// </summary>
     public XqMove? Hint(string playerId)
     {
-        XqPosition position;
-        XqBot.XqGameContext context;
+        Lazy<XqMove> hint;
         lock (Sync)
         {
             int seat = SeatOfPlayer(playerId);
             if (_game is not { IsOver: false } g || seat < 0 || SideOfSeat(seat) != g.SideToMove) return null;
-            position = g.Position.Clone();
-            context = XqBot.XqGameContext.Of(g);
+            if (_hint is null || _hintGame != g || _hintVersion != g.Version)
+            {
+                var position = g.Position.Clone();
+                var context = XqBot.XqGameContext.Of(g);
+                // The classics have their own books, where one slip loses.
+                _hint = new(() => _classic?.BookMoves(position) is [var book, ..] ? book
+                    : XqBot.ChooseMove(position, XqLevel.Difficult, budget: HintBudget, context: context));
+                (_hintGame, _hintVersion) = (g, g.Version);
+            }
+            hint = _hint;
         }
-        if (_classic is null) return XqBot.ChooseMove(position, XqLevel.Medium, budget: TimeSpan.FromMilliseconds(400), context: context);
-        // One slip loses these, so a quick look isn't good enough: the books first, then a proper search.
-        return _classic.BookMoves(position) is [var book, ..] ? book
-            : XqBot.ChooseMove(position, XqLevel.Difficult, budget: TimeSpan.FromMilliseconds(1200), context: context);
+        return hint.Value;
     }
 
     protected override bool Tick(DateTime now)

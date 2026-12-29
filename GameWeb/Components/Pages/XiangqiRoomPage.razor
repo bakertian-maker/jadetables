@@ -55,7 +55,7 @@ else if (view is { Started: false })
 }
 else if (view is not null)
 {
-    <XiangqiBoard View="view" OnMove="Move" OnResign="Resign" OnHint="Hint" OnRematch="Rematch" HintMove="hint"
+    <XiangqiBoard View="view" OnMove="Move" OnResign="Resign" OnHint="Hint" OnRematch="Rematch" HintMove="hint" HintThinking="hintThinking"
                   OnTakeBack="() => room?.TakeBack(identity.Id)" SignedIn="signedIn"
                   OnOfferDraw="() => room?.OfferDraw(identity.Id)" OnAnswerDraw="accept => room?.AnswerDraw(identity.Id, accept)"
                   Letters="letters" OnToggleLetters="ToggleLetters" SoundOn="soundOn" OnToggleSound="ToggleSound" />
@@ -75,6 +75,7 @@ else if (view is not null)
     string inviteUrl = "";
     XqMove? hint;
     int hintVersion = -1;
+    bool hintThinking;
     bool connected;
     volatile bool disposed;
     readonly ViewerCulture culture = ViewerCulture.Capture();
@@ -179,9 +180,13 @@ else if (view is not null)
 
     async Task Hint()
     {
-        if (room is null || view is null) return;
+        if (room is null || view is null || hintThinking) return;
         int version = view.Version;
-        hint = await Task.Run(() => room.Hint(identity.Id));
+        hintThinking = true;
+        var move = await Task.Run(() => room.Hint(identity.Id));
+        hintThinking = false;
+        if (view.Version != version) return;   // the position has changed meanwhile
+        hint = move;
         hintVersion = version;
     }
 

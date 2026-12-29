@@ -38,10 +38,6 @@ public static class BtBot
             : Planned(g, seat, candidates, leading, level);
     }
 
-    /// <summary>The play the computer suggests (Difficult); null means pass.</summary>
-    public static BtCombo? Suggest(BtGame g, int seat) =>
-        Decide(g, seat, BtLevel.Difficult) is { Type: BtActionType.Play, Cards: { } c } ? BtCombos.Read(c) : null;
-
     static BtAction Play(BtCombo p) => new(BtActionType.Play, p.Cards);
 
     static int MinOpponentCards(BtGame g, int seat) =>

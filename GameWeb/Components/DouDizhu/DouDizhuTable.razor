@@ -119,6 +119,8 @@
 @code {
     [Parameter, EditorRequired] public DdzView View { get; set; } = default!;
     [Parameter] public EventCallback<DdzAction> OnAction { get; set; }
+    /// <summary>Asks the best computer player what it would do here.</summary>
+    [Parameter] public Func<Task<DdzAction?>>? Suggest { get; set; }
     [Parameter] public EventCallback OnPlayAgain { get; set; }
     [Parameter] public bool SoundOn { get; set; } = true;
     [Parameter] public EventCallback OnToggleSound { get; set; }
@@ -127,6 +129,7 @@
     int lastPhaseVersion = -1;
     int hintIndex = -1;
     List<DdzCombo> hints = [];
+    bool thinking, passAdvised;
     string timerStyle = "";
 
     int Viewer => View.MySeat >= 0 ? View.MySeat : 0;
@@ -150,6 +153,7 @@
             selected.Clear();
             hintIndex = -1;
             hints = [];
+            passAdvised = false;
             timerStyle = View.SecondsLeft is double left && View.SecondsTotal > 0
                 ? FormattableString.Invariant($"--from:{Math.Clamp(left / View.SecondsTotal * 100, 0, 100):0.#}%;animation-duration:{left:0.##}s")
                 : "";
@@ -211,13 +215,33 @@
         if (!selected.Remove(card)) selected.Add(card);
     }
 
-    /// <summary>Hint: select the next play that would work (the lowest first), cycling round.</summary>
-    void Hint()
+    /// <summary>
+    /// Hint: first what the best computer player would do, which may be to pass. Pressed again, the other plays
+    /// that would work, the lowest first, cycling round.
+    /// </summary>
+    async Task Hint()
     {
-        if (Me?.Hand is not { } hand) return;
+        if (thinking || Me?.Hand is not { } hand) return;
         if (hints.Count == 0)
-            hints = View.LastCombo is { } lead ? Combos.Beating(hand, lead) : Combos.LeadOptions(hand).OrderBy(o => o.Rank - o.Length).ToList();
-        if (hints.Count == 0) return;
+        {
+            var plays = View.LastCombo is { } lead ? Combos.Beating(hand, lead) : Combos.LeadOptions(hand).OrderBy(o => o.Rank - o.Length).ToList();
+            if (plays.Count == 0) return;
+            int version = View.PhaseVersion;
+            thinking = true;
+            var advice = Suggest is null ? null : await Suggest();
+            thinking = false;
+            if (View.PhaseVersion != version) return;   // the turn has passed meanwhile
+            hints = plays;
+            if (advice is { Type: DdzActionType.Pass })
+            {
+                passAdvised = true;
+                selected.Clear();
+                return;
+            }
+            if (advice?.Cards is { } best && Combos.Read(best, View.LastCombo) is { } first)
+                hints = [first, .. plays.Where(p => !p.Cards.ToHashSet().SetEquals(best))];
+        }
+        passAdvised = false;
         hintIndex = (hintIndex + 1) % hints.Count;
         selected.Clear();
         selected.UnionWith(hints[hintIndex].Cards);
@@ -289,13 +313,17 @@
             {
                 <span class="mj-muted">@L["Nothing beats it: pass."]</span>
             }
+            else if (passAdvised)
+            {
+                <span class="ddz-kind">@L["Hint: pass this time"]</span>
+            }
         </p>
         <div class="mj-buttons">
             @if (!View.Leading)
             {
                 <button class="btn btn-ghost" @onclick="Pass">@L["Pass"]</button>
             }
-            <button class="btn btn-ghost" @onclick="Hint" disabled="@NoPlayPossible">@L["Hint"]</button>
+            <button class="btn btn-ghost" @onclick="Hint" disabled="@(NoPlayPossible || thinking)">@L["Hint"]</button>
             @if (selected.Count > 0)
             {
                 <button class="btn btn-ghost" @onclick="() => selected.Clear()">@L["Clear"]</button>

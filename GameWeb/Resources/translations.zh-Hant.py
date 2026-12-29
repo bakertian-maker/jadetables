@@ -551,6 +551,7 @@ ZH_HANT = {
     "Nobody bid: the cards are dealt again.": "沒人叫分，重新發牌。",
     "Not a valid play": "不是有效牌型",
     "Nothing beats it: pass.": "沒有牌壓得過，只能不出。",
+    "Hint: pass this time": "提示：這手選「過」",
     "Pair": "對子",
     "Pairs in a row": "連對",
     "Play Dou Dizhu": "開始鬥地主",

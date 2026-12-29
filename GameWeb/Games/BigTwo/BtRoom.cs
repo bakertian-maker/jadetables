@@ -150,6 +150,17 @@ public sealed class BtRoom : Room
         return ok;
     }
 
+    /// <summary>What the best computer player would do in this player's place: a play, or a pass. Null when it isn't their turn.</summary>
+    public BtAction? Hint(string playerId)
+    {
+        lock (Sync)
+        {
+            int seat = Array.FindIndex(Seats, s => s.PlayerId == playerId);
+            if (_game is not { Phase: BtPhase.Playing } g || seat < 0 || g.CurrentSeat != seat) return null;
+            return BtBot.Decide(g, seat, BtLevel.Difficult);
+        }
+    }
+
     protected override bool Tick(DateTime now)
     {
         var g = _game;

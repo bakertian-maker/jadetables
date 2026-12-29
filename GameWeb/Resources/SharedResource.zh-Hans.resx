@@ -499,6 +499,7 @@
   <data name="Highest bid: {0}" xml:space="preserve"><value>最高叫分：{0}</value></data>
   <data name="Hint" xml:space="preserve"><value>提示</value></data>
   <data name="Hint highlights an available pair. When several pairs are open, look for a match that uncovers a tile or opens the side of a long row." xml:space="preserve"><value>提示会标出一对可消除的牌。有多对牌可选时，可以优先消除能露出下层牌或腾出长排一侧的牌。</value></data>
+  <data name="Hint: pass this time" xml:space="preserve"><value>提示：这手选“过”</value></data>
   <data name="Hold the draw" xml:space="preserve"><value>红先和</value></data>
   <data name="Home" xml:space="preserve"><value>首页</value></data>
   <data name="Home cities" xml:space="preserve"><value>开局城池</value></data>

@@ -160,7 +160,7 @@
                 <div class="mj-buttons xq-actions">
                     @if (View.MyTurn)
                     {
-                        <button class="btn btn-ghost btn-sm" @onclick="OnHint">@L["Hint"]</button>
+                        <button class="btn btn-ghost btn-sm" @onclick="OnHint" disabled="@HintThinking">@L["Hint"]</button>
                     }
                     @if (View.CanTakeBack && !confirmTakeBack)
                     {
@@ -226,6 +226,8 @@
     [Parameter] public EventCallback OnOfferDraw { get; set; }
     [Parameter] public EventCallback<bool> OnAnswerDraw { get; set; }
     [Parameter] public XqMove? HintMove { get; set; }
+    /// <summary>A hint has been asked for and is being worked out (about a second).</summary>
+    [Parameter] public bool HintThinking { get; set; }
     [Parameter] public bool Letters { get; set; }
     [Parameter] public EventCallback OnToggleLetters { get; set; }
     [Parameter] public bool SoundOn { get; set; } = true;

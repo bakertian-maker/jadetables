@@ -393,7 +393,7 @@ What to fix, in order (ticked items were fixed on 29 December; the marks above a
 4. [x] Xiangqi, phones: held sideways the pieces are only 17–22 px wide; upright, the "your turn" line and the Hint, draw and resign buttons are below the board, off the screen. Done: sideways the pieces are now 29–34 px.
 5. [x] Xiangqi: take back a move against the computer (悔棋). Any number of times until the game ends. A game with a move taken back is saved but does not change the rating or the opening book.
 6. [x] All three: sounds for cards and pieces, and cards that move from the hand to the table. (Xiangqi pieces already slid.)
-7. [ ] Hints: Big Two and Dou Dizhu offer the lowest play that is allowed, not a good one; Xiangqi hints come from the Medium computer player.
+7. [x] Hints: Big Two and Dou Dizhu offered the lowest play that is allowed, not a good one; Xiangqi hints came from the Medium computer player. Done: all three now ask the Difficult computer player, which may advise passing. Against three Medium players, following the hints wins 27% of Big Two deals (was 15%).
 8. [ ] All three: first-game tips at the table, as Mahjong now has.
 9. [ ] Computer players: Dou Dizhu Medium farmers work together poorly (the landlord wins 74% of all-Medium hands); Big Two Difficult is only a little better than Medium (wins 53% of deals).
 10. [ ] Options to consider: robbing the landlord (抢地主) and doubling in Dou Dizhu, A-2-3-4-5 straights in Big Two, picking cards before your turn.
