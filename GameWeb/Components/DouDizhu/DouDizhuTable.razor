@@ -6,14 +6,14 @@
 @inject DdzText D
 
 <div class="mj-table ddz-table">
-    <TableEffects Watch="watchCards" data-turn="@View.PhaseVersion" data-deal="@View.DealCount" data-lord="@View.Landlord" data-bid="@View.Bid"
-                  data-live="@(View.Phase is DdzPhase.Bidding or DdzPhase.Playing ? "1" : "0")" data-end="@EndSound" />
+    <TableEffects Watch="watchCards" data-turn="@View.PhaseVersion" data-deal="@View.DealCount" data-lord="@View.Landlord" data-bid="@BidSound"
+                  data-live="@(Live ? "1" : "0")" data-end="@EndSound" />
     <div class="mj-topbar">
         <div class="mj-topbar-info">
             <span class="mj-chip">@L["Hand {0} of {1}", View.HandNumber, View.Settings.Hands]</span>
             @if (View.Bid > 0)
             {
-                <span class="mj-chip">@L["Bid {0}", View.Bid] · <strong>×@View.Multiplier</strong></span>
+                <span class="mj-chip">@if (!Robbing) { @L["Bid {0}", View.Bid] @(" · ") }<strong>×@View.Multiplier</strong></span>
             }
             @if (View.Seats.Any(s => s.IsBot))
             {
@@ -51,7 +51,7 @@
             </div>
             @if (View.Phase == DdzPhase.Bidding)
             {
-                <p class="ddz-center-note">@(View.Bid > 0 ? L["Highest bid: {0}", View.Bid] : L["Bidding for landlord"])</p>
+                <p class="ddz-center-note">@(View.Bid == 0 ? L["Bidding for landlord"] : Robbing ? L["{0} will be the landlord unless robbed", NameOf(View.LastSeat)] : L["Highest bid: {0}", View.Bid])</p>
             }
             @if (View.Phase == DdzPhase.Playing)
             {
@@ -67,7 +67,7 @@
             }
             <div class="mj-actions" aria-live="polite">
                 @ActionBar()
-                @if (View.SecondsLeft is not null && View.SecondsTotal > 0 && View.Phase is DdzPhase.Bidding or DdzPhase.Playing)
+                @if (View.SecondsLeft is not null && View.SecondsTotal > 0 && Live)
                 {
                     <div class="mj-timer" @key="View.PhaseVersion">
                         <div class="mj-timer-fill" style="@timerStyle"></div>
@@ -134,6 +134,12 @@
     List<DdzCombo> hints = [];
     bool thinking, passAdvised;
     string timerStyle = "";
+
+    /// <summary>Someone has something to decide: the bidding, the doubling or the play is going on.</summary>
+    bool Live => View.Phase is DdzPhase.Bidding or DdzPhase.Doubling or DdzPhase.Playing;
+    bool Robbing => View.Settings.Robbing;
+    /// <summary>Changes with every bid, call, rob and double, for the sound.</summary>
+    string BidSound => $"{View.Bid}-{View.Robs}-{View.Seats.Count(s => s.Doubled == true)}";
 
     int Viewer => View.MySeat >= 0 ? View.MySeat : 0;
     int SeatAt(int pos) => (Viewer + pos) % 3;
@@ -268,12 +274,20 @@
     /// <summary>The first-game tips that fit this moment, most urgent first.</summary>
     IEnumerable<GameTip> FittingTips()
     {
-        if (Me is null || View.Phase is not (DdzPhase.Bidding or DdzPhase.Playing)) yield break;
+        if (Me is null || !Live) yield break;
         yield return new("goal", L["One player, the landlord, plays against the other two, the farmers. The first to play all their cards wins for their side."]);
         if (View.Phase == DdzPhase.Bidding)
         {
-            if (View.MyTurn)
+            if (View.MyTurn && Robbing)
+                yield return new("rob", L["Call the landlord if your hand is strong: jokers, 2s, aces or four of a kind. Others can then rob it from you, and each rob doubles the points."]);
+            else if (View.MyTurn)
                 yield return new("bid", L["Bid if your hand is strong: jokers, 2s, aces or four of a kind. The landlord gets three more cards, and wins or loses double."]);
+            yield break;
+        }
+        if (View.Phase == DdzPhase.Doubling)
+        {
+            if (View.MyTurn)
+                yield return new("double", L["Double only if you expect to win: you win twice as much, or lose twice as much."]);
             yield break;
         }
         if (Me.IsLandlord)
@@ -320,6 +334,46 @@
         if (Me is null)
         {
             <p class="mj-status">@L["You're watching this game."]</p>
+            return;
+        }
+        if (View.Phase == DdzPhase.Bidding && Robbing)
+        {
+            if (!View.MyTurn)
+            {
+                <p class="mj-status"><span class="mj-thinking">@L["{0} is deciding", NameOf(View.CurrentSeat)]</span></p>
+            }
+            else if (View.Bid == 0)
+            {
+                <p class="mj-status"><strong>@L["Call the landlord?"]</strong> @L["You would play alone against the other two."]</p>
+                <div class="mj-buttons">
+                    <button class="btn btn-ghost" @onclick="() => Bid(0)">@L["Don't call"]</button>
+                    <button class="btn btn-primary" @onclick="() => Bid(1)">@L["Call"]</button>
+                </div>
+            }
+            else
+            {
+                <p class="mj-status"><strong>@(Me.Bid is null ? L["Rob the landlord?"] : L["Rob it back?"])</strong> @L["You would be the landlord instead, and the points double."]</p>
+                <div class="mj-buttons">
+                    <button class="btn btn-ghost" @onclick="() => Bid(0)">@L["Don't rob"]</button>
+                    <button class="btn btn-primary" @onclick="() => Bid(1)">@L["Rob"]</button>
+                </div>
+            }
+            return;
+        }
+        if (View.Phase == DdzPhase.Doubling)
+        {
+            if (View.MyTurn)
+            {
+                <p class="mj-status"><strong>@L["Double your stake?"]</strong> @L["You win or lose twice as much this hand."]</p>
+                <div class="mj-buttons">
+                    <button class="btn btn-ghost" @onclick="() => Bid(0)">@L["Don't double"]</button>
+                    <button class="btn btn-primary" @onclick="() => Do(new DdzAction(DdzActionType.Double))">@L["Double"]</button>
+                </div>
+            }
+            else
+            {
+                <p class="mj-status"><span class="mj-thinking">@L["{0} is deciding whether to double", NameOf(View.CurrentSeat)]</span></p>
+            }
             return;
         }
         if (View.Phase == DdzPhase.Bidding)
@@ -397,7 +451,7 @@
     RenderFragment Opponent(int seat, string pos) => __builder =>
     {
         var s = View.Seats[seat];
-        bool active = View.CurrentSeat == seat && View.Phase is DdzPhase.Bidding or DdzPhase.Playing;
+        bool active = View.CurrentSeat == seat && Live;
         <div class="ddz-opp pos-@pos @(active ? "is-active" : "")">
             @Plate(s, pos)
             <div class="ddz-backs" aria-label="@L["{0} cards", s.CardCount]">
@@ -422,12 +476,16 @@
 
     RenderFragment Plate(DdzSeatView s, string pos) => __builder =>
     {
-        <div class="mj-plate ddz-plate @(View.CurrentSeat == s.Seat && View.Phase is DdzPhase.Bidding or DdzPhase.Playing ? "is-turn" : "")">
+        <div class="mj-plate ddz-plate @(View.CurrentSeat == s.Seat && Live ? "is-turn" : "")">
             @if (View.Landlord >= 0)
             {
                 <span class="ddz-role @(s.IsLandlord ? "is-landlord" : "")" title="@D.Role(s.IsLandlord)">@(s.IsLandlord ? L["Landlord"] : L["Farmer"])</span>
             }
             <span class="mj-plate-name">@SeatName(s)</span>
+            @if (s.Doubled == true)
+            {
+                <span class="mj-tag ddz-doubled" title="@L["Doubled"]">×2</span>
+            }
             @if (s.Seat == View.MySeat)
             {
                 <span class="mj-tag">@L["You"]</span>
@@ -447,9 +505,13 @@
         {
             if (s.Bid is not null)
             {
-                <span class="ddz-say">@D.BidText(s.Bid)</span>
+                <span class="ddz-say">@(Robbing ? D.CallText(s.Bid) : D.BidText(s.Bid))</span>
             }
             return;
+        }
+        if (View.Phase == DdzPhase.Doubling && s.Doubled is bool doubled)
+        {
+            <span class="ddz-say">@(doubled ? L["Doubled"] : L["No double"])</span>
         }
         if (View.Phase != DdzPhase.Playing || s.Trick is null) return;
         if (s.Trick.Passed)
@@ -478,6 +540,10 @@
         DdzLogKind.Pass => L["{0} passed.", NameOf(e.Seat)],
         DdzLogKind.Landlord => L["{0} is the landlord ({1} pt).", NameOf(e.Seat), e.Value],
         DdzLogKind.Redeal => L["Nobody bid: the cards are dealt again."],
+        DdzLogKind.Call => L["{0} called the landlord.", NameOf(e.Seat)],
+        DdzLogKind.Rob => L["{0} robbed the landlord.", NameOf(e.Seat)],
+        DdzLogKind.Double => L["{0} doubled.", NameOf(e.Seat)],
+        DdzLogKind.NoDouble => L["{0} didn't double.", NameOf(e.Seat)],
         DdzLogKind.Play => L["{0}: {1}", NameOf(e.Seat), PlayText(e.Combo!)],
         DdzLogKind.Win => e.Value == 1 ? L["{0} went out: the landlord wins.", NameOf(e.Seat)] : L["{0} went out: the farmers win.", NameOf(e.Seat)],
         _ => "",
@@ -501,7 +567,11 @@
                 </p>
                 <table class="mj-faan">
                     <tbody>
-                        <tr><td>@L["Bid"]</td><td>@r.Bid</td></tr>
+                        <tr><td>@(Robbing ? L["Starting points"] : L["Bid"])</td><td>@r.Bid</td></tr>
+                        @if (r.Robs > 0)
+                        {
+                            <tr><td>@L["Robbing the landlord"]</td><td>×@(1 << r.Robs)</td></tr>
+                        }
                         @if (r.Bombs > 0)
                         {
                             <tr><td>@L["Bombs and rockets"]</td><td>×@(1 << r.Bombs)</td></tr>
@@ -515,7 +585,13 @@
                             <tr><td>@L["Anti-spring: the landlord played only once"]</td><td>×2</td></tr>
                         }
                     </tbody>
-                    <tfoot><tr><td>@L["Points (the landlord's are doubled)"]</td><td>@r.Points</td></tr></tfoot>
+                    <tfoot>
+                        <tr><td>@(r.Doubled.Count == 0 ? L["Points (the landlord's are doubled)"] : L["Points for each farmer, before doubling"])</td><td>@r.Points</td></tr>
+                        @foreach (int s in r.Doubled)
+                        {
+                            <tr><td>@L["{0} doubled.", NameOf(s)]</td><td>×2</td></tr>
+                        }
+                    </tfoot>
                 </table>
                 <table class="mj-scores">
                     <thead><tr><th>@L["Player"]</th><th>@L["This hand"]</th><th>@L["Total"]</th></tr></thead>

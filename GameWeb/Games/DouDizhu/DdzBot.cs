@@ -27,6 +27,10 @@ public static class DdzBot
             (DdzPhase.Bidding, DdzLevel.Beginner) => BeginnerBid(g, seat, rng),
             (DdzPhase.Bidding, DdzLevel.Difficult) => DdzExpert.Bid(g, seat),
             (DdzPhase.Bidding, _) => DecideBid(g, seat),
+            (DdzPhase.Doubling, DdzLevel.Difficult) => DoubleIf(
+                // Farmers wait for more: the landlord plays better than the Medium play they imagine.
+                DdzExpert.WinChance(g, seat, rng) >= (seat == g.Landlord ? 0.55 : 0.7)),
+            (DdzPhase.Doubling, _) => DecideDouble(g, seat, level == DdzLevel.Beginner ? rng.Next(-1, 5) : 0),
             (DdzPhase.Playing, DdzLevel.Beginner) => BeginnerPlay(g, seat, rng),
             (DdzPhase.Playing, DdzLevel.Difficult) => DdzExpert.Play(g, seat, rng),
             (DdzPhase.Playing, _) => DecidePlay(g, seat),
@@ -51,20 +55,32 @@ public static class DdzBot
         return s;
     }
 
-    internal static DdzAction BidUpTo(DdzGame g, int want) =>
+    /// <summary>
+    /// Bids by <see cref="Strength"/>: 1 point from 6, 2 from 8, 3 from 11. With robbing: calls from 6, and robs from
+    /// 9, where a landlord wins more than half the time.
+    /// </summary>
+    internal static DdzAction BidFor(DdzGame g, int strength) =>
+        g.Settings.Robbing
+            ? strength >= (g.Bid == 0 ? 6 : 9) ? new DdzAction(DdzActionType.Bid, 1) : new DdzAction(DdzActionType.Pass)
+            : BidUpTo(g, strength >= 11 ? 3 : strength >= 8 ? 2 : strength >= 6 ? 1 : 0);
+
+    static DdzAction DoubleIf(bool yes) => new(yes ? DdzActionType.Double : DdzActionType.Pass);
+
+    /// <summary>Doubles with a hand that wins about 58 times in 100 (measured): a landlord needs more, with 20 cards to play.</summary>
+    static DdzAction DecideDouble(DdzGame g, int seat, int optimism) =>
+        DoubleIf(Strength(g.Hands[seat]) + optimism >= (seat == g.Landlord ? 14 : 9));
+
+    static DdzAction BidUpTo(DdzGame g, int want) =>
         want > g.Bid ? new DdzAction(DdzActionType.Bid, want) : new DdzAction(DdzActionType.Pass);
 
-    static DdzAction DecideBid(DdzGame g, int seat)
-    {
-        int s = Strength(g.Hands[seat]);
-        return BidUpTo(g, s >= 11 ? 3 : s >= 8 ? 2 : s >= 6 ? 1 : 0);
-    }
+    static DdzAction DecideBid(DdzGame g, int seat) => BidFor(g, Strength(g.Hands[seat]));
 
     // ---------- Beginner ----------
 
     static DdzAction BeginnerBid(DdzGame g, int seat, Random rng)
     {
         int s = Strength(g.Hands[seat]) + rng.Next(-1, 3);   // optimistic, and a bit random
+        if (g.Settings.Robbing) return BidFor(g, s + 2);
         return BidUpTo(g, s >= 9 ? 3 : s >= 6 ? 2 : s >= 4 ? 1 : 0);
     }
 

@@ -43,6 +43,8 @@ else if (view is { Started: false })
         </SeatBadge>
         <Summary>
             @L["{0} hands", view.Settings.Hands] ·
+            @if (view.Settings.Robbing) { @L["Call and rob"] @(" · ") }
+            @if (view.Settings.Doubling) { @L["Doubling before the play"] @(" · ") }
             @(view.Settings.TurnSeconds == 0 ? L["no turn timer"] : L["{0}s per turn", view.Settings.TurnSeconds])
         </Summary>
     </WaitingRoom>

@@ -8,6 +8,10 @@ public sealed class DdzRoomSettings
 {
     /// <summary>Hands in a match.</summary>
     public int Hands { get; set; } = 6;
+    /// <summary>Call and rob the landlord instead of bidding 1–3 points.</summary>
+    public bool Robbing { get; set; }
+    /// <summary>Each player may double before the play.</summary>
+    public bool Doubling { get; set; }
     /// <summary>Seconds a player has to bid or play; 0 = no limit.</summary>
     public int TurnSeconds { get; set; } = 30;
     /// <summary>Fill empty seats with computer players and start as soon as the creator arrives.</summary>
@@ -20,7 +24,7 @@ public sealed class DdzRoomSettings
 /// everyone once a hand is over).</summary>
 public sealed record DdzSeatView(
     int Seat, string Name, bool IsBot, int BotIndex, bool Connected, bool Away, int Score,
-    int CardCount, IReadOnlyList<int>? Hand, bool IsLandlord, int? Bid, TrickAction? Trick, bool Ready);
+    int CardCount, IReadOnlyList<int>? Hand, bool IsLandlord, int? Bid, TrickAction? Trick, bool Ready, bool? Doubled = null);
 
 public sealed class DdzView
 {
@@ -36,6 +40,8 @@ public sealed class DdzView
     public int Landlord { get; init; } = -1;
     public int Bid { get; init; }
     public int Multiplier { get; init; } = 1;
+    /// <summary>Times the landlord has been robbed this hand.</summary>
+    public int Robs { get; init; }
     /// <summary>The landlord's three cards: hidden (null) while bidding.</summary>
     public IReadOnlyList<int>? Bottom { get; init; }
     public IReadOnlyList<DdzSeatView> Seats { get; init; } = [];
@@ -53,7 +59,7 @@ public sealed class DdzView
     public double SecondsTotal { get; init; }
 
     public DdzSeatView? Me => MySeat >= 0 ? Seats[MySeat] : null;
-    public bool MyTurn => MySeat >= 0 && CurrentSeat == MySeat && Phase is DdzPhase.Bidding or DdzPhase.Playing;
+    public bool MyTurn => MySeat >= 0 && CurrentSeat == MySeat && Phase is DdzPhase.Bidding or DdzPhase.Doubling or DdzPhase.Playing;
     public bool Leading => MyTurn && Phase == DdzPhase.Playing && LastCombo is null;
 }
 
@@ -110,7 +116,7 @@ public sealed class DdzRoom : Room
 
     void NewMatch()
     {
-        _game = new DdzGame(new DdzSettings { Hands = Settings.Hands });
+        _game = new DdzGame(new DdzSettings { Hands = Settings.Hands, Robbing = Settings.Robbing, Doubling = Settings.Doubling });
         _game.StartMatch();
         _matchStartedAt = DateTime.UtcNow;
         CountMatch();
@@ -126,7 +132,7 @@ public sealed class DdzRoom : Room
         var players = Enumerable.Range(0, DdzGame.Players).Select(seat => new FinishedPlayer(
             seat, null, Seats[seat].PlayerId, Seats[seat].IsBot,
             Seats[seat].IsBot ? (byte)Settings.BotLevel : null, g.Scores[seat])).ToList();
-        string details = JsonSerializer.Serialize(new { hands = Settings.Hands, level = Settings.BotLevel.ToString() });
+        string details = JsonSerializer.Serialize(new { hands = Settings.Hands, level = Settings.BotLevel.ToString(), robbing = Settings.Robbing, doubling = Settings.Doubling });
         Archive.Save(new FinishedGame(
             GameType.DouDizhu, Code, _matchStartedAt, DateTime.UtcNow,
             Result: 1, Reason: 0, g.HandNumber, Moves: null, details, players, BookMoves: []));
@@ -185,6 +191,7 @@ public sealed class DdzRoom : Room
         switch (g.Phase)
         {
             case DdzPhase.Bidding:
+            case DdzPhase.Doubling:
             case DdzPhase.Playing:
             {
                 int s = g.CurrentSeat;
@@ -233,7 +240,7 @@ public sealed class DdzRoom : Room
                 IReadOnlyList<int>? hand = s == me ? g.Hands[s].ToList()
                     : reveal && g.LastResult is { } r ? r.Hands[s] : null;
                 seats[s] = new DdzSeatView(s, Seats[s].Name, Seats[s].IsBot, Seats[s].BotIndex, Seats[s].Connected, IsAway(s),
-                    g.Scores[s], g.Hands[s].Count, hand, g.Landlord == s, g.Bids[s], g.Trick[s], g.Ready[s]);
+                    g.Scores[s], g.Hands[s].Count, hand, g.Landlord == s, g.Bids[s], g.Trick[s], g.Ready[s], g.Doubled[s]);
             }
 
             var now = Clock();
@@ -243,7 +250,7 @@ public sealed class DdzRoom : Room
             var elapsed = (now - _phaseStart).TotalSeconds;
             if (me >= 0)
             {
-                if (g.Phase is DdzPhase.Bidding or DdzPhase.Playing && g.CurrentSeat == me && Settings.TurnSeconds > 0)
+                if (g.Phase is DdzPhase.Bidding or DdzPhase.Doubling or DdzPhase.Playing && g.CurrentSeat == me && Settings.TurnSeconds > 0)
                 {
                     total = Settings.TurnSeconds;
                     left = Math.Max(0, total - elapsed);
@@ -269,6 +276,7 @@ public sealed class DdzRoom : Room
                 Landlord = g.Landlord,
                 Bid = g.Bid,
                 Multiplier = g.Multiplier,
+                Robs = g.Robs,
                 Bottom = g.Phase == DdzPhase.Bidding ? null : g.Bottom.ToList(),
                 Seats = seats,
                 LastCombo = g.Phase == DdzPhase.Playing ? g.LastCombo : null,

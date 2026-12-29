@@ -49,6 +49,16 @@ public sealed class DdzText(IStringLocalizer<SharedResource> l)
 
     public string Role(bool landlord) => landlord ? l["Landlord"] : l["Farmer"];
 
+    /// <summary>What a seat did when calling and robbing (see <see cref="DdzGame.Bids"/>).</summary>
+    public string CallText(int? bid) => bid switch
+    {
+        null => "",
+        0 => l["No call"],
+        DdzGame.NoRobBid => l["No rob"],
+        DdzGame.RobBid => l["Robbed"],
+        _ => l["Called"],
+    };
+
     public string BidText(int? bid) => bid switch
     {
         null => "",

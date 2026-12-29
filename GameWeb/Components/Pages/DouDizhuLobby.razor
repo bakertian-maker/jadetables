@@ -59,6 +59,20 @@
                         <option value="@DdzLevel.Difficult">@D.LevelName(DdzLevel.Difficult)</option>
                     </select>
                 </label>
+                <label>
+                    @L["Choosing the landlord"]
+                    <select @bind="quickWay">
+                        <option value="bid">@L["Bid 1, 2 or 3 points"]</option>
+                        <option value="rob">@L["Call and rob"]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Doubling before the play"]
+                    <select @bind="quickDoubling">
+                        <option value="off">@L["Off"]</option>
+                        <option value="on">@L["On"]</option>
+                    </select>
+                </label>
             </div>
             <button class="btn btn-primary btn-lg" @onclick="QuickPlay" disabled="@busy">@L["Play now"]</button>
         </article>
@@ -73,6 +87,20 @@
                         <option value="3">@L["{0} hands", 3]</option>
                         <option value="6">@L["{0} hands", 6]</option>
                         <option value="9">@L["{0} hands", 9]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Choosing the landlord"]
+                    <select @bind="roomWay">
+                        <option value="bid">@L["Bid 1, 2 or 3 points"]</option>
+                        <option value="rob">@L["Call and rob"]</option>
+                    </select>
+                </label>
+                <label>
+                    @L["Doubling before the play"]
+                    <select @bind="roomDoubling">
+                        <option value="off">@L["Off"]</option>
+                        <option value="on">@L["On"]</option>
                     </select>
                 </label>
                 <label>
@@ -127,6 +155,8 @@
     int turnSeconds = 30;
     DdzLevel quickLevel = DdzLevel.Medium;
     DdzLevel roomLevel = DdzLevel.Medium;
+    // Strings: a bool can't be bound to a select.
+    string quickWay = "bid", roomWay = "bid", quickDoubling = "off", roomDoubling = "off";
     string joinCode = "";
     string? joinError;
     string? createError;
@@ -149,9 +179,9 @@
         await JS.InvokeVoidAsync("gameweb.setName", nickname);
     }
 
-    void QuickPlay() => Open(new DdzRoomSettings { QuickPlay = true, Hands = 6, TurnSeconds = 0, BotLevel = quickLevel });
+    void QuickPlay() => Open(new DdzRoomSettings { QuickPlay = true, Hands = 6, TurnSeconds = 0, BotLevel = quickLevel, Robbing = quickWay == "rob", Doubling = quickDoubling == "on" });
 
-    void CreateRoom() => Open(new DdzRoomSettings { Hands = hands, TurnSeconds = turnSeconds, BotLevel = roomLevel });
+    void CreateRoom() => Open(new DdzRoomSettings { Hands = hands, TurnSeconds = turnSeconds, BotLevel = roomLevel, Robbing = roomWay == "rob", Doubling = roomDoubling == "on" });
 
     void Open(DdzRoomSettings settings)
     {

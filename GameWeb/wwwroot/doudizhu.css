@@ -257,3 +257,6 @@ button.ddz-card:focus-visible { outline: 3px solid var(--focus, #e3b341); outlin
         mask: linear-gradient(180deg, transparent, #000 14px), linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-composite: intersect;
     }
 }
+
+/* A player who doubled before the play: shown on phones too, where other tags are hidden. */
+.mj-plate .mj-tag.ddz-doubled { display: inline-flex; background: #c9a24a; color: #2a1d00; }

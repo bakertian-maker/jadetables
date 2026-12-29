@@ -15,7 +15,33 @@ static class DdzExpert
         var hand = g.Hands[seat];
         // A hand that goes out in few plays is worth more than its high cards alone suggest.
         int s = DdzBot.Strength(hand) + (8 - Turns(hand, new()));
-        return DdzBot.BidUpTo(g, s >= 11 ? 3 : s >= 8 ? 2 : s >= 6 ? 1 : 0);
+        return DdzBot.BidFor(g, s);
+    }
+
+    /// <summary>
+    /// How often this player's side wins when the hand is played out at Medium level on random deals of the cards
+    /// they can't see: used to decide on doubling. A farmer only imagines landlords strong enough to have wanted it.
+    /// </summary>
+    public static double WinChance(DdzGame g, int seat, Random rng)
+    {
+        const int deals = 60;
+        int won = 0;
+        for (int k = 0; k < deals; k++)
+        {
+            var sim = g.Imagine(seat, new Random(rng.Next()));
+            for (int t = 0; t < 30 && seat != g.Landlord && DdzBot.Strength(sim.Hands[g.Landlord]) < 9; t++)
+                sim = g.Imagine(seat, new Random(rng.Next()));
+            for (int step = 0; step < 300 && sim.Phase == DdzPhase.Doubling; step++) sim.Apply(sim.CurrentSeat, new DdzAction(DdzActionType.Pass));
+            PlayOut(sim);
+            if (sim.LastResult is { } r && r.Changes[seat] > 0) won++;
+        }
+        return won / (double)deals;
+    }
+
+    static void PlayOut(DdzGame sim)
+    {
+        for (int step = 0; step < 300 && sim.Phase == DdzPhase.Playing; step++)
+            sim.Apply(sim.CurrentSeat, DdzBot.Decide(sim, sim.CurrentSeat, DdzLevel.Medium));
     }
 
     /// <summary>Random deals tried for each option in the look-ahead.</summary>
@@ -60,8 +86,7 @@ static class DdzExpert
                     totals[i] = double.MinValue;
                     continue;
                 }
-                for (int step = 0; step < 300 && sim.Phase == DdzPhase.Playing; step++)
-                    sim.Apply(sim.CurrentSeat, DdzBot.Decide(sim, sim.CurrentSeat, DdzLevel.Medium));
+                PlayOut(sim);
                 if (sim.LastResult is { } r) totals[i] += r.Changes[seat];
             }
         }
