@@ -1356,6 +1356,7 @@
   <data name="You are {0} short. Sell upgrades or mortgage places to raise it." xml:space="preserve"><value>还差{0}。请卖掉建筑或抵押来筹钱。</value></data>
   <data name="You can beat it, so you must." xml:space="preserve"><value>你能压，就必须压。</value></data>
   <data name="You can hold three cards. Choose one to throw away." xml:space="preserve"><value>手中最多三张锦囊，请弃掉一张。</value></data>
+  <data name="You can pick cards while the others play. When your turn comes, just press Play cards." xml:space="preserve"><value>别人出牌时，你可以先选好牌。轮到你时，按“出牌”就行。</value></data>
   <data name="You can rename the shortcut before tapping Add." xml:space="preserve"><value>添加之前，可以先修改快捷方式的名称。</value></data>
   <data name="You can take this tile to finish a set of the same tile. The set then stays face up. If you're not sure, press Pass." xml:space="preserve"><value>你可以拿这张牌凑成相同的一组，这组牌要亮在桌上。拿不准就按“过”。</value></data>
   <data name="You can take this tile to finish a set, but then you can't declare riichi this hand. If you're not sure, press Pass." xml:space="preserve"><value>你可以拿这张牌凑成一组，但这一局就不能立直了。拿不准就按“过”。</value></data>

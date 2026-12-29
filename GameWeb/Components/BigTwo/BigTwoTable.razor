@@ -60,7 +60,7 @@
                     @foreach (var c in hand)
                     {
                         var card = c;
-                        if (MyTurn)
+                        if (CanPick)
                         {
                             <DdzCard @key="card" Card="card" Size="lg" Selected="selected.Contains(card)" Dim="IsDim(card)" OnClick="() => Toggle(card)" />
                         }
@@ -112,6 +112,7 @@
 
     readonly HashSet<int> selected = [];
     int lastPhaseVersion = -1;
+    bool wasMyTurn;
     int hintIndex = -1;
     List<BtCombo> hints = [];
     bool thinking, passAdvised;
@@ -123,6 +124,8 @@
     int SeatAt(int pos) => (Viewer + pos) % 4;
     BtSeatView? Me => View.Me;
     bool MyTurn => View.MyTurn;
+    /// <summary>I can pick cards all through the deal, and play them once it is my turn.</summary>
+    bool CanPick => Me is not null && View.Phase == BtPhase.Playing;
     /// <summary>What to hear when the deal is over (a sound in gameweb.ts).</summary>
     string EndSound => View.Phase != BtPhase.DealOver || View.Result is not { } r ? "" : r.Winner == View.MySeat ? "win" : "gong";
     string NameOf(int seat) => seat >= 0 && seat < View.Seats.Count ? SeatName(View.Seats[seat]) : "";
@@ -134,7 +137,9 @@
         if (View.PhaseVersion != lastPhaseVersion)
         {
             lastPhaseVersion = View.PhaseVersion;
-            selected.Clear();
+            // Cards picked while the others play stay picked; what was left over from my own turn doesn't.
+            if (!CanPick || (wasMyTurn && !MyTurn)) selected.Clear();
+            wasMyTurn = MyTurn;
             hintIndex = -1;
             hints = [];
             passAdvised = false;
@@ -142,6 +147,7 @@
                 ? FormattableString.Invariant($"--from:{Math.Clamp(left / View.SecondsTotal * 100, 0, 100):0.#}%;animation-duration:{left:0.##}s")
                 : "";
             UpdateLegal();
+            if (selected.Any(IsDim)) selected.Clear();   // picked early, but no use against what is on the table now
         }
         if (Me?.Hand is { } hand) selected.IntersectWith(hand);
     }
@@ -230,6 +236,7 @@
             else
                 yield return new("lead", L["You lead: play one card, a pair, three of a kind or a five-card hand. Try to get rid of low cards first."]);
         }
+        else yield return new("early", L["You can pick cards while the others play. When your turn comes, just press Play cards."]);
         if (View.Seats.Any(s => s.Seat != View.MySeat && s.CardCount <= 3))
             yield return new("cost", L["Someone is nearly out. Every card you still hold at the end costs you points, so play as many as you can."]);
     }
@@ -264,7 +271,19 @@
         if (View.Phase != BtPhase.Playing) return;
         if (!MyTurn)
         {
-            <p class="mj-status"><span class="mj-thinking">@L["{0} to play", NameOf(View.CurrentSeat)]</span></p>
+            <p class="mj-status">
+                <span class="mj-thinking">@L["{0} to play", NameOf(View.CurrentSeat)]</span>
+                @if (SelectedRead is { } picked)
+                {
+                    <span class="ddz-kind">@B.KindName(picked.Kind)</span>
+                }
+            </p>
+            @if (selected.Count > 0)
+            {
+                <div class="mj-buttons">
+                    <button class="btn btn-ghost" @onclick="() => selected.Clear()">@L["Clear"]</button>
+                </div>
+            }
             return;
         }
         var read = SelectedRead;

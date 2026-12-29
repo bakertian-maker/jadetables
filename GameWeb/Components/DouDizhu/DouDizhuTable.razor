@@ -76,11 +76,11 @@
             </div>
             @if (Me?.Hand is { } hand)
             {
-                <div class="ddz-hand" style="--n:@hand.Count" data-swipe-select="@(MyPlayTurn ? "on" : null)">
+                <div class="ddz-hand" style="--n:@hand.Count" data-swipe-select="@(CanPick ? "on" : null)">
                     @foreach (var c in hand)
                     {
                         var card = c;
-                        if (MyPlayTurn)
+                        if (CanPick)
                         {
                             <DdzCard Card="card" Size="lg" Selected="selected.Contains(card)" Dim="IsDim(card)" OnClick="() => Toggle(card)" />
                         }
@@ -129,6 +129,7 @@
 
     readonly HashSet<int> selected = [];
     int lastPhaseVersion = -1;
+    bool wasMyTurn;
     int hintIndex = -1;
     List<DdzCombo> hints = [];
     bool thinking, passAdvised;
@@ -141,6 +142,8 @@
     string EndSound => View.Phase != DdzPhase.HandOver || View.Result is not { } r ? ""
         : View.MySeat < 0 ? "gong" : r.Changes[View.MySeat] > 0 ? "win" : "lose";
     bool MyPlayTurn => View.MyTurn && View.Phase == DdzPhase.Playing;
+    /// <summary>I can pick cards all through the hand, and play them once it is my turn.</summary>
+    bool CanPick => Me is not null && View.Phase == DdzPhase.Playing;
     string NameOf(int seat) => seat >= 0 && seat < View.Seats.Count ? SeatName(View.Seats[seat]) : "";
     string SeatName(DdzSeatView s) => s.IsBot ? T.BotName(s.BotIndex) : s.Name;
 
@@ -149,10 +152,13 @@
 
     protected override void OnParametersSet()
     {
-        if (View.PhaseVersion != lastPhaseVersion)
+        bool changed = View.PhaseVersion != lastPhaseVersion;
+        if (changed)
         {
             lastPhaseVersion = View.PhaseVersion;
-            selected.Clear();
+            // Cards picked while the others play stay picked; what was left over from my own turn doesn't.
+            if (!CanPick || (wasMyTurn && !MyPlayTurn)) selected.Clear();
+            wasMyTurn = MyPlayTurn;
             hintIndex = -1;
             hints = [];
             passAdvised = false;
@@ -163,6 +169,7 @@
         // Drop selections of cards no longer in the hand.
         if (Me?.Hand is { } hand) selected.IntersectWith(hand);
         UpdateUsable();
+        if (changed && selected.Any(IsDim)) selected.Clear();   // picked early, but no use against what is on the table now
     }
 
     /// <summary>
@@ -274,7 +281,11 @@
         else
             yield return new("farmer", L["You are a farmer, and {0} is your partner. When your partner's cards are the highest, it is often best to pass.",
                 NameOf(Enumerable.Range(0, View.Seats.Count).First(s => s != View.MySeat && s != View.Landlord))]);
-        if (!View.MyTurn) yield break;
+        if (!View.MyTurn)
+        {
+            yield return new("early", L["You can pick cards while the others play. When your turn comes, just press Play cards."]);
+            yield break;
+        }
         yield return View.Leading
             ? new("lead", L["You lead: play one card, a pair, three of a kind with one more card, or a straight of five or more. 3 is the lowest card, then up to A, 2 and the jokers."])
             : new("follow", L["Play the same kind of cards, but higher, or pass. Greyed-out cards can't help now. Hint suggests what to do."]);
@@ -334,7 +345,19 @@
         if (View.Phase != DdzPhase.Playing) return;
         if (!View.MyTurn)
         {
-            <p class="mj-status"><span class="mj-thinking">@L["{0} to play", NameOf(View.CurrentSeat)]</span></p>
+            <p class="mj-status">
+                <span class="mj-thinking">@L["{0} to play", NameOf(View.CurrentSeat)]</span>
+                @if ((selected.Count == 0 ? null : Combos.Read(selected.ToList(), null)) is { } picked)
+                {
+                    <span class="ddz-kind">@D.KindName(picked.Kind)</span>
+                }
+            </p>
+            @if (selected.Count > 0)
+            {
+                <div class="mj-buttons">
+                    <button class="btn btn-ghost" @onclick="() => selected.Clear()">@L["Clear"]</button>
+                </div>
+            }
             return;
         }
         var play = SelectedPlay;

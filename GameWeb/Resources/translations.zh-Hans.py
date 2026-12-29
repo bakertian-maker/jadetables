@@ -1188,6 +1188,7 @@ ZH_HANS = {
     "Waiting on": "听",
     "Then waiting on": "打出后听",
     "Skip tips": "不看提示",
+    "You can pick cards while the others play. When your turn comes, just press Play cards.": "别人出牌时，你可以先选好牌。轮到你时，按“出牌”就行。",
     "Your goal: be the first to play all your cards. 3 is the lowest card, and 2 is the highest.": "目标：最先出完手里的牌。3 最小，2 最大。",
     "You hold 3♦, so you start. Your first play must include it, alone or together with other cards.": "方块 3 在你手上，由你先出。第一手必须带上它，可以单出，也可以和别的牌一起出。",
     "Only five cards beat five cards. Low to high: straight, flush, full house, four of a kind, straight flush.": "五张牌只能用五张牌来压。从小到大：顺子、同花、三带二、铁支、同花顺。",
