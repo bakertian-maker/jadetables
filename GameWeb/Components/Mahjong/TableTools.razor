@@ -1,6 +1,6 @@
-@* The sound switch and "Show tips" at the top of the four mahjong tables: words on a wide screen, icons on a phone. *@
+@* The sound switch and "Show tips" at the top of a table: words on a wide screen, icons on a phone. *@
 <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" aria-label="@SoundText" @onclick="OnToggleSound"
-        title="@L["Tile sounds, and a chime when it's your turn and this tab is in the background"]">
+        title="@(SoundTitle ?? L["Tile sounds, and a chime when it's your turn and this tab is in the background"])">
     <span class="mj-hide-sm">@SoundText</span>
     <svg class="mj-show-sm" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor" />
@@ -14,14 +14,21 @@
         }
     </svg>
 </button>
-<button type="button" class="mj-link-button" title="@L["Show the first-game tips again"]" aria-label="@L["Show tips"]" @onclick="OnShowTips">
-    <span class="mj-hide-sm">@L["Show tips"]</span>
-    <span class="mj-tips-short mj-show-sm" aria-hidden="true">?</span>
-</button>
+@if (Tips)
+{
+    <button type="button" class="mj-link-button" title="@L["Show the first-game tips again"]" aria-label="@L["Show tips"]" @onclick="OnShowTips">
+        <span class="mj-hide-sm">@L["Show tips"]</span>
+        <span class="mj-tips-short mj-show-sm" aria-hidden="true">?</span>
+    </button>
+}
 
 @code {
+    /// <summary>What the sound switch does, where it isn't about mahjong tiles.</summary>
+    [Parameter] public string? SoundTitle { get; set; }
     [Parameter] public bool SoundOn { get; set; }
     [Parameter] public EventCallback OnToggleSound { get; set; }
+    /// <summary>False where there are no tips to show, such as the classic endgames.</summary>
+    [Parameter] public bool Tips { get; set; } = true;
     [Parameter] public EventCallback OnShowTips { get; set; }
 
     string SoundText => SoundOn ? L["Sound on"] : L["Sound off"];

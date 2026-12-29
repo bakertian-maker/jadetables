@@ -295,3 +295,9 @@ button.xq-piece:focus-visible { outline: 3px solid #f2c94c; outline-offset: 2px;
 .xq-live .xq-actions { gap: 6px; }
 .xq-live .xq-actions .btn { padding-inline: 10px; }
 .xq-live .xq-actions .btn-ghost { border-color: rgba(255, 255, 255, .35); }
+
+@media (max-width: 350px) {
+    .xq-live .xq-topbar { padding-left: 8px; padding-right: 8px; gap: 6px; }
+    .xq-live .xq-topbar .mj-topbar-links { gap: 8px; font-size: .85rem; }
+    .xq-live .xq-topbar .mj-chip { padding: 3px 7px; font-size: .75rem; }
+}

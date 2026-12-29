@@ -137,6 +137,7 @@
   <data name="Best negotiator" xml:space="preserve"><value>谈判高手</value></data>
   <data name="Best: {0}" xml:space="preserve"><value>最长 {0} 天</value></data>
   <data name="Bid" xml:space="preserve"><value>叫分</value></data>
+  <data name="Bid if your hand is strong: jokers, 2s, aces or four of a kind. The landlord gets three more cards, and wins or loses double." xml:space="preserve"><value>手牌强就叫分：王、2、A 或四张相同的牌。地主多拿三张牌，输赢都加倍。</value></data>
   <data name="Bid {0}" xml:space="preserve"><value>叫 {0} 分</value></data>
   <data name="Bidding for landlord" xml:space="preserve"><value>叫地主</value></data>
   <data name="Big Two" xml:space="preserve"><value>锄大地</value></data>
@@ -202,6 +203,7 @@
   <data name="Check!" xml:space="preserve"><value>将军！</value></data>
   <data name="Check! Your turn." xml:space="preserve"><value>将军！轮到你了。</value></data>
   <data name="Check, but Black gets away or holds out longer. Try another move." xml:space="preserve"><value>虽然将军，但黑方能逃脱或拖延更久。换一步试试。</value></data>
+  <data name="Check: your general is under attack. Move it away, block the attack, or capture the attacking piece." xml:space="preserve"><value>将军！你的主帅正受到攻击。可以走开、挡住，或吃掉进攻的棋子。</value></data>
   <data name="Checkmate! Puzzle solved." xml:space="preserve"><value>将死！残局已解开。</value></data>
   <data name="Checkmate." xml:space="preserve"><value>将死。</value></data>
   <data name="Chi 吃" xml:space="preserve"><value>吃</value></data>
@@ -619,6 +621,7 @@
   <data name="Lost" xml:space="preserve"><value>负</value></data>
   <data name="Low Horse, Six Sorties" xml:space="preserve"><value>低马六出</value></data>
   <data name="Low → high" xml:space="preserve"><value>小 → 大</value></data>
+  <data name="Made a mistake? Against the computer you can press Take back and choose another move." xml:space="preserve"><value>走错了？和电脑下棋时，可以按“悔棋”重新选一步。</value></data>
   <data name="Made for beginners too" xml:space="preserve"><value>新人也能很快上手</value></data>
   <data name="Made {0} deals" xml:space="preserve"><value>达成{0}次交易</value></data>
   <data name="Mahjong" xml:space="preserve"><value>麻将</value></data>
@@ -728,7 +731,9 @@
   <data name="On" xml:space="preserve"><value>开</value></data>
   <data name="On the road…" xml:space="preserve"><value>行进中…</value></data>
   <data name="On {0}'s discard" xml:space="preserve"><value>{0} 点炮</value></data>
+  <data name="One player, the landlord, plays against the other two, the farmers. The first to play all their cards wins for their side." xml:space="preserve"><value>一位地主对两位农民。谁先出完牌，谁那一方就赢。</value></data>
   <data name="One-suit dragon" xml:space="preserve"><value>清龙</value></data>
+  <data name="Only five cards beat five cards. Low to high: straight, flush, full house, four of a kind, straight flush." xml:space="preserve"><value>五张牌只能用五张牌来压。从小到大：顺子、同花、三带二、铁支、同花顺。</value></data>
   <data name="Only the last 16 tiles are left, and they are never drawn. The dealer deals again, for 2 more tai." xml:space="preserve"><value>只剩最后 16 张牌，不再摸牌。庄家连庄，庄家台再加 2 台。</value></data>
   <data name="Only the last 16 tiles are left: the hand is a draw" xml:space="preserve"><value>只剩最后 16 张牌：流局</value></data>
   <data name="Open" xml:space="preserve"><value>副露</value></data>
@@ -830,6 +835,8 @@
   <data name="Play solo, against the computer, or in a private room with friends." xml:space="preserve"><value>可以单人解谜、和电脑对战，也可以开私人房间约朋友一起玩。</value></data>
   <data name="Play the computer" xml:space="preserve"><value>和电脑对局</value></data>
   <data name="Play the famous classic endgames" xml:space="preserve"><value>挑战江湖残局四大名局</value></data>
+  <data name="Play the same kind of cards, but higher, or pass. Greyed-out cards can't help now. Hint suggests what to do." xml:space="preserve"><value>出同样牌型、但更大的牌，或者按“过”。变暗的牌现在用不上。“提示”会建议怎么出。</value></data>
+  <data name="Play the same number of cards, but higher, or pass. Greyed-out cards can't help now. Hint suggests what to do." xml:space="preserve"><value>出张数相同、但更大的牌，或者按“过”。变暗的牌现在用不上。“提示”会建议怎么出。</value></data>
   <data name="Play two-player hidden Junqi (army chess) online for free. The server is the referee: arrange your pieces, attack in secret, capture the flag. Play the computer or a friend." xml:space="preserve"><value>免费在线下二人暗棋军棋，由服务器当裁判：布阵、暗中进攻、夺取军旗。可以与电脑或朋友对局。</value></data>
   <data name="Play your highest single" xml:space="preserve"><value>单张要出最大的</value></data>
   <data name="Play your stratagems" xml:space="preserve"><value>巧用锦囊</value></data>
@@ -1016,6 +1023,7 @@
   <data name="Solved" xml:space="preserve"><value>已解开</value></data>
   <data name="Solved in total: {0}" xml:space="preserve"><value>共解开 {0} 道</value></data>
   <data name="Someone has won, but the hand goes on. The others keep playing until three have won or the tiles run out." xml:space="preserve"><value>有人胡牌了，但这一局还没结束。其余玩家继续打，直到三家胡牌或牌摸完。</value></data>
+  <data name="Someone is nearly out. Every card you still hold at the end costs you points, so play as many as you can." xml:space="preserve"><value>有人快出完了。最后手里剩的每张牌都要扣分，所以尽量多出牌。</value></data>
   <data name="Something went wrong" xml:space="preserve"><value>出错了</value></data>
   <data name="Something went wrong · Jade Tables" xml:space="preserve"><value>出错了 · 玉桌</value></data>
   <data name="Something went wrong." xml:space="preserve"><value>出了点问题。</value></data>
@@ -1339,10 +1347,12 @@
   <data name="You and three computer players, East round. Starts straight away." xml:space="preserve"><value>你和三位电脑玩家，打东风圈，立即开始。</value></data>
   <data name="You and three computer players, four hands. Starts straight away." xml:space="preserve"><value>你与三位电脑玩家，打四局，立即开始。</value></data>
   <data name="You and two computer players, six hands. Starts straight away. No timer." xml:space="preserve"><value>你和两个电脑玩家，共六局。马上开始，不限时。</value></data>
+  <data name="You are a farmer, and {0} is your partner. When your partner's cards are the highest, it is often best to pass." xml:space="preserve"><value>你是农民，{0} 是你的队友。队友的牌最大时，通常选“过”更好。</value></data>
   <data name="You are a lord in the year 184. Travel round China, buy cities and collect tolls. The richest lord at the end wins, or the last one left." xml:space="preserve"><value>公元184年，你是一方主公。周游天下，买下城池，收取过路费。终局时最富有的主公，或坚持到最后的主公获胜。</value></data>
   <data name="You are one tile from winning. Declaring riichi costs 1,000 points and locks your hand, but it gives you the yaku you need to win." xml:space="preserve"><value>你已听牌。宣告立直要付 1,000 点，之后不能再换牌，但立直本身就是和牌所需的役。</value></data>
   <data name="You are one tile from winning. The row below shows the tiles you need, and how many of each you haven't seen." xml:space="preserve"><value>你已听牌。下面一行是你要等的牌，以及每种还有几张没见过。</value></data>
   <data name="You are one tile from winning. The tiles you need are shown next to your name." xml:space="preserve"><value>你已听牌，要等的牌显示在你的名字旁边。</value></data>
+  <data name="You are the landlord. You have three more cards and play first. Get rid of all your cards before either farmer does." xml:space="preserve"><value>你是地主，多三张牌，由你先出。要赶在两位农民之前出完所有牌。</value></data>
   <data name="You are {0} short. Sell upgrades or mortgage places to raise it." xml:space="preserve"><value>还差{0}。请卖掉建筑或抵押来筹钱。</value></data>
   <data name="You can beat it, so you must." xml:space="preserve"><value>你能压，就必须压。</value></data>
   <data name="You can hold three cards. Choose one to throw away." xml:space="preserve"><value>手中最多三张锦囊，请弃掉一张。</value></data>
@@ -1360,7 +1370,11 @@
   <data name="You have 3♠: your play must include it." xml:space="preserve"><value>你有 3♠：这一手必须包含它。</value></data>
   <data name="You have 3♦: your play must include it." xml:space="preserve"><value>你有方块 3：这一手必须包含它。</value></data>
   <data name="You have paid the toll. For half as much again as was spent on the city, it becomes yours." xml:space="preserve"><value>过路费已付。再出该城总花费的一倍半，它就归你。</value></data>
+  <data name="You hold 3♦, so you start. Your first play must include it, alone or together with other cards." xml:space="preserve"><value>方块 3 在你手上，由你先出。第一手必须带上它，可以单出，也可以和别的牌一起出。</value></data>
+  <data name="You hold a bomb: four of the same card, or both jokers. It beats everything except a higher bomb, and doubles the points." xml:space="preserve"><value>你有炸弹：四张相同的牌，或大小王。它能压过一切，只输给更大的炸弹，并让分数加倍。</value></data>
   <data name="You hold four of the same tile. Press Kong to lay them down as a set and draw an extra tile." xml:space="preserve"><value>你有四张相同的牌。按“杠”把它们作为一组放下，再补摸一张。</value></data>
+  <data name="You lead: play one card, a pair, three of a kind or a five-card hand. Try to get rid of low cards first." xml:space="preserve"><value>由你领出：可以出单张、对子、三条或五张牌型。尽量先出小牌。</value></data>
+  <data name="You lead: play one card, a pair, three of a kind with one more card, or a straight of five or more. 3 is the lowest card, then up to A, 2 and the jokers." xml:space="preserve"><value>由你领出：可以出单张、对子、三带一，或五张以上的顺子。3 最小，往上到 A、2，再到大小王。</value></data>
   <data name="You lose" xml:space="preserve"><value>你输了</value></data>
   <data name="You lost this hand." xml:space="preserve"><value>这一局你输了。</value></data>
   <data name="You must pay {0}" xml:space="preserve"><value>你要付{0}</value></data>
@@ -1399,6 +1413,8 @@
   <data name="Your cards left:" xml:space="preserve"><value>你剩下的牌：</value></data>
   <data name="Your cities go back to the court and the others play on." xml:space="preserve"><value>你的城池将还给朝廷，其他人继续。</value></data>
   <data name="Your draw offer was declined." xml:space="preserve"><value>对方拒绝了你的提和。</value></data>
+  <data name="Your goal: attack the enemy general so that it can't escape. Tap one of your pieces to see where it can go." xml:space="preserve"><value>目标：把对方的将（帅）逼到无路可逃。点一个自己的棋子，看它能走到哪里。</value></data>
+  <data name="Your goal: be the first to play all your cards. 3 is the lowest card, and 2 is the highest." xml:space="preserve"><value>目标：最先出完手里的牌。3 最小，2 最大。</value></data>
   <data name="Your goal: five sets of three and a pair. A set is three of the same tile, or three in a row in one suit." xml:space="preserve"><value>目标：五组牌加一对。一组是三张相同的牌，或同一门的三张连续牌。</value></data>
   <data name="Your goal: four sets of three and a pair, plus a scoring pattern (yaku). The easiest way: claim nothing, get one tile from winning, then declare riichi." xml:space="preserve"><value>目标：四组牌加一对，还要有一个役。最简单的办法：不吃不碰，听牌后宣告立直。</value></data>
   <data name="Your goal: four sets of three and a pair. A set is three of the same tile, or three in a row in one suit." xml:space="preserve"><value>目标：四组牌加一对。一组是三张相同的牌，或同一门的三张连续牌。</value></data>
@@ -1548,6 +1564,13 @@
   <data name="your animal takes any animal of the same rank or lower. The rat also takes the elephant." xml:space="preserve"><value>动物可以吃掉等级相同或更低的对手。鼠还能吃象。</value></data>
   <data name="your general: it stays in its palace, and the two generals may never face each other on an open line." xml:space="preserve"><value>你的将帅：它只能在九宫里活动，而且在中间无子的直线上两边将帅不能在照面。</value></data>
   <data name="your pieces: the flag in a headquarters, landmines at the back, bombs behind the front line." xml:space="preserve"><value>：军旗放大本营，地雷放后排，炸弹不放第一排。</value></data>
+  <data name="{0} Advisor: one point diagonally, inside the palace (the square marked with an X)." xml:space="preserve"><value>{0}：只能在九宫（画着斜线的方格）里斜走一步。</value></data>
+  <data name="{0} Cannon: moves like the chariot, but to capture it must jump over exactly one piece." xml:space="preserve"><value>{0}：走法和车一样，但吃子时必须正好隔着一个棋子。</value></data>
+  <data name="{0} Chariot: moves any distance in a straight line. It is your strongest piece, so bring it out early." xml:space="preserve"><value>{0}：沿直线走，远近不限。它是最强的棋子，要早点出动。</value></data>
+  <data name="{0} Elephant: two points diagonally. It can't cross the river, and a piece in between blocks it." xml:space="preserve"><value>{0}：斜走两步，不能过河；中间有棋子时走不了。</value></data>
+  <data name="{0} General: one point at a time, inside the palace. The generals may never face each other on an open line." xml:space="preserve"><value>{0}：只能在九宫里，每次走一步。双方的将帅不能在中间没有棋子时直接相对。</value></data>
+  <data name="{0} Horse: one point straight, then one point diagonally. A piece right next to it blocks that way." xml:space="preserve"><value>{0}：先直走一步，再斜走一步。紧挨着它的棋子会挡住那个方向。</value></data>
+  <data name="{0} Soldier: one point forward. Once across the river it can also move sideways, but never back." xml:space="preserve"><value>{0}：每次向前一步。过河后还可以左右走，但不能后退。</value></data>
   <data name="{0} added to a pon to make a kan." xml:space="preserve"><value>{0} 加杠。</value></data>
   <data name="{0} adds to a kong of {1}" xml:space="preserve"><value>{0} 加杠 {1}</value></data>
   <data name="{0} agrees." xml:space="preserve"><value>{0}已同意。</value></data>

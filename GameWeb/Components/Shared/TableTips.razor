@@ -1,0 +1,69 @@
+@* First-game tips: one small tip at a time, at the moment it is useful. The browser remembers which were shown, so it
+   needs no account. (The mahjong tables have their own: GuideTip.) *@
+@using GameWeb.Games.Rooms
+@inject IJSRuntime JS
+
+@if (shown is { } tip)
+{
+    <div class="mj-guide" @key="tip.Name">
+        <p>@tip.Text</p>
+        <div class="mj-guide-buttons">
+            <button type="button" class="mj-guide-ok" @onclick="GotIt">@L["Got it"]</button>
+            <button type="button" class="mj-link-button" @onclick="Skip">@L["Skip tips"]</button>
+        </div>
+    </div>
+}
+
+@code {
+    /// <summary>The name the browser keeps this game's shown tips under.</summary>
+    [Parameter, EditorRequired] public string Pref { get; set; } = "";
+    /// <summary>The tips that fit what is happening at the table now, most urgent first.</summary>
+    [Parameter, EditorRequired] public IEnumerable<GameTip> Fitting { get; set; } = [];
+
+    SeenTips? seen;   // null until the browser has said which tips it has shown
+    GameTip? shown;
+
+    protected override void OnParametersSet() => shown = seen?.Next(Fitting);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            var loaded = new SeenTips();
+            loaded.Load(await JS.InvokeAsync<string?>("gameweb.getPref", Pref));
+            seen = loaded;
+            shown = seen.Next(Fitting);
+            StateHasChanged();
+        }
+        catch (Exception e) when (e is JSDisconnectedException or TaskCanceledException)
+        {
+            // The browser has gone.
+        }
+    }
+
+    /// <summary>The player made a move: whatever the tip said, they have moved on.</summary>
+    public Task Acted() => shown is null ? Task.CompletedTask : GotIt();
+
+    public Task ShowAgain() => Change(s => s.Restart());
+
+    Task GotIt() => Change(s => { if (shown is { } t) s.MarkSeen(t); });
+
+    Task Skip() => Change(s => s.TurnOff());
+
+    async Task Change(Action<SeenTips> change)
+    {
+        if (seen is null) return;
+        change(seen);
+        shown = seen.Next(Fitting);
+        StateHasChanged();
+        try
+        {
+            await JS.InvokeVoidAsync("gameweb.setPref", Pref, seen.Saved);
+        }
+        catch (Exception e) when (e is JSDisconnectedException or TaskCanceledException)
+        {
+            // The browser has gone.
+        }
+    }
+}

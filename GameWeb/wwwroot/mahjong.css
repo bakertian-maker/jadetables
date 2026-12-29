@@ -285,7 +285,7 @@ button.mj-tile:focus-visible { outline: 3px solid var(--focus, #e3b341); outline
     .mj-compass-wind { width: 20px; height: 20px; font-size: 12px; }
     .mj-hide-sm { display: none; }
     .mj-show-sm { display: block; }
-    .mj-tiles .mj-topbar-links { align-items: center; }
+    .mj-topbar-links { align-items: center; }
     .mj-guide { padding: 7px 10px; gap: 10px; font-size: .86rem; line-height: 1.35; }
     .mj-melds.mine .mj-tile { --tw: 22px; }
     .mj-myrow { gap: 8px; }
@@ -492,4 +492,16 @@ button.mj-tile:focus-visible { outline: 3px solid var(--focus, #e3b341); outline
     .mj-tiles .mj-overlay { padding: 8px; }
     .mj-tiles .mj-dialog { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); padding-top: 14px; }
     .mj-tiles .mj-dialog-actions { padding: 8px 24px 10px; }
+}
+
+/* Small phones and short windows: a tip takes the place of what is in the middle of the card table until it is closed. */
+@media (max-height: 700px) {
+    .ddz-center:has(.mj-guide) > :not(.mj-guide), .gd-center:has(.mj-guide) > :not(.mj-guide) { display: none; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+    .ddz-table .mj-guide { font-size: .8rem; line-height: 1.3; padding: 6px 10px; }
+}
+@media (max-width: 350px) {
+    .ddz-table .mj-guide { font-size: .8rem; line-height: 1.3; padding: 5px 9px; }
+    .ddz-table .mj-guide-ok { padding: 5px 12px; }
 }

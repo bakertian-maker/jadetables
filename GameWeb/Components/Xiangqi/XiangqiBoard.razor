@@ -1,6 +1,8 @@
 @* The Xiangqi table: board (from the viewer's side), players, status, move list and result. *@
 @using System.Globalization
 @using GameWeb.Games.Xiangqi.Classics
+@using GameWeb.Games.Rooms
+@using GameWeb.Components.Mahjong
 @inject XqText X
 @inject GameText T
 
@@ -24,8 +26,7 @@
             <div class="mj-topbar-links">
                 <button type="button" class="mj-link-button" aria-pressed="@(Letters ? "true" : "false")" @onclick="OnToggleLetters"
                         title="@L["Show letters instead of Chinese characters on the pieces"]">@(Letters ? L["Letters"] : L["Characters"])</button>
-                <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
-                        title="@L["Piece sounds, and a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+                <TableTools SoundOn="SoundOn" SoundTitle="@L["Piece sounds, and a chime when it's your turn and this tab is in the background"]" OnToggleSound="OnToggleSound" Tips="Classic is null" OnShowTips="ShowTips" />
                 <a href="xiangqi/rules" target="_blank">@L["Rules"]</a>
                 <a href="@LobbyHref">@L["Leave"]</a>
             </div>
@@ -132,6 +133,7 @@
             }
             else
             {
+            <TableTips @ref="tips" Pref="xq.tips" Fitting="FittingTips()" />
             <div class="xq-status" aria-live="polite">
                 @StatusLine()
                 @if (View.SecondsLeft is not null && View.SecondsTotal > 0 && !View.IsOver)
@@ -342,8 +344,42 @@
 
     void Select(int square) => selected = selected == square ? null : square;
 
+    TableTips? tips;
+
+    Task ShowTips() => tips?.ShowAgain() ?? Task.CompletedTask;
+
+    /// <summary>The first-game tips that fit this moment, most urgent first. The classic endgames are for players who know the rules.</summary>
+    IEnumerable<GameTip> FittingTips()
+    {
+        if (View.MySide is not XqSide mine || View.IsOver || Classic is not null) yield break;
+        if (View.MyTurn && View.CheckSquare >= 0)
+            yield return new("check", L["Check: your general is under attack. Move it away, block the attack, or capture the attacking piece."]);
+        yield return new("goal", L["Your goal: attack the enemy general so that it can't escape. Tap one of your pieces to see where it can go."]);
+        if (selected is int square && PieceTip(Pieces.Type(View.Board[square]), mine) is { } tip) yield return tip;
+        if (View.MyTurn && View.CanTakeBack && View.History.Count >= 6)
+            yield return new("back", L["Made a mistake? Against the computer you can press Take back and choose another move."]);
+    }
+
+    /// <summary>How a piece moves, the first time one is picked up.</summary>
+    GameTip? PieceTip(int type, XqSide side)
+    {
+        string piece = X.PieceChar(Pieces.Make(type, side));
+        return type switch
+        {
+            Pieces.Chariot => new("chariot", L["{0} Chariot: moves any distance in a straight line. It is your strongest piece, so bring it out early.", piece]),
+            Pieces.Horse => new("horse", L["{0} Horse: one point straight, then one point diagonally. A piece right next to it blocks that way.", piece]),
+            Pieces.Cannon => new("cannon", L["{0} Cannon: moves like the chariot, but to capture it must jump over exactly one piece.", piece]),
+            Pieces.Soldier => new("soldier", L["{0} Soldier: one point forward. Once across the river it can also move sideways, but never back.", piece]),
+            Pieces.Elephant => new("elephant", L["{0} Elephant: two points diagonally. It can't cross the river, and a piece in between blocks it.", piece]),
+            Pieces.Advisor => new("advisor", L["{0} Advisor: one point diagonally, inside the palace (the square marked with an X).", piece]),
+            Pieces.General => new("general", L["{0} General: one point at a time, inside the palace. The generals may never face each other on an open line.", piece]),
+            _ => null,
+        };
+    }
+
     async Task MoveTo(int from, int to)
     {
+        if (tips is not null) await tips.Acted();   // while the piece is still picked, so its own tip counts as read
         selected = null;
         await OnMove.InvokeAsync(new XqMove(from, to));
     }
