@@ -8,7 +8,9 @@ public enum DdzLevel { Beginner, Medium, Difficult }
 /// <item><b>Beginner</b> bids too boldly, leads its lowest single or pair, beats whatever it can (bombs
 /// included) and sometimes passes for no reason. It doesn't help its partner much.</item>
 /// <item><b>Medium</b> bids by hand strength, leads its cheapest useful play, follows with the lowest play
-/// that wins, keeps bombs for when an opponent is close to going out, and doesn't fight its partner.</item>
+/// that wins, keeps bombs for when an opponent is close to going out. As a farmer it works with its partner: it never
+/// takes a trick the partner has won, covers their low cards before the landlord plays, and leads low
+/// to a partner who is nearly out.</item>
 /// <item><b>Difficult</b> plans its whole hand: it counts how many plays it needs to go out, and picks the
 /// lead or answer that keeps that number lowest. It tracks the cards still out, so it knows which of its
 /// plays can't be beaten and uses them to keep the lead on the way out. It feeds a partner who is about
@@ -121,6 +123,14 @@ public static class DdzBot
         if (options.Count == 0) options = Combos.LeadOptions(hand);
         if (options.Count == 0) return Combos.OfKind(hand, DdzKind.Single, 1, -1).First();
 
+        // A farmer whose partner plays next and is about to go out: lead something low they can finish on.
+        if (PartnerNext(g, seat))
+        {
+            int left = g.Hands[Next(seat)].Count;
+            if (left == 2 && Combos.OfKind(hand, DdzKind.Pair, 1, -1).FirstOrDefault() is { } pair && pair.Rank < Cards.RankAce) return pair;
+            if (left <= 2) return Combos.OfKind(hand, DdzKind.Single, 1, -1).First();
+        }
+
         int danger = DangerCards(g, seat);
         DdzCombo best = options.OrderBy(o => LeadCost(o, danger)).First();
         // An opponent with one card left: don't hand them an easy single; lead high if a single it must be.
@@ -151,15 +161,8 @@ public static class DdzBot
         var finishing = candidates.FirstOrDefault(c => c.Cards.Count == hand.Count);
         if (finishing is not null) return finishing;
 
-        bool partnerWinning = g.SameSide(g.LastSeat, seat) && g.LastSeat != seat;
+        if (seat != g.Landlord) return FarmerFollow(g, seat, hand, lead, candidates);
         int danger = DangerCards(g, seat);
-        if (partnerWinning)
-        {
-            // Let the partner keep the trick, unless the landlord is about to go out and the partner's
-            // play is weak.
-            if (danger > 2 || lead.Rank >= Cards.RankAce) return null;
-        }
-
         var bombRanks = BombRanks(hand);
         var normal = candidates.Where(c => !c.IsBomb && !c.Cards.Any(x => bombRanks.Contains(Cards.Rank(x)))).ToList();
         if (normal.Count > 0)
@@ -172,8 +175,67 @@ public static class DdzBot
 
         // Only bombs left: use one when the other side is close to winning, or when we're nearly out.
         var bomb = candidates.FirstOrDefault(c => c.IsBomb);
-        if (bomb is not null && (danger <= 5 || hand.Count - bomb.Cards.Count <= 4) && !partnerWinning) return bomb;
+        if (bomb is not null && (danger <= 5 || hand.Count - bomb.Cards.Count <= 4)) return bomb;
         return null;
+    }
+
+    static int Next(int seat) => (seat + 1) % DdzGame.Players;
+
+    /// <summary>A farmer who plays just before the other farmer (so the landlord has just played, or passed).</summary>
+    static bool PartnerNext(DdzGame g, int seat) => seat != g.Landlord && Next(seat) != g.Landlord;
+
+    /// <summary>
+    /// The two farmers share the work. Neither takes a trick the other has won. The one who plays before the
+    /// landlord covers the partner's low cards, so the landlord can't get rid of small ones cheaply, and is the
+    /// last chance to stop the landlord's own play. The other can leave a low play to their partner.
+    /// </summary>
+    static DdzCombo? FarmerFollow(DdzGame g, int seat, List<int> hand, DdzCombo lead, List<DdzCombo> candidates)
+    {
+        int danger = g.Hands[g.Landlord].Count;
+        bool partnerNext = PartnerNext(g, seat);
+        var counts = Cards.RankCounts(hand);
+        var bombRanks = BombRanks(hand);
+        var normal = candidates.Where(c => !c.IsBomb && !c.Cards.Any(x => bombRanks.Contains(Cards.Rank(x)))).ToList();
+        bool simple = lead.Kind is DdzKind.Single or DdzKind.Pair;
+        // Does the play split a pair, three of a kind or straight?
+        bool Splits(DdzCombo c) => simple && (counts[c.Rank] != c.Cards.Count || (c.Cards.Count == 1 && InStraight(counts, c.Rank)));
+
+        if (g.LastSeat != g.Landlord)
+        {
+            // The partner's play stands. If the landlord has already passed on it, the trick is won.
+            if (partnerNext || !simple) return null;
+            if (danger <= 2 && lead.Cards.Count <= danger && lead.Rank < Cards.RankAce) return normal.LastOrDefault();
+            return lead.Rank < CoverBelow
+                ? normal.FirstOrDefault(c => c.Rank >= CoverBelow && c.Rank <= Cards.RankAce && !Splits(c))
+                : null;
+        }
+
+        if (normal.Count > 0)
+        {
+            // The landlord is about to go out: play high, so that their last cards don't win.
+            if (simple && danger <= 2) return partnerNext && danger > lead.Cards.Count ? normal[0] : normal[^1];
+            var pick = normal.FirstOrDefault(c => !Splits(c)) ?? normal[0];
+            bool canLeave = partnerNext && lead.Rank < CoverBelow && danger > 5;
+            if (canLeave && (Splits(pick) || pick.Rank >= Cards.RankTwo)) return null;
+            if (pick.Rank >= Cards.RankTwo && lead.Rank < CoverBelow && danger > 8 && hand.Count > 6) return null;
+            return pick;
+        }
+
+        var bomb = candidates.FirstOrDefault(c => c.IsBomb);
+        return bomb is not null && (danger <= 5 || hand.Count - bomb.Cards.Count <= 4) ? bomb : null;
+    }
+
+    /// <summary>Jack: plays below this are low enough to cover for a partner, or to leave to one.</summary>
+    const int CoverBelow = 8;
+
+    /// <summary>Is this lone card part of a run of five or more?</summary>
+    static bool InStraight(int[] counts, int rank)
+    {
+        if (rank > Combos.SequenceTop) return false;
+        int low = rank, high = rank;
+        while (low > 0 && counts[low - 1] > 0) low--;
+        while (high < Combos.SequenceTop && counts[high + 1] > 0) high++;
+        return high - low >= 4;
     }
 
     internal static HashSet<int> BombRanks(IReadOnlyList<int> hand)

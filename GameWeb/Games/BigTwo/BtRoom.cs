@@ -157,7 +157,7 @@ public sealed class BtRoom : Room
         {
             int seat = Array.FindIndex(Seats, s => s.PlayerId == playerId);
             if (_game is not { Phase: BtPhase.Playing } g || seat < 0 || g.CurrentSeat != seat) return null;
-            return BtBot.Decide(g, seat, BtLevel.Difficult);
+            return BtBot.Decide(g, seat, BtLevel.Difficult, new Random(1));   // the same answer when asked again
         }
     }
 

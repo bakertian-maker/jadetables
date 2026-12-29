@@ -69,6 +69,8 @@ public sealed class BtGame
     public int CurrentSeat { get; private set; }
     public BtCombo? LastCombo { get; private set; }
     public int LastSeat { get; private set; } = -1;
+    /// <summary>Players who have passed since the last play.</summary>
+    public int PassesInRow => _passes;
     public BtTrickAction?[] Trick { get; } = new BtTrickAction?[Players];
     /// <summary>True until the opening play of the match, which must include 3♦.</summary>
     public bool MustPlayThreeOfDiamonds { get; private set; }

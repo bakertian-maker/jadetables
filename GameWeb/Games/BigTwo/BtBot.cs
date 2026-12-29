@@ -13,7 +13,8 @@ public enum BtLevel { Beginner, Medium, Difficult }
 /// someone has two cards or fewer left.</item>
 /// <item><b>Difficult</b> also counts the cards still out: it knows which of its plays nobody can
 /// beat, uses them to keep the lead on the way out, avoids leading what a player close to going out
-/// can follow, and starts fighting earlier.</item>
+/// can follow, and starts fighting earlier. Before it plays, it tries its best few choices out on many
+/// random deals of the cards it can't see (<see cref="BtExpert"/>).</item>
 /// </list>
 /// It never looks at other players' cards: only its own hand, the cards played and how many each holds.
 /// </summary>
@@ -35,7 +36,7 @@ public static class BtBot
 
         return level == BtLevel.Beginner
             ? Beginner(g, seat, candidates, leading, rng)
-            : Planned(g, seat, candidates, leading, level);
+            : Planned(g, seat, candidates, leading, level, rng);
     }
 
     static BtAction Play(BtCombo p) => new(BtActionType.Play, p.Cards);
@@ -63,10 +64,10 @@ public static class BtBot
     // ------------------------------------------------------------------ planning
 
     /// <summary>Plans for one hand: every play it holds, as bit masks, and the best plan cost of each part of it.</summary>
-    sealed class Planner
+    internal sealed class Planner
     {
-        readonly List<(ulong Mask, double Cost)>[] _byLowCard = new List<(ulong, double)>[BtCards.Count];
-        readonly Dictionary<ulong, double> _memo = [];
+        readonly List<(ulong Mask, double Cost, BtCombo Play)>[] _byLowCard = new List<(ulong, double, BtCombo)>[BtCards.Count];
+        readonly Dictionary<ulong, (double Cost, ulong First, BtCombo? Play)> _memo = [];
 
         public Planner(IReadOnlyList<int> hand, Func<BtCombo, double> control)
         {
@@ -74,24 +75,30 @@ public static class BtBot
             foreach (var p in BtCombos.Plays(hand))
             {
                 int low = p.Cards.MinBy(BtCards.Power);
-                _byLowCard[low].Add((MaskOf(p.Cards), 1.0 - control(p)));
+                _byLowCard[low].Add((MaskOf(p.Cards), 1.0 - control(p), p));
             }
-        }
-
-        public static ulong MaskOf(IEnumerable<int> cards)
-        {
-            ulong m = 0;
-            foreach (var c in cards) m |= 1UL << c;
-            return m;
         }
 
         /// <summary>
         /// The cheapest way to play out these cards: each play costs 1 less its control (how likely
         /// it is to win its trick and give back the lead).
         /// </summary>
-        public double Cost(ulong mask)
+        public double Cost(ulong mask) => Solve(mask).Cost;
+
+        /// <summary>The plays of that cheapest way.</summary>
+        public IEnumerable<BtCombo> Best(ulong mask)
         {
-            if (mask == 0) return 0;
+            while (mask != 0)
+            {
+                var (_, first, play) = Solve(mask);
+                yield return play!;
+                mask &= ~first;
+            }
+        }
+
+        (double Cost, ulong First, BtCombo? Play) Solve(ulong mask)
+        {
+            if (mask == 0) return default;
             if (_memo.TryGetValue(mask, out var known)) return known;
             // The lowest card has to go in some play: try each play it starts.
             int low = -1, lowPower = int.MaxValue;
@@ -100,16 +107,26 @@ public static class BtBot
                 int c = System.Numerics.BitOperations.TrailingZeroCount(m);
                 if (BtCards.Power(c) < lowPower) { lowPower = BtCards.Power(c); low = c; }
             }
-            double best = double.MaxValue;
-            foreach (var (playMask, cost) in _byLowCard[low])
-                if ((playMask & mask) == playMask)
-                    best = Math.Min(best, cost + Cost(mask & ~playMask));
+            (double Cost, ulong First, BtCombo? Play) best = (double.MaxValue, 0, null);
+            foreach (var (playMask, playCost, play) in _byLowCard[low])
+            {
+                if ((playMask & mask) != playMask) continue;
+                double cost = playCost + Cost(mask & ~playMask);
+                if (cost < best.Cost) best = (cost, playMask, play);
+            }
             return _memo[mask] = best;
         }
     }
 
+    internal static ulong MaskOf(IEnumerable<int> cards)
+    {
+        ulong m = 0;
+        foreach (var c in cards) m |= 1UL << c;
+        return m;
+    }
+
     /// <summary>How likely a play is to win its trick, judged by rank alone (Medium).</summary>
-    static double StaticControl(BtCombo p) => p.Kind switch
+    internal static double StaticControl(BtCombo p) => p.Kind switch
     {
         BtKind.Single => BtCards.Rank(p.Cards[0]) switch
         {
@@ -120,9 +137,14 @@ public static class BtBot
         },
         BtKind.Pair => BtCards.Rank(p.Cards[0]) switch { BtCards.RankTwo => 0.9, BtCards.RankAce => 0.5, 10 => 0.25, 9 => 0.1, _ => 0 },
         BtKind.Triple => 0.3 + 0.04 * p.Key,
-        BtKind.Straight => 0.1 + 0.2 * p.Key / 47.0,
-        BtKind.Flush => 0.35 + 0.15 * p.Key / 51.0,
-        BtKind.FullHouse => 0.5 + 0.02 * p.Key,
+        _ => FiveControl(p.Kind, p.Key),
+    };
+
+    internal static double FiveControl(BtKind kind, int key) => kind switch
+    {
+        BtKind.Straight => 0.1 + 0.2 * key / 47.0,
+        BtKind.Flush => 0.35 + 0.15 * key / 51.0,
+        BtKind.FullHouse => 0.5 + 0.02 * key,
         BtKind.FourOfAKind => 0.85,
         _ => 1.0,
     };
@@ -187,7 +209,10 @@ public static class BtBot
         }
     }
 
-    static BtAction Planned(BtGame g, int seat, List<BtCombo> candidates, bool leading, BtLevel level)
+    /// <summary>Options the Difficult player's look-ahead compares.</summary>
+    const int Shortlist = 8;
+
+    static BtAction Planned(BtGame g, int seat, List<BtCombo> candidates, bool leading, BtLevel level, Random rng)
     {
         var hand = g.Hands[seat];
         bool difficult = level == BtLevel.Difficult;
@@ -200,9 +225,9 @@ public static class BtBot
             control = p => outstanding.IsSure(p) ? 1.0 : StaticControl(p) * 0.85;
         }
         var planner = new Planner(hand, control);
-        ulong all = Planner.MaskOf(hand);
+        ulong all = MaskOf(hand);
         double baseCost = planner.Cost(all);
-        double After(BtCombo p) => planner.Cost(all & ~Planner.MaskOf(p.Cards));
+        double After(BtCombo p) => planner.Cost(all & ~MaskOf(p.Cards));
 
         var opponents = Enumerable.Range(0, BtGame.Players).Where(s => s != seat).ToList();
         int minOpp = opponents.Min(s => g.Hands[s].Count);
@@ -233,10 +258,8 @@ public static class BtBot
                 }
                 return d;
             }
-            var lead = candidates
-                .OrderBy(p => After(p) + Danger(p) + 0.002 * p.Key - (0.03 + dump) * p.Cards.Count)
-                .First();
-            return Play(lead);
+            var leads = candidates.OrderBy(p => After(p) + Danger(p) + 0.002 * p.Key - (0.03 + dump) * p.Cards.Count);
+            return Play(difficult ? BtExpert.Choose(g, seat, leads.Take(Shortlist).ToList(), rng)! : leads.First());
         }
 
         // Following.
@@ -251,6 +274,14 @@ public static class BtBot
         double Value(BtCombo p) => After(p) + control(p) * hold - dump * p.Cards.Count;
         var best = candidates.MinBy(p => Value(p) + 0.001 * p.Key)!;
         double value = Value(best);
-        return value < baseCost - margin ? Play(best) : new BtAction(BtActionType.Pass);
+        bool play = value < baseCost - margin;
+        if (difficult)
+        {
+            // What the rules above advise comes first, then passing and the next best plays.
+            var options = candidates.OrderBy(p => Value(p) + 0.001 * p.Key).Take(Shortlist - 1).ToList<BtCombo?>();
+            options.Insert(play ? 1 : 0, null);
+            return BtExpert.Choose(g, seat, options, rng) is { } choice ? Play(choice) : new BtAction(BtActionType.Pass);
+        }
+        return play ? Play(best) : new BtAction(BtActionType.Pass);
     }
 }

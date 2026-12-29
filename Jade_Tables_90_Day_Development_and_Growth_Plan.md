@@ -395,7 +395,7 @@ What to fix, in order (ticked items were fixed on 29 December; the marks above a
 6. [x] All three: sounds for cards and pieces, and cards that move from the hand to the table. (Xiangqi pieces already slid.)
 7. [x] Hints: Big Two and Dou Dizhu offered the lowest play that is allowed, not a good one; Xiangqi hints came from the Medium computer player. Done: all three now ask the Difficult computer player, which may advise passing. Against three Medium players, following the hints wins 27% of Big Two deals (was 15%).
 8. [x] All three: first-game tips at the table, as Mahjong has. Done: goal, leading, following, bidding and bombs in the card games; how each piece moves in Xiangqi, the first time it is picked up.
-9. [ ] Computer players: Dou Dizhu Medium farmers work together poorly (the landlord wins 74% of all-Medium hands); Big Two Difficult is only a little better than Medium (wins 53% of deals).
+9. [x] Computer players: Dou Dizhu Medium farmers worked together poorly (the landlord won 74% of all-Medium hands); Big Two Difficult was only a little better than Medium. Done: Medium farmers now share the work, and the landlord wins 55%. Big Two Difficult tries its choices out on random deals: alone against three Medium players it wins 32% of deals (was 28%; an equal player wins 25%). Dou Dizhu Difficult was not changed.
 10. [ ] Options to consider: robbing the landlord (抢地主) and doubling in Dou Dizhu, A-2-3-4-5 straights in Big Two, picking cards before your turn.
 
 ### The Three Kingdoms series

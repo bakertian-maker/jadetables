@@ -10,7 +10,7 @@ public class DouDizhuTests
     const int SJ = Cards.SmallJoker, BJ = Cards.BigJoker;
 
     /// <summary>"3 3 3 4" → four cards, using different suits for repeats.</summary>
-    static List<int> H(string ranks)
+    internal static List<int> H(string ranks)
     {
         var used = new Dictionary<string, int>();
         var list = new List<int>();
@@ -322,5 +322,82 @@ public class DouDizhuCounterTests
         Assert.Equal(DdzPhase.HandOver, g.Phase);
         for (int s = 0; s < 3; s++) g.Apply(s, new DdzAction(DdzActionType.Ready));
         Assert.Empty(g.Played);
+    }
+}
+
+/// <summary>The two farmers working together (Medium).</summary>
+public class DouDizhuTeamworkTests
+{
+    /// <summary>A hand in play with these cards. The first farmer plays right after the landlord, the second right before.</summary>
+    static (DdzGame Game, int Landlord, int First, int Second) Table(string landlord, string first, string second)
+    {
+        var g = new DdzGame(new DdzSettings(), new Random(1));
+        g.StartMatch();
+        g.Apply(g.CurrentSeat, new DdzAction(DdzActionType.Bid, 3));
+        int l = g.Landlord, a = (l + 1) % 3, b = (l + 2) % 3;
+        foreach (var (seat, cards) in new[] { (l, landlord), (a, first), (b, second) })
+        {
+            g.Hands[seat].Clear();
+            g.Hands[seat].AddRange(DouDizhuTests.H(cards));
+        }
+        return (g, l, a, b);
+    }
+
+    static void Do(DdzGame g, int seat, string? card) => Assert.True(g.Apply(seat, card is null
+        ? new DdzAction(DdzActionType.Pass)
+        : new DdzAction(DdzActionType.Play, Cards: [g.Hands[seat].First(c => Cards.RankLabel(c) == card)])));
+
+    static string Choice(DdzGame g, int seat) =>
+        DdzBot.Decide(g, seat).Cards is { } cards ? string.Join(" ", cards.Select(Cards.RankLabel)) : "pass";
+
+    [Theory]
+    [InlineData("J K K 6 6 4", "J")]      // a spare jack: the landlord now needs a queen or better
+    [InlineData("K K 6 6 4 4", "pass")]   // not worth splitting a pair for
+    [InlineData("2 6 6 4 4 3", "pass")]   // nor spending a 2
+    public void FarmerBeforeTheLandlord_CoversAPartnersLowCard(string hand, string expected)
+    {
+        var (g, l, a, b) = Table("5 7 7 8 8 Q Q A", "9 3 3 4 4 6 6 10", hand);
+        Do(g, l, "5");
+        Do(g, a, "9");
+        Assert.Equal(expected, Choice(g, b));
+    }
+
+    [Fact]
+    public void Farmer_LeavesATrickThePartnerHasWon()
+    {
+        var (g, l, a, b) = Table("5 K", "J 3 3 4 4 6 6 10", "9 6 6 4 4 3");
+        Do(g, l, "5");
+        Do(g, a, null);
+        Do(g, b, "9");
+        Do(g, l, null);
+        Assert.Equal("pass", Choice(g, a));   // even though the landlord has one card left
+    }
+
+    [Theory]
+    [InlineData("Q", "3")]
+    [InlineData("Q Q", "3 3")]
+    public void Farmer_LeadsLowToAPartnerNearlyOut(string partner, string expected)
+    {
+        var (g, l, a, b) = Table("5 7 7 8 8 Q Q A", "9 3 3 5 6 7 8 J", partner);
+        Do(g, l, "5");
+        Do(g, a, "9");
+        Do(g, b, null);
+        Do(g, l, null);
+        Assert.Equal(expected, Choice(g, a));
+    }
+
+    [Fact]
+    public void MediumFarmersGiveTheLandlordAFairFight()
+    {
+        int won = 0;
+        const int hands = 1000;
+        for (int seed = 0; seed < hands; seed++)
+        {
+            var g = new DdzGame(new DdzSettings { Hands = 1 }, new Random(seed));
+            g.StartMatch();
+            while (g.Phase is DdzPhase.Bidding or DdzPhase.Playing) Assert.True(g.Apply(g.CurrentSeat, DdzBot.Decide(g, g.CurrentSeat)));
+            if (g.LastResult!.LandlordWon) won++;
+        }
+        Assert.InRange(won / (double)hands, 0.45, 0.65);
     }
 }
