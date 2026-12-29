@@ -7,6 +7,8 @@
 <div class="xq-table @(ReplayPanel is null ? "xq-live" : "")">
     @if (ReplayPanel is null)
     {
+        <TableEffects Watch="watchBoard" data-game="@View.GameNumber" data-moves="@View.History.Count" data-captured="@(View.History is [.., { Captured: not 0 }] ? "1" : "0")"
+                      data-check="@(View.CheckSquare >= 0 ? "1" : "0")" data-end="@EndSound" />
         <div class="xq-topbar">
             <div class="mj-topbar-info">
                 <span class="mj-chip">@L["Room"] @View.Code</span>
@@ -23,7 +25,7 @@
                 <button type="button" class="mj-link-button" aria-pressed="@(Letters ? "true" : "false")" @onclick="OnToggleLetters"
                         title="@L["Show letters instead of Chinese characters on the pieces"]">@(Letters ? L["Letters"] : L["Characters"])</button>
                 <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
-                        title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+                        title="@L["Piece sounds, and a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
                 <a href="xiangqi/rules" target="_blank">@L["Rules"]</a>
                 <a href="@LobbyHref">@L["Leave"]</a>
             </div>
@@ -239,6 +241,11 @@
     /// <summary>The classic endgame being played, or null for a full game.</summary>
     XqClassic? Classic => XqClassics.Find(View.Settings.Classic);
     string LobbyHref => Classic is null ? "xiangqi" : "xiangqi-classics";
+
+    /// <summary>What to hear when the game is over (a sound in gameweb.ts).</summary>
+    string EndSound => !View.IsOver ? ""
+        : View.Result == XqResult.Draw || View.MySide is not XqSide mine ? "gong"
+        : (View.Result == XqResult.RedWins) == (mine == XqSide.Red) ? "win" : "lose";
 
     IReadOnlyList<XqMoveRecord> Moves => ReplayMoves ?? View.History;
 

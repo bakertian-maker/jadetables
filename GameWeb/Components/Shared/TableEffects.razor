@@ -1,0 +1,27 @@
+@* Sounds and movement for a table. The browser notices what has changed (the Watch function in gameweb.ts compares the
+   table, or the data- attributes given here, before and after each move), so playing them costs the server nothing.
+   Goes inside the table. The mahjong tables have their own: TileEffects. *@
+@inject IJSRuntime JS
+
+<span hidden @ref="state" @attributes="Data"></span>
+
+@code {
+    /// <summary>"watchCards" or "watchBoard".</summary>
+    [Parameter, EditorRequired] public string Watch { get; set; } = "";
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Data { get; set; }
+
+    ElementReference state;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            await JS.InvokeVoidAsync("gameweb." + Watch, state);
+        }
+        catch (Exception e) when (e is JSDisconnectedException or TaskCanceledException)
+        {
+            // The browser has gone.
+        }
+    }
+}

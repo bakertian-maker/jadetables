@@ -188,6 +188,7 @@
   <data name="Captured by {0}" xml:space="preserve"><value>{0}提子</value></data>
   <data name="Captured pieces" xml:space="preserve"><value>食掉的棋子</value></data>
   <data name="Card Games" xml:space="preserve"><value>撲克牌遊戲</value></data>
+  <data name="Card sounds, and a chime when it's your turn and this tab is in the background" xml:space="preserve"><value>出牌音效；輪到你而此頁在背景時播放提示音</value></data>
   <data name="Cards and deals" xml:space="preserve"><value>錦囊與交易</value></data>
   <data name="Cards left" xml:space="preserve"><value>剩餘牌數</value></data>
   <data name="Cards still out" xml:space="preserve"><value>還沒出的牌</value></data>
@@ -752,6 +753,7 @@
   <data name="Pays you {0} every month." xml:space="preserve"><value>每月收入{0}。</value></data>
   <data name="Pick cards, then tap a row. The strongest hand goes at the back." xml:space="preserve"><value>先選牌，再點一墩。最大的牌型放尾墩。</value></data>
   <data name="Picked at random" xml:space="preserve"><value>由系統隨機選擇</value></data>
+  <data name="Piece sounds, and a chime when it's your turn and this tab is in the background" xml:space="preserve"><value>走棋音效；輪到你而此頁在背景時播放提示音</value></data>
   <data name="Pieces you have taken: {0}" xml:space="preserve"><value>你吃掉的棋子：{0}</value></data>
   <data name="Place" xml:space="preserve"><value>名次</value></data>
   <data name="Place stone" xml:space="preserve"><value>落子</value></data>

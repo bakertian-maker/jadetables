@@ -101,8 +101,12 @@ public sealed class DdzGame
         Deal();
     }
 
+    /// <summary>Times the cards have been dealt, counting hands dealt again because nobody bid.</summary>
+    public int DealCount { get; private set; }
+
     void Deal()
     {
+        DealCount++;
         var deck = Cards.ShuffledDeck(_rng);
         for (int s = 0; s < Players; s++) Hands[s] = Cards.SortForDisplay(deck.Skip(s * HandSize).Take(HandSize));
         Bottom = Cards.SortForDisplay(deck.Skip(Players * HandSize));

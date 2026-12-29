@@ -254,6 +254,8 @@ ZH_HANS = {
     "Sound on": "声音：开",
     "Sound off": "声音：关",
     "Tile sounds, and a chime when it's your turn and this tab is in the background": "出牌音效；轮到你而此页在后台时播放提示音",
+    "Card sounds, and a chime when it's your turn and this tab is in the background": "出牌音效；轮到你而此页在后台时播放提示音",
+    "Piece sounds, and a chime when it's your turn and this tab is in the background": "走棋音效；轮到你而此页在后台时播放提示音",
     "Play a chime when it's your turn and this tab is in the background": "轮到你而此页在后台时播放提示音",
 
     # Lobby: continue your game

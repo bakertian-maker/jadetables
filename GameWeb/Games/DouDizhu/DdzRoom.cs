@@ -48,6 +48,7 @@ public sealed class DdzView
     public DdzResult? Result { get; init; }
     public IReadOnlyList<DdzLogEntry> Log { get; init; } = [];
     public int PhaseVersion { get; init; }
+    public int DealCount { get; init; }
     public double? SecondsLeft { get; init; }
     public double SecondsTotal { get; init; }
 
@@ -261,6 +262,7 @@ public sealed class DdzRoom : Room
                 Result = g.LastResult,
                 Log = g.Log.TakeLast(10).ToList(),
                 PhaseVersion = g.PhaseVersion,
+                DealCount = g.DealCount,
                 SecondsLeft = left,
                 SecondsTotal = total,
             };

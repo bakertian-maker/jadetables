@@ -21,6 +21,8 @@ interface GameWebApi {
     followMap(view: HTMLElement | null, jump: boolean, mine: boolean): void;
     play(names: string[]): void;
     watchTiles(state: HTMLElement | null): void;
+    watchCards(state: HTMLElement | null): void;
+    watchBoard(state: HTMLElement | null): void;
 }
 
 declare global {
@@ -104,7 +106,7 @@ function chime(): void {
 
 // ---- Game sounds --------------------------------------------------------------------
 // Made here from plain waves and noise, so there is nothing to download.
-// Three Kingdoms Tycoon names them in TkSounds.cs, the mahjong tables below in "Mahjong tiles".
+// Three Kingdoms Tycoon names them in TkSounds.cs, the other tables in "Mahjong tiles", "Playing cards" and "Xiangqi" below.
 
 let mixer: AudioNode | null = null;
 let noise: AudioBuffer | null = null;
@@ -179,6 +181,22 @@ function clack(at: number, volume: number): void {
     rustle(at, 3800 * pitch, volume * 0.8, 0.025);
 }
 
+/** Playing cards slapped onto the table. */
+function slap(at: number, volume: number): void {
+    const pitch = 0.92 + Math.random() * 0.16;
+    rustle(at, 1900 * pitch, volume, 0.05);
+    rustle(at, 480, volume * 0.8, 0.05, "lowpass");
+    tone(at, 210 * pitch, volume * 0.5, 0.07, "sine", 95);
+}
+
+/** A wooden piece set down on a wooden board. */
+function wood(at: number, volume: number): void {
+    const pitch = 0.95 + Math.random() * 0.1;
+    tone(at, 540 * pitch, volume, 0.08, "sine", 310);
+    tone(at, 1180 * pitch, volume * 0.45, 0.04, "triangle", 900);
+    rustle(at, 2400 * pitch, volume * 0.6, 0.02);
+}
+
 const sounds: Record<string, (at: number) => void> = {
     dice: (at) => [0, 0.07, 0.13, 0.22, 0.29, 0.4].forEach((t, i) => rustle(at + t, 2200 + (i % 3) * 500, 0.7 - i * 0.07, 0.045)),
     hooves: (at) => [0, 0.06, 0.13].forEach((t, i) => {
@@ -204,6 +222,18 @@ const sounds: Record<string, (at: number) => void> = {
     flower: (at) => { clack(at, 0.25); pluck(at + 0.05, 1046.5, 0.12); },
     riichi: (at) => { clack(at, 0.5); pluck(at + 0.12, 523.25, 0.25); pluck(at + 0.24, 783.99, 0.25); },
     shuffle: (at) => { for (let i = 0; i < 16; i++) clack(at + i * 0.055 + Math.random() * 0.04, 0.12 + Math.random() * 0.16); },
+    slap: (at) => slap(at, 0.7),
+    slaps: (at) => [0.4, 0.5, 0.7].forEach((volume, i) => slap(at + i * 0.05, volume)),
+    bomb: (at) => { drum(at, 0.9); rustle(at, 320, 0.8, 0.7, "lowpass"); rustle(at + 0.03, 1300, 0.35, 0.25); },
+    knock: (at) => [0, 0.12].forEach((t) => tone(at + t, 270, 0.26, 0.06, "triangle", 160)),
+    bid: (at) => pluck(at, 587.33, 0.2),
+    pickup: (at) => { [0, 0.07, 0.14].forEach((t) => rustle(at + t, 2600, 0.3, 0.04)); pluck(at + 0.2, 523.25, 0.2); pluck(at + 0.3, 783.99, 0.2); },
+    deal: (at) => { for (let i = 0; i < 13; i++) rustle(at + i * 0.04, 2300 + Math.random() * 900, 0.34 + Math.random() * 0.2, 0.035); },
+    few: (at) => { pluck(at, 880, 0.2); pluck(at + 0.12, 880, 0.2); },
+    piece: (at) => wood(at, 0.5),
+    capture: (at) => { wood(at, 0.7); wood(at + 0.07, 0.35); tone(at, 170, 0.5, 0.12, "sine", 80); },
+    check: (at) => { drum(at, 0.6); pluck(at + 0.08, 659.25, 0.2); },
+    undo: (at) => { rustle(at, 1100, 0.18, 0.16, "bandpass", 0.08); wood(at + 0.14, 0.22); },
     turn: (at) => { pluck(at, 440); pluck(at + 0.13, 659.25); },
     win: (at) => {
         [440, 523.25, 587.33, 659.25, 783.99, 880].forEach((freq, i) => pluck(at + i * 0.13, freq, 0.32));
@@ -283,8 +313,8 @@ function readTable(table: Element, state: HTMLElement): TableState {
 
 const FLIGHT = 230;
 
-/** Moves a copy of the tile from there to its place, above everything else; the tile itself shows when it lands. */
-function fly(tile: Element | null | undefined, from: DOMRect | null | undefined, grown: boolean = true): void {
+/** Moves a copy of the tile (or playing card) from there to its place, above everything else; the tile itself shows when it lands. */
+function fly(tile: Element | null | undefined, from: DOMRect | null | undefined, grown: boolean = true, wait: number = 0): void {
     const to = tile?.getBoundingClientRect();
     if (!tile || !from?.width || !to?.width) return;
     const copy = tile.cloneNode(true) as HTMLElement;
@@ -295,16 +325,17 @@ function fly(tile: Element | null | undefined, from: DOMRect | null | undefined,
     // A tile laid sideways (riichi) is measured as it lies; the copy flies upright.
     const width = Math.min(to.width, to.height);
     copy.style.setProperty("--tw", `${width}px`);
+    copy.style.setProperty("--cw", `${width}px`);
     copy.style.left = `${to.left + (to.width - width) / 2}px`;
     copy.style.top = `${to.top}px`;
     document.body.append(copy);
     const x = from.left + from.width / 2 - to.left - to.width / 2, y = from.top + from.height / 2 - to.top - to.height / 2;
     // From the hand or the table the tile starts at the size it had there; from a player's name plate, at its own.
     const size = grown ? Math.min(2.6, Math.max(0.7, Math.min(from.width, from.height) / width)) : 1;
-    tile.animate([{ opacity: 0 }, { opacity: 0 }], FLIGHT);
-    const flight = copy.animate([{ transform: `translate(${x}px, ${y}px) scale(${size})` }, { transform: "none" }], { duration: FLIGHT, easing: "cubic-bezier(.25,.7,.35,1)" });
+    tile.animate([{ opacity: 0 }, { opacity: 0 }], FLIGHT + wait);
+    const flight = copy.animate([{ transform: `translate(${x}px, ${y}px) scale(${size})` }, { transform: "none" }], { duration: FLIGHT, delay: wait, fill: "backwards", easing: "cubic-bezier(.25,.7,.35,1)" });
     flight.onfinish = flight.oncancel = () => copy.remove();
-    window.setTimeout(() => copy.remove(), FLIGHT * 3);   // in case the browser stops drawing
+    window.setTimeout(() => copy.remove(), FLIGHT * 3 + wait);   // in case the browser stops drawing
 }
 
 function showMoves(table: Element, was: TableState, now: TableState): void {
@@ -344,6 +375,90 @@ function showMoves(table: Element, was: TableState, now: TableState): void {
     if (now.wins > was.wins) heard.push(now.mine > was.mine ? "win" : "gong");
     // A thrown tile is heard as it lands.
     if (heard.length) window.setTimeout(() => window.gameweb.play(heard), still ? 0 : FLIGHT - 70);
+}
+
+// ---- Playing cards ------------------------------------------------------------------
+// Big Two and Dou Dizhu, in the same way: cards fly from the hand (or another player's cards) to the table.
+// Colour, rank and suit are in each card's label, so the cards that have come or gone can be told by it.
+
+interface CardState {
+    turn: number; deal: string; lord: string; bid: string; end: string; live: boolean;
+    /** Cards in my hand and where they are; what each player has on the table; players about to go out. */
+    hand: Map<string, DOMRect>; plays: string[]; low: number;
+}
+
+const playOf = (table: Element, place: string) => table.querySelector(place === "bottom" ? ".ddz-played.mine .ddz-play" : `.ddz-opp.pos-${place} .ddz-play`);
+const labelOf = (card: Element) => card.getAttribute("aria-label") ?? "";
+
+function readCards(table: Element, state: HTMLElement): CardState {
+    const data = state.dataset;
+    return {
+        turn: Number(data.turn), deal: data.deal ?? "", lord: data.lord ?? "", bid: data.bid ?? "", end: data.end ?? "", live: data.live === "1",
+        hand: new Map([...table.querySelectorAll(".ddz-hand .ddz-card")].map((card) => [labelOf(card), card.getBoundingClientRect()])),
+        plays: places.map((place) => [...(playOf(table, place)?.querySelectorAll(".ddz-card") ?? [])].map(labelOf).join()),
+        low: table.querySelectorAll(".ddz-count.is-low, .bt-last-card").length,
+    };
+}
+
+function showCards(table: Element, was: CardState, now: CardState): void {
+    if (document.hidden || now.turn === was.turn) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const heard: string[] = [];
+    // The turn counter starts again with a new match.
+    const dealt = now.live && (now.deal !== was.deal || now.turn < was.turn);
+    const arrive = (cards: Element[], step: number) => {
+        if (!still) cards.forEach((card, i) => card.animate([{ opacity: 0, translate: "0 -20px" }, { opacity: 1, translate: "0 0" }], { duration: 220, delay: i * step, easing: "ease-out", fill: "backwards" }));
+    };
+    let landing = 0;
+
+    if (dealt) {
+        heard.push("deal");
+        arrive([...table.querySelectorAll(".ddz-hand .ddz-card")], 25);
+    } else if (now.lord !== was.lord) {
+        heard.push("pickup");
+        arrive([...table.querySelectorAll(".ddz-hand .ddz-card")].filter((card) => !was.hand.has(labelOf(card))), 90);
+    } else {
+        places.forEach((place, i) => {
+            if (!now.plays[i] || now.plays[i] === was.plays[i]) return;
+            const play = playOf(table, place)!;
+            const cards = [...play.querySelectorAll(".ddz-card")];
+            heard.push(play.classList.contains("is-bomb") ? "bomb" : cards.length > 2 ? "slaps" : "slap");
+            if (still) return;
+            const pile = table.querySelector(`.ddz-opp.pos-${place} .ddz-backs .ddz-card`) ?? table.querySelector(`.ddz-opp.pos-${place} .ddz-plate`);
+            cards.forEach((card, n) => fly(card, place === "bottom" ? was.hand.get(labelOf(card)) : pile?.getBoundingClientRect(), place === "bottom", n * 18));
+            landing = FLIGHT - 70;
+        });
+        // The last cards of a deal aren't shown on the table, because the result covers it.
+        if (now.end && !was.end && !heard.length) heard.push("slap");
+        if (now.live && !heard.length) heard.push(now.bid !== was.bid ? "bid" : "knock");
+        if (now.live && now.low > was.low) heard.push("few");
+    }
+    if (now.end && !was.end) heard.push(now.end);
+    if (heard.length) window.setTimeout(() => window.gameweb.play(heard), landing);
+}
+
+// ---- Xiangqi ------------------------------------------------------------------------
+// The board slides the pieces itself (xiangqi.css); this adds the sound of a piece landing.
+
+interface BoardState { game: string; moves: number; captured: boolean; check: boolean; end: string }
+
+function readBoard(state: HTMLElement): BoardState {
+    const data = state.dataset;
+    return { game: data.game ?? "", moves: Number(data.moves), captured: data.captured === "1", check: data.check === "1", end: data.end ?? "" };
+}
+
+const SLIDE = 330;   // most of the way through the slide, when the piece looks as if it has arrived
+
+function soundBoard(was: BoardState, now: BoardState): void {
+    if (document.hidden || now.game !== was.game) return;
+    const heard: string[] = [];
+    const moved = now.moves > was.moves;
+    if (moved) heard.push(now.captured ? "capture" : "piece");
+    else if (now.moves < was.moves) heard.push("undo");
+    if (moved && now.check) heard.push("check");
+    if (now.end && !was.end) heard.push(now.end);
+    const still = !moved || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (heard.length) window.setTimeout(() => window.gameweb.play(heard), still ? 0 : SLIDE);
 }
 
 window.gameweb = {
@@ -471,6 +586,34 @@ window.gameweb = {
             was = now;
         });
         watcher.observe(table, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "data-wall", "data-wins", "data-riichi"] });
+    },
+
+    /** Big Two and Dou Dizhu: from now on, cards move and sound when they are played. The state element lies inside the table. */
+    watchCards(state: HTMLElement | null): void {
+        const table = state?.closest<HTMLElement>(".ddz-table");
+        if (!state || !table) return;
+        table.dataset.moving = "";   // the plain fade-in of doudizhu.css is no longer needed
+        let was = readCards(table, state);
+        // Cards picked or a page scrolled since the last move: see where they are just before they are played.
+        const look = () => { was = readCards(table, state); };
+        table.addEventListener("pointerdown", look, true);
+        table.addEventListener("keydown", look, true);
+        new MutationObserver(() => {
+            const now = readCards(table, state);
+            showCards(table, was, now);
+            was = now;
+        }).observe(state, { attributes: true });
+    },
+
+    /** Xiangqi: from now on, moves can be heard. */
+    watchBoard(state: HTMLElement | null): void {
+        if (!state) return;
+        let was = readBoard(state);
+        new MutationObserver(() => {
+            const now = readBoard(state);
+            soundBoard(was, now);
+            was = now;
+        }).observe(state, { attributes: true });
     },
 
     setSound(on: boolean): void {

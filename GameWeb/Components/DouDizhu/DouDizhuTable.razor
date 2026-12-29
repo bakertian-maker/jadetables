@@ -4,6 +4,8 @@
 @inject DdzText D
 
 <div class="mj-table ddz-table">
+    <TableEffects Watch="watchCards" data-turn="@View.PhaseVersion" data-deal="@View.DealCount" data-lord="@View.Landlord" data-bid="@View.Bid"
+                  data-live="@(View.Phase is DdzPhase.Bidding or DdzPhase.Playing ? "1" : "0")" data-end="@EndSound" />
     <div class="mj-topbar">
         <div class="mj-topbar-info">
             <span class="mj-chip">@L["Hand {0} of {1}", View.HandNumber, View.Settings.Hands]</span>
@@ -19,7 +21,7 @@
         </div>
         <div class="mj-topbar-links">
             <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
-                    title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+                    title="@L["Card sounds, and a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
             <a href="doudizhu/rules" target="_blank">@L["Rules"]</a>
             <a href="doudizhu">@L["Leave"]</a>
         </div>
@@ -130,6 +132,9 @@
     int Viewer => View.MySeat >= 0 ? View.MySeat : 0;
     int SeatAt(int pos) => (Viewer + pos) % 3;
     DdzSeatView? Me => View.Me;
+    /// <summary>What to hear when the hand is over (a sound in gameweb.ts).</summary>
+    string EndSound => View.Phase != DdzPhase.HandOver || View.Result is not { } r ? ""
+        : View.MySeat < 0 ? "gong" : r.Changes[View.MySeat] > 0 ? "win" : "lose";
     bool MyPlayTurn => View.MyTurn && View.Phase == DdzPhase.Playing;
     string NameOf(int seat) => seat >= 0 && seat < View.Seats.Count ? SeatName(View.Seats[seat]) : "";
     string SeatName(DdzSeatView s) => s.IsBot ? T.BotName(s.BotIndex) : s.Name;
@@ -363,7 +368,7 @@
             return;
         }
         var combo = s.Trick.Combo!;
-        <div class="ddz-play @(combo.IsBomb ? "is-bomb" : "") @(s.Seat == View.LastSeat ? "is-latest" : "")" @key="@($"{s.Seat}-{View.PhaseVersion}-{combo.Cards.Count}")">
+        <div class="ddz-play @(combo.IsBomb ? "is-bomb" : "") @(s.Seat == View.LastSeat ? "is-latest" : "")" @key="@($"{s.Seat}-{combo.Cards.Count}-{combo.Cards[0]}")">
             <div class="ddz-play-cards">
                 @foreach (var c in Cards.SortForDisplay(combo.Cards))
                 {
