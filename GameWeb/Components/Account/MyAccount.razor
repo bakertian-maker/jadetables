@@ -408,7 +408,7 @@
 
     string ResultText(HistoryEntry g) => g.Type == GameType.Checkers && g.Place is int checkersPlace ? L["Place {0}", checkersPlace]
         : g.Type is not (GameType.Xiangqi or GameType.Junqi or GameType.Guandan or GameType.Tractor or GameType.Junqi4 or GameType.Gomoku or GameType.Go or GameType.DarkChess or GameType.Jungle or GameType.Checkers)
-        ? (g.Place is int place ? g.Type == GameType.ThreeKingdoms ? L["Place {0} · {1}", place, Tkx.Money(g.Score ?? 0)] : L["Place {0} · {1} points", place, g.Score ?? 0] : L["Played"])
+        ? (g.Place is int place ? g.Type == GameType.ThreeKingdoms ? L["Place {0} · {1}", place, Tkx.Money(g.Score ?? 0)] : g.Score == 1 ? L["Place {0} · 1 point", place] : L["Place {0} · {1} points", place, g.Score ?? 0] : L["Played"])
         : g.Outcome switch
         {
             GameOutcome.Win => L["Won"],

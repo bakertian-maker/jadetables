@@ -478,7 +478,7 @@
                 <tfoot>
                     <tr>
                         <td colspan="@(Languages.IsChinese ? 1 : 2)">@L["{0} fan", w.Score.Fan] @(w.Score.Capped ? L["(cap)"] : "")</td>
-                        <td class="num">@L["{0} points", w.Score.Points]</td>
+                        <td class="num">@(w.Score.Points == 1 ? L["1 point"] : L["{0} points", w.Score.Points])</td>
                     </tr>
                 </tfoot>
             </table>

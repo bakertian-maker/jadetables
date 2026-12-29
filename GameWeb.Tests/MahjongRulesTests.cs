@@ -127,6 +127,31 @@ public class ScoringTests
         Assert.Equal(10, r.Total);
     }
 
+    [Theory]
+    [InlineData("11112345678999m", "1m")]
+    [InlineData("11123455678999p", "5p")]
+    [InlineData("11123456788999s", "8s")]
+    [InlineData("11123456789999s", "9s")]
+    public void NineGates_IsLimit(string hand, string win)
+    {
+        foreach (bool self in new[] { false, true })
+        {
+            var r = Score(hand, T(win), selfDrawn: self)!;
+            Assert.Equal([Scoring.F.NineGates], r.Items);
+            Assert.True(r.IsLimit);
+            Assert.Equal(10, r.Total);
+        }
+    }
+
+    [Fact]
+    public void NineGates_NeedsTheNineSidedWait()
+    {
+        // The same tiles, but it was the 4 that completed them.
+        var r = Score("11123455678999p", T("4p"))!;
+        Assert.DoesNotContain(Scoring.F.NineGates, r.Items);
+        Assert.Contains(Scoring.F.PureOneSuit, r.Items);
+    }
+
     [Fact]
     public void FourConcealedPungs_SelfDrawn_IsLimit()
     {

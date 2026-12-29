@@ -12,7 +12,7 @@ public sealed record FaanItem(string Name, string Chinese, int Faan, bool Limit 
         ["對對糊"] = "对对和", ["平糊"] = "平和", ["三元牌"] = "箭刻", ["混一色"] = "混一色",
         ["小四喜"] = "小四喜", ["大四喜"] = "大四喜", ["十三么"] = "十三幺", ["清么九"] = "清幺九",
         ["字一色"] = "字一色", ["十八羅漢"] = "十八罗汉", ["天糊"] = "天和", ["地糊"] = "地和",
-        ["坎坎糊"] = "坎坎和", ["自摸"] = "自摸",
+        ["坎坎糊"] = "坎坎和", ["九蓮寶燈"] = "九莲宝灯", ["自摸"] = "自摸",
     };
 }
 
@@ -58,6 +58,7 @@ public static class Scoring
         public static readonly FaanItem PureOneSuit = new("Pure one suit", "清一色", 7);
         public static readonly FaanItem BigDragons = new("Great three dragons", "大三元", 8);
         public static readonly FaanItem ThirteenOrphans = new("Thirteen orphans", "十三么", 0, true);
+        public static readonly FaanItem NineGates = new("Nine gates", "九蓮寶燈", 0, true);
         public static readonly FaanItem BigWinds = new("Great four winds", "大四喜", 0, true);
         public static readonly FaanItem AllHonours = new("All honours", "字一色", 0, true);
         public static readonly FaanItem AllTerminals = new("All terminals", "清么九", 0, true);
@@ -73,7 +74,7 @@ public static class Scoring
         F.SelfDrawn, F.Concealed, F.AllChows, F.DragonPung, F.SeatWind, F.PrevailingWind,
         F.MixedTerminals, F.LastTileDraw, F.LastTileDiscard, F.KongReplacement, F.RobbingKong,
         F.AllPungs, F.MixedOneSuit, F.SmallDragons, F.SmallWinds, F.PureOneSuit, F.BigDragons,
-        F.ThirteenOrphans, F.BigWinds, F.AllHonours, F.AllTerminals, F.FourConcealedPungs, F.FourKongs,
+        F.ThirteenOrphans, F.NineGates, F.BigWinds, F.AllHonours, F.AllTerminals, F.FourConcealedPungs, F.FourKongs,
         F.Heavenly, F.Earthly,
     ];
 
@@ -98,6 +99,19 @@ public static class Scoring
                 best = r;
         }
         return best;
+    }
+
+    /// <summary>
+    /// 1112345678999 of one suit, nothing claimed, won on any tile of that suit. The hand has to stand like that
+    /// before the winning tile, waiting on all nine: the same tiles reached from a narrower wait don't count.
+    /// </summary>
+    static bool IsNineGates(WinContext ctx)
+    {
+        if (ctx.Melds.Count > 0 || !Tiles.IsSuited(ctx.WinTile)) return false;
+        int first = ctx.WinTile / 9 * 9;
+        for (int i = 0; i < 9; i++)
+            if (ctx.Concealed[first + i] - (first + i == ctx.WinTile ? 1 : 0) != (i is 0 or 8 ? 3 : 1)) return false;
+        return true;   // those thirteen and the winning tile are the whole hand
     }
 
     static ScoreResult Limit(WinContext ctx, params FaanItem[] items) =>
@@ -136,6 +150,7 @@ public static class Scoring
                 concealedPungs--;
             if (concealedPungs == 4) limits.Add(F.FourConcealedPungs);
         }
+        if (IsNineGates(ctx)) limits.Add(F.NineGates);
         if (kongs == 4) limits.Add(F.FourKongs);
         if (tiles.All(Tiles.IsHonor)) limits.Add(F.AllHonours);
         if (tiles.All(Tiles.IsTerminal)) limits.Add(F.AllTerminals);

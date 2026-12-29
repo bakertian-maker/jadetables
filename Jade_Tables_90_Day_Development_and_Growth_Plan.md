@@ -368,7 +368,7 @@ What to fix, in order (ticked items were fixed on 28 December; the marks above a
 6. [x] All four: tile sounds and movement when tiles are drawn, discarded and claimed. Done 29 December 2026.
 7. [x] Hong Kong, Taiwanese, Sichuan: show which tiles a ready hand is waiting for, as Riichi does. Done 29 December 2026, with how many are unseen, what each discard would leave, and a mark on Hong Kong waits below the minimum faan.
 8. [x] All four: short first-game guide. Done 29 December 2026: tips at the table, one at a time, remembered by the browser.
-9. [ ] Small: Nine Gates (九蓮寶燈) as a Hong Kong limit hand; "1 points" in Sichuan results. (The English "Hint" label and the overlapping text in the table centre are fixed.)
+9. [x] Done 29 December 2026. Small: Nine Gates (九蓮寶燈) as a Hong Kong limit hand; "1 points" in Sichuan results. (The English "Hint" label and the overlapping text in the table centre are fixed.)
 10. [ ] Options to consider: three-tile exchange (换三张) in Sichuan, flowers in Hong Kong, announcing a ready hand in Taiwanese.
 
 ### The Three Kingdoms series
