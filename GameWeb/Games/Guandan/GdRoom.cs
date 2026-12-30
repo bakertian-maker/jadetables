@@ -158,14 +158,14 @@ public sealed class GdRoom : Room
         return ok;
     }
 
-    /// <summary>The play the computer suggests for this player (null: pass).</summary>
-    public GdCombo? Hint(string playerId)
+    /// <summary>What the best computer player would do in this player's place: a play, or a pass. Null when it isn't their turn.</summary>
+    public GdAction? Hint(string playerId)
     {
         lock (Sync)
         {
             int seat = Array.FindIndex(Seats, s => s.PlayerId == playerId);
-            if (_game is not { Phase: GdPhase.Playing } g || g.CurrentSeat != seat) return null;
-            return GdBot.Suggest(g, seat);
+            if (_game is not { Phase: GdPhase.Playing } g || seat < 0 || g.CurrentSeat != seat) return null;
+            return GdBot.Decide(g, seat, GdLevel.Difficult, new Random(1));   // the same answer when asked again
         }
     }
 

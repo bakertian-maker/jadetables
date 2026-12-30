@@ -45,17 +45,14 @@ public static class GdCombos
     }
 
     /// <summary>
-    /// The play these cards make, or null if none. Cards that could be read several ways (wild cards
-    /// make this common) are read the strongest way when leading, and the cheapest way that beats
-    /// <paramref name="last"/> when following.
+    /// The play these cards make, or null if none. Cards that could be read several ways (wild cards make this common)
+    /// are read the strongest way: five in a row of one suit is always a straight flush, and 9-9-J-J with a wild card
+    /// is three jacks. When following, only what beats <paramref name="last"/> counts.
     /// </summary>
     public static GdCombo? Read(IReadOnlyList<int> cards, int level, GdCombo? last = null)
     {
-        var all = Interpret(cards, level);
-        if (last is null)
-            return all.OrderByDescending(c => c.IsBomb ? c.BombTier : -1).ThenByDescending(c => c.Rank).FirstOrDefault();
-        var beating = all.Where(c => Beats(c, last)).ToList();
-        return beating.OrderBy(c => c.IsBomb ? c.BombTier : -1).ThenBy(c => c.Rank).FirstOrDefault();
+        return Interpret(cards, level).Where(c => last is null || Beats(c, last))
+            .OrderByDescending(c => c.BombTier).ThenByDescending(c => c.Rank).FirstOrDefault();
     }
 
     /// <summary>Every way these cards can be read as a play.</summary>
@@ -83,6 +80,13 @@ public static class GdCombos
             var have = (int[])counts.Clone();
             have[level] += asSelf;
             int naturalCount = naturals.Count - jokers + asSelf;
+            // Quick checks that rule most shapes out: how many values there are, and the most cards of one.
+            int values = 0, most = 0;
+            foreach (int k in have)
+            {
+                if (k > 0) values++;
+                most = Math.Max(most, k);
+            }
 
             // n-of-a-kind (single, pair, triple, bomb) of one value, or of jokers.
             if (jokers == 0)
@@ -103,7 +107,7 @@ public static class GdCombos
             }
 
             // Full house: a triple and a pair (the pair may be two of the same joker).
-            if (n == 5)
+            if (n == 5 && values <= 2 && most <= 3)
             {
                 for (int t = 2; t <= 14; t++)
                 {
@@ -114,7 +118,7 @@ public static class GdCombos
                         continue;
                     }
                     for (int p = 2; p <= 14; p++)
-                        if (p != t && Fits(have, free, (t, 3), (p, 2)))
+                        if (p != t && (values < 2 || have[t] > 0 && have[p] > 0) && Fits(have, free, (t, 3), (p, 2)))
                             Add(GdKind.FullHouse, GdCards.Order(t, level));
                 }
             }
@@ -124,7 +128,7 @@ public static class GdCombos
             // Runs: straights (5 singles), tubes (3 pairs), plates (2 triples). Natural values; ace high or low.
             void Runs(int length, int each, GdKind kind)
             {
-                if (n != length * each) return;
+                if (n != length * each || values > length || most > each) return;
                 for (int start = 1; start + length - 1 <= 14; start++)
                 {
                     var need = Enumerable.Range(start, length).Select(p => (GdCards.RunValue(p), each)).ToArray();
@@ -201,7 +205,12 @@ public static class GdCombos
         var found = new Dictionary<string, GdCombo>();
         void Try(List<int> cards)
         {
-            foreach (var combo in Interpret(cards, level))
+            // Only what the cards would count as when played: a bomb, or else the highest of each kind.
+            var ways = Interpret(cards, level);
+            var strongest = ways.Any(c => c.IsBomb)
+                ? [ways.OrderByDescending(c => c.BombTier).ThenByDescending(c => c.Rank).First()]
+                : ways.GroupBy(c => c.Kind).Select(k => k.MaxBy(c => c.Rank)!);
+            foreach (var combo in strongest)
             {
                 var key = $"{combo.Kind}/{combo.Rank}/{cards.Count}";
                 // Prefer the version that uses fewest wild cards.
@@ -279,6 +288,15 @@ public static class GdCombos
                     need += Math.Max(0, each - have.Count);
                 }
                 if (need > wild.Count || need == length * each) continue;
+                // Five of one suit would be a straight flush: use another suit where there is one, for a plain straight.
+                if (each == 1 && cards.All(c => GdCards.Suit(c) == GdCards.Suit(cards[0])))
+                    for (int i = 0; i < cards.Count; i++)
+                    {
+                        int other = byValue[GdCards.Value(cards[i])].FindIndex(c => GdCards.Suit(c) != GdCards.Suit(cards[i]));
+                        if (other < 0) continue;
+                        cards[i] = byValue[GdCards.Value(cards[i])][other];
+                        break;
+                    }
                 cards.AddRange(wild.Take(need));
                 Try(cards);
             }

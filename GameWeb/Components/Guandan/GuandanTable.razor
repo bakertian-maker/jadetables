@@ -1,9 +1,13 @@
 @* The four-seat Guandan table, from the viewer's seat: partner across the top, opponents left and right. *@
 @using GameWeb.Games.Guandan
+@using GameWeb.Games.Rooms
+@using GameWeb.Components.Mahjong
 @inject GameText T
 @inject GdText G
 
 <div class="mj-table ddz-table gd-table">
+    <TableEffects Watch="watchCards" data-turn="@View.PhaseVersion" data-deal="@View.RoundNumber" data-lord="@TributeState"
+                  data-live="@(View.Phase is GdPhase.Playing or GdPhase.Tribute ? "1" : "0")" data-end="@EndSound" />
     <div class="mj-topbar">
         <div class="mj-topbar-info">
             <span class="mj-chip">@L["Round {0}", View.RoundNumber]</span>
@@ -17,8 +21,7 @@
             <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
         </div>
         <div class="mj-topbar-links">
-            <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
-                    title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+            <TableTools SoundOn="SoundOn" SoundTitle="@L["Card sounds, and a chime when it's your turn and this tab is in the background"]" OnToggleSound="OnToggleSound" OnShowTips="ShowTips" />
             <a href="guandan/rules" target="_blank">@L["Rules"]</a>
             <a href="guandan">@L["Leave"]</a>
         </div>
@@ -38,6 +41,7 @@
             {
                 @TributeNote()
             }
+            <TableTips @ref="tips" Pref="gd.tips" Fitting="FittingTips()" />
         </div>
 
         <div class="ddz-me gd-me">
@@ -57,7 +61,7 @@
             @if (Me?.Hand is { } hand && hand.Count > 0)
             {
                 @* On phones the hand wraps into two rows; --half and --halfm1 size that grid. *@
-                <div class="ddz-hand gd-hand" style="--n:@hand.Count;--half:@((hand.Count + 1) / 2);--halfm1:@(Math.Max(1, (hand.Count + 1) / 2 - 1))">
+                <div class="ddz-hand gd-hand" style="--n:@hand.Count;--half:@((hand.Count + 1) / 2);--halfm1:@(Math.Max(1, (hand.Count + 1) / 2 - 1))" data-swipe-select="@(CanPickPlay ? "on" : null)">
                     @foreach (var c in hand)
                     {
                         var card = c;
@@ -67,7 +71,7 @@
                         }
                         else
                         {
-                            <DdzCard @key="card" Card="GdCards.Face(card)" Size="lg" Dim="Picking" Extra="@CardClass(card)" />
+                            <DdzCard @key="card" Card="GdCards.Face(card)" Size="lg" Dim="@(View.MyReturn is not null)" Extra="@CardClass(card)" />
                         }
                     }
                 </div>
@@ -105,14 +109,20 @@
 @code {
     [Parameter, EditorRequired] public GdView View { get; set; } = default!;
     [Parameter] public EventCallback<GdAction> OnAction { get; set; }
+    /// <summary>Asks the best computer player what it would do here.</summary>
+    [Parameter] public Func<Task<GdAction?>>? Suggest { get; set; }
     [Parameter] public EventCallback OnPlayAgain { get; set; }
     [Parameter] public bool SoundOn { get; set; } = true;
     [Parameter] public EventCallback OnToggleSound { get; set; }
 
     readonly HashSet<int> selected = [];
     int lastPhaseVersion = -1;
+    bool wasMyTurn;
     int hintIndex = -1;
     List<GdCombo> hints = [];
+    bool thinking, passAdvised;
+    /// <summary>Every play I could make now, the lowest first.</summary>
+    List<GdCombo> answers = [];
     string timerStyle = "";
     HashSet<int>? usableValues;
 
@@ -121,7 +131,13 @@
     int SeatAt(int pos) => (Viewer + pos) % 4;
     GdSeatView? Me => View.Me;
     bool MyPlayTurn => View.MyTurn;
-    bool Picking => MyPlayTurn || View.MyReturn is not null;
+    /// <summary>I can pick cards all through the round, and play them once it is my turn.</summary>
+    bool CanPickPlay => Me is { CardCount: > 0 } && View.Phase == GdPhase.Playing;
+    /// <summary>What to hear when the round is over (a sound in gameweb.ts).</summary>
+    string EndSound => View.Phase != GdPhase.RoundOver || View.Result is not { } r ? ""
+        : View.MySeat < 0 ? "gong" : r.WinningTeam == MyTeam ? "win" : "lose";
+    /// <summary>Changes as tribute cards are given back, so new cards are heard and seen arriving.</summary>
+    string TributeState => $"{View.RoundNumber}-{View.Tributes.Count(t => t.Returned is not null)}";
     bool FirstTrick => View.Seats.All(s => s.CardCount >= GdGame.HandSize - 1) && View.Log.Count(l => l.Kind == GdLogKind.Play) <= 1;
     string NameOf(int seat) => seat >= 0 && seat < View.Seats.Count ? SeatName(View.Seats[seat]) : "";
     string SeatName(GdSeatView s) => s.IsBot ? T.BotName(s.BotIndex) : s.Name;
@@ -140,13 +156,17 @@
         if (View.PhaseVersion != lastPhaseVersion)
         {
             lastPhaseVersion = View.PhaseVersion;
-            selected.Clear();
+            // Cards picked while the others play stay picked; what was left over from my own turn doesn't.
+            if (!CanPickPlay || (wasMyTurn && !MyPlayTurn)) selected.Clear();
+            wasMyTurn = MyPlayTurn;
             hintIndex = -1;
             hints = [];
+            passAdvised = false;
             timerStyle = View.SecondsLeft is double left && View.SecondsTotal > 0
                 ? FormattableString.Invariant($"--from:{Math.Clamp(left / View.SecondsTotal * 100, 0, 100):0.#}%;animation-duration:{left:0.##}s")
                 : "";
             UpdateUsable();
+            if (selected.Any(IsDim)) selected.Clear();   // picked early, but no use against what is on the table now
         }
         if (Me?.Hand is { } hand) selected.IntersectWith(hand);
     }
@@ -155,11 +175,13 @@
     void UpdateUsable()
     {
         usableValues = null;
-        if (!MyPlayTurn || View.LastCombo is not { } last || Me?.Hand is not { } hand) return;
-        usableValues = GdCombos.Beating(hand, View.Level, last).SelectMany(b => b.Cards).Select(GdCards.Value).ToHashSet();
+        answers = [];
+        if (!MyPlayTurn || Me?.Hand is not { } hand) return;
+        answers = View.LastCombo is { } last ? GdCombos.Beating(hand, View.Level, last) : GdCombos.Plays(hand, View.Level);
+        if (View.LastCombo is not null) usableValues = answers.SelectMany(b => b.Cards).Select(GdCards.Value).ToHashSet();
     }
 
-    bool CanPick(int card) => MyPlayTurn || (View.MyReturn is not null && View.ReturnChoices.Contains(card));
+    bool CanPick(int card) => CanPickPlay || (View.MyReturn is not null && View.ReturnChoices.Contains(card));
 
     bool IsDim(int card) => MyPlayTurn && usableValues is not null && !GdCards.IsWild(card, View.Level) && !usableValues.Contains(GdCards.Value(card));
 
@@ -175,32 +197,90 @@
         if (!selected.Remove(card)) selected.Add(card);
     }
 
-    /// <summary>Hint: select the next play that would work (the lowest first), cycling round.</summary>
-    void Hint()
+    /// <summary>
+    /// Hint: first what the best computer player would do, which may be to pass. Pressed again, the other plays
+    /// that would work, the lowest first, cycling round.
+    /// </summary>
+    async Task Hint()
     {
-        if (Me?.Hand is not { } hand) return;
+        if (thinking || !MyPlayTurn) return;
         if (hints.Count == 0)
-            hints = View.LastCombo is { } last ? GdCombos.Beating(hand, View.Level, last) : GdCombos.Plays(hand, View.Level);
-        if (hints.Count == 0) return;
+        {
+            var plays = answers;
+            if (plays.Count == 0) return;
+            int version = View.PhaseVersion;
+            thinking = true;
+            var advice = Suggest is null ? null : await Suggest();
+            thinking = false;
+            if (View.PhaseVersion != version) return;   // the turn has passed meanwhile
+            hints = plays;
+            if (advice is { Type: GdActionType.Pass })
+            {
+                passAdvised = true;
+                selected.Clear();
+                return;
+            }
+            if (advice?.Cards is { } best && GdCombos.Read(best, View.Level, View.LastCombo) is { } first)
+                hints = [first, .. plays.Where(p => !p.Cards.ToHashSet().SetEquals(best))];
+        }
+        passAdvised = false;
         hintIndex = (hintIndex + 1) % hints.Count;
         selected.Clear();
         selected.UnionWith(hints[hintIndex].Cards);
     }
 
-    bool NoPlayPossible => MyPlayTurn && View.LastCombo is { } last && Me?.Hand is { } h && GdCombos.Beating(h, View.Level, last).Count == 0;
+    bool NoPlayPossible => MyPlayTurn && View.LastCombo is not null && answers.Count == 0;
+
+    TableTips? tips;
+
+    Task ShowTips() => tips?.ShowAgain() ?? Task.CompletedTask;
+
+    bool HoldsBomb => Me?.Hand is { } hand && (hand.Count(GdCards.IsJoker) == 4
+        || hand.Where(c => !GdCards.IsJoker(c)).GroupBy(GdCards.Value).Any(g => g.Count() >= 4));
+
+    /// <summary>The first-game tips that fit this moment, most urgent first.</summary>
+    IEnumerable<GameTip> FittingTips()
+    {
+        if (Me is null) yield break;
+        if (View.MyReturn is not null)
+            yield return new("return", L["The losing team pays its highest card to the winner. Give back a card you don't need, 10 or lower."]);
+        if (!CanPickPlay) yield break;
+        yield return new("goal", L["{0}, opposite you, is your partner. Get rid of your cards before the other team does: the first player out wins the round for their team.", NameOf(GdGame.PartnerOf(View.MySeat))]);
+        yield return new("level", L["This round is played at {0}. Those cards are the highest after the jokers, even above the aces.", GdText.LevelLabel(View.Level)]);
+        if (Me.Hand?.Any(c => GdCards.IsWild(c, View.Level)) == true)
+            yield return new("wild", L["Your heart with a gold star is wild: it can be any card you need, except a joker."]);
+        if (!View.MyTurn)
+        {
+            yield return new("early", L["You can pick cards while the others play. When your turn comes, just press Play cards."]);
+            yield break;
+        }
+        if (!View.Leading && View.LastSeat == GdGame.PartnerOf(View.MySeat))
+            yield return new("partner", L["Your partner's cards are the highest now. It is usually best to pass and let them lead."]);
+        yield return View.Leading
+            ? new("lead", L["You lead: play one card, a pair, three of a kind (with a pair if you like) or a straight of five. Try to get rid of low cards first."])
+            : new("follow", L["Play the same kind of cards, but higher, or pass. Greyed-out cards can't help now. Hint suggests what to do."]);
+        if (HoldsBomb)
+            yield return new("bomb", L["You hold a bomb: four or more of the same card, or all four jokers. It beats everything except a bigger bomb, so save it for when it matters."]);
+    }
+
+    async Task Do(GdAction action)
+    {
+        await OnAction.InvokeAsync(action);
+        if (tips is not null) await tips.Acted();
+    }
 
     async Task Play()
     {
         if (SelectedPlay is null) return;
         var cards = selected.ToList();
         selected.Clear();
-        await OnAction.InvokeAsync(new GdAction(GdActionType.Play, cards));
+        await Do(new GdAction(GdActionType.Play, cards));
     }
 
     Task Pass()
     {
         selected.Clear();
-        return OnAction.InvokeAsync(new GdAction(GdActionType.Pass));
+        return Do(new GdAction(GdActionType.Pass));
     }
 
     async Task GiveBack()
@@ -208,7 +288,7 @@
         if (selected.Count != 1) return;
         var card = selected.First();
         selected.Clear();
-        await OnAction.InvokeAsync(new GdAction(GdActionType.ReturnTribute, [card]));
+        await Do(new GdAction(GdActionType.ReturnTribute, [card]));
     }
 
     RenderFragment TributeNote() => __builder =>
@@ -262,7 +342,19 @@
         }
         if (!View.MyTurn)
         {
-            <p class="mj-status"><span class="mj-thinking">@L["{0} to play", NameOf(View.CurrentSeat)]</span></p>
+            <p class="mj-status">
+                <span class="mj-thinking">@L["{0} to play", NameOf(View.CurrentSeat)]</span>
+                @if ((selected.Count == 0 ? null : GdCombos.Read(selected.ToList(), View.Level)) is { } picked)
+                {
+                    <span class="ddz-kind">@G.KindName(picked.Kind)</span>
+                }
+            </p>
+            @if (selected.Count > 0)
+            {
+                <div class="mj-buttons">
+                    <button class="btn btn-ghost" @onclick="() => selected.Clear()">@L["Clear"]</button>
+                </div>
+            }
             return;
         }
         var play = SelectedPlay;
@@ -280,6 +372,10 @@
             {
                 <span class="mj-muted">@L["Nothing beats it: pass."]</span>
             }
+            else if (passAdvised)
+            {
+                <span class="ddz-kind">@L["Hint: pass this time"]</span>
+            }
             else if (!View.Leading && View.LastSeat == GdGame.PartnerOf(View.MySeat))
             {
                 <span class="mj-muted">@L["Your partner is winning this trick."]</span>
@@ -290,7 +386,7 @@
             {
                 <button class="btn btn-ghost" @onclick="Pass">@L["Pass"]</button>
             }
-            <button class="btn btn-ghost" @onclick="Hint" disabled="@NoPlayPossible">@L["Hint"]</button>
+            <button class="btn btn-ghost" @onclick="Hint" disabled="@(NoPlayPossible || thinking)">@L["Hint"]</button>
             @if (selected.Count > 0)
             {
                 <button class="btn btn-ghost" @onclick="() => selected.Clear()">@L["Clear"]</button>

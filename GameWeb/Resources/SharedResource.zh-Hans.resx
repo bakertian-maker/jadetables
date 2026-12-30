@@ -1177,6 +1177,7 @@
   <data name="The landlord's cards" xml:space="preserve"><value>底牌</value></data>
   <data name="The levy: {0}" xml:space="preserve"><value>征兵：付{0}</value></data>
   <data name="The losers hold both big jokers: no tribute this round." xml:space="preserve"><value>输方有两张大王，不用进贡。</value></data>
+  <data name="The losing team pays its highest card to the winner. Give back a card you don't need, 10 or lower." xml:space="preserve"><value>输的一方要把最大的牌进贡给赢家。还一张你用不着的牌，10 或以下。</value></data>
   <data name="The mahjong played in Japan and in most online games. Declare riichi, collect dora and score with yaku, against the computer at three levels or with friends." xml:space="preserve"><value>日本和大多数网络麻将游戏用的规则。宣告立直、收集宝牌、凑役计分，可以和三个难度的电脑或朋友一起玩。</value></data>
   <data name="The mahjong played in Japan and in most online games: four sets and a pair, a yaku to win, riichi to declare you're ready, and dora to make hands worth more." xml:space="preserve"><value>日本和大多数网络麻将游戏用的规则：四组面子加一对雀头，和牌要有役，听牌可以立直，宝牌让牌更值钱。</value></data>
   <data name="The match is over." xml:space="preserve"><value>比赛结束。</value></data>
@@ -1224,6 +1225,7 @@
   <data name="This hand" xml:space="preserve"><value>本局</value></data>
   <data name="This link has expired or was already used. Please ask for a new one." xml:space="preserve"><value>这个链接已过期或已被使用，请重新申请。</value></data>
   <data name="This page doesn't exist. The link may be mistyped, or a room may have closed." xml:space="preserve"><value>这个页面不存在。链接可能输错了，或者房间已经关闭。</value></data>
+  <data name="This round is played at {0}. Those cards are the highest after the jokers, even above the aces." xml:space="preserve"><value>这一局打 {0}。级牌只比王小，比 A 还大。</value></data>
   <data name="This round: {0}" xml:space="preserve"><value>本局：{0}</value></data>
   <data name="This table is full" xml:space="preserve"><value>这桌已满</value></data>
   <data name="This tile completes your hand. Press the gold button to win!" xml:space="preserve"><value>这张牌让你和牌了，按金色按钮和牌！</value></data>
@@ -1402,7 +1404,9 @@
   <data name="You have paid the toll. For half as much again as was spent on the city, it becomes yours." xml:space="preserve"><value>过路费已付。再出该城总花费的一倍半，它就归你。</value></data>
   <data name="You hold 3♦, so you start. Your first play must include it, alone or together with other cards." xml:space="preserve"><value>方块 3 在你手上，由你先出。第一手必须带上它，可以单出，也可以和别的牌一起出。</value></data>
   <data name="You hold a bomb: four of the same card, or both jokers. It beats everything except a higher bomb, and doubles the points." xml:space="preserve"><value>你有炸弹：四张相同的牌，或大小王。它能压过一切，只输给更大的炸弹，并让分数加倍。</value></data>
+  <data name="You hold a bomb: four or more of the same card, or all four jokers. It beats everything except a bigger bomb, so save it for when it matters." xml:space="preserve"><value>你有炸弹：四张或以上相同的牌，或四张王。只有更大的炸弹能压，留到关键时刻再用。</value></data>
   <data name="You hold four of the same tile. Press Kong to lay them down as a set and draw an extra tile." xml:space="preserve"><value>你有四张相同的牌。按“杠”把它们作为一组放下，再补摸一张。</value></data>
+  <data name="You lead: play one card, a pair, three of a kind (with a pair if you like) or a straight of five. Try to get rid of low cards first." xml:space="preserve"><value>由你先出：可以出单张、对子、三张（可以带一对）或五张顺子。先把小牌出掉。</value></data>
   <data name="You lead: play one card, a pair, three of a kind or a five-card hand. Try to get rid of low cards first." xml:space="preserve"><value>由你领出：可以出单张、对子、三条或五张牌型。尽量先出小牌。</value></data>
   <data name="You lead: play one card, a pair, three of a kind with one more card, or a straight of five or more. 3 is the lowest card, then up to A, 2 and the jokers." xml:space="preserve"><value>由你领出：可以出单张、对子、三带一，或五张以上的顺子。3 最小，往上到 A、2，再到大小王。</value></data>
   <data name="You lose" xml:space="preserve"><value>你输了</value></data>
@@ -1451,6 +1455,7 @@
   <data name="Your goal: five sets of three and a pair. A set is three of the same tile, or three in a row in one suit." xml:space="preserve"><value>目标：五组牌加一对。一组是三张相同的牌，或同一门的三张连续牌。</value></data>
   <data name="Your goal: four sets of three and a pair, plus a scoring pattern (yaku). The easiest way: claim nothing, get one tile from winning, then declare riichi." xml:space="preserve"><value>目标：四组牌加一对，还要有一个役。最简单的办法：不吃不碰，听牌后宣告立直。</value></data>
   <data name="Your goal: four sets of three and a pair. A set is three of the same tile, or three in a row in one suit." xml:space="preserve"><value>目标：四组牌加一对。一组是三张相同的牌，或同一门的三张连续牌。</value></data>
+  <data name="Your heart with a gold star is wild: it can be any card you need, except a joker." xml:space="preserve"><value>你有带金星的红桃，叫逢人配：可以当任何一张牌用，王除外。</value></data>
   <data name="Your lead." xml:space="preserve"><value>轮到你出牌。</value></data>
   <data name="Your lead: play anything." xml:space="preserve"><value>轮到你先出：出什么都可以。</value></data>
   <data name="Your losses" xml:space="preserve"><value>你损失的棋子</value></data>
@@ -1461,6 +1466,7 @@
   <data name="Your partner plays on for the team." xml:space="preserve"><value>队友继续为本队出牌。</value></data>
   <data name="Your partner plays on for your team." xml:space="preserve"><value>你的队友继续为队伍作战。</value></data>
   <data name="Your partner sits opposite you, {0}." xml:space="preserve"><value>你的队友是对家{0}。</value></data>
+  <data name="Your partner's cards are the highest now. It is usually best to pass and let them lead." xml:space="preserve"><value>现在队友的牌最大，通常最好过牌，让队友继续出。</value></data>
   <data name="Your password has been changed." xml:space="preserve"><value>你的密码已修改。</value></data>
   <data name="Your score: {0}" xml:space="preserve"><value>你的分数：{0}</value></data>
   <data name="Your side" xml:space="preserve"><value>你执</value></data>
@@ -1815,6 +1821,7 @@
   <data name="{0}'s team wins the round and goes up {1}." xml:space="preserve"><value>{0} 所在的队赢下本局，升 {1} 级。</value></data>
   <data name="{0}'s turn" xml:space="preserve"><value>轮到{0}</value></data>
   <data name="{0}'s {1}" xml:space="preserve"><value>{0} 的{1}</value></data>
+  <data name="{0}, opposite you, is your partner. Get rid of your cards before the other team does: the first player out wins the round for their team." xml:space="preserve"><value>坐在对面的 {0} 是你的队友。要比对方先出完牌：第一个出完的人为自己一方赢下这一局。</value></data>
   <data name="{0}-round game" xml:space="preserve"><value>{0}回合</value></data>
   <data name="{0}: missing {1}" xml:space="preserve"><value>{0}：缺{1}</value></data>
   <data name="{0}: toll {1}" xml:space="preserve"><value>{0}：过路费{1}</value></data>

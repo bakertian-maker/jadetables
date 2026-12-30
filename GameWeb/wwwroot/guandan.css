@@ -39,6 +39,8 @@
 .gd-plate.is-ours .mj-plate-name { color: #fff; }
 .gd-plate .gd-tag-partner { background: #2f8f6b; color: #fff; }
 .gd-plate .gd-tag-place { background: #f2c94c; color: #2a1d00; }
+/* On phones too, where other tags are hidden: who my partner is, and who is out. */
+.mj-plate.gd-plate .mj-tag.gd-tag-partner, .mj-plate.gd-plate .mj-tag.gd-tag-place { display: inline-flex; }
 .gd-order li.is-winner { box-shadow: inset 4px 0 0 #1f7a4d; }
 
 @media (max-width: 760px) {

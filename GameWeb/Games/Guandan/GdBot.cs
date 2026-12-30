@@ -29,15 +29,12 @@ public static class GdBot
         };
     }
 
-    /// <summary>The play the bot would make; used for the hint button. Null means pass.</summary>
-    public static GdCombo? Suggest(GdGame g, int seat) => Decide(g, seat, GdLevel.Difficult) is { Type: GdActionType.Play, Cards: { } c }
-        ? GdCombos.Read(c, g.Level, g.LastCombo) : null;
-
     static int ChooseReturn(GdGame g, int seat)
     {
         var hand = g.Hands[seat];
+        var memo = new Dictionary<ulong, double>();
         return g.ReturnChoices(seat)
-            .OrderBy(c => Cost(hand.Where(x => x != c).ToList(), g.Level))
+            .OrderBy(c => Cost(hand.Where(x => x != c).ToList(), g.Level, memo))
             .ThenBy(c => GdCards.Order(GdCards.Value(c), g.Level))
             .First();
     }
@@ -48,9 +45,11 @@ public static class GdBot
     /// Roughly how many plays this hand needs to go out: each play counts 1, a bomb only 0.6 (it can
     /// take a trick when needed), and lone jokers 0.7 (they usually win their trick).
     /// </summary>
-    public static double Cost(IReadOnlyList<int> hand, int level)
+    /// <param name="memo">What has been worked out already. Share it between calls while deciding one play: what is left
+    /// after each option is mostly the same cards, and working them out afresh each time takes many times as long.</param>
+    public static double Cost(IReadOnlyList<int> hand, int level, Dictionary<ulong, double>? memo = null)
     {
-        var counts = new int[13];
+        ulong counts = 0;
         int wilds = 0, small = 0, big = 0;
         foreach (var c in hand)
         {
@@ -58,99 +57,63 @@ public static class GdBot
             int v = GdCards.Value(c);
             if (v == GdCards.SmallJoker) small++;
             else if (v == GdCards.BigJoker) big++;
-            else counts[v - 2]++;
+            else counts += 1UL << ((v - 2) * 4);
         }
         double jokers = small == 2 && big == 2 ? 0.6 : (small == 2 ? 1 : small * 0.7) + (big == 2 ? 1 : big * 0.7);
-        var memo = new Dictionary<ulong, double>();
-        return jokers + Plan(counts, wilds, memo);
+        return jokers + Plan(counts, wilds, 0, memo ?? []);
     }
 
-    static ulong Key(int[] counts, int wilds)
-    {
-        ulong k = (ulong)wilds;
-        foreach (var n in counts) k = k * 16 + (ulong)n;
-        return k;
-    }
+    /// <summary>The shapes of a run: how many values in a row, and how many cards of each.</summary>
+    static readonly (int Length, int Each)[] RunShapes = [(5, 1), (3, 2), (2, 3)];
 
-    static double Plan(int[] counts, int wilds, Dictionary<ulong, double> memo)
+    /// <param name="counts">Cards of each value, four bits each: the 2s lowest, the aces highest.</param>
+    /// <param name="spare">Threes less pairs so far. A three and a pair go together as a full house, so a pair costs
+    /// nothing at first, and each one left without a three costs 1 at the end.</param>
+    static double Plan(ulong counts, int wilds, int spare, Dictionary<ulong, double> memo)
     {
-        int i = Array.FindIndex(counts, n => n > 0);
-        if (i < 0) return wilds > 0 ? 1 : 0;
-        ulong key = Key(counts, wilds);
+        if (counts == 0) return (wilds > 0 ? 1 : 0) + Math.Max(0, -spare);
+        ulong key = counts | (ulong)wilds << 52 | (ulong)(spare + 16) << 54;
         if (memo.TryGetValue(key, out var cached)) return cached;
 
+        int Held(int v) => (int)(counts >> (v * 4) & 15);
+        // The lowest value has to go in some play.
+        int low = System.Numerics.BitOperations.TrailingZeroCount(counts) / 4;
         double best = double.MaxValue;
-        int have = counts[i];
 
-        // n of a kind (single, pair, triple, bomb), with or without wild cards.
-        for (int k = 1; k <= have; k++)
+        // Some of a kind (single, pair, triple, bomb), with or without wild cards.
+        for (int k = 1; k <= Held(low); k++)
             for (int w = 0; w <= wilds; w++)
             {
-                int size = k + w;
-                if (w > 0 && size <= 1) continue;
-                counts[i] -= k;
-                double cost = (size >= 4 ? 0.6 : 1) + Plan(counts, wilds - w, memo);
-                // Full house: this triple with a pair, or this pair under a triple.
-                if (size is 2 or 3)
+                ulong rest = counts - ((ulong)k << (low * 4));
+                double cost = (k + w) switch
                 {
-                    int other = 5 - size;
-                    for (int j = 0; j < 13; j++)
-                    {
-                        if (j == i || counts[j] == 0) continue;
-                        int take = Math.Min(counts[j], other);
-                        int need = other - take;
-                        if (need + w > wilds) continue;
-                        counts[j] -= take;
-                        cost = Math.Min(cost, 1 + Plan(counts, wilds - w - need, memo));
-                        counts[j] += take;
-                    }
-                }
-                counts[i] += k;
+                    1 => 1 + Plan(rest, wilds - w, spare, memo),
+                    2 => Plan(rest, wilds - w, spare - 1, memo),
+                    3 => 1 + Plan(rest, wilds - w, spare + 1, memo),
+                    _ => 0.6 + Plan(rest, wilds - w, spare, memo),
+                };
                 best = Math.Min(best, cost);
             }
 
-        // Runs that start here (lower values are all gone, so only wild cards could fill them).
-        foreach (var (length, each) in new[] { (5, 1), (3, 2), (2, 3) })
+        foreach (var (length, each) in RunShapes)
         {
-            for (int start = 0; start <= i && start + length <= 13; start++)
+            // Runs with the lowest value in them; any before it are gone, so only wild cards could fill those.
+            // Start -1 is an ace played low, with the 2s.
+            for (int start = low == 0 ? -1 : Math.Max(0, low - length + 1); start <= low && start + length <= 13; start++)
             {
-                if (start < i - length + 1) continue;
+                if (start < 0 && Held(12) == 0) continue;
                 int need = 0;
-                var take = new int[length];
-                for (int p = 0; p < length; p++)
+                ulong rest = counts;
+                for (int p = start; p < start + length; p++)
                 {
-                    int idx = start + p;
-                    take[p] = Math.Min(counts[idx], each);
-                    need += each - take[p];
+                    int v = p < 0 ? 12 : p, take = Math.Min(Held(v), each);
+                    need += each - take;
+                    rest -= (ulong)take << (v * 4);
                 }
-                if (need > wilds || take[i - start] == 0) continue;
-                for (int p = 0; p < length; p++) counts[start + p] -= take[p];
-                best = Math.Min(best, 1 + Plan(counts, wilds - need, memo));
-                for (int p = 0; p < length; p++) counts[start + p] += take[p];
+                if (need <= wilds) best = Math.Min(best, 1 + Plan(rest, wilds - need, spare, memo));
             }
         }
-        // A-2-3-4-5 and similar: an ace played low with the 2s.
-        if (i == 0 && counts[12] > 0)
-        {
-            foreach (var (length, each) in new[] { (5, 1), (3, 2), (2, 3) })
-            {
-                var idxs = new[] { 12 }.Concat(Enumerable.Range(0, length - 1)).ToArray();
-                int need = 0;
-                var take = new int[length];
-                for (int p = 0; p < length; p++)
-                {
-                    take[p] = Math.Min(counts[idxs[p]], each);
-                    need += each - take[p];
-                }
-                if (need > wilds || take[1] == 0) continue;
-                for (int p = 0; p < length; p++) counts[idxs[p]] -= take[p];
-                best = Math.Min(best, 1 + Plan(counts, wilds - need, memo));
-                for (int p = 0; p < length; p++) counts[idxs[p]] += take[p];
-            }
-        }
-
-        memo[key] = best;
-        return best;
+        return memo[key] = best;
     }
 
     // ------------------------------------------------------------------ playing
@@ -183,6 +146,7 @@ public static class GdBot
     static GdCombo Lead(GdGame g, int seat, List<int> hand, GdLevel level, Random rng)
     {
         int lv = g.Level;
+        var memo = new Dictionary<ulong, double>();
         var plays = GdCombos.Plays(hand, lv);
         var all = plays.FirstOrDefault(p => p.Cards.Count == hand.Count);
         if (all is not null) return all;
@@ -198,7 +162,7 @@ public static class GdBot
         int partnerCards = g.Hands[partner].Count;
         int oppLow = OpponentLow(g, seat);
         // Difficult: the plays the unseen cards could make (bombs aside), to spot plays nobody can beat.
-        var unseenPlays = level == GdLevel.Difficult && Cost(hand, lv) <= 4
+        var unseenPlays = level == GdLevel.Difficult && Cost(hand, lv, memo) <= 4
             ? GdCombos.Plays(Unseen(g, seat), lv).Where(c => !c.IsBomb).ToList()
             : null;
 
@@ -210,13 +174,12 @@ public static class GdBot
             if (feed is not null) return feed;
         }
 
-        double baseCost = Cost(hand, lv);
         GdCombo best = plays[0];
         double bestScore = double.MaxValue;
         foreach (var p in plays)
         {
             var after = Without(hand, p.Cards);
-            double score = Cost(after, lv) + 0.04 * p.Rank - 0.05 * p.Cards.Count;
+            double score = Cost(after, lv, memo) + 0.04 * p.Rank - 0.05 * p.Cards.Count;
             score += 0.35 * Wilds(p, lv);
             if (p.IsBomb) score += 2.5;
             if (p.Rank >= GdCards.LevelOrder && !p.IsBomb) score += 0.6;   // keep jokers and level cards for control
@@ -257,12 +220,13 @@ public static class GdBot
         // Difficult: an opponent who just played and is almost out must be stopped.
         bool urgent = !partnerWinning && (lastCards <= (level == GdLevel.Difficult ? 5 : 3) || oppLow <= 2);
 
-        double baseCost = Cost(hand, lv);
+        var memo = new Dictionary<ulong, double>();
+        double baseCost = Cost(hand, lv, memo);
         GdCombo? best = null;
         double bestScore = double.MaxValue;
         foreach (var o in options)
         {
-            double after = Cost(Without(hand, o.Cards), lv);
+            double after = Cost(Without(hand, o.Cards), lv, memo);
             double change = after - baseCost + 1;   // 0 or less: this play was part of the plan anyway
             double score = change + 0.02 * o.Rank + 0.3 * Wilds(o, lv);
             if (o.IsBomb) score += urgent ? 0.3 : 1.6;
