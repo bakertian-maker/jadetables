@@ -184,6 +184,48 @@ public class JungleBotTests
 public class JungleRoomTests
 {
     [Fact]
+    public void TheHintStaysTheSame_AndAMoveSaysWhatItCaptured()
+    {
+        using var room = new JgRoom("TEST3", new JgRoomSettings { TurnSeconds = 0 });
+        room.Connect("a", "Ann");
+        room.Connect("b", "Ben");
+        room.Start("a");
+        for (int i = 0; i < 2; i++)
+        {
+            string mover = room.GetView("a").MyTurn ? "a" : "b";
+            var hint = room.Hint(mover);
+            Assert.NotNull(hint);
+            Assert.Equal(hint, room.Hint(mover));
+            Assert.True(room.Play(mover, hint.Value));
+        }
+        // Then anything goes, taking whatever can be taken. A game may end early: play again.
+        int captured = 0;
+        var rng = new Random(1);
+        for (int i = 0; i < 5000 && captured < 5; i++)
+        {
+            if (room.IsFinished)
+            {
+                Assert.True(room.Rematch("a"));
+                captured = 0;
+            }
+            string mover = room.GetView("a").MyTurn ? "a" : "b";
+            var before = room.GetView(mover);
+            var moves = before.Moves.SelectMany(m => m.Value.Select(to => new JgMove(m.Key, to))).ToArray();
+            rng.Shuffle(moves);
+            var move = moves.MaxBy(m => Math.Abs(before.Board[m.To]));
+            Assert.True(room.Play(mover, move));
+            Assert.Equal(before.Board[move.To], room.GetView(mover).LastCaptured);
+            if (before.Board[move.To] != 0) captured++;
+        }
+        Assert.Equal(5, captured);
+        Assert.Equal(captured, room.GetView("a").Captured.Count);
+        int game = room.GetView("a").GameNumber;
+        if (!room.IsFinished) room.Resign("a");
+        room.Rematch("a");
+        Assert.Equal(game + 1, room.GetView("a").GameNumber);
+    }
+
+    [Fact]
     public void TwoPlayersTakeTurns_AndARematchSwapsSides()
     {
         using var room = new JgRoom("TEST1", new JgRoomSettings { TurnSeconds = 0 });

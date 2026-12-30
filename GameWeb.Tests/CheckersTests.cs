@@ -193,6 +193,38 @@ public class CheckersRoomTests
     }
 
     [Fact]
+    public void TheComputerWaitsForALongRunOfJumpsToLand()
+    {
+        var now = DateTime.UtcNow;
+        using var room = new CcRoom("TEST4", new CcRoomSettings { TurnSeconds = 0, QuickPlay = true }) { Clock = () => now };
+        room.Connect("a", "Ann");
+        int longest = 0;
+        for (int turn = 0; turn < 60 && !room.IsFinished && longest < 5; turn++)
+        {
+            if (!room.GetView("a").MyTurn)
+            {
+                now += TimeSpan.FromSeconds(5);
+                room.TickNow();
+                continue;
+            }
+            var hint = room.Hint("a");
+            Assert.Equal(hint, room.Hint("a"));
+            Assert.True(room.Play("a", hint!.Value));
+            int holes = room.GetView("a").LastPath.Count, moves = room.GetView("a").MoveCount;
+            if (holes < 5 || room.IsFinished) continue;
+            longest = holes;
+            room.TickNow();
+            now += TimeSpan.FromMilliseconds(950);
+            room.TickNow();
+            Assert.Equal(moves, room.GetView("a").MoveCount);
+            now += TimeSpan.FromMilliseconds(190 * holes);
+            room.TickNow();
+            Assert.Equal(moves + 1, room.GetView("a").MoveCount);
+        }
+        Assert.True(longest >= 5);
+    }
+
+    [Fact]
     public void ATwoPlayerGame_IsSavedAsAWinAndALoss()
     {
         var saved = new Saved();

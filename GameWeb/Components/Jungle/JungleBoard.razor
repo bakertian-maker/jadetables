@@ -2,12 +2,14 @@
 @inject JgText J
 @inject GameText T
 
-<div class="jq-table jg-table">
+<div class="jq-table bd-table jg-table">
+    <TableEffects Watch="watchBoard" data-game="@View.GameNumber" data-moves="@View.MoveCount" data-captured="@(View.LastCaptured != 0 ? "1" : "0")"
+                  data-end="@EndSound" />
     <div class="mj-topbar">
         <div class="mj-topbar-info">
             @foreach (var s in Sides)
             {
-                <span class="mj-chip dc-chip @ColourCss(s) @(!View.IsOver && View.ToMove == s ? "is-active" : "")">@Name(s)
+                <span class="mj-chip dc-chip @ColourCss(s) @(!View.IsOver && View.ToMove == s ? "is-active" : "") @(View.MySide == s ? "is-me" : "")"><span class="bd-name">@Name(s)</span>
                     @if (View.Away[(int)s])
                     {
                         <span class="mj-tag mj-tag-away">@L["Reconnecting"]</span>
@@ -21,8 +23,7 @@
             <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
         </div>
         <div class="mj-topbar-links">
-            <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
-                    title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+            <TableTools SoundOn="SoundOn" SoundTitle="@L["Piece sounds, and a chime when it's your turn and this tab is in the background"]" OnToggleSound="OnToggleSound" OnShowTips="ShowTips" />
             <a href="jungle-chess/rules" target="_blank">@L["Rules"]</a>
             <a href="jungle-chess">@L["Leave"]</a>
         </div>
@@ -38,10 +39,15 @@
                     bool target = IsTarget(cell);
                     <button type="button" class="dc-cell @CellCss(cell, piece, target)" aria-label="@CellLabel(cell, piece, target)"
                             aria-pressed="@(selected == cell ? "true" : null)" @key="cell" @onclick="() => Click(cell)">
+                        @if (View.LastCaptured != 0 && View.LastMove?.To == cell)
+                        {
+                            @* The captured animal fades out where it stood, under the one coming in. *@
+                            <span class="dc-piece is-taken" aria-hidden="true" @key="@($"taken-{View.GameNumber}-{View.MoveCount}")"><JgPiece Piece="View.LastCaptured" /></span>
+                        }
                         @if (piece != 0)
                         {
                             <span class="dc-piece @(View.LastMove?.To == cell ? "is-moved" : "")" style="@SlideStyle(cell)"
-                                  @key="@(View.LastMove?.To == cell ? View.Version : -1)">
+                                  @key="@(View.LastMove?.To == cell ? $"{View.GameNumber}-{View.MoveCount}" : "still")">
                                 <JgPiece Piece="piece" />
                             </span>
                         }
@@ -66,6 +72,7 @@
         </div>
 
         <aside class="jq-panel jg-panel" aria-live="polite">
+            <TableTips @ref="tips" Pref="jg.tips" Fitting="FittingTips()" />
             @Status()
             @if (View.SecondsLeft is not null && View.SecondsTotal > 0)
             {
@@ -112,6 +119,7 @@
 
     static readonly JgSide[] Sides = [JgSide.Red, JgSide.Blue];
 
+    TableTips? tips;
     int? selected;
     bool confirmResign;
     bool reviewing;
@@ -184,10 +192,36 @@
         if (IsTarget(cell))
         {
             var move = new JgMove(selected!.Value, cell);
+            if (tips is not null) await tips.Acted();   // while the piece is still picked, so its own tip counts as read
             selected = null;
             await OnPlay.InvokeAsync(move);
         }
         else selected = View.Moves.ContainsKey(cell) && selected != cell ? cell : null;
+    }
+
+    Task ShowTips() => tips?.ShowAgain() ?? Task.CompletedTask;
+
+    string EndSound => !View.IsOver ? "" : View.Winner is null || View.MySide is null ? "gong" : View.Winner == View.MySide ? "win" : "lose";
+
+    /// <summary>The first-game tips that fit this moment, most urgent first.</summary>
+    IEnumerable<GameTip> FittingTips()
+    {
+        if (View.MySide is not JgSide mine || View.IsOver || !View.MyTurn) yield break;
+        int sign = JgRules.Sign(mine);
+        yield return new("goal", L["Your goal: walk any of your animals into the enemy den at the top of the board. Tap an animal to see where it can go."]);
+        for (int c = 0; c < JgRules.Cells; c++)
+            if (JgRules.TrapOf[c] == sign && View.Board[c] * sign < 0)
+            {
+                yield return new("trap", L["An enemy animal is in your trap. It has no rank there, so any of your animals can capture it."]);
+                break;
+            }
+        if (selected is not int cell) yield break;
+        var animal = (JgAnimal)Math.Abs(View.Board[cell]);
+        if (animal == JgAnimal.Rat)
+            yield return new("rat", L["The rat is the only animal that can swim, and in the river it stops lions and tigers from jumping. It can't capture while stepping into or out of the water."]);
+        if (animal is JgAnimal.Lion or JgAnimal.Tiger)
+            yield return new("jump", L["Lions and tigers can jump straight across the river, unless a rat is in the water in their way."]);
+        yield return new("rank", L["The number is the animal's rank. It captures an enemy with the same number or a lower one. One exception: the rat (1) takes the elephant (8)."]);
     }
 
     RenderFragment Status() => __builder =>
@@ -212,7 +246,7 @@
         }
         if (View.MyTurn)
         {
-            <p class="mj-status dc-status"><strong>@L["Your turn."]</strong>
+            <p class="mj-status dc-status"><span class="dc-dot bd-dot @ColourCss(me)"></span><strong>@L["Your turn."]</strong>
                 @(selected is null ? L["Tap one of your pieces to move it."] : L["Choose a marked square."])</p>
         }
         else

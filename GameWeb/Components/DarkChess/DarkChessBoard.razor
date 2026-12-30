@@ -3,13 +3,15 @@
 @inject DcText D
 @inject GameText T
 
-<div class="jq-table dc-table">
+<div class="jq-table bd-table dc-table">
+    <TableEffects Watch="watchBoard" data-game="@View.GameNumber" data-moves="@View.MoveCount" data-captured="@(View.LastCaptured != 0 ? "1" : "0")"
+                  data-sound="@(View.LastMove is { IsFlip: true } ? "flip" : "")" data-end="@EndSound" />
     <div class="mj-topbar">
         <div class="mj-topbar-info">
             @for (int i = 0; i < 2; i++)
             {
                 var p = i;
-                <span class="mj-chip dc-chip @ColourCss(p) @(IsActive(p) ? "is-active" : "")">@Name(p)
+                <span class="mj-chip dc-chip @ColourCss(p) @(IsActive(p) ? "is-active" : "") @(View.MyPlayer == p ? "is-me" : "")"><span class="bd-name">@Name(p)</span>
                     @if (View.Away[p])
                     {
                         <span class="mj-tag mj-tag-away">@L["Reconnecting"]</span>
@@ -23,10 +25,12 @@
             <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
         </div>
         <div class="mj-topbar-links">
-            <button type="button" class="mj-link-button" aria-pressed="@(Letters ? "true" : "false")" @onclick="OnToggleLetters"
-                    title="@L["Show letters instead of Chinese characters on the pieces"]">@(Letters ? L["Letters"] : L["Characters"])</button>
-            <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
-                    title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+            <button type="button" class="mj-link-button" aria-label="@(Letters ? L["Letters"] : L["Characters"])" aria-pressed="@(Letters ? "true" : "false")" @onclick="OnToggleLetters"
+                    title="@L["Show letters instead of Chinese characters on the pieces"]">
+                <span class="mj-hide-sm">@(Letters ? L["Letters"] : L["Characters"])</span>
+                <span class="mj-tips-short mj-show-sm" aria-hidden="true">@(Letters ? "A" : "字")</span>
+            </button>
+            <TableTools SoundOn="SoundOn" SoundTitle="@L["Piece sounds, and a chime when it's your turn and this tab is in the background"]" OnToggleSound="OnToggleSound" OnShowTips="ShowTips" />
             <a href="dark-chess/rules" target="_blank">@L["Rules"]</a>
             <a href="dark-chess">@L["Leave"]</a>
         </div>
@@ -42,10 +46,15 @@
                     bool target = IsTarget(cell);
                     <button type="button" class="dc-cell @CellCss(cell, piece, target)" aria-label="@CellLabel(cell, piece, target)"
                             aria-pressed="@(selected == cell ? "true" : null)" @key="cell" @onclick="() => Click(cell)">
+                        @if (View.LastCaptured != 0 && View.LastMove?.To == cell)
+                        {
+                            @* The captured piece fades out where it stood, under the piece sliding in. *@
+                            <span class="dc-piece is-taken" aria-hidden="true" @key="@($"taken-{View.GameNumber}-{View.MoveCount}")"><DcPiece Piece="View.LastCaptured" Letters="Letters" /></span>
+                        }
                         @if (piece != 0)
                         {
                             <span class="dc-piece @(View.LastMove?.To == cell ? (View.LastMove.Value.IsFlip ? "is-turned" : "is-moved") : "")"
-                                  style="@SlideStyle(cell)" @key="@(View.LastMove?.To == cell ? View.Version : -1)">
+                                  style="@SlideStyle(cell)" @key="@(View.LastMove?.To == cell ? $"{View.GameNumber}-{View.MoveCount}" : "still")">
                                 <DcPiece Piece="piece" Letters="Letters" />
                             </span>
                         }
@@ -66,6 +75,7 @@
         </div>
 
         <aside class="jq-panel dc-panel" aria-live="polite">
+            <TableTips @ref="tips" Pref="dc.tips" Fitting="FittingTips()" />
             @Status()
             @if (View.SecondsLeft is not null && View.SecondsTotal > 0)
             {
@@ -73,12 +83,13 @@
                     <div class="mj-timer-fill" style="@timerStyle"></div>
                 </div>
             }
-            <p class="dc-count">@L["Face down: {0}", View.FaceDown]
+            <p class="dc-count @(View.IsOver || View.MovesToDraw > 20 ? "dc-plain" : "")">@L["Face down: {0}", View.FaceDown]
                 @if (!View.IsOver && View.MovesToDraw <= 20)
                 {
                     <text> · </text>@L["Draw in {0} moves unless a piece is captured or turned over", View.MovesToDraw]
                 }
             </p>
+            <p class="dc-count dc-order">@L["Strongest to weakest: general, advisor, elephant, chariot, horse, cannon, soldier. The soldier takes the general."]</p>
         </aside>
     </div>
 
@@ -113,6 +124,7 @@
     [Parameter] public bool SoundOn { get; set; } = true;
     [Parameter] public EventCallback OnToggleSound { get; set; }
 
+    TableTips? tips;
     int? selected;
     bool confirmResign;
     bool reviewing;
@@ -182,12 +194,39 @@
         if (IsTarget(cell))
         {
             var move = new DcMove(selected!.Value, cell);
+            if (tips is not null) await tips.Acted();   // while the piece is still picked, so its own tip counts as read
             selected = null;
             await OnPlay.InvokeAsync(move);
         }
         else if (View.Moves.ContainsKey(cell)) selected = selected == cell ? null : cell;
         else if (selected is not null) selected = null;
-        else if (View.Board[cell] == DcRules.Hidden) await OnPlay.InvokeAsync(DcMove.Flip(cell));
+        else if (View.Board[cell] == DcRules.Hidden)
+        {
+            if (tips is not null) await tips.Acted();
+            await OnPlay.InvokeAsync(DcMove.Flip(cell));
+        }
+    }
+
+    Task ShowTips() => tips?.ShowAgain() ?? Task.CompletedTask;
+
+    string EndSound => !View.IsOver ? "" : View.Winner is null || View.MyPlayer is null ? "gong" : View.Winner == View.MyPlayer ? "win" : "lose";
+
+    /// <summary>The first-game tips that fit this moment, most urgent first.</summary>
+    IEnumerable<GameTip> FittingTips()
+    {
+        if (View.MyPlayer is not int me || View.IsOver || !View.MyTurn) yield break;
+        if (View.Colours[me] is not XqSide mine)
+        {
+            yield return new("start", L["Every piece starts face down. Tap any one to turn it over: the first piece turned over decides who plays which colour."]);
+            yield break;
+        }
+        yield return new("turn", L["On your turn, turn over a piece or move one of your own pieces one square. Capture every enemy piece to win."]);
+        if (selected is int square && Pieces.Type(View.Board[square]) == Pieces.Cannon)
+            yield return new("cannon", L["{0} Cannon: to capture, it must jump over exactly one piece in a straight line. It can take a piece of any rank that way.", X.PieceChar(Pieces.Make(Pieces.Cannon, mine))]);
+        if (selected is not null)
+            yield return new("rank", L["A piece captures an enemy next to it that is equal or weaker. The order is: general, advisor, elephant, chariot, horse, cannon, soldier."]);
+        if (View.Board.Any(p => p != DcRules.Hidden && Pieces.Type(p) == Pieces.General))
+            yield return new("general", L["Careful with a general: enemy soldiers can capture it, and it can't capture soldiers."]);
     }
 
     RenderFragment Status() => __builder =>
@@ -221,7 +260,7 @@
         }
         if (View.MyTurn)
         {
-            <p class="mj-status dc-status"><strong>@L["Your turn."]</strong>
+            <p class="mj-status dc-status"><span class="dc-dot bd-dot @ColourCss(me)"></span><strong>@L["Your turn."]</strong>
                 @(selected is not null ? L["Choose a marked square."]
                   : View.Colours[me] is null ? L["Tap any piece to turn it over."]
                   : View.FaceDown == 0 ? L["Tap one of your pieces to move it."]

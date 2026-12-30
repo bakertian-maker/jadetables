@@ -171,6 +171,18 @@ public class DarkChessBotTests
     }
 
     [Theory]
+    [InlineData("......../.p....../......../R.....R.")]
+    [InlineData("A......./......p./......../.A..R...")]
+    public void DifficultFinishesAWonEndgame(string rows)
+    {
+        // Red must corner a lone soldier that runs, before the 50-move limit and without going round in circles.
+        var g = DcGame.FromRows(rows, XqSide.Red);
+        var rng = new Random(3);
+        while (!g.IsOver) Assert.True(g.Play(g.ToMove, DcBot.ChooseMove(g, DcLevel.Difficult, rng)));
+        Assert.Equal(0, g.Winner);
+    }
+
+    [Theory]
     [InlineData(DcLevel.Medium)]
     [InlineData(DcLevel.Difficult)]
     public void TakesAFreeGeneralAndSavesItsOwn(DcLevel level)
@@ -203,6 +215,31 @@ public class DarkChessBotTests
 
 public class DarkChessRoomTests
 {
+    [Fact]
+    public void TheHintStaysTheSame_AndAMoveSaysWhatItCaptured()
+    {
+        using var room = new DcRoom("TEST3", new DcRoomSettings { TurnSeconds = 0 });
+        room.Connect("a", "Ann");
+        room.Connect("b", "Ben");
+        room.Start("a");
+        for (int i = 0; i < 400 && !room.IsFinished; i++)
+        {
+            string mover = room.GetView("a").MyTurn ? "a" : "b";
+            var before = room.GetView(mover);
+            var hint = room.Hint(mover);
+            Assert.NotNull(hint);
+            Assert.Equal(hint, room.Hint(mover));
+            Assert.True(room.Play(mover, hint.Value));
+            var after = room.GetView(mover);
+            Assert.Equal(hint.Value.IsFlip ? 0 : before.Board[hint.Value.To], after.LastCaptured);
+        }
+        int game = room.GetView("a").GameNumber;
+        if (!room.IsFinished) room.Resign("a");
+        room.Rematch("a");
+        Assert.Equal(game + 1, room.GetView("a").GameNumber);
+        Assert.Equal(0, room.GetView("a").LastCaptured);
+    }
+
     [Fact]
     public void TwoPlayersTakeTurns_AndNobodyIsSentAFaceDownPiece()
     {

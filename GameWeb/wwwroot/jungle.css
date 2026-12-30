@@ -27,6 +27,7 @@
 .dc-chip.jg-blue::before { border: 0; background: #3b82e0; }
 .dc-dot.jg-blue { background: #3b82e0; }
 
+.jg-board .dc-piece.is-taken { inset: 4%; }
 .jg-captured { min-height: 0; }
 .jg-captured .dc-captured-row { min-height: 0; }
 .jg-captured .dc-captured-row span { width: 30px; }
@@ -43,6 +44,14 @@
     .jg-panel .dc-status { min-height: 0; }
 }
 @media (max-width: 860px) and (orientation: portrait) { .jg-order { display: none; } }
+@media (max-width: 600px) and (orientation: portrait) {
+    .jg-table .jg-board-wrap { width: min(100%, max(270px, calc((100svh - 152px) * 7 / 9))); gap: 6px; }
+    /* Both sides' captured animals share one line. */
+    .jg-table .jg-captured { grid-template-columns: 1fr 1fr; min-height: 22px; }
+    .jg-table .dc-captured-row { gap: 1px; }
+    .jg-table .dc-captured-row:last-child { justify-content: flex-end; }
+    .jg-table .dc-captured-row span { width: min(calc(12.5% - 1px), 22px); }
+}
 /* Phones held sideways: the board beside the panel, all on one screen. */
 @media (orientation: landscape) and (max-height: 520px) {
     .jg-layout { grid-template-columns: calc((100svh - 52px) * 7 / 9) minmax(240px, 420px); }
@@ -53,4 +62,4 @@
     .jg-mark-cell { font-size: .7rem; }
 }
 
-/* Release 2026-12-23b: changed so browsers fetch this file again. */
+/* Release 2026-12-30: changed so browsers fetch this file again. */

@@ -50,8 +50,13 @@ public class HintTests
     [Fact]
     public void TienLen_HintsAreLegal_OnlyForThePlayerToMove_AndCanBeFollowedToTheEnd()
     {
-        using var room = new TlRoom("HNT04", new TlRoomSettings { QuickPlay = true, TurnSeconds = 0 });
-        room.Connect("me", "Me");
+        // A hand such as four 2s wins as soon as it is dealt, and then there is nothing to ask a hint for: deal again.
+        using var room = Enumerable.Range(0, 20).Select(_ =>
+        {
+            var r = new TlRoom("HNT04", new TlRoomSettings { QuickPlay = true, TurnSeconds = 0 });
+            r.Connect("me", "Me");
+            return r;
+        }).First(r => r.GetView("me").Phase == TlPhase.Playing);
         int followed = 0;
         Run(room, () =>
         {

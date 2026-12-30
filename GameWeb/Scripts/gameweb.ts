@@ -233,6 +233,12 @@ const sounds: Record<string, (at: number) => void> = {
     few: (at) => { pluck(at, 880, 0.2); pluck(at + 0.12, 880, 0.2); },
     piece: (at) => wood(at, 0.5),
     capture: (at) => { wood(at, 0.7); wood(at + 0.07, 0.35); tone(at, 170, 0.5, 0.12, "sine", 80); },
+    flip: (at) => { rustle(at, 1900, 0.28, 0.06); wood(at + 0.09, 0.42); },
+    marble: (at) => {
+        const pitch = 0.94 + Math.random() * 0.12;
+        tone(at, 1450 * pitch, 0.26, 0.07, "sine", 1050);
+        tone(at, 3100 * pitch, 0.08, 0.03, "triangle", 2600);
+    },
     check: (at) => { drum(at, 0.6); pluck(at + 0.08, 659.25, 0.2); },
     undo: (at) => { rustle(at, 1100, 0.18, 0.16, "bandpass", 0.08); wood(at + 0.14, 0.22); },
     turn: (at) => { pluck(at, 440); pluck(at + 0.13, 659.25); },
@@ -480,14 +486,15 @@ function showRows(table: Element, was: RowState, now: RowState): void {
     }
 }
 
-// ---- Xiangqi ------------------------------------------------------------------------
-// The board slides the pieces itself (xiangqi.css); this adds the sound of a piece landing.
+// ---- Board games: Xiangqi, Dark Chess, Jungle Chess, Chinese Checkers -------------------
+// The boards slide the pieces themselves (in their CSS); this adds the sound of a piece landing.
+// Marbles are the exception: they hop along their path here, one jump after another.
 
-interface BoardState { game: string; moves: number; captured: boolean; check: boolean; end: string }
+interface BoardState { game: string; moves: number; captured: boolean; check: boolean; end: string; sound: string; path: string }
 
 function readBoard(state: HTMLElement): BoardState {
     const data = state.dataset;
-    return { game: data.game ?? "", moves: Number(data.moves), captured: data.captured === "1", check: data.check === "1", end: data.end ?? "" };
+    return { game: data.game ?? "", moves: Number(data.moves), captured: data.captured === "1", check: data.check === "1", end: data.end ?? "", sound: data.sound ?? "", path: data.path ?? "" };
 }
 
 const SLIDE = 330;   // most of the way through the slide, when the piece looks as if it has arrived
@@ -496,12 +503,38 @@ function soundBoard(was: BoardState, now: BoardState): void {
     if (document.hidden || now.game !== was.game) return;
     const heard: string[] = [];
     const moved = now.moves > was.moves;
-    if (moved) heard.push(now.captured ? "capture" : "piece");
+    if (moved && !now.path) heard.push(now.captured ? "capture" : now.sound || "piece");
     else if (now.moves < was.moves) heard.push("undo");
     if (moved && now.check) heard.push("check");
     if (now.end && !was.end) heard.push(now.end);
     const still = !moved || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (heard.length) window.setTimeout(() => window.gameweb.play(heard), still ? 0 : SLIDE);
+    if (heard.length) window.setTimeout(() => window.gameweb.play(heard), still ? 0 : now.path ? hopTime(now.path) * hops(now.path) : now.sound === "flip" ? 90 : SLIDE);
+}
+
+/** A marble's path is where it has been, as seen from where it is now, in holes: "-2,0;-1,1.73;0,0". */
+const hops = (path: string): number => path.split(";").length - 1;
+/** Milliseconds for each hop: long runs go a little faster. */
+const hopTime = (path: string): number => hops(path) === 1 ? 260 : Math.max(130, Math.min(210, 1500 / hops(path)));
+
+function hopMarble(state: HTMLElement, was: BoardState, now: BoardState): void {
+    if (document.hidden || !now.path || now.game !== was.game || now.moves <= was.moves) return;
+    const count = hops(now.path), each = hopTime(now.path);
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const marble = state.parentElement?.querySelector<HTMLElement>(".cc-marble.is-moved");
+    const hole = marble?.parentElement?.clientWidth ?? 0;
+    if (marble && !reduced) {
+        const at = now.path.split(";").map((p) => p.split(",").map((n) => Number(n) * hole) as [number, number]);
+        const frames: Keyframe[] = [];
+        at.forEach(([x, y], i) => {
+            frames.push({ transform: `translate(${x}px, ${y}px)`, offset: i / count });
+            const next = at[i + 1];
+            // Higher in the middle of each jump, so it looks bigger; a single step may be a slide.
+            if (next) frames.push({ transform: `translate(${(x + next[0]) / 2}px, ${(y + next[1]) / 2}px) scale(1.22)`, offset: (i + 0.5) / count });
+        });
+        marble.animate(frames, { duration: count * each });
+    }
+    for (let i = 1; i <= (reduced ? 1 : count); i++)
+        window.setTimeout(() => window.gameweb.play(["marble"]), reduced ? 0 : i * each - 30);
 }
 
 window.gameweb = {
@@ -664,12 +697,13 @@ window.gameweb = {
         }).observe(state, { attributes: true });
     },
 
-    /** Xiangqi: from now on, moves can be heard. */
+    /** The board games: from now on, moves can be heard. */
     watchBoard(state: HTMLElement | null): void {
         if (!state) return;
         let was = readBoard(state);
         new MutationObserver(() => {
             const now = readBoard(state);
+            hopMarble(state, was, now);
             soundBoard(was, now);
             was = now;
         }).observe(state, { attributes: true });

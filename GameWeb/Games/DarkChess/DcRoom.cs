@@ -34,6 +34,8 @@ public sealed class DcView
     public int ToMove { get; init; }
     public bool MyTurn { get; init; }
     public DcMove? LastMove { get; init; }
+    /// <summary>What the last move captured, or 0.</summary>
+    public int LastCaptured { get; init; }
     public IReadOnlyList<int> Captured { get; init; } = [];
     public int FaceDown { get; init; }
     public int MoveCount { get; init; }
@@ -49,6 +51,8 @@ public sealed class DcView
     public int[] BotIndex { get; init; } = [-1, -1];
     public bool[] Away { get; init; } = new bool[2];
     public int Version { get; init; }
+    /// <summary>Counts the games in this room, so that a rematch isn't taken for more of the same game.</summary>
+    public int GameNumber { get; init; }
     public double? SecondsLeft { get; init; }
     public double SecondsTotal { get; init; }
 }
@@ -59,6 +63,8 @@ public sealed class DcRoom : Room
     static readonly TimeSpan BotMoveDelay = TimeSpan.FromMilliseconds(900);
 
     DcGame? _game;
+    int _gameNumber;
+    (int Game, int Version, DcMove Move)? _hint;
     int _firstSeat;
     int _lastVersion = -1;
     DateTime _moveStart = DateTime.UtcNow;
@@ -106,6 +112,7 @@ public sealed class DcRoom : Room
 
     void NewGame()
     {
+        _gameNumber++;
         _game = new DcGame(Random.Shared);
         _startedAt = DateTime.UtcNow;
         CountMatch();
@@ -136,14 +143,16 @@ public sealed class DcRoom : Room
 
     public bool Resign(string playerId) => Do(playerId, (g, player) => g.Resign(player) && NoteResign(playerId));
 
-    /// <summary>The move the Medium computer would play for this player, or null if it isn't their turn.</summary>
+    /// <summary>The move the Difficult computer would play for this player, or null if it isn't their turn. Asked again, the answer stays the same.</summary>
     public DcMove? Hint(string playerId)
     {
         lock (Sync)
         {
             int seat = SeatOf(playerId);
             if (_game is not { IsOver: false } g || seat < 0 || g.ToMove != PlayerOfSeat(seat)) return null;
-            return DcBot.ChooseMove(g, DcLevel.Medium);
+            if (_hint is not { } h || h.Game != _gameNumber || h.Version != g.Version)
+                _hint = h = (_gameNumber, g.Version, DcBot.ChooseMove(g, DcLevel.Difficult));
+            return h.Move;
         }
     }
 
@@ -247,6 +256,7 @@ public sealed class DcRoom : Room
                 ToMove = g.ToMove,
                 MyTurn = myTurn,
                 LastMove = g.LastMove,
+                LastCaptured = g is { LastMove: { IsFlip: false }, SinceProgress: 0 } ? g.Captured[^1] : 0,
                 Captured = [.. g.Captured],
                 FaceDown = g.FaceDownCount,
                 MoveCount = g.MoveCount,
@@ -260,6 +270,7 @@ public sealed class DcRoom : Room
                 BotIndex = botIndex,
                 Away = away,
                 Version = g.Version,
+                GameNumber = _gameNumber,
                 SecondsLeft = left,
                 SecondsTotal = total,
             };

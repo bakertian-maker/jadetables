@@ -2,18 +2,18 @@
 @inject CcText C
 @inject GameText T
 
-<div class="jq-table cc-table">
+<div class="jq-table bd-table cc-table">
+    <TableEffects Watch="watchBoard" data-game="@View.GameNumber" data-moves="@View.MoveCount" data-path="@Hops()" data-end="@EndSound" />
     <div class="mj-topbar">
         <div class="mj-topbar-info">
             @if (View.Players.Any(p => p.IsBot))
             {
                 <span class="mj-chip">@L["Computer · {0}", C.LevelName(View.Settings.BotLevel)]</span>
             }
-            <span class="mj-chip">@L["Room"] @View.Code</span>
+            <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
         </div>
         <div class="mj-topbar-links">
-            <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
-                    title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+            <TableTools SoundOn="SoundOn" SoundTitle="@L["Piece sounds, and a chime when it's your turn and this tab is in the background"]" OnToggleSound="OnToggleSound" OnShowTips="ShowTips" />
             <a href="chinese-checkers/rules" target="_blank">@L["Rules"]</a>
             <a href="chinese-checkers">@L["Leave"]</a>
         </div>
@@ -44,14 +44,15 @@
                         tabindex="@(target || View.Moves.ContainsKey(cell) ? 0 : -1)" @key="cell" @onclick="() => Click(cell)">
                     @if (owner >= 0)
                     {
-                        <span class="cc-marble cc-c@(View.Players[owner].Point) @(IsLast(cell) ? "is-moved" : "")" style="@SlideStyle(cell)"
-                              @key="@(IsLast(cell) ? View.Version : -1)"></span>
+                        <span class="cc-marble cc-c@(View.Players[owner].Point) @(IsLast(cell) ? "is-moved" : "")"
+                              @key="@(IsLast(cell) ? $"{View.GameNumber}-{View.MoveCount}" : "still")"></span>
                     }
                 </button>
             }
         </div>
 
         <aside class="jq-panel cc-panel" aria-live="polite">
+            <TableTips @ref="tips" Pref="cc.tips" Fitting="FittingTips()" />
             @Status()
             @if (View.SecondsLeft is not null && View.SecondsTotal > 0)
             {
@@ -127,6 +128,7 @@
     // The board in units of the distance between two holes: 13 across, 17 rows.
     const double RowHeight = 0.8660254, Width = 13, Height = 16 * RowHeight + 1;
 
+    TableTips? tips;
     int? selected;
     bool confirmResign;
     bool reviewing;
@@ -190,10 +192,9 @@
         return target ? $"{label} ({L["move here"]})" : label;
     }
 
-    /// <summary>Starts the marble where it came from; the numbers are in holes.</summary>
-    string? SlideStyle(int cell) => IsLast(cell)
-        ? $"--dx:{N(X(View.LastPath[0]) - X(cell))};--dy:{N(Y(View.LastPath[0]) - Y(cell))}"
-        : null;
+    /// <summary>The last move's holes as seen from where the marble stopped, for the browser to hop it along (hopMarble in gameweb.ts).</summary>
+    string Hops() => View.LastPath.Count < 2 ? ""
+        : string.Join(';', View.LastPath.Select(c => $"{N(X(c) - X(View.LastPath[^1]))},{N(Y(c) - Y(View.LastPath[^1]))}"));
 
     string Headline() =>
         View.Winner is null ? L["It's a draw"]
@@ -218,10 +219,28 @@
         if (IsTarget(cell))
         {
             var move = new CcMove(selected!.Value, cell);
+            if (tips is not null) await tips.Acted();   // while the piece is still picked, so its own tip counts as read
             selected = null;
             await OnPlay.InvokeAsync(move);
         }
         else selected = View.Moves.ContainsKey(cell) && selected != cell ? cell : null;
+    }
+
+    Task ShowTips() => tips?.ShowAgain() ?? Task.CompletedTask;
+
+    string EndSound => !View.IsOver ? "" : View.Winner is null || View.Me is null ? "gong" : View.Winner == View.Me ? "win" : "lose";
+
+    /// <summary>The first-game tips that fit this moment, most urgent first.</summary>
+    IEnumerable<GameTip> FittingTips()
+    {
+        if (View.Me is not int me || View.IsOver || !View.MyTurn) yield break;
+        yield return new("goal", L["Your goal: be the first to move all ten marbles into the point of the star straight across from yours. Tap a marble to see where it can go."]);
+        if (selected is not null)
+            yield return new("jump", L["A marble steps to the next hole, or jumps over a marble right beside it. After a jump it can jump again, as long as there is another marble to jump over."]);
+        if (View.Players[me].Home > 0)
+            yield return new("home", L["A marble that reaches the far point stays there. Move it deep inside to leave room for the others."]);
+        if (View.MoveCount >= 4 * View.Players.Count)
+            yield return new("ladder", L["Look for long runs of jumps. You can jump over anyone's marbles, and nothing is ever captured."]);
     }
 
     RenderFragment Status() => __builder =>

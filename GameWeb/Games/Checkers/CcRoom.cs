@@ -38,10 +38,13 @@ public sealed class CcView
     public bool MyTurn { get; init; }
     /// <summary>The last move's holes, in order.</summary>
     public IReadOnlyList<int> LastPath { get; init; } = [];
+    public int MoveCount { get; init; }
     public bool IsOver { get; init; }
     public int? Winner { get; init; }
     public CcEnd End { get; init; }
     public int Version { get; init; }
+    /// <summary>Counts the games in this room, so that a rematch isn't taken for more of the same game.</summary>
+    public int GameNumber { get; init; }
     public double? SecondsLeft { get; init; }
     public double SecondsTotal { get; init; }
 }
@@ -50,8 +53,12 @@ public sealed class CcView
 public sealed class CcRoom : Room
 {
     static readonly TimeSpan BotMoveDelay = TimeSpan.FromMilliseconds(900);
+    /// <summary>About how long one hop takes on screen (see hopMarble in gameweb.ts).</summary>
+    static readonly TimeSpan HopTime = TimeSpan.FromMilliseconds(190);
 
     CcGame? _game;
+    int _gameNumber;
+    (int Game, int Version, CcMove Move)? _hint;
     /// <summary>The seat that goes first; the others follow in order.</summary>
     int _firstSeat;
     int _lastVersion = -1;
@@ -100,6 +107,7 @@ public sealed class CcRoom : Room
 
     void NewGame()
     {
+        _gameNumber++;
         _game = new CcGame(Seats.Length);
         _startedAt = DateTime.UtcNow;
         CountMatch();
@@ -130,14 +138,16 @@ public sealed class CcRoom : Room
 
     public bool Resign(string playerId) => Do(playerId, (g, player) => g.Resign(player) && NoteResign(playerId));
 
-    /// <summary>The move the Medium computer would play for this player, or null if it isn't their turn.</summary>
+    /// <summary>The move the Difficult computer would play for this player, or null if it isn't their turn. Asked again, the answer stays the same.</summary>
     public CcMove? Hint(string playerId)
     {
         lock (Sync)
         {
             int seat = SeatOf(playerId);
             if (_game is not { IsOver: false } g || seat < 0 || g.ToMove != PlayerOfSeat(seat)) return null;
-            return CcBot.ChooseMove(g, CcLevel.Medium);
+            if (_hint is not { } h || h.Game != _gameNumber || h.Version != g.Version)
+                _hint = h = (_gameNumber, g.Version, CcBot.ChooseMove(g, CcLevel.Difficult));
+            return h.Move;
         }
     }
 
@@ -185,7 +195,9 @@ public sealed class CcRoom : Room
         int seat = SeatOfPlayer(g.ToMove);
         bool bot = IsBotControlled(seat, now);
         bool timedOut = !bot && Settings.TurnSeconds > 0 && elapsed.TotalSeconds >= Settings.TurnSeconds;
-        if (!(bot && elapsed >= BotMoveDelay) && !timedOut) return false;
+        // Let everybody see the last marble land before the next one sets off.
+        var delay = BotMoveDelay + Math.Max(0, g.LastPath.Count - 3) * HopTime;
+        if (!(bot && elapsed >= delay) && !timedOut) return false;
         // A computer seat plays at the room's level; a player who has left or run out of time gets a Medium move.
         var level = Seats[seat].IsBot ? Settings.BotLevel : CcLevel.Medium;
         bool changed = g.Play(g.ToMove, CcBot.ChooseMove(g, level));
@@ -236,10 +248,12 @@ public sealed class CcRoom : Room
                 ToMove = g.ToMove,
                 MyTurn = myTurn,
                 LastPath = [.. g.LastPath],
+                MoveCount = g.MoveCount,
                 IsOver = g.IsOver,
                 Winner = g.Winner,
                 End = g.End,
                 Version = g.Version,
+                GameNumber = _gameNumber,
                 SecondsLeft = left,
                 SecondsTotal = total,
             };

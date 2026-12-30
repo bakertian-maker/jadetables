@@ -640,10 +640,10 @@ input:focus, select:focus { outline: 3px solid color-mix(in srgb, var(--focus) 6
     .mj-topbar, .xq-topbar { padding: 4px 12px; font-size: .8rem; }
     .mj-topbar .mj-chip { padding: 2px 8px; }
 }
-/* The mahjong tables, card tables and Xiangqi need the whole screen on a phone held upright as well. */
+/* The mahjong tables, card tables, Xiangqi and the .bd-table board games need the whole screen on a phone held upright as well. */
 @media (max-width: 600px) and (orientation: portrait) {
-    body:has(.mj-tiles, .ddz-table, .xq-live) .site-header,
-    body:has(.mj-tiles, .ddz-table, .xq-live) .site-footer { display: none; }
+    body:has(.mj-tiles, .ddz-table, .xq-live, .bd-table) .site-header,
+    body:has(.mj-tiles, .ddz-table, .xq-live, .bd-table) .site-footer { display: none; }
 }
 
 /* Leaderboard: one tab per rated game */

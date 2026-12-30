@@ -26,7 +26,7 @@
     content: ""; position: absolute; inset: 3%; border-radius: 50%; pointer-events: none;
     box-shadow: inset 0 0 0 3px #17614a, 0 0 0 2px rgba(255, 255, 255, .6);
 }
-.dc-cell.is-hinted { box-shadow: inset 0 0 0 3px #2f8f5b; }
+.dc-cell.is-hinted { box-shadow: inset 0 0 0 4px #0c7a43; background: rgba(47, 143, 91, .4); }
 
 .dc-back-face { fill: #2f6e58; }
 .dc-back-ring { fill: none; stroke: #d9c48c; stroke-width: 1.5; }
@@ -36,9 +36,13 @@
 @keyframes dc-turn { from { transform: scaleX(0); } }
 /* One square is 100% of the button; the piece fills 88% of it. */
 @keyframes dc-slide { from { transform: translate(calc(var(--dx) * 113.6%), calc(var(--dy) * 113.6%)); } }
+/* A captured piece fades out where it stood, under the one sliding in. */
+.dc-piece.is-taken { position: absolute; inset: 6%; width: auto; height: auto; pointer-events: none; animation: dc-taken .6s ease-in forwards; }
+.dc-piece.is-taken + .dc-piece { position: relative; }
+@keyframes dc-taken { 0%, 50% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(.6); } }
 .dc-cell:has(.is-moved) { z-index: 1; }
 .dc-board:has(.is-moved) { overflow: visible; }
-@media (prefers-reduced-motion: reduce) { .dc-piece.is-turned, .dc-piece.is-moved { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .dc-piece.is-turned, .dc-piece.is-moved { animation: none; } .dc-piece.is-taken { display: none; } }
 
 .dc-captured { display: grid; gap: 4px; min-height: 60px; align-content: start; }
 .dc-captured-row { display: flex; gap: 2px; min-height: 28px; }
@@ -73,4 +77,54 @@
     .dc-captured-row span { width: 24px; }
 }
 
-/* Release 2026-12-23b: changed so browsers fetch this file again. */
+/* ---------- Dark Chess, Jungle Chess and Chinese Checkers (.bd-table) on a phone ----------
+   Held upright, the whole table fits on the screen: a slim bar, the board, then the message and buttons below it,
+   where the thumbs are. A tip takes the message's place, so the board never moves. */
+.bd-dot { display: none; }
+.bd-table .mj-guide { max-width: none; }
+@media (max-width: 600px) and (orientation: portrait) {
+    .bd-table { min-height: 100svh; }
+    .bd-table .mj-topbar { flex-wrap: nowrap; padding: 5px 10px; min-height: 40px; gap: 8px; }
+    .bd-table .mj-topbar-info { flex-wrap: nowrap; min-width: 0; }
+    .bd-table .mj-topbar-links { gap: 11px; flex: none; }
+    .bd-table .mj-chip { display: inline-flex; min-width: 0; max-width: 42vw; }
+    .bd-table .mj-chip.is-me, .bd-table .mj-chip.mj-hide-sm { display: none; }
+    .bd-name { overflow: hidden; text-overflow: ellipsis; }
+    .bd-table .jq-layout { padding: 6px 8px 8px; gap: 6px; justify-items: center; }
+    .bd-table .jq-panel {
+        order: 0; width: 100%; box-sizing: border-box; min-height: 58px; padding: 6px 10px; border-radius: 12px;
+        display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: .88rem;
+    }
+    .bd-table .gm-you, .bd-table .dc-order, .bd-table .dc-plain { display: none; }
+    .bd-table .bd-dot { display: inline-block; vertical-align: -2px; align-self: center; }
+    .bd-table .jq-panel > .mj-status { flex: 1 1 130px; min-height: 0; line-height: 1.3; }
+    .bd-table .jq-buttons { flex: none; gap: 6px; }
+    .bd-table .jq-buttons .btn { padding: 8px 13px; min-height: 42px; font-size: .9rem; }
+    .bd-table .jq-timer, .bd-table .jq-panel > .dc-count, .bd-table .mj-guide { flex: 1 0 100%; box-sizing: border-box; }
+    .bd-table .jq-panel > .dc-count { font-size: .8rem; }
+    .bd-table .jq-panel:has(.mj-guide) > :is(.mj-status, .jq-buttons, .dc-count) { display: none; }
+    .bd-table .jq-panel:has(.mj-guide) { padding: 6px; }
+
+    /* Dark Chess stands on its short side, 4 across and 8 down, with the captured pieces on both sides of it. */
+    .dc-table .dc-board-wrap { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; }
+    .dc-table .dc-board {
+        order: 1; width: min(calc(100vw - 118px), max(200px, calc((100svh - 150px) / 2)));
+        grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(8, auto); grid-auto-flow: column;
+    }
+    .dc-table .dc-captured { display: contents; }
+    .dc-table .dc-captured-row { flex-wrap: wrap; align-content: flex-start; gap: 2px; min-height: 0; justify-content: center; }
+    .dc-table .dc-captured-row:last-child { order: 2; }
+    .dc-table .dc-captured-row span { width: min(calc(50% - 2px), 30px); }
+    .dc-table .dc-piece.is-moved { animation-name: dc-slide-upright; }
+}
+@keyframes dc-slide-upright { from { transform: translate(calc(var(--dy) * 113.6%), calc(var(--dx) * 113.6%)); } }
+@media (max-width: 350px) {
+    .bd-table .mj-topbar-links { gap: 8px; font-size: .82rem; }
+    .bd-table .mj-chip { max-width: 28vw; }
+    .bd-table .mj-guide { font-size: .8rem; line-height: 1.3; padding: 5px 9px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+    .dc-order, .bd-table .jq-panel:has(.mj-guide) > :is(.gm-you, .mj-status, .dc-count) { display: none; }
+}
+
+/* Release 2026-12-30: changed so browsers fetch this file again. */

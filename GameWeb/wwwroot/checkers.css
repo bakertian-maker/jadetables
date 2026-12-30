@@ -38,11 +38,8 @@
     background: rgba(23, 97, 74, .35); border: 2.5px solid #17614a; box-sizing: border-box;
 }
 .cc-hole.is-hinted { box-shadow: 0 0 0 3px #b3261e; z-index: 2; }
-.cc-hole.is-last { z-index: 2; }
-.cc-marble.is-moved { animation: cc-slide .45s cubic-bezier(.25, .8, .25, 1); }
-/* One hole is a thirteenth of the board's width. */
-@keyframes cc-slide { from { transform: translate(calc(var(--dx) * 100cqw / 13), calc(var(--dy) * 100cqw / 13)); } }
-@media (prefers-reduced-motion: reduce) { .cc-marble.is-moved { animation: none; } }
+.cc-hole.is-last { z-index: 4; }
+/* The marble that moved hops along its path: hopMarble in gameweb.ts. */
 
 .cc-players, .cc-places { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .cc-players li { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 9px; }
@@ -71,10 +68,22 @@
     /* No room for both: your own row just says "You". */
     .cc-players li:has(.mj-tag:not(.mj-tag-away)) .cc-name { display: none; }
 }
+@media (max-width: 600px) and (orientation: portrait) {
+    .cc-table .cc-board { width: min(100%, max(280px, calc((100svh - 190px) * 13 / 14.86))); }
+    .cc-table .cc-players { flex: 1 0 100%; font-size: .82rem; gap: 3px; }
+    .cc-table .cc-players li { padding: 3px 7px; gap: 6px; min-width: 0; }
+    .cc-table .cc-players:has(li:nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: .76rem; }
+    .cc-table .cc-players:has(li:nth-child(5)) .cc-dot { width: 13px; height: 13px; }
+}
+@media (max-width: 350px) {
+    /* Six players on a small phone: the colours say who is who. */
+    .cc-table .cc-players:has(li:nth-child(5)) .cc-name { display: none; }
+    .cc-table .cc-players .mj-tag { padding: 1px 5px; }
+}
 @media (max-width: 760px) { .cc-hero { display: none; } }
 /* Phones held sideways: the board beside the panel, all on one screen. */
 @media (orientation: landscape) and (max-height: 520px) {
     .cc-layout { grid-template-columns: calc((100svh - 50px) * 13 / 14.86) minmax(240px, 420px); }
 }
 
-/* Release 2026-12-23b: changed so browsers fetch this file again. */
+/* Release 2026-12-30: changed so browsers fetch this file again. */

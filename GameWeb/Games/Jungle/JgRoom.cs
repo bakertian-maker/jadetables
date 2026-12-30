@@ -32,6 +32,8 @@ public sealed class JgView
     public JgSide ToMove { get; init; }
     public bool MyTurn { get; init; }
     public JgMove? LastMove { get; init; }
+    /// <summary>What the last move captured, or 0.</summary>
+    public int LastCaptured { get; init; }
     public IReadOnlyList<int> Captured { get; init; } = [];
     public int MoveCount { get; init; }
     /// <summary>Half-moves left before the game is drawn for lack of captures.</summary>
@@ -45,6 +47,8 @@ public sealed class JgView
     public int[] BotIndex { get; init; } = [-1, -1];
     public bool[] Away { get; init; } = new bool[2];
     public int Version { get; init; }
+    /// <summary>Counts the games in this room, so that a rematch isn't taken for more of the same game.</summary>
+    public int GameNumber { get; init; }
     public double? SecondsLeft { get; init; }
     public double SecondsTotal { get; init; }
 }
@@ -55,6 +59,8 @@ public sealed class JgRoom : Room
     static readonly TimeSpan BotMoveDelay = TimeSpan.FromMilliseconds(800);
 
     JgGame? _game;
+    int _gameNumber;
+    (int Game, int Version, JgMove Move)? _hint;
     int _redSeat;
     int _lastVersion = -1;
     DateTime _moveStart = DateTime.UtcNow;
@@ -102,6 +108,7 @@ public sealed class JgRoom : Room
 
     void NewGame()
     {
+        _gameNumber++;
         _game = new JgGame();
         _startedAt = DateTime.UtcNow;
         CountMatch();
@@ -132,14 +139,16 @@ public sealed class JgRoom : Room
 
     public bool Resign(string playerId) => Do(playerId, (g, side) => g.Resign(side) && NoteResign(playerId));
 
-    /// <summary>The move the Medium computer would play for this player, or null if it isn't their turn.</summary>
+    /// <summary>The move the Difficult computer would play for this player, or null if it isn't their turn. Asked again, the answer stays the same.</summary>
     public JgMove? Hint(string playerId)
     {
         lock (Sync)
         {
             int seat = SeatOf(playerId);
             if (_game is not { IsOver: false } g || seat < 0 || g.ToMove != SideOfSeat(seat)) return null;
-            return JgBot.ChooseMove(g, JgLevel.Medium);
+            if (_hint is not { } h || h.Game != _gameNumber || h.Version != g.Version)
+                _hint = h = (_gameNumber, g.Version, JgBot.ChooseMove(g, JgLevel.Difficult));
+            return h.Move;
         }
     }
 
@@ -229,6 +238,7 @@ public sealed class JgRoom : Room
                 ToMove = g.ToMove,
                 MyTurn = myTurn,
                 LastMove = g.LastMove,
+                LastCaptured = g is { LastMove: not null, SinceProgress: 0 } ? g.Captured[^1] : 0,
                 Captured = [.. g.Captured],
                 MoveCount = g.MoveCount,
                 MovesToDraw = JgGame.NoProgressLimit - g.SinceProgress,
@@ -240,6 +250,7 @@ public sealed class JgRoom : Room
                 BotIndex = [.. seats.Select(s => Seats[s].BotIndex)],
                 Away = [.. seats.Select(s => IsAway(s))],
                 Version = g.Version,
+                GameNumber = _gameNumber,
                 SecondsLeft = left,
                 SecondsTotal = total,
             };
