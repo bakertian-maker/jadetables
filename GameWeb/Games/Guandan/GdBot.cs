@@ -12,7 +12,8 @@ public enum GdLevel { Beginner, Medium, Difficult }
 /// alone, and saves bombs for when an opponent is close to going out.</item>
 /// <item><b>Difficult</b> also counts the cards still out: it knows which of its plays nobody can beat
 /// without a bomb and uses them to keep the lead on the way out, feeds a partner who is about to go
-/// out, and stops an opponent with a few cards left at any cost.</item>
+/// out, and stops an opponent with a few cards left at any cost. It then
+/// plays its best few choices to the end on many random deals of the cards it can't see (<see cref="GdExpert"/>).</item>
 /// </list>
 /// It never looks at other players' cards: only its own hand, the cards played and how many each holds.
 /// </summary>
@@ -143,6 +144,9 @@ public static class GdBot
         return combo is null ? new GdAction(GdActionType.Pass) : new GdAction(GdActionType.Play, combo.Cards);
     }
 
+    /// <summary>How many plays Difficult thinks through (<see cref="GdExpert"/>).</summary>
+    const int Shortlist = 12;
+
     static GdCombo Lead(GdGame g, int seat, List<int> hand, GdLevel level, Random rng)
     {
         int lv = g.Level;
@@ -166,16 +170,15 @@ public static class GdBot
             ? GdCombos.Plays(Unseen(g, seat), lv).Where(c => !c.IsBomb).ToList()
             : null;
 
+        var scored = new List<(double Score, GdCombo Play)>();
         // Difficult: a partner with one or two cards left gets a low single or pair to finish on.
         if (level == GdLevel.Difficult && partnerCards is 1 or 2 && oppLow > 2)
         {
             var feed = plays.Where(p => !p.IsBomb && Wilds(p, lv) == 0 && p.Cards.Count == partnerCards)
                 .OrderBy(p => p.Rank).FirstOrDefault();
-            if (feed is not null) return feed;
+            if (feed is not null) scored.Add((double.MinValue, feed));
         }
 
-        GdCombo best = plays[0];
-        double bestScore = double.MaxValue;
         foreach (var p in plays)
         {
             var after = Without(hand, p.Cards);
@@ -188,17 +191,19 @@ public static class GdBot
                 score += 1.5 - 0.05 * p.Rank;
             // Difficult: a play nobody can beat without a bomb keeps the lead.
             if (unseenPlays is not null && !p.IsBomb && !unseenPlays.Any(u => GdCombos.Beats(u, p))) score -= 0.8;
-            if (score < bestScore) { bestScore = score; best = p; }
+            scored.Add((score, p));
         }
-        return best;
+        if (level == GdLevel.Medium) return scored.MinBy(x => x.Score).Play;
+        // Difficult: play the best few out in its head.
+        return GdExpert.Choose(g, seat, scored.OrderBy(x => x.Score).Select(x => x.Play).Distinct().Take(Shortlist).ToList(), rng)!;
     }
 
     static GdCombo? Follow(GdGame g, int seat, List<int> hand, GdCombo last, GdLevel level, Random rng)
     {
         int lv = g.Level;
-        var options = GdCombos.Beating(hand, lv, last);
-        if (options.Count == 0) return null;
-        var finishing = options.FirstOrDefault(o => o.Cards.Count == hand.Count);
+        var answers = GdCombos.Beating(hand, lv, last);
+        if (answers.Count == 0) return null;
+        var finishing = answers.FirstOrDefault(o => o.Cards.Count == hand.Count);
         if (finishing is not null) return finishing;
 
         bool partnerWinning = IsPartner(g.LastSeat, seat);
@@ -206,7 +211,7 @@ public static class GdBot
         {
             if (rng.NextDouble() < 0.15) return null;
             if (partnerWinning && rng.NextDouble() < 0.6) return null;
-            return options[0];
+            return answers[0];
         }
 
         int oppLow = OpponentLow(g, seat);
@@ -214,7 +219,7 @@ public static class GdBot
         if (partnerWinning)
         {
             // Leave the partner's trick alone, unless it is weak and an opponent is about to go out.
-            if (oppLow > 3 || last.Rank >= 13 || last.IsBomb) return null;
+            if (level == GdLevel.Medium && (oppLow > 3 || last.Rank >= 13 || last.IsBomb)) return null;
         }
 
         // Difficult: an opponent who just played and is almost out must be stopped.
@@ -222,23 +227,28 @@ public static class GdBot
 
         var memo = new Dictionary<ulong, double>();
         double baseCost = Cost(hand, lv, memo);
-        GdCombo? best = null;
-        double bestScore = double.MaxValue;
-        foreach (var o in options)
+        var scored = new List<(double Score, GdCombo Play)>();
+        foreach (var o in answers)
         {
             double after = Cost(Without(hand, o.Cards), lv, memo);
             double change = after - baseCost + 1;   // 0 or less: this play was part of the plan anyway
             double score = change + 0.02 * o.Rank + 0.3 * Wilds(o, lv);
             if (o.IsBomb) score += urgent ? 0.3 : 1.6;
             if (!o.IsBomb && o.Rank >= GdCards.LevelOrder && last.Rank < 11 && hand.Count > 10 && !urgent) score += 0.8;
-            if (score < bestScore) { bestScore = score; best = o; }
+            scored.Add((score, o));
         }
-        if (best is null) return null;
+        var (bestScore, best) = scored.MinBy(x => x.Score);
 
         // Pass when the cheapest answer costs too much, unless it is urgent.
         double limit = urgent ? 2.5 : best.IsBomb ? (oppLow <= 6 || baseCost <= 3 ? 1.2 : 0.4) : 0.8;
         if (partnerWinning) limit = Math.Min(limit, 0.3);
-        return bestScore <= limit ? best : null;
+        var advice = bestScore <= limit && !(partnerWinning && (oppLow > 3 || last.Rank >= 13 || last.IsBomb)) ? best : null;
+        if (level == GdLevel.Medium) return advice;
+        // Difficult: play the best few, and passing, out in its head.
+        var options = new List<GdCombo?> { advice };
+        if (advice is not null) options.Add(null);
+        options.AddRange(scored.OrderBy(x => x.Score).Select(x => x.Play).Where(p => p != advice).Take(Shortlist - options.Count));
+        return GdExpert.Choose(g, seat, options, rng);
     }
 
     /// <summary>Cards this seat hasn't seen: not in its hand and not yet played.</summary>

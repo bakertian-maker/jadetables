@@ -105,4 +105,63 @@ public class GuandanPlayTests
         }
         Assert.Null(room.Hint("a stranger"));
     }
+
+    /// <summary>The look-ahead's quick plan of a hand uses every card once, whatever the level and wild cards.</summary>
+    [Fact]
+    public void ExpertPlan_UsesEveryCard()
+    {
+        var rng = new Random(8);
+        for (int i = 0; i < 3000; i++)
+        {
+            int level = 2 + i % 13;
+            var hand = GdCards.ShuffledPack(rng).OrderByDescending(c => i % 2 == 0 && GdCards.IsWild(c, level)).Take(i % 28).ToArray();
+            var plan = new GdExpert.Plan(level);
+            plan.Make(hand);
+            Assert.Equal(hand.Length, plan.Plays.Take(plan.Count).Sum(p => p.Size));
+        }
+    }
+
+    [Fact]
+    public void ExpertPlan_FindsRunsAndBombs()
+    {
+        var plan = new GdExpert.Plan(6);
+        plan.Make(Gd.Cs("3S 4H 5C 6D 7S 9S 9H 9C 9D KS KH KC").ToArray());
+        Assert.Equal([GdKind.Triple, GdKind.Straight, GdKind.Bomb], plan.Plays.Take(plan.Count).Select(p => p.Kind).Order());
+    }
+
+    /// <summary>Difficult doesn't look at the others' cards: swapping them around changes nothing.</summary>
+    [Fact]
+    public void Difficult_DecidesFromWhatItCanSee()
+    {
+        for (int seed = 0; seed < 5; seed++)
+        {
+            var pack = GdCards.ShuffledPack(new Random(seed));
+            List<int>[] Hands(params int[] order) => order.Select(k => pack.Skip(k * 27).Take(27).ToList()).ToArray();
+            GdAction Decide(List<int>[] hands)
+            {
+                var g = new GdGame(new GdSettings(), new Random(1));
+                g.StartWithHands(hands, 0);
+                return GdBot.Decide(g, 0, GdLevel.Difficult, new Random(3));
+            }
+            Assert.Equal(Decide(Hands(0, 1, 2, 3)).Cards, Decide(Hands(0, 3, 1, 2)).Cards);
+        }
+    }
+
+    [Fact]
+    [Trait("Category", "Strength")]   // statistical: skipped by Deploy/build-release.ps1
+    public void Difficult_BeatsMedium()
+    {
+        const int rounds = 160;
+        int won = 0;
+        Parallel.For(0, rounds, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i =>
+        {
+            var rng = new Random(i);
+            var g = new GdGame(new GdSettings(), new Random(i / 2));   // each deal twice, with the teams swapped
+            g.StartMatch();
+            while (g.Phase == GdPhase.Playing)
+                Assert.True(g.Apply(g.CurrentSeat, GdBot.Decide(g, g.CurrentSeat, g.CurrentSeat % 2 == i % 2 ? GdLevel.Difficult : GdLevel.Medium, rng)));
+            if (g.LastResult!.WinningTeam == i % 2) Interlocked.Increment(ref won);
+        });
+        Assert.True(won > rounds * 0.55, $"Difficult won {won} of {rounds}");
+    }
 }
