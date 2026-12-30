@@ -50,3 +50,15 @@
 @media (orientation: landscape) and (max-height: 520px) {
     .gm-layout { grid-template-columns: min(calc(100svh - 52px), 58vw) minmax(200px, 300px); }
 }
+
+/* A stone lands with a small settle; on a phone held upright the board keeps clear of the message and buttons below it. */
+.gm-stone.is-new { transform-box: fill-box; transform-origin: center; animation: gm-drop .2s ease-out; }
+@keyframes gm-drop { from { transform: scale(1.3); opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .gm-stone.is-new { animation: none; } }
+@media (max-width: 600px) and (orientation: portrait) {
+    .gm-table .gm-board-wrap { width: min(100%, max(270px, calc(100svh - 170px))); }
+    .gm-table .gm-count { display: none; }
+    .gm-table .jq-buttons { flex: 1 1 auto; justify-content: flex-end; }
+}
+
+/* Release 2026-12-31: changed so browsers fetch this file again. */

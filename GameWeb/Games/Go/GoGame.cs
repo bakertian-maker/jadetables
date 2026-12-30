@@ -46,7 +46,7 @@ public sealed class GoGame
 {
     public const int PassMove = -1;
 
-    readonly GoBoard _board;
+    GoBoard _board;
     readonly List<int> _history = [];
     readonly HashSet<ulong> _seen = [];
     readonly HashSet<int> _dead = [];
@@ -70,6 +70,21 @@ public sealed class GoGame
         _seen.Add(_board.Hash);
     }
 
+    /// <summary>A copy to think about, exactly as things stand (the moves alone don't say when play went on after counting).</summary>
+    public GoGame Clone()
+    {
+        var copy = new GoGame(Settings)
+        {
+            _board = _board.Clone(), _passes = _passes, Phase = Phase, Version = Version,
+            End = End, Winner = Winner, Resigned = Resigned, FinalScore = FinalScore,
+        };
+        copy._history.AddRange(_history);
+        copy._seen.UnionWith(_seen);
+        copy._dead.UnionWith(_dead);
+        _accepted.CopyTo(copy._accepted, 0);
+        return copy;
+    }
+
     public GoSettings Settings { get; }
     public int Size { get; }
     public int Points => Size * Size;
@@ -84,8 +99,11 @@ public sealed class GoGame
     public IReadOnlyList<int> History => _history;
     /// <summary>The last stone played, or null at the start or after a pass.</summary>
     public int? LastMove => _history.Count > 0 && _history[^1] >= 0 ? _history[^1] : null;
-    public bool LastWasPass => _history.Count > 0 && _history[^1] == PassMove;
+    /// <summary>The other player has just passed (not so once play goes on after counting).</summary>
+    public bool LastWasPass => _passes > 0;
     public int ConsecutivePasses => _passes;
+    /// <summary>How many stones the last move took off the board.</summary>
+    public int LastCaptured => LastMove is null ? 0 : _board.LastCaptureCount;
     /// <summary>Changes on every move or change while counting.</summary>
     public int Version { get; private set; }
     /// <summary>Stones each side has captured (Black, White).</summary>

@@ -41,6 +41,8 @@ public sealed class GoView
     public GoSide? LastPassBy { get; init; }
     public int MoveCount { get; init; }
     public int[] Captures { get; init; } = [0, 0];
+    /// <summary>How many stones the last move took.</summary>
+    public int LastCaptured { get; init; }
     public double Komi { get; init; }
     public int Handicap { get; init; }
     /// <summary>While counting and at the end: the stones marked dead.</summary>
@@ -62,6 +64,8 @@ public sealed class GoView
     public int[] BotIndex { get; init; } = [-1, -1];
     public bool[] Away { get; init; } = new bool[2];
     public int Version { get; init; }
+    /// <summary>Counts the games in this room, so that a rematch isn't taken for more of the same game.</summary>
+    public int GameNumber { get; init; }
     public double? SecondsLeft { get; init; }
     public double SecondsTotal { get; init; }
 }
@@ -78,6 +82,8 @@ public sealed class GoRoom : Room
     static readonly TimeSpan CountingTimeout = TimeSpan.FromMinutes(3);
 
     GoGame? _game;
+    int _gameNumber;
+    (int Game, int Version, int? Move)? _hint;
     int _blackSeat;
     int _lastVersion = -1;
     DateTime _moveStart = DateTime.UtcNow;
@@ -134,6 +140,7 @@ public sealed class GoRoom : Room
 
     void NewGame()
     {
+        _gameNumber++;
         _game = new GoGame(new GoSettings { Size = Settings.Size, Komi = Settings.EffectiveKomi, Handicap = Settings.Handicap });
         _startedAt = DateTime.UtcNow;
         CountMatch();
@@ -172,28 +179,29 @@ public sealed class GoRoom : Room
     public bool Accept(string playerId) => Do(playerId, (g, side) => !_estimating && g.Accept(side));
     public bool Resume(string playerId) => Do(playerId, (g, side) => g.Resume(side));
 
-    /// <summary>A good move for this player, worked out on the engine threads (null: none, or not their turn).</summary>
+    /// <summary>
+    /// A good move for this player, worked out on the engine threads (null: none, or not their turn). It gets the
+    /// Difficult computer's search but at most two seconds of it. Asked again, the answer stays the same.
+    /// </summary>
     public async Task<int?> HintAsync(string playerId)
     {
         GoGame copy;
+        int number, version;
         lock (Sync)
         {
             int seat = SeatOf(playerId);
             if (_game is not { Phase: GoPhase.Playing } g || seat < 0 || g.ToMove != SideOfSeat(seat)) return null;
-            copy = Replay(g);
+            (number, version) = (_gameNumber, g.Version);
+            if (_hint is { } h && h.Game == number && h.Version == version) return h.Move;
+            copy = g.Clone();
         }
-        return await GoEngine.Run(load => GoBot.Hint(copy, GoBot.Limits(GoLevel.Medium, copy.Size, load)));
-    }
-
-    /// <summary>A copy of the game to think about outside the lock.</summary>
-    static GoGame Replay(GoGame g)
-    {
-        var copy = new GoGame(g.Settings);
-        foreach (var m in g.History)
+        var move = await GoEngine.Run(load =>
         {
-            if (m < 0) copy.Pass(copy.ToMove); else copy.Play(copy.ToMove, m);
-        }
-        return copy;
+            var limits = GoBot.Limits(GoLevel.Difficult, copy.Size, load);
+            return GoBot.Hint(copy, limits with { Time = limits.Time / 3 });
+        });
+        lock (Sync) _hint = (number, version, move);
+        return move;
     }
 
     public bool Rematch(string playerId)
@@ -224,8 +232,7 @@ public sealed class GoRoom : Room
     {
         _estimating = true;
         _estimate = null;
-        var copy = Replay(g);
-        int version = g.Version;
+        var copy = g.Clone();
         GoEngine.Run(load => GoBot.EstimateDead(copy, (int)(400 / load) + 100)).ContinueWith(t =>
         {
             lock (Sync)
@@ -329,7 +336,7 @@ public sealed class GoRoom : Room
     void StartBotMove(GoGame g, GoLevel level)
     {
         _botThinking = true;
-        var copy = Replay(g);
+        var copy = g.Clone();
         int version = g.Version;
         var side = g.ToMove;
         GoEngine.Run(load => GoBot.Decide(copy, level, GoBot.Limits(level, copy.Size, load))).ContinueWith(t =>
@@ -395,6 +402,7 @@ public sealed class GoRoom : Room
                 LastMove = g.LastMove,
                 LastPassBy = g.LastWasPass ? GoGame.Other(g.ToMove) : null,
                 MoveCount = g.History.Count,
+                LastCaptured = g.LastCaptured,
                 Captures = [g.Captures(GoSide.Black), g.Captures(GoSide.White)],
                 Komi = g.Komi,
                 Handicap = g.Handicap,
@@ -412,6 +420,7 @@ public sealed class GoRoom : Room
                 BotIndex = botIndex,
                 Away = away,
                 Version = g.Version,
+                GameNumber = _gameNumber,
                 SecondsLeft = left,
                 SecondsTotal = total,
             };

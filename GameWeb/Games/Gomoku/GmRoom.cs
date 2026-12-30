@@ -41,6 +41,8 @@ public sealed class GmView
     public int[] BotIndex { get; init; } = [-1, -1];
     public bool[] Away { get; init; } = new bool[2];
     public int Version { get; init; }
+    /// <summary>Counts the games in this room, so that a rematch isn't taken for more of the same game.</summary>
+    public int GameNumber { get; init; }
     public double? SecondsLeft { get; init; }
     public double SecondsTotal { get; init; }
 }
@@ -51,6 +53,8 @@ public sealed class GmRoom : Room
     static readonly TimeSpan BotMoveDelay = TimeSpan.FromMilliseconds(600);
 
     GmGame? _game;
+    int _gameNumber;
+    (int Game, int Version, int Cell)? _hint;
     int _blackSeat;
     int _lastVersion = -1;
     DateTime _moveStart = DateTime.UtcNow;
@@ -101,6 +105,7 @@ public sealed class GmRoom : Room
 
     void NewGame()
     {
+        _gameNumber++;
         _game = new GmGame();
         _startedAt = DateTime.UtcNow;
         CountMatch();
@@ -131,17 +136,22 @@ public sealed class GmRoom : Room
 
     public bool Resign(string playerId) => Do(playerId, (g, side) => g.Resign(side) && NoteResign(playerId));
 
-    /// <summary>The move the computer (Difficult) would play for this player, or null if it isn't their turn.</summary>
+    /// <summary>The move the computer (Difficult) would play for this player, or null if it isn't their turn. Asked again, the answer stays the same.</summary>
     public int? Hint(string playerId)
     {
         GmGame copy;
+        int number, version;
         lock (Sync)
         {
             int seat = SeatOf(playerId);
             if (_game is not { IsOver: false } g || seat < 0 || g.ToMove != SideOfSeat(seat)) return null;
+            (number, version) = (_gameNumber, g.Version);
+            if (_hint is { } h && h.Game == number && h.Version == version) return h.Cell;
             copy = Replay(g);
         }
-        return GmBot.ChooseMove(copy, GmLevel.Difficult);
+        int cell = GmBot.ChooseMove(copy, GmLevel.Difficult);
+        lock (Sync) _hint = (number, version, cell);
+        return cell;
     }
 
     /// <summary>A copy of the game to think about outside the lock.</summary>
@@ -261,6 +271,7 @@ public sealed class GmRoom : Room
                 BotIndex = botIndex,
                 Away = away,
                 Version = g.Version,
+                GameNumber = _gameNumber,
                 SecondsLeft = left,
                 SecondsTotal = total,
             };

@@ -53,6 +53,9 @@ public sealed class JqView
     public JqEnd End { get; init; }
     public int MovesSinceBattle { get; init; }
     public int Version { get; init; }
+    /// <summary>Counts the games in this room, so that a rematch isn't taken for more of the same game.</summary>
+    public int GameNumber { get; init; }
+    public int MoveCount { get; init; }
     public double? SecondsLeft { get; init; }
     public double SecondsTotal { get; init; }
 }
@@ -63,6 +66,8 @@ public sealed class JqRoom : Room
     static readonly TimeSpan BotSetupDelay = TimeSpan.FromMilliseconds(1500);
 
     JqGame? _game;
+    int _gameNumber;
+    (int Game, int Version, JqMove? Move)? _hint;
     int _redSeat;
     int _lastVersion = -1;
     DateTime _phaseStart = DateTime.UtcNow;
@@ -109,6 +114,7 @@ public sealed class JqRoom : Room
 
     void NewGame()
     {
+        _gameNumber++;
         _game = new JqGame();
         _startedAt = DateTime.UtcNow;
         CountMatch();
@@ -147,13 +153,16 @@ public sealed class JqRoom : Room
 
     public bool Resign(string playerId) => Do(playerId, (g, side) => g.Resign(side) && NoteResign(playerId));
 
+    /// <summary>The move the Difficult computer would play for this player, or null if it isn't their turn. Asked again, the answer stays the same.</summary>
     public JqMove? Hint(string playerId)
     {
         lock (Sync)
         {
             int seat = SeatOf(playerId);
             if (_game is not { Phase: JqPhase.Play } g || seat < 0 || g.ToMove != SideOfSeat(seat)) return null;
-            return JqBot.ChooseMove(g, g.ToMove, JqLevel.Difficult);
+            if (_hint is not { } h || h.Game != _gameNumber || h.Version != g.Version)
+                _hint = h = (_gameNumber, g.Version, JqBot.ChooseMove(g, g.ToMove, JqLevel.Difficult));
+            return h.Move;
         }
     }
 
@@ -318,6 +327,8 @@ public sealed class JqRoom : Room
                 End = g.End,
                 MovesSinceBattle = g.MovesSinceBattle,
                 Version = g.Version,
+                GameNumber = _gameNumber,
+                MoveCount = g.History.Count,
                 SecondsLeft = left,
                 SecondsTotal = total,
             };

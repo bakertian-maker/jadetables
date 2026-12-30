@@ -24,6 +24,7 @@ interface GameWebApi {
     watchCards(state: HTMLElement | null): void;
     watchRows(state: HTMLElement | null): void;
     watchBoard(state: HTMLElement | null): void;
+    followBoard(view: HTMLElement | null, opened: boolean): void;
 }
 
 declare global {
@@ -232,6 +233,8 @@ const sounds: Record<string, (at: number) => void> = {
     deal: (at) => { for (let i = 0; i < 13; i++) rustle(at + i * 0.04, 2300 + Math.random() * 900, 0.34 + Math.random() * 0.2, 0.035); },
     few: (at) => { pluck(at, 880, 0.2); pluck(at + 0.12, 880, 0.2); },
     piece: (at) => wood(at, 0.5),
+    stone: (at) => { tone(at, 1900, 0.16, 0.025, "triangle", 1500); wood(at, 0.55); },
+    pass: (at) => rustle(at, 1500, 0.22, 0.09),
     capture: (at) => { wood(at, 0.7); wood(at + 0.07, 0.35); tone(at, 170, 0.5, 0.12, "sine", 80); },
     flip: (at) => { rustle(at, 1900, 0.28, 0.06); wood(at + 0.09, 0.42); },
     marble: (at) => {
@@ -508,7 +511,7 @@ function soundBoard(was: BoardState, now: BoardState): void {
     if (moved && now.check) heard.push("check");
     if (now.end && !was.end) heard.push(now.end);
     const still = !moved || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (heard.length) window.setTimeout(() => window.gameweb.play(heard), still ? 0 : now.path ? hopTime(now.path) * hops(now.path) : now.sound === "flip" ? 90 : SLIDE);
+    if (heard.length) window.setTimeout(() => window.gameweb.play(heard), still ? 0 : now.path ? hopTime(now.path) * hops(now.path) : now.sound === "flip" ? 90 : now.sound === "stone" || now.sound === "pass" ? 0 : SLIDE);
 }
 
 /** A marble's path is where it has been, as seen from where it is now, in holes: "-2,0;-1,1.73;0,0". */
@@ -707,6 +710,20 @@ window.gameweb = {
             soundBoard(was, now);
             was = now;
         }).observe(state, { attributes: true });
+    },
+
+    /** A board seen close up on a phone: opens on this player's side, then keeps what matters (.is-follow) in view. */
+    followBoard(view: HTMLElement | null, opened: boolean): void {
+        if (!view || view.scrollWidth <= view.clientWidth + 2) return;
+        const mark = view.querySelector<SVGElement>(".is-follow");
+        if (opened) view.scrollTo((view.scrollWidth - view.clientWidth) / 2, view.scrollHeight);
+        if (!mark) return;
+        const box = mark.getBoundingClientRect(), around = view.getBoundingClientRect(), edge = 12;
+        if (box.left >= around.left + edge && box.right <= around.right - edge && box.top >= around.top + edge && box.bottom <= around.bottom - edge) return;
+        view.scrollBy({
+            left: box.left + box.width / 2 - around.left - around.width / 2, top: box.top + box.height / 2 - around.top - around.height / 2,
+            behavior: opened || matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        });
     },
 
     setSound(on: boolean): void {

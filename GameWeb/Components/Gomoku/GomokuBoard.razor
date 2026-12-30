@@ -2,11 +2,12 @@
 @inject GmText G
 @inject GameText T
 
-<div class="jq-table gm-table">
+<div class="jq-table bd-table gm-table">
+    <TableEffects Watch="watchBoard" data-game="@View.GameNumber" data-moves="@View.MoveCount" data-sound="stone" data-end="@EndSound" />
     <div class="mj-topbar">
         <div class="mj-topbar-info">
-            <span class="mj-chip gm-chip gm-black @(IsActive(GmSide.Black) ? "is-active" : "")">@Name(GmSide.Black)</span>
-            <span class="mj-chip gm-chip gm-white @(IsActive(GmSide.White) ? "is-active" : "")">@Name(GmSide.White)</span>
+            <span class="mj-chip gm-chip gm-black @ChipCss(GmSide.Black)"><span class="bd-name">@Name(GmSide.Black)</span></span>
+            <span class="mj-chip gm-chip gm-white @ChipCss(GmSide.White)"><span class="bd-name">@Name(GmSide.White)</span></span>
             @if (View.IsBot[0] || View.IsBot[1])
             {
                 <span class="mj-chip mj-hide-sm">@L["Computer · {0}", G.LevelName(View.Settings.BotLevel)]</span>
@@ -14,8 +15,7 @@
             <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
         </div>
         <div class="mj-topbar-links">
-            <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
-                    title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+            <TableTools SoundOn="SoundOn" SoundTitle="@L["Piece sounds, and a chime when it's your turn and this tab is in the background"]" OnToggleSound="OnToggleSound" OnShowTips="ShowTips" />
             <a href="gomoku/rules" target="_blank">@L["Rules"]</a>
             <a href="gomoku">@L["Leave"]</a>
         </div>
@@ -51,7 +51,7 @@
                         <rect x="@(P(c) - Step / 2)" y="@(P(r) - Step / 2)" width="@Step" height="@Step" fill="transparent" />
                         @if (stone != 0)
                         {
-                            <circle cx="@P(c)" cy="@P(r)" r="@StoneR" class="gm-stone @(stone == 1 ? "is-black" : "is-white") @(View.WinningLine.Contains(at) ? "is-win" : "")" />
+                            <circle cx="@P(c)" cy="@P(r)" r="@StoneR" class="gm-stone @(stone == 1 ? "is-black" : "is-white") @(View.LastMove == at ? "is-new" : "") @(View.WinningLine.Contains(at) ? "is-win" : "")" />
                             @if (View.LastMove == at)
                             {
                                 <circle cx="@P(c)" cy="@P(r)" r="5" class="gm-last" />
@@ -77,6 +77,7 @@
         </div>
 
         <aside class="jq-panel gm-panel" aria-live="polite">
+            <TableTips @ref="tips" Pref="gm.tips" Fitting="FittingTips()" />
             @Status()
             @if (View.SecondsLeft is not null && View.SecondsTotal > 0)
             {
@@ -124,6 +125,7 @@
     static int P(int i) => Margin + i * Step;
     static readonly (int R, int C)[] Stars = [(3, 3), (3, 11), (7, 7), (11, 3), (11, 11)];
 
+    TableTips? tips;
     int? pending;
     int? hint;
     string pointerType = "mouse";
@@ -137,6 +139,8 @@
         int s = (int)side;
         return View.IsBot[s] ? T.BotName(View.BotIndex[s]) : View.Names[s];
     }
+
+    string ChipCss(GmSide side) => $"{(IsActive(side) ? "is-active" : "")} {(View.MySide == side ? "is-me" : "")}";
 
     bool IsActive(GmSide side) => !View.IsOver && View.ToMove == side;
 
@@ -160,6 +164,27 @@
         }
     }
 
+    Task ShowTips() => tips?.ShowAgain() ?? Task.CompletedTask;
+
+    string EndSound => !View.IsOver ? "" : View.Winner is null || View.MySide is null ? "gong" : View.Winner == View.MySide ? "win" : "lose";
+
+    /// <summary>The first-game tips that fit this moment, most urgent first.</summary>
+    IEnumerable<GameTip> FittingTips()
+    {
+        if (!View.MyTurn || View.MySide is not GmSide me) yield break;
+        byte mine = GmGame.StoneOf(me), theirs = GmGame.StoneOf(GmGame.Other(me));
+        int CanMake(byte stone) => Enumerable.Range(0, GmGame.Cells).Where(c => View.Board[c] == 0).Select(c => GmShapes.Score(View.Board, c, stone)).DefaultIfEmpty().Max();
+        yield return new("start", L["Take turns putting stones where the lines cross. The first to get five in a row wins: across, down or diagonally."]);
+        if (CanMake(mine) >= GmShapes.FiveScore) yield break;   // about to win: nothing to add
+        int danger = CanMake(theirs);
+        if (danger >= GmShapes.FiveScore)
+            yield return new("four", L["Careful: your opponent needs one more stone for five in a row. Block that point now."]);
+        else if (danger >= GmShapes.OpenFourScore)
+            yield return new("three", L["Your opponent has three stones that can grow at both ends. Block one end now: four with both ends open can't be stopped."]);
+        else if (View.MoveCount >= 8)
+            yield return new("double", L["To win, make two threats with one stone, such as two rows of three. Your opponent can only block one of them."]);
+    }
+
     /// <summary>A mouse click places at once; a tap first marks the point, and a second tap on it places.</summary>
     async Task Click(int cell)
     {
@@ -176,6 +201,7 @@
     {
         pending = null;
         hint = null;
+        if (tips is not null) await tips.Acted();
         await OnPlace.InvokeAsync(cell);
     }
 
@@ -207,7 +233,7 @@
         }
         if (View.MyTurn)
         {
-            <p class="mj-status"><strong>@L["Your turn."]</strong>
+            <p class="mj-status"><span class="gm-dot bd-dot @(me == GmSide.Black ? "is-black" : "is-white")"></span><strong>@L["Your turn."]</strong>
                 @(pending is null ? L["Tap a point to place a stone."] : L["Tap it again to place it."])</p>
         }
         else

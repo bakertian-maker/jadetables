@@ -77,7 +77,18 @@
     .dc-captured-row span { width: 24px; }
 }
 
-/* ---------- Dark Chess, Jungle Chess and Chinese Checkers (.bd-table) on a phone ----------
+/* A board that can be seen close up on a phone (BoardZoom). */
+.bz { position: relative; }
+.bz-button { display: none; }
+@media (max-width: 600px) and (orientation: portrait), (orientation: landscape) and (max-height: 520px) {
+    .bz.is-close .bz-view { overflow: auto; overscroll-behavior: contain; border-radius: 12px; scrollbar-width: none; }
+    .bz-button {
+        display: block; position: absolute; right: 6px; top: 6px; min-height: 36px; padding: 5px 12px; border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, .35); background: rgba(8, 30, 24, .82); color: #fff; font: 600 .8rem var(--font);
+    }
+}
+
+/* ---------- The board games (.bd-table) on a phone ----------
    Held upright, the whole table fits on the screen: a slim bar, the board, then the message and buttons below it,
    where the thumbs are. A tip takes the message's place, so the board never moves. */
 .bd-dot { display: none; }
@@ -127,4 +138,5 @@
     .dc-order, .bd-table .jq-panel:has(.mj-guide) > :is(.gm-you, .mj-status, .dc-count) { display: none; }
 }
 
-/* Release 2026-12-30: changed so browsers fetch this file again. */
+
+/* Release 2026-12-31: changed so browsers fetch this file again. */

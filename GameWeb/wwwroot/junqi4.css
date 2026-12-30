@@ -4,7 +4,7 @@
 .j4-arm.is-out { opacity: .55; }
 .j4-centre { fill: #efe6cd; }
 .j4-label.zh { font-size: 13px; letter-spacing: 0; }
-.j4-label.en { font-size: 9.5px; }
+.j4-label.en { font-size: 8.8px; }
 
 .j4-piece.j4-s0 { fill: #c23b22; stroke: #8e2412; }
 .j4-piece.j4-s1 { fill: #24509a; stroke: #173569; }
@@ -35,3 +35,31 @@
 
 /* Keep the whole cross on screen: the board shrinks to the window height on wide screens. */
 .j4-board { display: block; width: 100%; max-height: calc(100vh - 150px); min-height: 360px; }
+
+.j4-seats li.is-active .j4-seat-name { color: #f2c94c; }
+
+/* On a phone the cross is too fine to tap when seen whole, so it opens close up on your own arm: drag to look around. */
+@media (max-width: 600px) and (orientation: portrait) {
+    .j4-table .j4-chip { display: none; }
+    .bd-table.j4-table .mj-chip.j4-room { display: inline-flex; }
+    .j4-table .j4-board { min-height: 0; max-height: none; }
+    .j4-table .bz.is-close .bz-view { height: min(680px, calc(100svh - 176px)); }
+    .j4-table:has(.is-setup .mj-guide) .bz.is-close .bz-view { height: min(680px, calc(100svh - 268px)); }
+    .j4-table .j4-seats { order: -1; flex: 1 0 100%; margin: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; font-size: .78rem; }
+    .j4-table .j4-seats li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 5px; line-height: 1.25; }
+    .j4-table .j4-seats .j4-dot { width: 10px; height: 10px; }
+    .j4-table .j4-seats .mj-tag { display: none; }
+    .j4-table .j4-seat-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .j4-table .j4-seat-info { grid-column: 2; margin: 0; font-size: .74rem; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+    .j4-table .j4-layout { grid-template-columns: minmax(0, 1fr) minmax(210px, 250px); }
+    .j4-table .j4-board { min-height: 0; max-height: calc(100svh - 54px); }
+    .j4-table .bz.is-close .bz-view { height: calc(100svh - 54px); }
+    .j4-table .j4-seats { margin: 0; gap: 3px; font-size: .82rem; }
+}
+@media (max-width: 600px) and (orientation: portrait), (orientation: landscape) and (max-height: 520px) {
+    .j4-table .bz.is-close .bz-view > .j4-board { width: 680px; max-width: none; max-height: none; margin: 0 auto; }
+}
+
+/* Release 2026-12-31: changed so browsers fetch this file again. */

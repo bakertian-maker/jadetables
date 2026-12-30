@@ -48,3 +48,28 @@
 @media (orientation: landscape) and (max-height: 520px) {
     .go-layout { grid-template-columns: min(calc(100svh - 52px), 58vw) minmax(200px, 300px); }
 }
+
+/* Captured stones fade out where they stood. */
+.go-taken { pointer-events: none; animation: go-taken .55s ease-in forwards; }
+@keyframes go-taken { 0%, 25% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .go-taken { display: none; } }
+@media (max-width: 600px) and (orientation: portrait) {
+    .go-table .gm-board-wrap { width: min(100%, max(270px, calc(100svh - 216px))); }
+    .go-table .go-facts { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; font-size: .78rem; }
+    .go-table .go-facts div { gap: 5px; }
+    .go-table .go-notice { margin: 0; padding: 5px 10px; flex: 1 0 100%; font-size: .82rem; }
+    .go-table .jq-panel > .go-lead { margin: 0; }
+    .go-table .jq-panel:has(.mj-guide) > :is(.go-facts, .go-notice) { display: none; }
+    .go-table .bz-view { aspect-ratio: 1; }
+    .go-table .bz.is-close .bz-view > .gm-board { width: 190%; }
+    .go-table .bz-button { position: static; margin: 6px 0 0 auto; }   /* never over a corner */
+    .go-table .jq-buttons { justify-content: flex-start; }
+}
+@media (max-width: 350px) { .go-table .jq-buttons .btn { padding: 8px 10px; } }
+@media (orientation: landscape) and (max-height: 520px) {
+    .go-table .bz-view { aspect-ratio: 1; }
+    .go-table .bz.is-close .bz-view > .gm-board { width: 190%; }
+    .go-table .bz-button { left: calc(100% + 12px); right: auto; top: auto; bottom: 0; white-space: nowrap; }
+}
+
+/* Release 2026-12-31: changed so browsers fetch this file again. */

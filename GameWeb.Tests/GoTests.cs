@@ -324,4 +324,68 @@ public class GoTests
         Assert.Equal(1, most);
         Assert.All(names, n => Assert.StartsWith("Go engine", n));
     }
+
+    [Fact]
+    public void After_play_goes_on_the_computer_plays_again_rather_than_passing()
+    {
+        // Both passed, then Black asked to keep playing: there is plenty left to play for.
+        var g = Game(9, "E5 C3 pass pass");
+        Assert.True(g.Resume(GoSide.Black));
+        var copy = g.Clone();
+        Assert.Equal(GoPhase.Playing, copy.Phase);
+        Assert.Equal(g.ToMove, copy.ToMove);
+        Assert.Equal(g.BoardCopy(), copy.BoardCopy());
+        Assert.False(copy.LastWasPass);
+        var d = GoBot.Decide(copy, GoLevel.Medium, new GoSearchLimits(500, TimeSpan.FromSeconds(3), 50_000), new Random(5));
+        Assert.True(d.Move >= 0);
+        // The copy is its own game: playing on it leaves the first alone.
+        Assert.True(copy.Play(copy.ToMove, d.Move));
+        Assert.Equal(0, g.At(d.Move));
+    }
+
+    [Fact]
+    public void The_stones_a_move_takes_are_counted_for_that_move_only()
+    {
+        var g = Game(9, "D5 E5 F5 A1 E6 A9");
+        Assert.Equal(0, g.LastCaptured);
+        g.PlayForTest("E4");
+        Assert.Equal(1, g.LastCaptured);
+        g.PlayForTest("pass");
+        Assert.Equal(0, g.LastCaptured);
+    }
+
+    [Fact]
+    public async Task Hints_stay_the_same_until_the_next_move()
+    {
+        var room = new GoRoom("TEST", new GoRoomSettings { QuickPlay = true, Size = 9, PlayerSide = GoSide.Black });
+        room.Connect("p1", "Ann");
+        var first = await room.HintAsync("p1");
+        Assert.NotNull(first);
+        Assert.Equal(first, await room.HintAsync("p1"));
+        Assert.Null(await room.HintAsync("someone else"));
+    }
+
+    [Fact]
+    public void On_the_bigger_boards_the_computer_opens_in_the_corners()
+    {
+        foreach (int size in new[] { 13, 19 })
+        {
+            var g = Game(size);
+            var limits = new GoSearchLimits(50, TimeSpan.FromSeconds(1), 10_000);
+            var corners = new HashSet<(bool, bool)>();
+            for (int k = 0; k < 4; k++)
+            {
+                int p = GoBot.Decide(g, GoLevel.Difficult, limits, new Random(k)).Move;
+                int r = p / size, c = p % size;
+                Assert.InRange(Math.Min(r, size - 1 - r), 2, 3);
+                Assert.InRange(Math.Min(c, size - 1 - c), 2, 3);
+                corners.Add((r > size / 2, c > size / 2));
+                Assert.True(g.Play(g.ToMove, p));
+            }
+            Assert.Equal(4, corners.Count);   // a corner each time
+        }
+        // With a stone in atari there is something to work out, so it searches.
+        var fight = Game(19, "K10 K11 A1 L10 A19 J10");
+        Assert.True(GoBot.Decide(fight, GoLevel.Medium, new GoSearchLimits(50, TimeSpan.FromSeconds(1), 10_000), new Random(1)).Playouts > 0);
+    }
 }

@@ -1,0 +1,46 @@
+@* A board too big for a phone: there it can be looked at close up and dragged around, or seen whole. Wider screens
+   always show the whole board (the button is hidden by the style sheet). *@
+@inject IJSRuntime JS
+
+@if (Offered)
+{
+    <div class="bz @(close ? "is-close" : "")">
+        <div class="bz-view" @ref="view">@ChildContent</div>
+        <button type="button" class="bz-button" aria-pressed="@(close ? "true" : "false")" @onclick="() => close = !close">@(close ? L["Whole board"] : L["Zoom in"])</button>
+    </div>
+}
+else
+{
+    @ChildContent
+}
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public bool Offered { get; set; } = true;
+    /// <summary>Close up from the start.</summary>
+    [Parameter] public bool StartClose { get; set; }
+    /// <summary>When this changes, whatever is marked is-follow is brought into view.</summary>
+    [Parameter] public string Moment { get; set; } = "";
+
+    bool close;
+    string shown = "";
+    ElementReference view;
+
+    protected override void OnInitialized() => close = StartClose;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        string now = $"{close}-{Moment}";
+        if (!Offered || !close || now == shown) { if (!close) shown = ""; return; }
+        bool opened = shown == "";
+        shown = now;
+        try
+        {
+            await JS.InvokeVoidAsync("gameweb.followBoard", view, opened);
+        }
+        catch (Exception e) when (e is JSDisconnectedException or TaskCanceledException)
+        {
+            // The browser has gone.
+        }
+    }
+}

@@ -4,19 +4,23 @@
 @inject JqText J
 @inject J4Text F
 
-<div class="jq-table j4-table">
+<div class="jq-table bd-table j4-table">
+    <TableEffects Watch="watchBoard" data-game="@View.GameNumber" data-moves="@View.MoveCount" data-captured="@(LastMove is { Outcome: not JqOutcome.None } ? "1" : "0")" data-end="@EndSound" />
     <div class="mj-topbar">
         <div class="mj-topbar-info">
             @for (int s = 0; s < 4; s++)
             {
                 var seat = s;
-                <span class="mj-chip j4-chip j4-s@(seat) @(IsActive(seat) ? "is-active" : "") @(View.Out[seat] ? "is-out" : "")">@Name(seat)</span>
+                <span class="mj-chip j4-chip j4-s@(seat) @(IsActive(seat) ? "is-active" : "") @(View.Out[seat] ? "is-out" : "")"><span class="bd-name">@Name(seat)</span></span>
             }
-            <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
+            @if (View.IsBot.Any(b => b))
+            {
+                <span class="mj-chip mj-hide-sm">@L["Computer · {0}", J.LevelName(View.Settings.BotLevel)]</span>
+            }
+            <span class="mj-chip mj-hide-sm j4-room">@L["Room"] @View.Code</span>
         </div>
         <div class="mj-topbar-links">
-            <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
-                    title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+            <TableTools SoundOn="SoundOn" SoundTitle="@L["Piece sounds, and a chime when it's your turn and this tab is in the background"]" OnToggleSound="OnToggleSound" OnShowTips="ShowTips" />
             <a href="junqi-4/rules" target="_blank">@L["Rules"]</a>
             <a href="junqi-4">@L["Leave"]</a>
         </div>
@@ -24,6 +28,7 @@
 
     <div class="jq-layout j4-layout">
         <div class="jq-board-wrap">
+            <BoardZoom StartClose="true" Moment="@Moment">
             <svg class="jq-board j4-board" viewBox="0 0 @Full @Full" role="img" aria-label="@L["Four-player Junqi board"]">
                 <rect x="4" y="4" width="@(Full - 8)" height="@(Full - 8)" rx="18" class="j4-bg" />
                 @foreach (var seat in new[] { 0, 1, 2, 3 })
@@ -75,22 +80,26 @@
                     <rect x="@(X(last.To) - 23)" y="@(Y(last.To) - 15)" width="46" height="30" rx="7" class="jq-last-to" />
                 }
 
+                @if (LastMove is { Outcome: JqOutcome.AttackerWins or JqOutcome.BothRemoved or JqOutcome.FlagCaptured } gone)
+                {
+                    @* The piece that lost fades out where it stood, under the one coming in. *@
+                    <g class="jq-fallen" aria-hidden="true" @key="@($"lost-{View.GameNumber}-{View.MoveCount}")">@PieceShape(gone.To, gone.DefenderSeat, gone.Defender, "")</g>
+                }
+
                 @foreach (var c in J4Board.AllPosts)
                 {
                     var cell = c;
                     var p = View.Board.Count > cell ? View.Board[cell] : null;
                     bool target = selected is int s && Targets(s).Contains(cell);
                     bool clickable = Clickable(cell);
-                    <g class="jq-cell @(clickable ? "is-clickable" : "")" @onclick="() => Click(cell)" @key="cell">
+                    <g class="jq-cell @(FollowCell == cell ? "is-follow" : "") @(clickable ? "is-clickable" : "")" @onclick="() => Click(cell)" @key="cell">
                         <rect x="@(X(cell) - 23)" y="@(Y(cell) - 16)" width="46" height="32" fill="transparent" />
                         @if (p is not null)
                         {
-                            <rect x="@(X(cell) - 20)" y="@(Y(cell) - 12)" width="40" height="24" rx="5"
-                                  class="jq-piece j4-piece j4-s@(p.Seat) @(p.Type is null ? "is-hidden" : "") @(selected == cell ? "is-selected" : "") @(HintMove?.From == cell ? "is-hinted" : "")" />
-                            @if (p.Type is JqType t)
-                            {
-                                <g><text x="@X(cell)" y="@(Y(cell) + 5)" class="jq-label j4-label @(Languages.IsChinese ? "zh" : "en")">@J.PieceLabel(t)</text></g>
-                            }
+                            <g class="@(LastMove?.To == cell ? "jq-moved" : "")" style="@(LastMove is { } moved && moved.To == cell && moved.Outcome is not (JqOutcome.DefenderWins or JqOutcome.BothRemoved) ? SlideStyle(moved.From, cell) : "--dx:0px;--dy:0px")"
+                               @key="@(LastMove?.To == cell ? $"{View.GameNumber}-{View.MoveCount}" : "still")">
+                                @PieceShape(cell, p.Seat, p.Type, $"{(selected == cell ? "is-selected" : "")} {(HintMove?.From == cell ? "is-hinted" : "")}")
+                            </g>
                             @if (target)
                             {
                                 <rect x="@(X(cell) - 22)" y="@(Y(cell) - 14)" width="44" height="28" rx="6" class="jq-attack" />
@@ -107,10 +116,17 @@
                         }
                     </g>
                 }
+                @if (LastMove is { Outcome: JqOutcome.DefenderWins or JqOutcome.BothRemoved } spent)
+                {
+                    @* An attacker that lost goes in, then fades out. *@
+                    <g class="jq-fallen is-attacker" style="@SlideStyle(spent.From, spent.To)" aria-hidden="true" @key="@($"spent-{View.GameNumber}-{View.MoveCount}")">@PieceShape(spent.To, spent.Seat, spent.Attacker, "")</g>
+                }
             </svg>
+            </BoardZoom>
         </div>
 
-        <aside class="jq-panel" aria-live="polite">
+        <aside class="jq-panel @(InSetup ? "is-setup" : "")" aria-live="polite">
+            <TableTips @ref="tips" Pref="j4.tips" Fitting="FittingTips()" />
             @Status()
             @if (View.SecondsLeft is not null && View.SecondsTotal > 0)
             {
@@ -121,7 +137,7 @@
             <ul class="j4-seats">
                 @foreach (var seat in new[] { 0, 1, 2, 3 })
                 {
-                    <li class="@(View.Out[seat] ? "is-out" : "")">
+                    <li class="@(View.Out[seat] ? "is-out" : "") @(IsActive(seat) ? "is-active" : "")">
                         <span class="j4-dot j4-s@(seat)"></span>
                         <span class="j4-seat-name">@Name(seat)</span>
                         @if (View.MySeat >= 0 && seat == J4Board.PartnerOf(View.MySeat))
@@ -197,6 +213,7 @@
     static int Full => Margin * 2 + Step * 16;
     static int P(int i) => Margin + i * Step;
 
+    TableTips? tips;
     int? selected;
     string? message;
     bool confirmResign;
@@ -258,6 +275,57 @@
 
     string Describe(J4PieceView p) => p.Type is JqType t ? $"{Name(p.Seat)} · {J.PieceName(t)}" : $"{Name(p.Seat)} · {L["Hidden piece"]}";
 
+    Task ShowTips() => tips?.ShowAgain() ?? Task.CompletedTask;
+
+    string EndSound => View.Phase != J4Phase.Over ? "" : View.WinnerTeam is null || View.MySeat < 0 ? "gong" : View.WinnerTeam == J4Board.TeamOf(View.MySeat) ? "win" : "lose";
+
+    /// <summary>The last move, once play has started.</summary>
+    J4LogView? LastMove => View.Phase != J4Phase.Setup && View.Log.Count > 0 ? View.Log[^1] : null;
+
+    string SlideStyle(int from, int to) => $"--dx:{X(from) - X(to)}px;--dy:{Y(from) - Y(to)}px";
+
+    /// <summary>The first-game tips that fit this moment, most urgent first.</summary>
+    IEnumerable<GameTip> FittingTips()
+    {
+        if (InSetup)
+        {
+            yield return new("setup", L["Your pieces are set out for you: press I'm ready, or tap two pieces to swap them. The flag stays in a headquarters, landmines in your back two rows, bombs off your front row."]);
+            yield break;
+        }
+        if (!View.MyTurn) yield break;
+        if (selected is int s && View.Board[s]?.Type is JqType held)
+        {
+            if (held == JqType.Engineer)
+                yield return new("engineer", L["Engineers are the weakest soldiers, but only they can clear landmines, and only they can turn corners on the railway."]);
+            else if (held == JqType.Bomb)
+                yield return new("bomb", L["A bomb is removed together with whatever it meets. Save it for a strong piece."]);
+            else if (J4Board.IsRail(s))
+                yield return new("rail", L["On the striped railway a piece can go any distance along the line, as long as nothing is in the way. On thin roads it goes one step."]);
+            if (Targets(s).Any(J4Board.IsCamp))
+                yield return new("camp", L["The circles are camps. A piece in a camp can't be attacked."]);
+        }
+        yield return new("team", L["The player opposite you, {0}, is your partner. Together, capture both opponents' flags. A player who loses their flag is out.", Name(J4Board.PartnerOf(View.MySeat))]);
+        yield return new("start", L["You can't see anyone else's pieces: move onto an enemy piece to attack it. The higher rank stays, equal ranks are both removed, and you only learn which piece survived."]);
+    }
+
+    /// <summary>On a phone the board is seen close up: a hint, or an attack on one of my pieces, is brought into view.</summary>
+    int? FollowCell => HintMove is { } h ? h.To
+        : LastMove is { Outcome: not JqOutcome.None } m && View.MySeat >= 0 && m.DefenderSeat == View.MySeat ? m.To
+        : null;
+
+    string Moment => $"{View.GameNumber}-{FollowCell}-{(FollowCell is null ? 0 : View.MoveCount)}";
+
+    /// <summary>One piece: its face if this viewer may see it, otherwise its back.</summary>
+    RenderFragment PieceShape(int cell, int seat, JqType? type, string css) => __builder =>
+    {
+        <rect x="@(X(cell) - 21)" y="@(Y(cell) - 12)" width="42" height="24" rx="5"
+              class="jq-piece j4-piece j4-s@(seat) @(type is null ? "is-hidden" : "") @css" />
+        @if (type is JqType t)
+        {
+            <g><text x="@X(cell)" y="@(Y(cell) + 5)" class="jq-label j4-label @(Languages.IsChinese ? "zh" : "en")">@J.PieceLabel(t)</text></g>
+        }
+    };
+
     protected override void OnParametersSet()
     {
         if (View.Version != lastVersion)
@@ -290,9 +358,16 @@
         if (p is not null && p.Seat == View.MySeat) { selected = selected == cell ? null : cell; return; }
         if (selected is int from)
         {
+            if (tips is not null) await tips.Acted();   // while the piece is still picked, so its own tip counts as read
             selected = null;
             await OnMove.InvokeAsync(new J4Move(from, cell));
         }
+    }
+
+    async Task Ready()
+    {
+        if (tips is not null) await tips.Acted();
+        await OnReady.InvokeAsync();
     }
 
     RenderFragment Status() => __builder =>
@@ -311,14 +386,15 @@
                 return;
             }
             <h2 class="jq-panel-title">@L["Arrange your pieces"]</h2>
-            <p>@L["Tap two of your pieces to swap them. The flag must be in a headquarters, landmines in your back two rows, and bombs off your front row."]</p>
-            <p class="mj-muted">@L["Your partner sits opposite you, {0}.", Name(J4Board.PartnerOf(me))]</p>
+            <p class="jq-long">@L["Tap two of your pieces to swap them. The flag must be in a headquarters, landmines in your back two rows, and bombs off your front row."]</p>
+            <p class="jq-short">@L["Tap two of your pieces to swap them."]</p>
+            <p class="mj-muted jq-long">@L["Your partner sits opposite you, {0}.", Name(J4Board.PartnerOf(me))]</p>
             @if (message is not null)
             {
                 <p class="form-error" role="alert">@message</p>
             }
             <div class="mj-buttons jq-buttons">
-                <button class="btn btn-primary btn-lg" @onclick="OnReady">@L["I'm ready"]</button>
+                <button class="btn btn-primary btn-lg" @onclick="Ready">@L["I'm ready"]</button>
                 <button class="btn btn-ghost" @onclick="OnShuffle">@L["Shuffle"]</button>
             </div>
             return;
@@ -341,7 +417,7 @@
         }
         else if (View.MyTurn)
         {
-            <p class="mj-status"><strong>@L["Your turn."]</strong> @(selected is null ? L["Tap one of your pieces, then where it should go."] : L["Tap a gold dot to move, or a ringed piece to attack."])</p>
+            <p class="mj-status"><span class="j4-dot bd-dot j4-s@(me)"></span><strong>@L["Your turn."]</strong> @(selected is null ? L["Tap one of your pieces, then where it should go."] : L["Tap a gold dot to move, or a ringed piece to attack."])</p>
         }
         else
         {

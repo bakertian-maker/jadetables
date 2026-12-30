@@ -98,3 +98,32 @@
 
 /* Rules page piece table */
 .jq-rules-piece { display: inline-block; min-width: 64px; text-align: center; padding: 3px 8px; border-radius: 6px; background: #c23b22; color: #fff; font-weight: 700; font-family: var(--font-zh); }
+
+/* Movement: a piece slides to its new post; one that loses a battle fades out where it fell. */
+.jq-moved { animation: jq-slide .38s cubic-bezier(.25, .8, .25, 1); }
+@keyframes jq-slide { from { transform: translate(var(--dx), var(--dy)); } }
+.jq-fallen { pointer-events: none; animation: jq-fade .7s ease-in forwards; }
+.jq-fallen.is-attacker { animation-name: jq-fall; }
+@keyframes jq-fade { 0%, 45% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes jq-fall { 0% { opacity: 1; transform: translate(var(--dx), var(--dy)); animation-timing-function: ease-out; } 50% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .jq-moved { animation: none; } .jq-fallen { display: none; } }
+
+.jq-dot { width: 13px; height: 13px; border-radius: 3px; background: #c23b22; }
+.jq-dot.jq-blue { background: #3b6fc4; }
+.jq-short { display: none; }
+.bd-table .jq-layout { align-content: start; }
+/* The whole two-player board fits the height of the window. */
+@media (min-width: 861px) and (min-height: 521px) {
+    .jq2-table .jq-layout { grid-template-columns: clamp(330px, calc((100svh - 152px) * .579), 480px) minmax(260px, 340px); }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+    .jq2-table .jq-board-wrap { width: min(100%, max(256px, calc((100svh - 124px) * .579))); }
+    .bd-table .jq-long, .bd-table .jq-panel-title { display: none; }
+    .bd-table .jq-short { display: block; flex: 1 1 130px; }
+    .bd-table .jq-panel > :is(.jq-warning, .jq-good, .jq-losses, .form-error) { order: 2; flex: 1 0 100%; box-sizing: border-box; font-size: .8rem; }
+    .bd-table .jq-panel:has(.mj-guide) > .jq-short { display: none; }
+    .bd-table .jq-panel.is-setup:has(.mj-guide) > .jq-buttons { display: flex; margin-left: auto; }
+    .jq2-table:has(.is-setup .mj-guide) .jq-board-wrap { width: min(100%, max(222px, calc((100svh - 216px) * .579))); }
+}
+
+/* Release 2026-12-31: changed so browsers fetch this file again. */

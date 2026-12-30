@@ -158,4 +158,64 @@ public class GomokuBotTests
             Assert.True(g.Winner is not null || g.End == GmEnd.BoardFull);
         }
     }
+
+    [Fact]
+    public void Scores_kept_up_to_date_match_scores_read_from_the_board()
+    {
+        // Every level searches by putting stones down and taking them off; the game itself must not change.
+        var rng = new Random(11);
+        for (int k = 0; k < 6; k++)
+        {
+            var g = new GmGame();
+            for (int i = 0; i < 12 && !g.IsOver; i++)
+            {
+                int cell;
+                do cell = GmGame.CellAt(rng.Next(4, 11), rng.Next(4, 11)); while (!g.Place(g.ToMove, cell));
+            }
+            if (g.IsOver) continue;
+            var before = g.Board.ToArray();
+            foreach (var level in Enum.GetValues<GmLevel>())
+            {
+                int move = GmBot.ChooseMove(g, level, new Random(k));
+                Assert.Equal(before, g.Board.ToArray());
+                Assert.Equal(0, g.At(move));
+            }
+            byte me = GmGame.StoneOf(g.ToMove);
+            int best = Enumerable.Range(0, GmGame.Cells).Where(c => g.At(c) == 0).Max(c => GmShapes.Score(before, c, me));
+            int chosen = GmShapes.Score(before, GmBot.ChooseMove(g, GmLevel.Difficult, new Random(k)), me);
+            if (best >= GmShapes.FiveScore) Assert.True(chosen >= GmShapes.FiveScore);
+        }
+    }
+
+    [Fact]
+    public void Difficult_answers_the_first_stone_close_to_it()
+    {
+        foreach (var first in new[] { "H8", "A1", "O15", "H1" })
+        {
+            var seen = new HashSet<int>();
+            for (int k = 0; k < 30; k++)
+            {
+                var g = new GmGame();
+                g.PlayForTest(first);
+                int cell = GmBot.ChooseMove(g, GmLevel.Difficult, new Random(k)), at = GmGame.Parse(first);
+                Assert.True(g.Place(GmSide.White, cell));
+                Assert.True(Math.Abs(GmGame.Row(cell) - GmGame.Row(at)) <= 1 && Math.Abs(GmGame.Col(cell) - GmGame.Col(at)) <= 1);
+                seen.Add(cell);
+            }
+            Assert.True(seen.Count > 1);
+        }
+    }
+
+    [Fact]
+    public void Hints_stay_the_same_until_the_next_move()
+    {
+        var room = new GmRoom("TEST", new GmRoomSettings { QuickPlay = true, PlayerSide = GmSide.Black });
+        room.Connect("p1", "Ann");
+        Assert.True(room.Place("p1", GmGame.Center));
+        Assert.Null(room.Hint("p1"));   // not their turn
+        for (int i = 0; i < 200 && !room.GetView("p1").MyTurn; i++) { Thread.Sleep(20); room.TickNow(); }
+        var first = room.Hint("p1");
+        Assert.NotNull(first);
+        for (int i = 0; i < 3; i++) Assert.Equal(first, room.Hint("p1"));
+    }
 }

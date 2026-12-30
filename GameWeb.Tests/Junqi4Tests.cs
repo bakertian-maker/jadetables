@@ -204,4 +204,20 @@ public class Junqi4Tests
             if (g.WinnerTeam is int t) Assert.True(g.Out[1 - t] && g.Out[3 - t]);
         }
     }
+
+    [Fact]
+    public void Hints_stay_the_same_until_the_next_move()
+    {
+        var room = new J4Room("TEST", new J4RoomSettings { QuickPlay = true });
+        room.Connect("p1", "Ann");
+        Assert.Null(room.Hint("p1"));   // still arranging the pieces
+        Assert.True(room.SetReady("p1"));
+        for (int i = 0; i < 400 && !room.GetView("p1").MyTurn; i++) { Thread.Sleep(20); room.TickNow(); }
+        var view = room.GetView("p1");
+        Assert.True(view.MyTurn);
+        Assert.Equal(1, view.GameNumber);
+        var first = room.Hint("p1");
+        Assert.NotNull(first);
+        for (int i = 0; i < 5; i++) Assert.Equal(first, room.Hint("p1"));
+    }
 }

@@ -256,7 +256,6 @@ ZH_HANS = {
     "Tile sounds, and a chime when it's your turn and this tab is in the background": "出牌音效；轮到你而此页在后台时播放提示音",
     "Card sounds, and a chime when it's your turn and this tab is in the background": "出牌音效；轮到你而此页在后台时播放提示音",
     "Piece sounds, and a chime when it's your turn and this tab is in the background": "走棋音效；轮到你而此页在后台时播放提示音",
-    "Play a chime when it's your turn and this tab is in the background": "轮到你而此页在后台时播放提示音",
 
     # Lobby: continue your game
     "Continue your game": "继续你的牌局",
@@ -2021,4 +2020,25 @@ ZH_HANS = {
     "A marble steps to the next hole, or jumps over a marble right beside it. After a jump it can jump again, as long as there is another marble to jump over.": "棋子可以走到相邻的空格，或跳过紧挨着的一颗棋子。跳完之后，只要还有棋子可跳，就能接着跳。",
     "A marble that reaches the far point stays there. Move it deep inside to leave room for the others.": "棋子到达对面的星角后就不能再出来。往最里面走，给后面的棋子留出位置。",
     "Look for long runs of jumps. You can jump over anyone's marbles, and nothing is ever captured.": "多找能连跳的长路。谁的棋子都可以跳，跳过的棋子不会被吃掉。",
+    # First-game tips and closer view: Gomoku, Go, Junqi
+    "Whole board": "整个棋盘",
+    "Tap two of your pieces to swap them.": "点两枚己方棋子互换位置。",
+    "Take turns putting stones where the lines cross. The first to get five in a row wins: across, down or diagonally.": "双方轮流在线的交叉点上落子。横、竖、斜任一方向先连成五子就赢。",
+    "Careful: your opponent needs one more stone for five in a row. Block that point now.": "小心：对方再下一子就连成五子了。马上堵住那一点。",
+    "Your opponent has three stones that can grow at both ends. Block one end now: four with both ends open can't be stopped.": "对方有一个活三，两头都能延伸。现在就堵住一头：等它变成活四就挡不住了。",
+    "To win, make two threats with one stone, such as two rows of three. Your opponent can only block one of them.": "想赢，就用一子同时造出两个威胁，例如双活三。对方只能堵住其中一个。",
+    "Put stones where the lines cross to surround empty points. Stones never move, and whoever holds more of the board at the end wins. The corners are the easiest places to start.": "在线的交叉点上落子，围住空点。棋子落下后不再移动，最后占地多的一方获胜。角上最容易围，先从角开始。",
+    "Your opponent passed: they see nothing more to gain. If you agree, pass too and the game is counted.": "对方停了一手，认为再下也占不到便宜。如果你也这样想，就跟着停一手，开始数子。",
+    "Some of your opponent's stones have only one empty point left beside them. Play there and you capture them.": "对方有棋子只剩一口气了。下在那一点就能提掉它们。",
+    "Some of your stones have only one empty point left beside them. If your opponent plays there, they are captured. Add a stone there to escape, if that gives them more room.": "你有棋子只剩一口气了，对方下在那一点就会提掉它们。如果能长出更多的气，就在那里补一子逃出来。",
+    "When there is nothing left to gain, press Pass. After two passes in a row the game is counted.": "没有便宜可占时，就按“停一手”。双方接连停一手后开始数子。",
+    "Engineers are the weakest soldiers, but only they can clear landmines, and only they can turn corners on the railway.": "工兵最小，但只有工兵能挖地雷，也只有工兵能在铁路上拐弯。",
+    "A bomb is removed together with whatever it meets. Save it for a strong piece.": "炸弹会和碰到的棋子同归于尽。留着对付大子。",
+    "On the striped railway a piece can go any distance along the line, as long as nothing is in the way. On thin roads it goes one step.": "在黑白相间的铁路上，只要没有棋子挡路，可以沿线走任意远。在细线公路上每次只走一步。",
+    "The circles are camps. A piece in a camp can't be attacked.": "圆圈是行营。行营里的棋子不能被攻击。",
+    "Your pieces are set out for you: press I'm ready, or tap two pieces to swap them. The flag stays in a headquarters, landmines in your back two rows, bombs off your front row.": "棋子已经布好阵：可以直接按“我准备好了”，也可以点两枚棋子互换。军旗留在大本营，地雷在最后两排，炸弹不放第一排。",
+    "Capture the enemy flag to win. You can't see their pieces: move onto one to attack it. The higher rank stays, equal ranks are both removed, and you only learn which piece survived.": "夺取对方的军旗就赢。你看不到对方是什么棋子：走到它上面就是进攻。大的留下，一样大就同归于尽，你只会知道哪一枚留了下来。",
+    "Their flag is now shown on the board. Any piece that can reach it wins the game.": "对方的军旗已经亮出来了。任何一枚棋子走到那里就赢。",
+    "The player opposite you, {0}, is your partner. Together, capture both opponents' flags. A player who loses their flag is out.": "坐在你对面的{0}是你的队友。你们要一起夺下两个对手的军旗。军旗被夺的人出局。",
+    "You can't see anyone else's pieces: move onto an enemy piece to attack it. The higher rank stays, equal ranks are both removed, and you only learn which piece survived.": "你看不到别人的棋子：走到敌方棋子上面就是进攻。大的留下，一样大就同归于尽，你只会知道哪一枚留了下来。",
 }

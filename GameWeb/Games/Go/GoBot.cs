@@ -48,6 +48,7 @@ public static class GoBot
             double margin = g.Score(dead).Margin;
             if ((g.ToMove == GoSide.Black) == (margin > 0)) return new(GoGame.PassMove, 1, 0);
         }
+        if (level != GoLevel.Beginner && CornerMove(g, rng) is int corner) return new(corner, 0.5, 0);
         var search = new Searcher(g, limits, rng);
         search.Run();
         return search.Choose(level, g);
@@ -58,6 +59,36 @@ public static class GoBot
     {
         var d = Decide(g, GoLevel.Medium, limits);
         return d.Move >= 0 ? d.Move : null;
+    }
+
+    /// <summary>
+    /// On the bigger boards the first stones belong in the corners, which quick random games are poor at
+    /// seeing. While a corner is still untouched and nothing is in atari: a star point or one next to it.
+    /// </summary>
+    static int? CornerMove(GoGame g, Random rng)
+    {
+        int n = g.Size;
+        if (n < 13 || g.History.Count >= n) return null;
+        var board = g.BoardClone();
+        for (int pt = 0; pt < g.Points; pt++)
+            if (g.At(pt) != 0 && board.Liberties(g.InnerPoint(pt), 2) == 1) return null;
+        int reach = n == 13 ? 6 : 8;
+        var free = new List<(int R, int C)>();
+        foreach (bool bottom in new[] { false, true })
+            foreach (bool right in new[] { false, true })
+            {
+                bool empty = true;
+                for (int r = 0; r < reach && empty; r++)
+                    for (int c = 0; c < reach && empty; c++)
+                        if (g.At((bottom ? n - 1 - r : r) * n + (right ? n - 1 - c : c)) != 0) empty = false;
+                if (empty) free.Add((bottom ? 1 : 0, right ? 1 : 0));
+            }
+        if (free.Count == 0) return null;
+        var (low, far) = free[rng.Next(free.Count)];
+        // Fourth line both ways, or third and fourth.
+        var (dr, dc) = rng.Next(4) switch { 0 => (2, 3), 1 => (3, 2), _ => (3, 3) };
+        int point = (low == 1 ? n - 1 - dr : dr) * n + (far == 1 ? n - 1 - dc : dc);
+        return g.IsLegal(g.ToMove, point) ? point : null;
     }
 
     // ---------- Ownership and dead stones ----------

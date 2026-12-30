@@ -2,11 +2,12 @@
 @inject GoText G
 @inject GameText T
 
-<div class="jq-table gm-table go-table">
+<div class="jq-table bd-table gm-table go-table">
+    <TableEffects Watch="watchBoard" data-game="@View.GameNumber" data-moves="@View.MoveCount" data-captured="@(View.LastCaptured > 0 ? "1" : "0")" data-sound="@(View.LastMove is null ? "pass" : "stone")" data-end="@EndSound" />
     <div class="mj-topbar">
         <div class="mj-topbar-info">
-            <span class="mj-chip gm-chip gm-black @(IsActive(GoSide.Black) ? "is-active" : "")">@Name(GoSide.Black)</span>
-            <span class="mj-chip gm-chip gm-white @(IsActive(GoSide.White) ? "is-active" : "")">@Name(GoSide.White)</span>
+            <span class="mj-chip gm-chip gm-black @ChipCss(GoSide.Black)"><span class="bd-name">@Name(GoSide.Black)</span></span>
+            <span class="mj-chip gm-chip gm-white @ChipCss(GoSide.White)"><span class="bd-name">@Name(GoSide.White)</span></span>
             <span class="mj-chip mj-hide-sm">@($"{View.Size}×{View.Size}") · @L["Komi {0}", GoText.Points(View.Komi)]@(View.Handicap >= 2 ? $" · {L["Handicap {0}", View.Handicap]}" : "")</span>
             @if (View.IsBot[0] || View.IsBot[1])
             {
@@ -15,8 +16,7 @@
             <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
         </div>
         <div class="mj-topbar-links">
-            <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
-                    title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+            <TableTools SoundOn="SoundOn" SoundTitle="@L["Piece sounds, and a chime when it's your turn and this tab is in the background"]" OnToggleSound="OnToggleSound" OnShowTips="ShowTips" />
             <a href="go/rules" target="_blank">@L["Rules"]</a>
             <a href="go">@L["Leave"]</a>
         </div>
@@ -24,6 +24,7 @@
 
     <div class="jq-layout gm-layout go-layout">
         <div class="gm-board-wrap">
+            <BoardZoom Offered="@(N == 19)" Moment="@($"{View.GameNumber}-{View.MoveCount}-{hint}")">
             <svg class="gm-board go-board go-size-@N @(View.MyTurn ? "is-my-turn" : "") @(View.MySide == GoSide.White ? "me-white" : "me-black") @(Counting ? "is-counting" : "")"
                  viewBox="0 0 @Full @Full" role="img" aria-label="@L["Go board"]">
                 <rect x="0" y="0" width="@Full" height="@Full" rx="14" class="gm-wood" />
@@ -50,12 +51,12 @@
                     bool canMark = stone != 0 && CanMark;
                     bool dead = stone != 0 && View.Dead.Contains(at);
                     byte owner = ShowOwners && View.Score!.Owner.Length > at ? View.Score.Owner[at] : (byte)0;
-                    <g class="gm-point @(open || canMark ? "is-open" : "") @(pending == at ? "is-pending" : "")" @key="at"
+                    <g class="gm-point @(hint == at || (hint is null && View.LastMove == at) ? "is-follow" : "") @(open || canMark ? "is-open" : "") @(pending == at ? "is-pending" : "")" @key="at"
                        @onpointerdown="e => pointerType = e.PointerType" @onclick="() => Click(at)">
                         <rect x="@(P(c) - Step / 2)" y="@(P(r) - Step / 2)" width="@Step" height="@Step" fill="transparent" />
                         @if (stone != 0)
                         {
-                            <circle cx="@P(c)" cy="@P(r)" r="@StoneR" class="gm-stone @(stone == 1 ? "is-black" : "is-white") @(dead ? "is-dead" : "")" />
+                            <circle cx="@P(c)" cy="@P(r)" r="@StoneR" class="gm-stone @(stone == 1 ? "is-black" : "is-white") @(View.LastMove == at && !Counting ? "is-new" : "") @(dead ? "is-dead" : "")" />
                             @if (View.LastMove == at && !Counting)
                             {
                                 <circle cx="@P(c)" cy="@P(r)" r="6" class="go-last @(stone == 1 ? "on-black" : "on-white")" />
@@ -75,10 +76,22 @@
                         }
                     </g>
                 }
+                @if (taken.Count > 0)
+                {
+                    @* Captured stones fade out where they stood. *@
+                    <g class="go-taken" aria-hidden="true" @key="@($"taken-{View.GameNumber}-{View.MoveCount}")">
+                        @foreach (var (at, stone) in taken)
+                        {
+                            <circle cx="@P(at % N)" cy="@P(at / N)" r="@StoneR" class="gm-stone @(stone == 1 ? "is-black" : "is-white")" />
+                        }
+                    </g>
+                }
             </svg>
+            </BoardZoom>
         </div>
 
         <aside class="jq-panel gm-panel go-panel" aria-live="polite">
+            <TableTips @ref="tips" Pref="go.tips" Fitting="FittingTips()" />
             @Status()
             @if (View.SecondsLeft is not null && View.SecondsTotal > 0)
             {
@@ -149,6 +162,7 @@
     bool CanMark => Counting && !View.Estimating && View.MySide is not null;
     bool ShowOwners => View.Score is not null && (Counting || (View.IsOver && View.End == GoEnd.Score));
 
+    TableTips? tips;
     int? pending;
     int? hint;
     string pointerType = "mouse";
@@ -156,12 +170,18 @@
     bool reviewing;
     int lastVersion = -1;
     string timerStyle = "";
+    /// <summary>The stones the last move took, and the board before it.</summary>
+    List<(int Point, byte Stone)> taken = [];
+    byte[] boardBefore = [];
+    int movesBefore, gameBefore;
 
     string Name(GoSide side)
     {
         int s = (int)side;
         return View.IsBot[s] ? T.BotName(View.BotIndex[s]) : View.Names[s];
     }
+
+    string ChipCss(GoSide side) => $"{(IsActive(side) ? "is-active" : "")} {(View.MySide == side ? "is-me" : "")}";
 
     bool IsActive(GoSide side) => View.Phase == GoPhase.Playing && View.ToMove == side;
 
@@ -176,6 +196,13 @@
         if (View.Version != lastVersion)
         {
             lastVersion = View.Version;
+            if (View.MoveCount != movesBefore || View.GameNumber != gameBefore)
+            {
+                taken = View.LastCaptured > 0 && View.GameNumber == gameBefore && View.MoveCount == movesBefore + 1
+                    ? [.. Enumerable.Range(0, View.Board.Length).Where(p => boardBefore[p] != 0 && View.Board[p] == 0).Select(p => (p, boardBefore[p]))]
+                    : [];
+                (boardBefore, movesBefore, gameBefore) = (View.Board, View.MoveCount, View.GameNumber);
+            }
             pending = null;
             confirmResign = false;
             if (!View.IsOver) reviewing = false;
@@ -183,6 +210,52 @@
                 ? FormattableString.Invariant($"--from:{Math.Clamp(left / View.SecondsTotal * 100, 0, 100):0.#}%;animation-duration:{left:0.##}s")
                 : "";
         }
+    }
+
+    Task ShowTips() => tips?.ShowAgain() ?? Task.CompletedTask;
+
+    string EndSound => !View.IsOver ? "" : View.Winner is null || View.MySide is null ? "gong" : View.Winner == View.MySide ? "win" : "lose";
+
+    /// <summary>The first-game tips that fit this moment, most urgent first.</summary>
+    IEnumerable<GameTip> FittingTips()
+    {
+        if (!View.MyTurn || View.MySide is not GoSide me) yield break;
+        yield return new("start", L["Put stones where the lines cross to surround empty points. Stones never move, and whoever holds more of the board at the end wins. The corners are the easiest places to start."]);
+        if (View.LastPassBy is not null)
+            yield return new("passed", L["Your opponent passed: they see nothing more to gain. If you agree, pass too and the game is counted."]);
+        byte mine = GoGame.Stone(me);
+        if (HasLastLiberty(GoBoard.Opp(mine)))
+            yield return new("capture", L["Some of your opponent's stones have only one empty point left beside them. Play there and you capture them."]);
+        if (HasLastLiberty(mine))
+            yield return new("atari", L["Some of your stones have only one empty point left beside them. If your opponent plays there, they are captured. Add a stone there to escape, if that gives them more room."]);
+        if (View.MoveCount > N * N * 2 / 3)
+            yield return new("end", L["When there is nothing left to gain, press Pass. After two passes in a row the game is counted."]);
+    }
+
+    /// <summary>Does this colour have a chain with one empty point left beside it?</summary>
+    bool HasLastLiberty(byte colour)
+    {
+        var seen = new bool[N * N];
+        for (int start = 0; start < seen.Length; start++)
+        {
+            if (seen[start] || View.Board[start] != colour) continue;
+            var free = new HashSet<int>();
+            var stack = new Stack<int>([start]);
+            seen[start] = true;
+            while (stack.Count > 0)
+            {
+                int p = stack.Pop(), r = p / N, c = p % N;
+                foreach (var (nr, nc) in new[] { (r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1) })
+                {
+                    if (nr < 0 || nc < 0 || nr >= N || nc >= N) continue;
+                    int q = nr * N + nc;
+                    if (View.Board[q] == 0) free.Add(q);
+                    else if (View.Board[q] == colour && !seen[q]) { seen[q] = true; stack.Push(q); }
+                }
+            }
+            if (free.Count == 1) return true;
+        }
+        return false;
     }
 
     /// <summary>A mouse click places at once; a tap first marks the point, and a second tap on it places. While counting, a click marks a chain dead or alive.</summary>
@@ -206,6 +279,7 @@
     {
         pending = null;
         hint = null;
+        if (tips is not null) await tips.Acted();
         await OnPlace.InvokeAsync(point);
     }
 
@@ -279,7 +353,7 @@
         }
         if (View.MyTurn)
         {
-            <p class="mj-status"><strong>@L["Your turn."]</strong>
+            <p class="mj-status"><span class="gm-dot bd-dot @(View.MySide == GoSide.Black ? "is-black" : "is-white")"></span><strong>@L["Your turn."]</strong>
                 @(pending is null ? L["Tap a point to place a stone."] : L["Tap it again to place it."])</p>
         }
         else

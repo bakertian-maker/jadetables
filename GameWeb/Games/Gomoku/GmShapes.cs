@@ -28,7 +28,7 @@ public enum GmShape : byte
 public static class GmShapes
 {
     const int Span = 4;
-    static readonly int[] Pow3 = [1, 3, 9, 27, 81, 243, 729, 2187, 6561];
+    internal static readonly int[] Pow3 = [1, 3, 9, 27, 81, 243, 729, 2187, 6561];
     static readonly GmShape[] Table = BuildTable();
 
     public static readonly (int Dr, int Dc)[] Directions = [(0, 1), (1, 0), (1, 1), (1, -1)];
@@ -113,7 +113,10 @@ public static class GmShapes
     }
 
     /// <summary>The shape along one direction if <paramref name="stone"/> (1 or 2) is placed at (row, col).</summary>
-    public static GmShape ShapeAt(ReadOnlySpan<byte> board, int row, int col, int dir, byte stone)
+    public static GmShape ShapeAt(ReadOnlySpan<byte> board, int row, int col, int dir, byte stone) => Table[CodeAt(board, row, col, dir, stone)];
+
+    /// <summary>The line through a point as a number: nine places in base 3 (0 empty, 1 own, 2 blocked), the middle one own.</summary>
+    internal static int CodeAt(ReadOnlySpan<byte> board, int row, int col, int dir, byte stone)
     {
         var (dr, dc) = Directions[dir];
         int code = Pow3[Span];   // the middle point: own
@@ -124,7 +127,33 @@ public static class GmShapes
             int v = !GmGame.OnBoard(r, c) ? 2 : board[r * GmGame.Size + c] switch { 0 => 0, var s when s == stone => 1, _ => 2 };
             code += v * Pow3[k + Span];
         }
-        return Table[code];
+        return code;
+    }
+
+    internal static GmShape ShapeOf(int code) => Table[code];
+
+    /// <summary>Each pattern's part in <see cref="ScoreOf"/>, packed so four add up in one go: fives, fours, open threes, points.</summary>
+    static readonly int[] Packed = Table.Select(shape => shape switch
+    {
+        GmShape.Five => 1 << 28,
+        GmShape.OpenFour => 2 << 24,
+        GmShape.Four => (1 << 24) + FourScore,
+        GmShape.OpenThree => (1 << 20) + OpenThreeScore,
+        GmShape.Three => 500,
+        GmShape.OpenTwo => 300,
+        GmShape.Two => 40,
+        _ => 0,
+    }).ToArray();
+
+    /// <summary><see cref="Score"/> from the four line patterns through a point.</summary>
+    internal static int ScoreOf(ReadOnlySpan<int> codes)
+    {
+        int sum = Packed[codes[0]] + Packed[codes[1]] + Packed[codes[2]] + Packed[codes[3]];
+        if (sum >= 1 << 28) return FiveScore;
+        int fours = sum >> 24, openThrees = (sum >> 20) & 15;
+        if (fours >= 2) return OpenFourScore;
+        if (fours == 1 && openThrees >= 1) return FourThreeScore;
+        return openThrees >= 2 ? DoubleThreeScore : sum & 0xFFFFF;
     }
 
     public const int FiveScore = 10_000_000;
@@ -140,23 +169,8 @@ public static class GmShapes
     public static int Score(ReadOnlySpan<byte> board, int cell, byte stone)
     {
         int row = cell / GmGame.Size, col = cell % GmGame.Size;
-        int fours = 0, openThrees = 0, score = 0;
-        for (int d = 0; d < 4; d++)
-        {
-            switch (ShapeAt(board, row, col, d, stone))
-            {
-                case GmShape.Five: return FiveScore;
-                case GmShape.OpenFour: fours += 2; break;
-                case GmShape.Four: fours++; score += FourScore; break;
-                case GmShape.OpenThree: openThrees++; score += OpenThreeScore; break;
-                case GmShape.Three: score += 500; break;
-                case GmShape.OpenTwo: score += 300; break;
-                case GmShape.Two: score += 40; break;
-            }
-        }
-        if (fours >= 2) return OpenFourScore;
-        if (fours == 1 && openThrees >= 1) return FourThreeScore;
-        if (openThrees >= 2) return DoubleThreeScore;
-        return score;
+        Span<int> codes = stackalloc int[4];
+        for (int d = 0; d < 4; d++) codes[d] = CodeAt(board, row, col, d, stone);
+        return ScoreOf(codes);
     }
 }
