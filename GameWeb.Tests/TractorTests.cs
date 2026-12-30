@@ -277,4 +277,95 @@ public class TractorTests
         }
         Assert.True(offered > 2000);
     }
+
+    /// <summary>The look-ahead's quick way of playing keeps to the rules, and sees who wins each trick as the game does.</summary>
+    [Fact]
+    public void Expert_play_outs_follow_the_rules()
+    {
+        int throwsAnswered = 0;
+        for (int seed = 0; seed < 300; seed++)
+        {
+            var rng = new Random(seed);
+            var g = new TrGame(new TrSettings(), rng);
+            var pack = TrCards.ShuffledPack(rng);
+            g.StartWithHands(Enumerable.Range(0, 4).Select(s => pack.Skip(s * 25).Take(25).ToList()).ToArray(), pack.Skip(100).ToList(), seed % 4, [2 + seed % 13, 2 + seed / 3 % 13]);
+            while (g.Phase != TrPhase.DealOver)
+            {
+                int seat = g.CurrentSeat;
+                // Now and then a Medium player joins in, or throws two cards of a suit, so that all kinds of tricks come up.
+                if (g.Phase != TrPhase.Playing || rng.Next(5) == 0)
+                {
+                    Assert.True(g.Apply(seat, TrBot.Decide(g, seat, TrLevel.Medium, rng)));
+                    continue;
+                }
+                if (g.IsLeading(seat) && rng.Next(3) == 0)
+                {
+                    var suit = g.Hands[seat].GroupBy(g.Trump.Group).MaxBy(x => x.Count())!;
+                    Assert.True(g.Apply(seat, new TrAction(TrActionType.Play, suit.Take(1 + rng.Next(4)).ToList())));
+                    continue;
+                }
+                if (g.CurrentTrick.Count > 0 && !TrPlays.Shape(g.CurrentTrick[0].Cards, g.Trump)!.IsSingleUnit) throwsAnswered++;
+                var (cards, leads) = TrExpert.QuickPlay(g, seat);
+                Assert.True(g.CheckPlay(seat, cards, out var actual) && actual.Count == cards.Count, string.Join(' ', cards.Select(TrCards.Label)));
+                bool ends = g.CurrentTrick.Count == 3;
+                Assert.True(g.Apply(seat, new TrAction(TrActionType.Play, cards)));
+                Assert.Equal((ends ? g.LastTrickWinner : g.TrickLeader()) == seat, leads);
+            }
+        }
+        Assert.True(throwsAnswered > 200, $"{throwsAnswered}");
+    }
+
+    /// <summary>Difficult doesn't look at cards it can't see: swapping the others' hands, or the kitty, changes nothing.</summary>
+    [Fact]
+    public void Difficult_decides_from_what_it_can_see()
+    {
+        for (int seed = 0; seed < 16; seed++)
+        {
+            var pack = TrCards.ShuffledPack(new Random(seed));
+            var kitty = pack.Skip(100).ToList();
+            List<int> Hand(int k) => pack.Skip(k * 25).Take(25).ToList();
+            IReadOnlyList<int> Lead(params int[] order)
+            {
+                var g = new TrGame(new TrSettings(), new Random(1));
+                g.StartWithHands(order.Select(Hand).ToArray(), kitty, dealer: 0);
+                while (g.Phase == TrPhase.Bidding) g.Apply(g.CurrentSeat, new TrAction(TrActionType.Pass));
+                g.Apply(0, new TrAction(TrActionType.Bury, TrBot.ChooseBury(g, 0, TrLevel.Difficult)));
+                return TrBot.Decide(g, 0, TrLevel.Difficult, new Random(3)).Cards!;
+            }
+            Assert.Equal(Lead(0, 1, 2, 3), Lead(0, 3, 1, 2));
+
+            // Second to play, with the dealer leading the same card but having buried others.
+            IReadOnlyList<int> Answer(bool swap)
+            {
+                var g = new TrGame(new TrSettings(), new Random(1));
+                g.StartWithHands([Hand(0), Hand(1), Hand(2), Hand(3)], kitty, dealer: 0);
+                while (g.Phase == TrPhase.Bidding) g.Apply(g.CurrentSeat, new TrAction(TrActionType.Pass));
+                var lead = g.Hands[0][^1];
+                var others = g.Hands[0].Where(c => c != lead).ToList();
+                g.Apply(0, new TrAction(TrActionType.Bury, (swap ? others.TakeLast(8) : others.Take(8)).ToList()));
+                g.Apply(0, new TrAction(TrActionType.Play, [lead]));
+                return TrBot.Decide(g, 1, TrLevel.Difficult, new Random(3)).Cards!;
+            }
+            Assert.Equal(Answer(false), Answer(true));
+        }
+    }
+
+    [Fact]
+    [Trait("Category", "Strength")]   // statistical: skipped by Deploy/build-release.ps1
+    public void Two_difficult_players_win_most_deals_against_two_medium()
+    {
+        const int deals = 600;
+        int won = 0;
+        Parallel.For(0, deals, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i =>
+        {
+            int team = i % 2;
+            var rng = new Random(i);
+            var g = new TrGame(new TrSettings { MaxDeals = 1 }, new Random(i / 2));   // each deal from both sides
+            g.StartMatch();
+            while (g.Phase != TrPhase.DealOver)
+                Assert.True(g.Apply(g.CurrentSeat, TrBot.Decide(g, g.CurrentSeat, TrGame.TeamOf(g.CurrentSeat) == team ? TrLevel.Difficult : TrLevel.Medium, rng)));
+            if (g.LastResult!.UpTeam == team) Interlocked.Increment(ref won);
+        });
+        Assert.True(won > deals * 0.8, $"{100.0 * won / deals:0}% of deals");
+    }
 }

@@ -11,8 +11,8 @@ public enum TrLevel { Beginner, Medium, Difficult }
 /// winners (aces, top pairs and tractors), gives points to a partner who is winning, and beats opponents
 /// cheaply when the trick is worth it.</item>
 /// <item><b>Difficult</b> also counts every card played (and, as dealer, the kitty), so it knows which of
-/// its cards are now the highest left; it draws trumps when its team is strong in them and saves its big
-/// trumps for tricks with points.</item>
+/// its cards are now the highest left. It then plays its best options to the end on many random deals of the cards
+/// it can't see (<see cref="TrExpert"/>), and keeps the one that works out best for its team.</item>
 /// </list>
 /// It never looks at other players' cards.
 /// </summary>
@@ -185,7 +185,51 @@ public static class TrBot
             return LowestPlay(g, seat);
         }
         var unseen = level == TrLevel.Difficult ? Unseen(g, seat) : null;
-        return g.CurrentTrick.Count == 0 ? Lead(g, seat, level, unseen, rng) : FollowSmart(g, seat, level, unseen);
+        var advised = g.CurrentTrick.Count == 0 ? Lead(g, seat, level, unseen, rng) : FollowSmart(g, seat, level, unseen);
+        return level == TrLevel.Difficult ? [.. TrExpert.Choose(g, seat, Options(g, seat, advised, unseen!), rng)] : advised;
+    }
+
+    /// <summary>Most options the Difficult player's look-ahead compares.</summary>
+    const int Shortlist = 14;
+
+    /// <summary>What the Difficult player's look-ahead chooses between: what the rules of thumb advise first, then other sensible plays.</summary>
+    internal static List<IReadOnlyList<int>> Options(TrGame g, int seat, IReadOnlyList<int> advised, List<int> unseen)
+    {
+        var hand = g.Hands[seat];
+        var t = g.Trump;
+        var options = new List<IReadOnlyList<int>> { advised };
+        if (g.CurrentTrick.Count == 0)
+        {
+            foreach (var cards in hand.GroupBy(t.Group))
+            {
+                var units = TrPlays.Shape(cards.ToList(), t)!.Units;   // biggest first, then highest first
+                var singles = units.Where(u => u.Kind == TrUnitKind.Single).ToList();
+                options.AddRange(units.Where(u => u.Kind != TrUnitKind.Single).Take(2).Select(u => u.Cards));
+                if (singles.Count > 0)
+                {
+                    options.Add(singles[0].Cards);
+                    options.Add(singles[^1].Cards);
+                    if (singles.FindLast(u => TrCards.Points(u.Cards) == 0) is { } plain) options.Add(plain.Cards);
+                }
+                var sure = units.Where(u => !TrPlays.CanBeat(unseen, u, cards.Key, t)).ToList();
+                if (sure.Count > 1) options.Add(sure.SelectMany(u => u.Cards).ToList());
+                if (sure.Count > 0) options.Add(sure[0].Cards);
+            }
+        }
+        else
+        {
+            var led = g.CurrentTrick[0].Cards;
+            options.Add(Follow(hand, led, t, c => Cost(c, t) + TrCards.Points(c) * 2));      // low, keeping points
+            options.Add(Follow(hand, led, t, c => Cost(c, t) * 0.2 - TrCards.Points(c) * 3 + (t.IsTrump(c) ? 15 : 0)));   // giving points
+            var wins = WinningFollows(g, seat);
+            if (wins.Count > 0) options.AddRange([wins[0], wins[^1], wins[wins.Count / 2]]);
+            if (wins.Find(w => TrCards.Points(w) > 0) is { } scoring) options.Add(scoring);
+            // Out of the suit: get rid of the last cards of another one.
+            if (hand.Count(c => t.Group(c) == t.Group(led[0])) < led.Count)
+                foreach (int group in hand.Select(t.Group).Where(x => x != TrCards.TrumpGroup).Distinct())
+                    options.Add(Follow(hand, led, t, c => Cost(c, t) + TrCards.Points(c) * 2 - (t.Group(c) == group ? 60 : 0)));
+        }
+        return options.DistinctBy(o => string.Join(',', o.Select(TrCards.Face).Order())).Take(Shortlist).ToList();
     }
 
     /// <summary>Is this unit sure to win: nobody can hold anything higher of the same kind?</summary>
