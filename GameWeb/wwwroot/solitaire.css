@@ -1,7 +1,8 @@
 .solitaire-page { max-width: 1080px; }
 
 .solitaire-heading,
-.solitaire-toolbar {
+.solitaire-top,
+.solitaire-panel {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -12,9 +13,13 @@
 .solitaire-heading { margin-bottom: 1.25rem; }
 .solitaire-heading h1, .solitaire-heading p { margin: 0; }
 .solitaire-heading p { margin-top: .35rem; }
-.solitaire-heading a { color: var(--ink); text-underline-offset: .2em; }
 
 .solitaire-play {
+    /* The space the board leaves free for everything else on the screen. */
+    --others: 372px;
+    /* Width and height of the board, in tile widths: a row is 1.32 of them high. */
+    --wide: calc(var(--cols) + .7);
+    --high: calc(var(--rows) * 1.32 + .75);
     overflow: hidden;
     border: 1px solid #d5c7a8;
     border-radius: 1rem;
@@ -23,9 +28,18 @@
     box-shadow: 0 14px 34px #211a101a;
 }
 
-.solitaire-toolbar { padding: .75rem clamp(.75rem, 3vw, 1.5rem); }
+.solitaire-top { padding: .6rem clamp(.75rem, 3vw, 1.5rem); }
 .solitaire-count { display: flex; align-items: baseline; gap: .65rem; }
 .solitaire-count strong { min-width: 3ch; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.solitaire-links { display: flex; align-items: center; gap: 1.1rem; }
+.solitaire-links :is(a, .mj-link-button) { color: #173d33; font-weight: 500; text-decoration: none; }
+.solitaire-links :is(a, .mj-link-button):hover { color: #173d33; text-decoration: underline; }
+.solitaire-links .mj-link-button[aria-pressed="false"] { color: #64726c; }
+.solitaire-links .solitaire-leave { display: none; }
+
+.solitaire-panel { padding: .7rem clamp(.75rem, 3vw, 1.5rem); min-height: 4.4rem; box-sizing: border-box; }
+.solitaire-panel .mj-guide { flex: 1 1 100%; max-width: none; box-sizing: border-box; background: #e6efe4; box-shadow: none; justify-content: space-between; }
+.solitaire-status { flex: 1 1 18rem; margin: 0; }
 .solitaire-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
 .solitaire-actions .btn:not(.btn-primary) {
     background: #fffcf4;
@@ -36,7 +50,7 @@
 .solitaire-actions .btn:disabled { opacity: .5; cursor: default; }
 
 .solitaire-felt {
-    padding: clamp(8px, 2vw, 24px);
+    padding: clamp(6px, 1.4vw, 16px);
     background:
         radial-gradient(ellipse at 50% 35%, #256b56, transparent 72%),
         repeating-linear-gradient(135deg, #ffffff05 0 1px, transparent 1px 4px),
@@ -47,21 +61,22 @@
 .solitaire-board {
     container-type: inline-size;
     position: relative;
-    max-width: 700px;
+    width: min(100%, 860px, max(180px, calc((100svh - var(--others)) * var(--wide) / var(--high))));
     margin-inline: auto;
-    aspect-ratio: 17 / 12;
-    border: 1px solid #d6b97750;
-    border-radius: .65rem;
+    aspect-ratio: var(--wide) / var(--high);
+    outline: none;
 }
+/* Until the browser has said whether there is a game to go on with. */
+.solitaire-slot { transition: opacity .25s; }
+.solitaire-play:not(.is-ready) .solitaire-slot { opacity: 0; }
 
 .solitaire-slot {
-    --pitch: calc(100cqw / 17);
-    --row: calc(var(--pitch) * 1.32);
+    --pitch: calc(100cqw / var(--wide));
     --rise: calc(var(--pitch) * .14);
     position: absolute;
     z-index: calc(1 + var(--layer));
-    left: calc((1 + var(--x) / 2) * var(--pitch) + var(--layer) * var(--rise));
-    top: calc((.55 + var(--y) / 2) * var(--row) - var(--layer) * var(--rise));
+    left: calc((.06 + var(--x) / 2) * var(--pitch) + var(--layer) * var(--rise));
+    top: calc((.6 + var(--y) * .66) * var(--pitch) - var(--layer) * var(--rise));
 }
 
 .solitaire-slot .mj-tile {
@@ -71,20 +86,34 @@
 }
 
 .solitaire-slot.is-blocked .mj-tile { filter: brightness(.78) saturate(.72); }
+.solitaire-slot.is-refused { animation: solitaire-refuse .3s; }
+@keyframes solitaire-refuse { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+
+/* A pair that was just removed. */
+.solitaire-slot.is-gone { z-index: 9; pointer-events: none; opacity: 0; animation: solitaire-gone .38s ease-out; }
+@keyframes solitaire-gone {
+    0% { opacity: 1; transform: none; }
+    35% { opacity: 1; transform: translateY(-12%) scale(1.1); }
+    100% { opacity: 0; transform: translateY(-30%) scale(.8); }
+}
+@media (prefers-reduced-motion: reduce) { .solitaire-slot { animation: none !important; } }
 
 .solitaire-slot .mj-tile.is-clickable,
 .solitaire-slot .mj-tile.is-selected { transform: none !important; }
 
-.solitaire-slot button.mj-tile:hover,
 .solitaire-slot button.mj-tile:focus-visible,
 .solitaire-slot .mj-tile.is-selected {
-    background: #fff1bd;
-    outline: 2px solid #e4af40;
+    background: #ffe28a;
+    outline: 3px solid #e4a11b;
     outline-offset: -2px;
+}
+@media (hover: hover) {
+    .solitaire-slot button.mj-tile:hover { background: #fff1bd; outline: 2px solid #e4af40; outline-offset: -2px; }
 }
 
 .solitaire-slot .mj-tile.is-highlight {
-    outline: 2px solid #df9b35;
+    background: #d8f3c9;
+    outline: 3px solid #2f9a55;
     outline-offset: -2px;
 }
 
@@ -92,21 +121,60 @@
     position: absolute;
     inset: 0;
     display: grid;
-    align-content: center;
-    justify-items: center;
-    gap: 1rem;
+    place-content: center;
     color: #fff1cf;
-    font-size: clamp(1.3rem, 4vw, 2.5rem);
+    font-size: clamp(1.6rem, 5vw, 2.5rem);
+    text-align: center;
 }
 
-.solitaire-status {
-    min-height: 3em;
-    margin: 0;
-    padding: .7rem clamp(.75rem, 3vw, 1.5rem);
+/* A phone held upright: the game takes the whole screen, with the buttons under the board. */
+@media (max-width: 600px) and (orientation: portrait) {
+    body:has(.solitaire-play) .site-header,
+    body:has(.solitaire-play) .site-footer,
+    .solitaire-heading { display: none; }
+    .solitaire-page { padding: 0; }
+    .solitaire-play { --others: 158px; display: flex; flex-direction: column; min-height: 100svh; border: 0; border-radius: 0; box-shadow: none; }
+    .solitaire-top { flex-wrap: nowrap; padding: 4px 12px; min-height: 40px; box-sizing: border-box; font-size: .92rem; }
+    .solitaire-count { gap: 6px; }
+    .solitaire-count strong { min-width: 0; font-size: 1.2rem; }
+    .solitaire-links { gap: 13px; }
+    .solitaire-links .solitaire-leave { display: inline; }
+    .solitaire-felt { flex: 1; display: grid; align-items: center; padding: 4px 8px 6px; }
+    .solitaire-panel { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 6px; padding: 7px 10px; min-height: 104px; justify-content: center; }
+    .solitaire-panel .mj-guide { flex: none; }
+    /* A tip takes the place of the message and the buttons, so the board never moves. */
+    .solitaire-panel:has(.mj-guide) > :is(.solitaire-status, .solitaire-actions) { display: none; }
+    .solitaire-status { flex: none; font-size: .88rem; line-height: 1.3; }
+    .solitaire-actions { flex-wrap: nowrap; }
+    .solitaire-actions .btn { flex: 1 1 auto; padding: 8px 6px; min-height: 42px; font-size: .86rem; white-space: nowrap; justify-content: center; }
 }
-
-@media (max-width: 540px) {
-    .solitaire-actions .btn { padding-inline: .63rem; }
+@media (max-width: 350px) and (orientation: portrait) {
+    .solitaire-count span { display: none; }
+    .solitaire-status { font-size: .82rem; }
+    .solitaire-panel .mj-guide { font-size: .78rem; line-height: 1.28; padding: 5px 9px; }
+}
+/* Held sideways: the board on the left, everything else beside it. */
+@media (orientation: landscape) and (max-height: 520px) {
+    body:has(.solitaire-play) .site-header,
+    body:has(.solitaire-play) .site-footer,
+    .solitaire-heading { display: none; }
+    .solitaire-page { padding: 0; max-width: none; }
+    .solitaire-play {
+        --others: 12px; display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(190px, 27%); min-height: 100svh;
+        border: 0; border-radius: 0; box-shadow: none;
+    }
+    .solitaire-felt { grid-area: 1 / 1 / 3 / 2; padding: 6px; display: grid; align-items: center; }
+    .solitaire-top { padding: 8px 10px 0; gap: 4px 12px; font-size: .85rem; align-content: flex-start; }
+    .solitaire-count strong { min-width: 0; font-size: 1.2rem; }
+    .solitaire-links { gap: 11px; }
+    .solitaire-links .solitaire-leave { display: inline; }
+    .solitaire-panel { padding: 8px 10px; gap: 8px; align-content: flex-start; font-size: .88rem; }
+    .solitaire-panel .mj-guide { flex-direction: column; font-size: .8rem; padding: 7px 9px; gap: 6px; }
+    .solitaire-panel .mj-guide-buttons { flex-direction: row; gap: 12px; }
+    .solitaire-panel:has(.mj-guide) > .solitaire-status { display: none; }
+    .solitaire-status { flex: 1 1 100%; line-height: 1.35; }
+    .solitaire-links .mj-hide-sm { display: none; }
+    .solitaire-links .mj-show-sm { display: block; }
 }
 
 .solitaire-rules { max-width: 840px; }
@@ -139,3 +207,5 @@
     transform: translateY(-13px);
 }
 .solitaire-rule-examples figcaption { padding: .7rem .85rem; }
+
+/* Release 2026-12-31: changed so browsers fetch this file again. */

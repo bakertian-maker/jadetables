@@ -1,22 +1,27 @@
+@* The whole game: there is no room, so the browser keeps the game (as a short text) for when the page is opened again. *@
 @using GameWeb.Games.MahjongSolitaire
+@using GameWeb.Games.Rooms
 @using System.Globalization
 @implements IDisposable
 @inject UpdateMode Update
 @inject Measure Measure
+@inject GameWeb.Accounts.PlayerAccountLinker Links
+@inject GameWeb.Accounts.AccountPrefs Prefs
+@inject IJSRuntime JS
 
 <UpdateNotice />
 
-<div class="solitaire-play">
-    <div class="solitaire-toolbar">
+<div class="solitaire-play @(ready ? "is-ready" : "") is-@(game.Layout.Name)"
+     style="@FormattableString.Invariant($"--cols:{game.Layout.Columns};--rows:{game.Layout.Rows}")">
+    <div class="solitaire-top">
         <div class="solitaire-count">
             <strong>@game.Remaining</strong>
             <span>@L["Tiles remaining"]</span>
         </div>
-        <div class="solitaire-actions">
-            <button type="button" class="btn btn-sm" @onclick="ShowHint" disabled="@(available is null)">@L["Hint"]</button>
-            <button type="button" class="btn btn-sm" @onclick="Undo" disabled="@(!game.CanUndo)">@L["Undo"]</button>
-            <button type="button" class="btn btn-sm" @onclick="Restart" disabled="@(!game.CanUndo)">@L["Restart deal"]</button>
-            <button type="button" class="btn btn-sm btn-primary" @onclick="NewDeal">@L["New deal"]</button>
+        <div class="solitaire-links">
+            <TableTools SoundOn="soundOn" SoundTitle="@L["Tile sounds"]" OnToggleSound="ToggleSound" OnShowTips="ShowTips" />
+            <a href="mahjong-solitaire/rules" target="_blank">@L["Rules"]</a>
+            <a href="./" class="solitaire-leave">@L["Leave"]</a>
         </div>
     </div>
     <div class="solitaire-felt">
@@ -25,15 +30,24 @@
             {
                 if (!game.IsPresent(index)) continue;
                 var tile = index;
-                var position = game.Positions[tile];
                 var free = game.IsFree(tile);
-                <div @key="tile" class="solitaire-slot @(free ? "" : "is-blocked")"
-                     style="@PositionStyle(position)" aria-hidden="@(free ? null : "true")">
+                <div @key="tile" class="solitaire-slot @(free ? "" : "is-blocked") @(blocked == tile ? "is-refused" : "")"
+                     style="@PositionStyle(game.Positions[tile])" aria-hidden="@(free ? null : "true")" @onclick="() => TapBlocked(tile)">
                     <MjTile Kind="@game.KindAt(tile)" ShowIndex="false"
                             Selected="@(selected == tile)"
-                            Highlight="@(hint is { } pair && (pair.First == tile || pair.Second == tile))"
+                            Highlight="@(hint is { } h && (h.Pair.First == tile || h.Pair.Second == tile))"
                             OnClick="@(free ? EventCallback.Factory.Create<MouseEventArgs>(this, e => Select(tile, e)) : default)" />
                 </div>
+            }
+            @if (gone is { } pair)
+            {
+                @* The pair just removed fades away; the key is new each time, so it always starts afresh. *@
+                @foreach (var tile in new[] { pair.First, pair.Second })
+                {
+                    <div @key="@($"gone-{moves}-{tile}")" class="solitaire-slot is-gone" style="@PositionStyle(game.Positions[tile])" aria-hidden="true">
+                        <MjTile Kind="@game.KindAt(tile)" ShowIndex="false" />
+                    </div>
+                }
             }
             @if (game.Remaining == 0)
             {
@@ -43,41 +57,134 @@
             }
         </div>
     </div>
-    <p class="solitaire-status" role="status">@Status</p>
+    <div class="solitaire-panel">
+        <TableTips @ref="tips" Pref="ms.tips" Fitting="FittingTips()" />
+        <p class="solitaire-status" role="status">@Status</p>
+        <div class="solitaire-actions">
+            @if (asking == Question.Deal)
+            {
+                <button type="button" class="btn btn-sm" @onclick="() => NewDeal(SolitaireLayout.Turtle)">@L["Turtle (wide)"]</button>
+                <button type="button" class="btn btn-sm" @onclick="() => NewDeal(SolitaireLayout.Tower)">@L["Tower (upright)"]</button>
+                <button type="button" class="btn btn-sm" @onclick="() => asking = Question.None">@L["Cancel"]</button>
+            }
+            else if (asking == Question.Restart)
+            {
+                <button type="button" class="btn btn-sm btn-primary" @onclick="Restart">@L["Restart deal"]</button>
+                <button type="button" class="btn btn-sm" @onclick="() => asking = Question.None">@L["Cancel"]</button>
+            }
+            else
+            {
+                @if (Stuck)
+                {
+                    <button type="button" class="btn btn-sm btn-primary" @onclick="Shuffle">@L["Shuffle the tiles"]</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-sm" @onclick="ShowHint" disabled="@(available is null)">@L["Hint"]</button>
+                }
+                <button type="button" class="btn btn-sm" @onclick="Undo" disabled="@(!game.CanUndo || game.Remaining == 0)">@L["Undo"]</button>
+                <button type="button" class="btn btn-sm" @onclick="() => Ask(Question.Restart)" disabled="@(!game.CanUndo)">@L["Restart deal"]</button>
+                <button type="button" class="btn btn-sm @(game.Remaining == 0 ? "btn-primary" : "")" @onclick="() => Ask(Question.Deal)">@L["New deal"]</button>
+            }
+        </div>
+    </div>
 </div>
 
 @code {
+    enum Question { None, Deal, Restart }
+
+    /// <summary>The names the browser keeps the game, and the layout the player last chose, under.</summary>
+    const string GamePref = "solitaire", LayoutPref = "solitaire.layout";
+
     [PersistentState] public int? DealSeed { get; set; }
 
     SolitaireGame game = default!;
     ElementReference board;
+    TableTips? tips;
+    /// <summary>False until the browser has said whether there is a game to go on with. The tiles stay hidden until then.</summary>
+    bool ready;
+    bool soundOn = true;
     int? selected;
+    int? blocked;
     TilePair? available;
-    TilePair? hint;
+    SolitaireHint? hint;
+    TilePair? gone;
+    int moves;
     bool mismatch;
-    /// <summary>Tells deals apart when counting games.</summary>
-    Guid deal = Guid.NewGuid();
+    bool cannotShuffle;
+    Question asking;
 
     protected override void OnInitialized()
     {
         DealSeed ??= Random.Shared.Next();
-        game = SolitaireGame.Deal(new Random(DealSeed.Value));
+        game = SolitaireGame.Deal(SolitaireLayout.Turtle, DealSeed.Value);
         Refresh();
     }
 
-    string Status => game.Remaining == 0 ? L["Board cleared!"]
-        : available is null ? L["No free pairs. Undo a move or start another deal."]
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            soundOn = await JS.InvokeAsync<bool>("gameweb.soundEnabled");
+            if (await Links.CurrentAsync() is { } account && await Prefs.PrefsAsync(account.UserId) is { } prefs)
+            {
+                soundOn = prefs.SoundOn;
+                await JS.InvokeVoidAsync("gameweb.syncPrefs", soundOn, null);
+            }
+            if (SolitaireGame.Load(await JS.InvokeAsync<string?>("gameweb.getPref", GamePref)) is { Remaining: > 0 } saved)
+                game = saved;
+            else
+            {
+                var chosen = SolitaireLayout.Named(await JS.InvokeAsync<string?>("gameweb.getPref", LayoutPref) ?? "")
+                    ?? (await JS.InvokeAsync<bool>("gameweb.uprightPhone") ? SolitaireLayout.Tower : SolitaireLayout.Turtle);
+                if (chosen != game.Layout) game = SolitaireGame.Deal(chosen, game.Seed);
+            }
+            ready = true;
+            Refresh();
+            StateHasChanged();
+        }
+        catch (Exception e) when (e is JSDisconnectedException or TaskCanceledException)
+        {
+            // The browser has gone.
+        }
+    }
+
+    bool Stuck => available is null && game.Remaining > 0;
+
+    string Status => asking == Question.Deal ? (game.CanUndo && game.Remaining > 0 ? L["Start a new deal? This game will be lost."] : L["Choose a layout."])
+        : asking == Question.Restart ? L["Put all the tiles back and start this deal again?"]
+        : game.Remaining == 0 ? L["Board cleared!"]
+        : cannotShuffle ? L["These last tiles can't be shuffled into pairs. Undo a move or start another deal."]
+        : Stuck ? L["No free pairs. Shuffle the tiles that are left, undo a move or start another deal."]
+        : blocked is int b ? (game.IsCovered(b) ? L["That tile is blocked: another tile lies on it."] : L["That tile is blocked: it has tiles on both its left and its right."])
         : mismatch ? L["Choose a tile with the same face."]
+        : hint is { Solvable: false } ? L["Here is a free pair, but this board can't be cleared any more. Undo a few moves, or play on and shuffle when you are stuck."]
         : hint is not null ? L["A free pair is highlighted."]
         : L["Match two uncovered tiles with an open left or right side."];
+
+    /// <summary>The first-game tips that fit this moment, most urgent first.</summary>
+    IEnumerable<GameTip> FittingTips()
+    {
+        if (!ready || game.Remaining == 0 || asking != Question.None) yield break;
+        if (Stuck) yield break;
+        yield return new("free", L["Tap two tiles with the same face to remove them. A tile is free when nothing lies on it and its left or right side is open. Darker tiles aren't free yet."]);
+        if (game.Remaining > 130) yield break;
+        yield return new("order", L["Take the pairs that open the most: tiles on top of the pile and at the ends of long rows."]);
+        if (Enumerable.Range(0, game.Positions.Count).Where(game.IsFree).GroupBy(game.KindAt).Any(g => g.Count() == 3))
+            yield return new("three", L["There are four of each face, and three of one face are free now. Take the two that uncover more, and keep the easiest one for the fourth tile."]);
+    }
 
     static string PositionStyle(TilePosition position) => string.Create(CultureInfo.InvariantCulture,
         $"--x:{position.X};--y:{position.Y};--layer:{position.Layer}");
 
     async Task Select(int tile, MouseEventArgs args)
     {
+        if (!game.IsFree(tile)) return;   // a late second click
         hint = null;
         mismatch = false;
+        blocked = null;
+        asking = Question.None;
         if (selected == tile)
         {
             selected = null;
@@ -87,10 +194,16 @@
         {
             if (game.TryRemove(first, tile))
             {
-                if (game.Remaining == 0) Update.SoloOver(this);
+                bool over = game.Remaining == 0;
+                if (over) Update.SoloOver(this);
                 else Update.SoloMove(this);
                 Refresh();
-                await Measure.PlayingAsync(new("mahjong-solitaire", $"solitaire-{deal}", "solo", Started: true, Over: game.Remaining == 0));
+                gone = new(first, tile);
+                moves++;
+                if (tips is not null) await tips.Acted();
+                await Play(over ? ["tile", "win"] : ["tile"]);
+                await Save();
+                await Measure.PlayingAsync(new("mahjong-solitaire", $"solitaire-{game.Seed}", "solo", Started: true, Over: over));
                 if (args.Detail == 0) await board.FocusAsync(preventScroll: true);
                 return;
             }
@@ -99,40 +212,106 @@
         selected = tile;
     }
 
+    void TapBlocked(int tile)
+    {
+        if (game.IsFree(tile) || !game.IsPresent(tile)) return;   // the tile's own button answers
+        hint = null;
+        mismatch = false;
+        blocked = tile;
+    }
+
     void Refresh()
     {
         selected = null;
+        blocked = null;
         hint = null;
+        gone = null;
         mismatch = false;
+        cannotShuffle = false;
+        asking = Question.None;
         available = game.FindMatch();
     }
 
     void ShowHint()
     {
         selected = null;
+        blocked = null;
         mismatch = false;
-        hint = available;
+        hint = game.Hint();
     }
 
-    void Undo()
+    void Ask(Question question)
+    {
+        selected = null;
+        hint = null;
+        blocked = null;
+        asking = question;
+    }
+
+    async Task Shuffle()
+    {
+        if (!Stuck) return;
+        if (!game.Shuffle(Random.Shared.Next()))
+        {
+            cannotShuffle = true;
+            return;
+        }
+        Refresh();
+        Update.SoloMove(this);
+        await Play(["shuffle"]);
+        await Save();
+    }
+
+    async Task Undo()
     {
         game.Undo();
         Refresh();
+        await Play(["undo"]);
+        await Save();
     }
 
-    void Restart()
+    async Task Restart()
     {
         game.Restart();
         Update.SoloOver(this);
         Refresh();
+        await Play(["shuffle"]);
+        await Save();
     }
 
-    void NewDeal()
+    async Task NewDeal(SolitaireLayout layout)
     {
-        game = SolitaireGame.Deal(Random.Shared);
-        deal = Guid.NewGuid();
+        game = SolitaireGame.Deal(layout, Random.Shared.Next());
         Update.SoloOver(this);
         Refresh();
+        await Play(["shuffle"]);
+        await Browser("gameweb.setPref", LayoutPref, layout.Name);
+        await Save();
+    }
+
+    Task Save() => Browser("gameweb.setPref", GamePref, game.CanUndo && game.Remaining > 0 ? game.Saved : "");
+
+    Task Play(string[] sounds) => Browser("gameweb.play", [sounds]);
+
+    Task ShowTips() => tips?.ShowAgain() ?? Task.CompletedTask;
+
+    async Task ToggleSound()
+    {
+        soundOn = !soundOn;
+        await Browser("gameweb.setSound", soundOn);
+        if (await Links.CurrentAsync() is { } me) await Prefs.SavePrefsAsync(me.UserId, soundOn: soundOn);
+    }
+
+    async Task Browser(string name, params object?[] args)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync(name, args);
+        }
+        catch (Exception e) when (e is JSDisconnectedException or TaskCanceledException)
+        {
+            // The browser has gone.
+        }
     }
 
     public void Dispose() => Update.SoloOver(this);

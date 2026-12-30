@@ -25,6 +25,7 @@ interface GameWebApi {
     watchRows(state: HTMLElement | null): void;
     watchBoard(state: HTMLElement | null): void;
     followBoard(view: HTMLElement | null, opened: boolean): void;
+    uprightPhone(): boolean;
 }
 
 declare global {
@@ -595,6 +596,11 @@ window.gameweb = {
 
     soundEnabled(): boolean {
         return read(SOUND_KEY) !== "off";
+    },
+
+    /** Mahjong Solitaire has a layout of its own for these. */
+    uprightPhone(): boolean {
+        return matchMedia("(max-width: 600px) and (orientation: portrait)").matches;
     },
 
     /** Small per-browser preferences, such as letter pieces in Xiangqi. */
