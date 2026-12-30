@@ -12,7 +12,8 @@ public enum TlLevel { Beginner, Medium, Difficult }
 /// for later but won't be left holding them, chops 2s with bombs when it can, and fights hard when
 /// someone is close to going out.</item>
 /// <item><b>Difficult</b> also counts the cards still out: it knows which of its plays nobody can beat,
-/// uses them to keep the lead on the way out, and avoids leading what a player close to going out can follow.</item>
+/// uses them to keep the lead on the way out, and avoids leading what a player close to going out can follow.
+/// It then plays its best few choices to the end on many random deals of the cards it can't see (<see cref="TlExpert"/>).</item>
 /// </list>
 /// It never looks at other players' cards: only its own hand, the cards played and how many each holds.
 /// </summary>
@@ -34,7 +35,7 @@ public static class TlBot
 
         return level == TlLevel.Beginner
             ? Beginner(g, seat, candidates, leading, rng)
-            : Planned(g, seat, candidates, leading, level);
+            : Planned(g, seat, candidates, leading, level, rng);
     }
 
     static TlAction Play(TlCombo p) => new(TlActionType.Play, p.Cards);
@@ -135,7 +136,10 @@ public static class TlBot
         public bool IsSure(TlCombo p) => !_strongest.Any(s => s.Beats(p));
     }
 
-    static TlAction Planned(TlGame g, int seat, List<TlCombo> candidates, bool leading, TlLevel level)
+    /// <summary>Options the Difficult player's look-ahead compares.</summary>
+    const int Shortlist = 10;
+
+    static TlAction Planned(TlGame g, int seat, List<TlCombo> candidates, bool leading, TlLevel level, Random rng)
     {
         var hand = g.Hands[seat];
         bool difficult = level == TlLevel.Difficult;
@@ -186,10 +190,9 @@ public static class TlBot
                 }
                 return d;
             }
-            var lead = candidates
-                .OrderBy(p => After(p) + Danger(p) + 0.002 * p.Key - (0.03 + dump) * p.Cards.Count + (p.IsBomb ? 0.3 : 0) - Stuck(p))
-                .First();
-            return Play(lead);
+            var leads = candidates
+                .OrderBy(p => After(p) + Danger(p) + 0.002 * p.Key - (0.03 + dump) * p.Cards.Count + (p.IsBomb ? 0.3 : 0) - Stuck(p));
+            return Play(difficult ? TlExpert.Choose(g, seat, leads.Take(Shortlist).ToList(), rng)! : leads.First());
         }
 
         // Following.
@@ -199,6 +202,14 @@ public static class TlBot
         double margin = urgent ? -2.0 : 0.15 * early - 0.6 * (1 - early);
         double Value(TlCombo p) => After(p) + control(p) * hold - dump * p.Cards.Count - ChopGain(p) - Stuck(p);
         var best = candidates.MinBy(p => Value(p) + 0.001 * p.Key)!;
-        return Value(best) < baseCost - margin ? Play(best) : new TlAction(TlActionType.Pass);
+        bool play = Value(best) < baseCost - margin;
+        if (difficult)
+        {
+            // What the rules above advise comes first, then passing and the next best plays.
+            var options = candidates.OrderBy(p => Value(p) + 0.001 * p.Key).Take(Shortlist - 1).ToList<TlCombo?>();
+            options.Insert(play ? 1 : 0, null);
+            return TlExpert.Choose(g, seat, options, rng) is { } choice ? Play(choice) : new TlAction(TlActionType.Pass);
+        }
+        return play ? Play(best) : new TlAction(TlActionType.Pass);
     }
 }

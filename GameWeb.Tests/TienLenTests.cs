@@ -261,4 +261,65 @@ public class TienLenTests
                 Assert.Equal(TlCombos.Beating(unseen, p).Count == 0, outstanding.IsSure(p));
         }
     }
+
+    /// <summary>The look-ahead's quick plan of a hand uses every card once, and its plays compare as the real ones do.</summary>
+    [Fact]
+    public void ExpertPlan_UsesEveryCard_AndComparesPlaysAsTheRulesDo()
+    {
+        for (int seed = 0; seed < 1500; seed++)
+        {
+            var pack = TlCards.ShuffledPack(new Random(seed));
+            var hand = pack.Take(1 + seed % 13).ToList();
+            var plan = new TlExpert.Plan();
+            plan.Make(TlExpert.MaskOf(hand));
+            ulong cards = 0;
+            foreach (var p in plan.Plays.Take(plan.Count))
+            {
+                Assert.Equal(0UL, cards & p.Cards);
+                cards |= p.Cards;
+            }
+            Assert.Equal(TlExpert.MaskOf(hand), cards);
+        }
+        string[] plays = ["3S", "2S", "2H", "2S 2C", "2C 2H", "2S 2C 2H", "AS AH", "7S 7C 7D 7H", "9S 9C 9D 9H", "3S 4S 5S", "4H 5S 6D", "4H 5S 6D 7C",
+            "3S 3C 4D 4H 5S 5C", "4S 4C 5D 5H 6S 6C", "3S 3C 4D 4H 5S 5C 6S 6C", "3S 3C 4D 4H 5S 5C 6S 6C 7S 7D"];
+        foreach (var a in plays.Select(R))
+            foreach (var b in plays.Select(R))
+                if (a != b) Assert.Equal(a.Beats(b), TlExpert.Group.Of(a).Beats(TlExpert.Group.Of(b)));
+    }
+
+    /// <summary>Difficult doesn't look at the others' cards: swapping them around changes nothing.</summary>
+    [Fact]
+    public void Difficult_DecidesFromWhatItCanSee()
+    {
+        for (int seed = 0; seed < 12; seed++)
+        {
+            var pack = TlCards.ShuffledPack(new Random(seed));
+            TlAction Decide(params int[] order)
+            {
+                var g = new TlGame(new TlSettings(), new Random(1));
+                g.StartWithHands(order.Select(k => pack.Skip(k * 13).Take(13).ToList()).ToArray(), 0);
+                return g.Phase == TlPhase.Playing ? TlBot.Decide(g, 0, TlLevel.Difficult, new Random(3)) : new TlAction(TlActionType.Ready);
+            }
+            Assert.Equal(Decide(0, 1, 2, 3).Cards, Decide(0, 3, 1, 2).Cards);
+        }
+    }
+
+    [Fact]
+    [Trait("Category", "Strength")]   // statistical: skipped by Deploy/build-release.ps1
+    public void One_difficult_player_gains_against_three_medium()
+    {
+        const int deals = 1600;
+        int points = 0;
+        Parallel.For(0, deals, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i =>
+        {
+            int me = i % 4;
+            var rng = new Random(i);
+            var g = new TlGame(new TlSettings { Deals = 1 }, new Random(i / 4));   // each deal from every seat
+            g.StartMatch();
+            while (g.Phase == TlPhase.Playing)
+                Assert.True(g.Apply(g.CurrentSeat, TlBot.Decide(g, g.CurrentSeat, g.CurrentSeat == me ? TlLevel.Difficult : TlLevel.Medium, rng)));
+            Interlocked.Add(ref points, g.LastResult!.Changes[me]);
+        });
+        Assert.True(points > deals * 0.4, $"{(double)points / deals:0.00} points a deal");
+    }
 }
