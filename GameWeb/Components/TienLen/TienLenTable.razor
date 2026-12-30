@@ -1,9 +1,12 @@
 @* The four-seat Tiến lên table, from the viewer's seat: the next player on the right, the one after across the top. *@
 @using GameWeb.Games.TienLen
+@using GameWeb.Games.Rooms
+@using GameWeb.Components.Mahjong
 @inject GameText T
 @inject TlText B
 
 <div class="mj-table ddz-table gd-table bt-table tl-table">
+    <TableEffects Watch="watchCards" data-turn="@View.PhaseVersion" data-deal="@View.DealNumber" data-live="@(View.Phase == TlPhase.Playing ? "1" : "0")" data-end="@EndSound" />
     <div class="mj-topbar">
         <div class="mj-topbar-info">
             <span class="mj-chip">@L["Deal {0} of {1}", View.DealNumber, View.Settings.Deals]</span>
@@ -18,8 +21,7 @@
             <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
         </div>
         <div class="mj-topbar-links">
-            <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
-                    title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+            <TableTools SoundOn="SoundOn" SoundTitle="@L["Card sounds, and a chime when it's your turn and this tab is in the background"]" OnToggleSound="OnToggleSound" OnShowTips="ShowTips" />
             <a href="tien-len/rules" target="_blank">@L["Rules"]</a>
             <a href="tien-len">@L["Leave"]</a>
         </div>
@@ -35,6 +37,7 @@
                 <span>♠</span><span>♣</span><span class="is-red">♦</span><span class="is-red">♥</span>
             </div>
             <span class="bt-suits-note">@L["Low → high"]</span>
+            <TableTips @ref="tips" Pref="tl.tips" Fitting="FittingTips()" />
         </div>
 
         <div class="ddz-me gd-me">
@@ -53,11 +56,11 @@
             </div>
             @if (Me?.Hand is { } hand && hand.Count > 0)
             {
-                <div class="ddz-hand bt-hand" style="--n:@hand.Count">
+                <div class="ddz-hand bt-hand" style="--n:@hand.Count" data-swipe-select="@(CanPick ? "on" : null)">
                     @foreach (var c in hand)
                     {
                         var card = c;
-                        if (MyTurn)
+                        if (CanPick)
                         {
                             <DdzCard @key="card" Card="card" Size="lg" Selected="selected.Contains(card)" Dim="IsDim(card)" OnClick="() => Toggle(card)" />
                         }
@@ -101,13 +104,18 @@
 @code {
     [Parameter, EditorRequired] public TlView View { get; set; } = default!;
     [Parameter] public EventCallback<TlAction> OnAction { get; set; }
+    /// <summary>Asks the best computer player what it would do here.</summary>
+    [Parameter] public Func<Task<TlAction?>>? Suggest { get; set; }
     [Parameter] public EventCallback OnPlayAgain { get; set; }
     [Parameter] public bool SoundOn { get; set; } = true;
     [Parameter] public EventCallback OnToggleSound { get; set; }
 
     readonly HashSet<int> selected = [];
     int lastPhaseVersion = -1;
+    bool wasMyTurn;
     int hintIndex = -1;
+    List<TlCombo> hints = [];
+    bool thinking, passAdvised;
     List<TlCombo> legal = [];
     HashSet<int>? usable;
     string timerStyle = "";
@@ -116,6 +124,10 @@
     int SeatAt(int pos) => (Viewer + pos) % 4;
     TlSeatView? Me => View.Me;
     bool MyTurn => View.MyTurn;
+    /// <summary>I can pick cards until I am out of the deal, and play them once it is my turn.</summary>
+    bool CanPick => Me is { OutPlace: 0, Frozen: false } && View.Phase == TlPhase.Playing;
+    /// <summary>What to hear when the deal is over (a sound in gameweb.ts).</summary>
+    string EndSound => View.Phase != TlPhase.DealOver || View.Result is not { } r ? "" : r.Places[0] == View.MySeat ? "win" : "gong";
     string NameOf(int seat) => seat >= 0 && seat < View.Seats.Count ? SeatName(View.Seats[seat]) : "";
     string SeatName(TlSeatView s) => s.IsBot ? T.BotName(s.BotIndex) : s.Name;
     static string Signed(int n) => n > 0 ? "+" + n : n.ToString();
@@ -125,12 +137,17 @@
         if (View.PhaseVersion != lastPhaseVersion)
         {
             lastPhaseVersion = View.PhaseVersion;
-            selected.Clear();
+            // Cards picked while the others play stay picked; what was left over from my own turn doesn't.
+            if (!CanPick || (wasMyTurn && !MyTurn)) selected.Clear();
+            wasMyTurn = MyTurn;
             hintIndex = -1;
+            hints = [];
+            passAdvised = false;
             timerStyle = View.SecondsLeft is double left && View.SecondsTotal > 0
                 ? FormattableString.Invariant($"--from:{Math.Clamp(left / View.SecondsTotal * 100, 0, 100):0.#}%;animation-duration:{left:0.##}s")
                 : "";
             UpdateLegal();
+            if (selected.Any(IsDim)) selected.Clear();   // picked early, but no use against what is on the table now
         }
         if (Me?.Hand is { } hand) selected.IntersectWith(hand);
     }
@@ -160,13 +177,71 @@
         if (!selected.Remove(card)) selected.Add(card);
     }
 
-    /// <summary>Hint: select the next play that would work (the lowest first), cycling round.</summary>
-    void Hint()
+    /// <summary>
+    /// Hint: first what the best computer player would do, which may be to pass. Pressed again, the other plays
+    /// that would work, the lowest first, cycling round.
+    /// </summary>
+    async Task Hint()
     {
-        if (legal.Count == 0) return;
-        hintIndex = (hintIndex + 1) % legal.Count;
+        if (thinking || !MyTurn) return;
+        if (hints.Count == 0)
+        {
+            var plays = legal;
+            if (plays.Count == 0) return;
+            int version = View.PhaseVersion;
+            thinking = true;
+            var advice = Suggest is null ? null : await Suggest();
+            thinking = false;
+            if (View.PhaseVersion != version) return;   // the turn has passed meanwhile
+            hints = plays;
+            if (advice is { Type: TlActionType.Pass })
+            {
+                passAdvised = true;
+                selected.Clear();
+                return;
+            }
+            if (advice?.Cards is { } best && TlCombos.Read(best) is { } first)
+                hints = [first, .. plays.Where(p => !p.Cards.ToHashSet().SetEquals(best))];
+        }
+        passAdvised = false;
+        hintIndex = (hintIndex + 1) % hints.Count;
         selected.Clear();
-        selected.UnionWith(legal[hintIndex].Cards);
+        selected.UnionWith(hints[hintIndex].Cards);
+    }
+
+    TableTips? tips;
+
+    Task ShowTips() => tips?.ShowAgain() ?? Task.CompletedTask;
+
+    /// <summary>The first-game tips that fit this moment, most urgent first.</summary>
+    IEnumerable<GameTip> FittingTips()
+    {
+        if (!CanPick || Me?.Hand is not { } hand) yield break;
+        yield return new("goal", L["Your goal: be the first to play all your cards. 3 is the lowest card, and 2 is the highest."]);
+        if (MyTurn)
+        {
+            if (View.MustPlayThreeOfSpades)
+                yield return new("start", L["You hold 3♠, so you start. Your first play must include it, alone or together with other cards."]);
+            else if (View.LastCombo is not null)
+            {
+                yield return new("follow", L["Play the same kind and number of cards, but higher, or pass. Greyed-out cards can't help now. Hint suggests what to do."]);
+                yield return new("pass", L["If you pass, you sit out until a new round starts. When everyone else has passed, the last player leads again."]);
+            }
+            else
+                yield return new("lead", L["You lead: play one card, a pair, three of a kind, or three or more cards in a row. Try to get rid of low cards first."]);
+        }
+        else
+            yield return new("early", L["You can pick cards while the others play. When your turn comes, just press Play cards."]);
+        if (TlCombos.Plays(hand).Any(p => p.IsBomb))
+            yield return new("bomb", L["You hold a bomb: four of a kind, or three or more pairs in a row. It can beat a 2, and whoever played the 2 pays you points."]);
+        if (hand.Any(TlCards.IsTwo) && View.Seats.Any(s => s.Seat != View.MySeat && s.CardCount is > 0 and <= 5))
+            yield return new("twos", L["Someone is getting close to going out. 2s left in your hand at the end cost you points, so use them in time."]);
+    }
+
+    async Task Do(TlAction action)
+    {
+        await OnAction.InvokeAsync(action);
+        if (tips is not null) await tips.Acted();
     }
 
     bool NoPlayPossible => MyTurn && View.LastCombo is not null && legal.Count == 0;
@@ -176,13 +251,13 @@
         if (SelectedPlay is null) return;
         var cards = selected.ToList();
         selected.Clear();
-        await OnAction.InvokeAsync(new TlAction(TlActionType.Play, cards));
+        await Do(new TlAction(TlActionType.Play, cards));
     }
 
     Task Pass()
     {
         selected.Clear();
-        return OnAction.InvokeAsync(new TlAction(TlActionType.Pass));
+        return Do(new TlAction(TlActionType.Pass));
     }
 
     RenderFragment ActionBar() => __builder =>
@@ -195,7 +270,19 @@
         if (View.Phase != TlPhase.Playing) return;
         if (!MyTurn)
         {
-            <p class="mj-status"><span class="mj-thinking">@L["{0} to play", NameOf(View.CurrentSeat)]</span></p>
+            <p class="mj-status">
+                <span class="mj-thinking">@L["{0} to play", NameOf(View.CurrentSeat)]</span>
+                @if (SelectedRead is { } picked)
+                {
+                    <span class="ddz-kind">@B.ComboName(picked)</span>
+                }
+            </p>
+            @if (selected.Count > 0)
+            {
+                <div class="mj-buttons">
+                    <button class="btn btn-ghost" @onclick="() => selected.Clear()">@L["Clear"]</button>
+                </div>
+            }
             return;
         }
         var read = SelectedRead;
@@ -218,6 +305,10 @@
             {
                 <span class="mj-muted">@L["Nothing beats it: pass."]</span>
             }
+            else if (passAdvised)
+            {
+                <span class="ddz-kind">@L["Hint: pass this time"]</span>
+            }
             else if (!View.Leading)
             {
                 <span class="mj-muted">@L["If you pass, you sit out the rest of this round."]</span>
@@ -228,7 +319,7 @@
             {
                 <button class="btn btn-ghost" @onclick="Pass">@L["Pass"]</button>
             }
-            <button class="btn btn-ghost" @onclick="Hint" disabled="@(legal.Count == 0)">@L["Hint"]</button>
+            <button class="btn btn-ghost" @onclick="Hint" disabled="@(legal.Count == 0 || thinking)">@L["Hint"]</button>
             @if (selected.Count > 0)
             {
                 <button class="btn btn-ghost" @onclick="() => selected.Clear()">@L["Clear"]</button>
@@ -304,7 +395,7 @@
             return;
         }
         var combo = s.Trick.Combo!;
-        <div class="ddz-play @(s.Seat == View.LastSeat ? "is-latest" : "")" @key="@($"{s.Seat}-{combo.Cards.Count}-{combo.Cards[0]}")">
+        <div class="ddz-play @(s.Seat == View.LastSeat ? "is-latest" : "") @(combo.IsBomb ? "is-bomb" : "")" @key="@($"{s.Seat}-{combo.Cards.Count}-{combo.Cards[0]}")">
             <div class="ddz-play-cards">
                 @foreach (var c in combo.Cards.OrderBy(TlCards.Power))
                 {

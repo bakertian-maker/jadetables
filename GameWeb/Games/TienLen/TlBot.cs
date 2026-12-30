@@ -37,10 +37,6 @@ public static class TlBot
             : Planned(g, seat, candidates, leading, level);
     }
 
-    /// <summary>The play the computer suggests (Difficult); null means pass.</summary>
-    public static TlCombo? Suggest(TlGame g, int seat) =>
-        Decide(g, seat, TlLevel.Difficult) is { Type: TlActionType.Play, Cards: { } c } ? TlCombos.Read(c) : null;
-
     static TlAction Play(TlCombo p) => new(TlActionType.Play, p.Cards);
 
     static List<int> Opponents(TlGame g, int seat) =>
@@ -130,22 +126,26 @@ public static class TlBot
         };
     }
 
+    /// <summary>The strongest play of each kind and size that the unseen cards could make: enough to tell whether a play can be beaten.</summary>
+    internal sealed class Outstanding(IReadOnlyList<int> unseen)
+    {
+        readonly List<TlCombo> _strongest = TlCombos.Plays(unseen).GroupBy(p => (p.Kind, p.Cards.Count)).Select(g => g.MaxBy(p => p.Key)!).ToList();
+
+        /// <summary>Nobody can beat this play.</summary>
+        public bool IsSure(TlCombo p) => !_strongest.Any(s => s.Beats(p));
+    }
+
     static TlAction Planned(TlGame g, int seat, List<TlCombo> candidates, bool leading, TlLevel level)
     {
         var hand = g.Hands[seat];
         bool difficult = level == TlLevel.Difficult;
-        List<int>? unseen = null;
+        Outstanding? outstanding = null;
         Func<TlCombo, double> control = StaticControl;
-        Dictionary<TlCombo, bool> sureMemo = [];
-        bool IsSure(TlCombo p)
-        {
-            if (sureMemo.TryGetValue(p, out var known)) return known;
-            return sureMemo[p] = !TlCombos.Beating(unseen!, p).Any();
-        }
+        bool IsSure(TlCombo p) => outstanding!.IsSure(p);
         if (difficult)
         {
             var seen = new HashSet<int>(g.Played.Concat(hand));
-            unseen = Enumerable.Range(0, TlCards.Count).Where(c => !seen.Contains(c)).ToList();
+            outstanding = new Outstanding(Enumerable.Range(0, TlCards.Count).Where(c => !seen.Contains(c)).ToList());
             control = p => IsSure(p) ? 1.0 : StaticControl(p) * 0.85;
         }
         var planner = new Planner(hand, control);

@@ -547,6 +547,7 @@
   <data name="If you didn't create an account, you can ignore this email." xml:space="preserve"><value>如果你没有创建账号，可以忽略这封邮件。</value></data>
   <data name="If you pass a win, you can't win on a discard again until your next turn." xml:space="preserve"><value>放过这次胡牌，到你下次摸牌前不能再胡别人的牌（过水不胡）。</value></data>
   <data name="If you pass, you sit out the rest of this round." xml:space="preserve"><value>选择不出的话，这一轮剩下的时间都不能再出。</value></data>
+  <data name="If you pass, you sit out until a new round starts. When everyone else has passed, the last player leads again." xml:space="preserve"><value>过了牌，这一轮就不能再出，要等下一轮开始。其他人都过了，最后出牌的人再领出。</value></data>
   <data name="If you run out of pairs, undo a move or restart the deal. Every deal starts with a solution." xml:space="preserve"><value>如果无牌可配，可以撤销一步或重玩本局。每局开局时都有解。</value></data>
   <data name="In development" xml:space="preserve"><value>开发中</value></data>
   <data name="In riichi" xml:space="preserve"><value>已立直</value></data>
@@ -857,6 +858,7 @@
   <data name="Play solo, against the computer, or in a private room with friends." xml:space="preserve"><value>可以单人解谜、和电脑对战，也可以开私人房间约朋友一起玩。</value></data>
   <data name="Play the computer" xml:space="preserve"><value>和电脑对局</value></data>
   <data name="Play the famous classic endgames" xml:space="preserve"><value>挑战江湖残局四大名局</value></data>
+  <data name="Play the same kind and number of cards, but higher, or pass. Greyed-out cards can't help now. Hint suggests what to do." xml:space="preserve"><value>出牌型和张数相同、但更大的牌，或者按“过”。变暗的牌现在用不上。“提示”会建议怎么出。</value></data>
   <data name="Play the same kind of cards, but higher, or pass. Greyed-out cards can't help now. Hint suggests what to do." xml:space="preserve"><value>出同样牌型、但更大的牌，或者按“过”。变暗的牌现在用不上。“提示”会建议怎么出。</value></data>
   <data name="Play the same number of cards, but higher, or pass. Greyed-out cards can't help now. Hint suggests what to do." xml:space="preserve"><value>出张数相同、但更大的牌，或者按“过”。变暗的牌现在用不上。“提示”会建议怎么出。</value></data>
   <data name="Play two-player hidden Junqi (army chess) online for free. The server is the referee: arrange your pieces, attack in secret, capture the flag. Play the computer or a friend." xml:space="preserve"><value>免费在线下二人暗棋军棋，由服务器当裁判：布阵、暗中进攻、夺取军旗。可以与电脑或朋友对局。</value></data>
@@ -1051,6 +1053,7 @@
   <data name="Solved" xml:space="preserve"><value>已解开</value></data>
   <data name="Solved in total: {0}" xml:space="preserve"><value>共解开 {0} 道</value></data>
   <data name="Someone has won, but the hand goes on. The others keep playing until three have won or the tiles run out." xml:space="preserve"><value>有人胡牌了，但这一局还没结束。其余玩家继续打，直到三家胡牌或牌摸完。</value></data>
+  <data name="Someone is getting close to going out. 2s left in your hand at the end cost you points, so use them in time." xml:space="preserve"><value>有人快出完了。最后还留在手里的 2 要扣分，记得及时出掉。</value></data>
   <data name="Someone is nearly out. Every card you still hold at the end costs you points, so play as many as you can." xml:space="preserve"><value>有人快出完了。最后手里剩的每张牌都要扣分，所以尽量多出牌。</value></data>
   <data name="Something went wrong" xml:space="preserve"><value>出错了</value></data>
   <data name="Something went wrong · Jade Tables" xml:space="preserve"><value>出错了 · 玉桌</value></data>
@@ -1402,13 +1405,16 @@
   <data name="You have 3♠: your play must include it." xml:space="preserve"><value>你有 3♠：这一手必须包含它。</value></data>
   <data name="You have 3♦: your play must include it." xml:space="preserve"><value>你有方块 3：这一手必须包含它。</value></data>
   <data name="You have paid the toll. For half as much again as was spent on the city, it becomes yours." xml:space="preserve"><value>过路费已付。再出该城总花费的一倍半，它就归你。</value></data>
+  <data name="You hold 3♠, so you start. Your first play must include it, alone or together with other cards." xml:space="preserve"><value>黑桃 3 在你手上，由你先出。第一手必须带上它，可以单出，也可以和别的牌一起出。</value></data>
   <data name="You hold 3♦, so you start. Your first play must include it, alone or together with other cards." xml:space="preserve"><value>方块 3 在你手上，由你先出。第一手必须带上它，可以单出，也可以和别的牌一起出。</value></data>
+  <data name="You hold a bomb: four of a kind, or three or more pairs in a row. It can beat a 2, and whoever played the 2 pays you points." xml:space="preserve"><value>你有炸弹：四条，或三对以上的连对。它可以砍 2，出 2 的人要付分给你。</value></data>
   <data name="You hold a bomb: four of the same card, or both jokers. It beats everything except a higher bomb, and doubles the points." xml:space="preserve"><value>你有炸弹：四张相同的牌，或大小王。它能压过一切，只输给更大的炸弹，并让分数加倍。</value></data>
   <data name="You hold a bomb: four or more of the same card, or all four jokers. It beats everything except a bigger bomb, so save it for when it matters." xml:space="preserve"><value>你有炸弹：四张或以上相同的牌，或四张王。只有更大的炸弹能压，留到关键时刻再用。</value></data>
   <data name="You hold four of the same tile. Press Kong to lay them down as a set and draw an extra tile." xml:space="preserve"><value>你有四张相同的牌。按“杠”把它们作为一组放下，再补摸一张。</value></data>
   <data name="You lead: play one card, a pair, three of a kind (with a pair if you like) or a straight of five. Try to get rid of low cards first." xml:space="preserve"><value>由你先出：可以出单张、对子、三张（可以带一对）或五张顺子。先把小牌出掉。</value></data>
   <data name="You lead: play one card, a pair, three of a kind or a five-card hand. Try to get rid of low cards first." xml:space="preserve"><value>由你领出：可以出单张、对子、三条或五张牌型。尽量先出小牌。</value></data>
   <data name="You lead: play one card, a pair, three of a kind with one more card, or a straight of five or more. 3 is the lowest card, then up to A, 2 and the jokers." xml:space="preserve"><value>由你领出：可以出单张、对子、三带一，或五张以上的顺子。3 最小，往上到 A、2，再到大小王。</value></data>
+  <data name="You lead: play one card, a pair, three of a kind, or three or more cards in a row. Try to get rid of low cards first." xml:space="preserve"><value>由你领出：可以出单张、对子、三条，或三张以上的顺子。尽量先出小牌。</value></data>
   <data name="You lose" xml:space="preserve"><value>你输了</value></data>
   <data name="You lost this hand." xml:space="preserve"><value>这一局你输了。</value></data>
   <data name="You must pay {0}" xml:space="preserve"><value>你要付{0}</value></data>

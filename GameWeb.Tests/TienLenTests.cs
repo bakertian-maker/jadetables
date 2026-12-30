@@ -246,4 +246,19 @@ public class TienLenTests
         Assert.Equal(TlActionType.Play, act.Type);
         Assert.True(TlCombos.Read(act.Cards!)!.IsBomb);
     }
+
+    /// <summary>The quick check for "nobody can beat this" agrees with listing every play that could.</summary>
+    [Fact]
+    public void Outstanding_KnowsWhichPlaysNobodyCanBeat()
+    {
+        for (int seed = 0; seed < 60; seed++)
+        {
+            var pack = TlCards.ShuffledPack(new Random(seed));
+            var hand = pack.Take(13).ToList();
+            var unseen = pack.Skip(13).Take(5 + seed % 35).ToList();
+            var outstanding = new TlBot.Outstanding(unseen);
+            foreach (var p in TlCombos.Plays(hand))
+                Assert.Equal(TlCombos.Beating(unseen, p).Count == 0, outstanding.IsSure(p));
+        }
+    }
 }

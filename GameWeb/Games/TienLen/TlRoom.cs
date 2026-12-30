@@ -152,6 +152,17 @@ public sealed class TlRoom : Room
         return ok;
     }
 
+    /// <summary>What the best computer player would do in this player's place: a play, or a pass. Null when it isn't their turn.</summary>
+    public TlAction? Hint(string playerId)
+    {
+        lock (Sync)
+        {
+            int seat = Array.FindIndex(Seats, s => s.PlayerId == playerId);
+            if (_game is not { Phase: TlPhase.Playing } g || seat < 0 || g.CurrentSeat != seat) return null;
+            return TlBot.Decide(g, seat, TlLevel.Difficult, new Random(1));   // the same answer when asked again
+        }
+    }
+
     protected override bool Tick(DateTime now)
     {
         var g = _game;

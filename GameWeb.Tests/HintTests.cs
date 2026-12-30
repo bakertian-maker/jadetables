@@ -1,6 +1,7 @@
 using GameWeb.Games.BigTwo;
 using GameWeb.Games.DouDizhu;
 using GameWeb.Games.Rooms;
+using GameWeb.Games.TienLen;
 using GameWeb.Games.Xiangqi;
 
 namespace GameWeb.Tests;
@@ -41,6 +42,30 @@ public class HintTests
             return view.Phase == BtPhase.DealOver;
         });
         Assert.Equal(BtPhase.DealOver, room.GetView("me").Phase);
+        Assert.True(followed > 0);
+    }
+
+    [Fact]
+    public void TienLen_HintsAreLegal_OnlyForThePlayerToMove_AndCanBeFollowedToTheEnd()
+    {
+        using var room = new TlRoom("HNT04", new TlRoomSettings { QuickPlay = true, TurnSeconds = 0 });
+        room.Connect("me", "Me");
+        int followed = 0;
+        Run(room, () =>
+        {
+            var view = room.GetView("me");
+            var hint = room.Hint("me");
+            Assert.Null(room.Hint("someone-else"));
+            Assert.Equal(view.MyTurn && view.Phase == TlPhase.Playing, hint is not null);
+            if (hint is not null)
+            {
+                Assert.Equal(hint.Cards ?? [], room.Hint("me")!.Cards ?? []);
+                Assert.True(room.Act("me", hint), hint.ToString());
+                followed++;
+            }
+            return view.Phase == TlPhase.DealOver;
+        });
+        Assert.Equal(TlPhase.DealOver, room.GetView("me").Phase);
         Assert.True(followed > 0);
     }
 
