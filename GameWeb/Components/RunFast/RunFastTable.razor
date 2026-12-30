@@ -1,9 +1,12 @@
 @* The three-seat Run Fast table, from the viewer's seat: the next player on the right, the one after on the left. *@
 @using GameWeb.Games.RunFast
+@using GameWeb.Games.Rooms
+@using GameWeb.Components.Mahjong
 @inject GameText T
 @inject RfText B
 
 <div class="mj-table ddz-table rf-table">
+    <TableEffects Watch="watchCards" data-turn="@View.PhaseVersion" data-deal="@View.DealNumber" data-live="@(View.Phase == RfPhase.Playing ? "1" : "0")" data-end="@EndSound" />
     <div class="mj-topbar">
         <div class="mj-topbar-info">
             <span class="mj-chip">@L["Deal {0} of {1}", View.DealNumber, View.Settings.Deals]</span>
@@ -18,8 +21,7 @@
             <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
         </div>
         <div class="mj-topbar-links">
-            <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
-                    title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+            <TableTools SoundOn="SoundOn" SoundTitle="@L["Card sounds, and a chime when it's your turn and this tab is in the background"]" OnToggleSound="OnToggleSound" OnShowTips="ShowTips" />
             <a href="run-fast/rules" target="_blank">@L["Rules"]</a>
             <a href="run-fast">@L["Leave"]</a>
         </div>
@@ -34,6 +36,7 @@
                 <strong>@L["Must beat if you can"]</strong>
                 <span>@L["Pass only when nothing beats it"]</span>
             </div>
+            <TableTips @ref="tips" Pref="rf.tips" Fitting="FittingTips()" />
         </div>
 
         <div class="ddz-me">
@@ -52,11 +55,11 @@
             </div>
             @if (Me?.Hand is { } hand && hand.Count > 0)
             {
-                <div class="ddz-hand bt-hand" style="--n:@hand.Count">
+                <div class="ddz-hand bt-hand" style="--n:@hand.Count" data-swipe-select="@(CanPick ? "on" : null)">
                     @foreach (var c in hand)
                     {
                         var card = c;
-                        if (MyTurn)
+                        if (CanPick)
                         {
                             <DdzCard @key="card" Card="card" Size="lg" Selected="selected.Contains(card)" Dim="IsDim(card)" OnClick="() => Toggle(card)" />
                         }
@@ -100,13 +103,18 @@
 @code {
     [Parameter, EditorRequired] public RfView View { get; set; } = default!;
     [Parameter] public EventCallback<RfAction> OnAction { get; set; }
+    /// <summary>Asks the best computer player what it would do here.</summary>
+    [Parameter] public Func<Task<RfAction?>>? Suggest { get; set; }
     [Parameter] public EventCallback OnPlayAgain { get; set; }
     [Parameter] public bool SoundOn { get; set; } = true;
     [Parameter] public EventCallback OnToggleSound { get; set; }
 
     readonly HashSet<int> selected = [];
     int lastPhaseVersion = -1;
+    bool wasMyTurn;
     int hintIndex = -1;
+    List<RfCombo> hints = [];
+    bool thinking;
     List<RfCombo> legal = [];
     HashSet<int>? usable;
     string timerStyle = "";
@@ -115,6 +123,10 @@
     int SeatAt(int pos) => (Viewer + pos) % 3;
     RfSeatView? Me => View.Me;
     bool MyTurn => View.MyTurn;
+    /// <summary>I can pick cards all through the deal, and play them once it is my turn.</summary>
+    bool CanPick => Me is not null && View.Phase == RfPhase.Playing;
+    /// <summary>What to hear when the deal is over (a sound in gameweb.ts).</summary>
+    string EndSound => View.Phase != RfPhase.DealOver || View.Result is not { } r ? "" : r.Winner == View.MySeat ? "win" : "gong";
     string NameOf(int seat) => seat >= 0 && seat < View.Seats.Count ? SeatName(View.Seats[seat]) : "";
     string SeatName(RfSeatView s) => s.IsBot ? T.BotName(s.BotIndex) : s.Name;
     static string Signed(int n) => n > 0 ? "+" + n : n.ToString();
@@ -124,12 +136,16 @@
         if (View.PhaseVersion != lastPhaseVersion)
         {
             lastPhaseVersion = View.PhaseVersion;
-            selected.Clear();
+            // Cards picked while the others play stay picked; what was left over from my own turn doesn't.
+            if (!CanPick || (wasMyTurn && !MyTurn)) selected.Clear();
+            wasMyTurn = MyTurn;
             hintIndex = -1;
+            hints = [];
             timerStyle = View.SecondsLeft is double left && View.SecondsTotal > 0
                 ? FormattableString.Invariant($"--from:{Math.Clamp(left / View.SecondsTotal * 100, 0, 100):0.#}%;animation-duration:{left:0.##}s")
                 : "";
             UpdateLegal();
+            if (selected.Any(IsDim)) selected.Clear();   // picked early, but no use against what is on the table now
         }
         if (Me?.Hand is { } hand) selected.IntersectWith(hand);
     }
@@ -157,7 +173,8 @@
         return true;
     }
 
-    RfCombo? SelectedRead => selected.Count == 0 ? null : RfCombos.Read(selected.ToList(), lastCards: Me?.Hand is { } h && selected.Count == h.Count);
+    RfCombo? SelectedRead => selected.Count == 0 ? null : RfCombos.Read(selected.ToList(), lastCards: Me?.Hand is { } h && selected.Count == h.Count, MyTurn ? View.LastCombo : null)
+        ?? RfCombos.Read(selected.ToList());
     RfCombo? SelectedPlay => SelectedRead is { } p && (View.LastCombo is null || p.Beats(View.LastCombo)) && Allowed(p) ? p : null;
 
     bool IsDim(int card) => usable is not null && !usable.Contains(card);
@@ -167,13 +184,65 @@
         if (!selected.Remove(card)) selected.Add(card);
     }
 
-    /// <summary>Hint: select the next play that would work (the lowest first), cycling round.</summary>
-    void Hint()
+    /// <summary>
+    /// Hint: first what the best computer player would play. Pressed again, the other plays that would work, the
+    /// lowest first, cycling round.
+    /// </summary>
+    async Task Hint()
     {
-        if (legal.Count == 0) return;
-        hintIndex = (hintIndex + 1) % legal.Count;
+        if (thinking || !MyTurn) return;
+        if (hints.Count == 0)
+        {
+            var plays = legal;
+            if (plays.Count == 0) return;
+            int version = View.PhaseVersion;
+            thinking = true;
+            var advice = Suggest is null ? null : await Suggest();
+            thinking = false;
+            if (View.PhaseVersion != version) return;   // the turn has passed meanwhile
+            hints = advice?.Cards is { } best && RfCombos.Read(best, lastCards: best.Count == Me?.CardCount, View.LastCombo) is { } first
+                ? [first, .. plays.Where(p => !p.Cards.ToHashSet().SetEquals(best))]
+                : plays;
+        }
+        hintIndex = (hintIndex + 1) % hints.Count;
         selected.Clear();
-        selected.UnionWith(legal[hintIndex].Cards);
+        selected.UnionWith(hints[hintIndex].Cards);
+    }
+
+    TableTips? tips;
+
+    Task ShowTips() => tips?.ShowAgain() ?? Task.CompletedTask;
+
+    /// <summary>The first-game tips that fit this moment, most urgent first.</summary>
+    IEnumerable<GameTip> FittingTips()
+    {
+        if (!CanPick || Me?.Hand is not { } hand) yield break;
+        yield return new("goal", L["Your goal: be the first to play all your cards. 3 is the lowest card, and 2 is the highest."]);
+        if (MyTurn)
+        {
+            if (View.HighestSingleOnly)
+                yield return new("one", L["The next player has one card left. If you play a single card, it must be your highest, so try to play something else."]);
+            if (View.MustPlayThreeOfSpades)
+                yield return new("start", L["You hold 3♠, so you start. Your first play must include it, alone or together with other cards."]);
+            else if (View.Leading)
+                yield return new("lead", L["You lead: play one card, a pair, pairs in a row, a straight of five or more, or three of a kind with any two cards."]);
+            else if (View.MustBeat)
+                yield return new("must", L["In this game you must beat the last play whenever you can. Hint suggests which cards to use."]);
+            else
+                yield return new("pass", L["Nothing in your hand beats this play, so pass. This is the only time you may pass."]);
+        }
+        else
+            yield return new("early", L["You can pick cards while the others play. When your turn comes, just press Play cards."]);
+        if (hand.GroupBy(RfCards.Rank).Any(g => g.Count() == 4))
+            yield return new("bomb", L["You hold a bomb: four of a kind. It beats everything except a higher bomb, and if it wins the round each player pays you {0} points.", RfGame.BombBonus]);
+        if (View.Seats.Any(s => s.Seat != View.MySeat && s.CardCount <= 3))
+            yield return new("cost", L["Someone is nearly out. Every card you still hold at the end costs you points, so play as many as you can."]);
+    }
+
+    async Task Do(RfAction action)
+    {
+        await OnAction.InvokeAsync(action);
+        if (tips is not null) await tips.Acted();
     }
 
     bool NoPlayPossible => MyTurn && View.LastCombo is not null && legal.Count == 0;
@@ -183,13 +252,13 @@
         if (SelectedPlay is null) return;
         var cards = selected.ToList();
         selected.Clear();
-        await OnAction.InvokeAsync(new RfAction(RfActionType.Play, cards));
+        await Do(new RfAction(RfActionType.Play, cards));
     }
 
     Task Pass()
     {
         selected.Clear();
-        return OnAction.InvokeAsync(new RfAction(RfActionType.Pass));
+        return Do(new RfAction(RfActionType.Pass));
     }
 
     RenderFragment ActionBar() => __builder =>
@@ -202,7 +271,19 @@
         if (View.Phase != RfPhase.Playing) return;
         if (!MyTurn)
         {
-            <p class="mj-status"><span class="mj-thinking">@L["{0} to play", NameOf(View.CurrentSeat)]</span></p>
+            <p class="mj-status">
+                <span class="mj-thinking">@L["{0} to play", NameOf(View.CurrentSeat)]</span>
+                @if (SelectedRead is { } picked)
+                {
+                    <span class="ddz-kind">@B.ComboName(picked)</span>
+                }
+            </p>
+            @if (selected.Count > 0)
+            {
+                <div class="mj-buttons">
+                    <button class="btn btn-ghost" @onclick="() => selected.Clear()">@L["Clear"]</button>
+                </div>
+            }
             return;
         }
         var read = SelectedRead;
@@ -232,7 +313,7 @@
             {
                 <button class="btn btn-primary" @onclick="Pass">@L["Pass"]</button>
             }
-            <button class="btn btn-ghost" @onclick="Hint" disabled="@(legal.Count == 0)">@L["Hint"]</button>
+            <button class="btn btn-ghost" @onclick="Hint" disabled="@(legal.Count == 0 || thinking)">@L["Hint"]</button>
             @if (selected.Count > 0)
             {
                 <button class="btn btn-ghost" @onclick="() => selected.Clear()">@L["Clear"]</button>

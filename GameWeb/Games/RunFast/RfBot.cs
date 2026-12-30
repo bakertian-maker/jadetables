@@ -98,23 +98,26 @@ public static class RfBot
         _ => 0,
     };
 
+    /// <summary>The strongest play of each kind and length that the unseen cards could make: enough to tell whether a play can be beaten.</summary>
+    internal sealed class Outstanding(IReadOnlyList<int> unseen)
+    {
+        readonly List<RfCombo> _strongest = AllLeads(unseen).GroupBy(p => (p.Kind, p.Length)).Select(g => g.MaxBy(p => p.Key)!).ToList();
+
+        /// <summary>Nobody can beat this play.</summary>
+        public bool IsSure(RfCombo p) => !_strongest.Any(s => s.Beats(p));
+    }
+
     static RfAction Planned(RfGame g, int seat, List<RfCombo> candidates, bool leading, RfLevel level)
     {
         var hand = g.Hands[seat];
         bool difficult = level == RfLevel.Difficult;
-        List<int>? unseen = null;
-        var sureMemo = new Dictionary<RfCombo, bool>();
-        bool IsSure(RfCombo p)
-        {
-            if (unseen is null) return false;
-            if (sureMemo.TryGetValue(p, out var known)) return known;
-            return sureMemo[p] = !RfCombos.Beating(unseen, p).Any(b => b.Cards.Count <= unseen.Count);
-        }
+        Outstanding? outstanding = null;
+        bool IsSure(RfCombo p) => outstanding!.IsSure(p);
         Func<RfCombo, double> control = StaticControl;
         if (difficult)
         {
             var seen = new HashSet<int>(g.Played.Concat(hand));
-            unseen = RfCards.Pack.Where(c => !seen.Contains(c)).ToList();
+            outstanding = new Outstanding(RfCards.Pack.Where(c => !seen.Contains(c)).ToList());
             control = p => IsSure(p) ? 1.0 : StaticControl(p) * 0.85;
         }
         var planner = new Planner(hand, control);

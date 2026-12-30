@@ -378,7 +378,7 @@ function showMoves(table: Element, was: TableState, now: TableState): void {
 }
 
 // ---- Playing cards ------------------------------------------------------------------
-// Big Two, Tiến lên, Dou Dizhu and Guandan, in the same way: cards fly from the hand (or another player's cards) to the table.
+// Big Two, Tiến lên, Run Fast, Dou Dizhu and Guandan, in the same way: cards fly from the hand (or another player's cards) to the table.
 // Colour, rank and suit are in each card's label, so the cards that have come or gone can be told by it.
 
 interface CardState {

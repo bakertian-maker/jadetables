@@ -51,7 +51,7 @@ else if (view is { Started: false })
 }
 else if (view is not null)
 {
-    <RunFastTable View="view" OnAction="Act" OnPlayAgain="PlayAgain" SoundOn="soundOn" OnToggleSound="ToggleSound" />
+    <RunFastTable View="view" OnAction="Act" OnPlayAgain="PlayAgain" Suggest="Suggest" SoundOn="soundOn" OnToggleSound="ToggleSound" />
 }
 
 @code {
@@ -139,6 +139,8 @@ else if (view is not null)
     }
 
     void Act(RfAction action) => room?.Act(identity.Id, action);
+
+    Task<RfAction?> Suggest() => Task.Run(() => room?.Hint(identity.Id));
 
     void PlayAgain() => room?.PlayAgain(identity.Id);
 

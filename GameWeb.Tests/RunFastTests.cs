@@ -154,4 +154,42 @@ public class RunFastTests
             Assert.Equal(0, g.Scores.Sum());
         }
     }
+
+    [Fact]
+    public void Planes_that_can_be_read_in_two_ways_count_as_the_best_that_works()
+    {
+        // 3-4 with three 5s and a 6 to carry, or 4-5 with three 3s and a 6: the higher one counts.
+        var cards = C("3S 3H 3C 4S 4H 4C 5S 5H 5C 6S");
+        var plane = RfCombos.Read(cards)!;
+        Assert.Equal((RfKind.Plane, 5 - 3, 2), (plane.Kind, plane.Key, plane.Length));
+        // As the last cards they are a plane of three, unless only the shorter one beats what is on the table.
+        Assert.Equal(3, RfCombos.Read(cards, lastCards: true)!.Length);
+        var last = R("3D 3H 3C 4D 4H 4C 7S 7H 8S 8H")!;
+        Assert.Equal((5 - 3, 2), (RfCombos.Read(cards, lastCards: true, last)!.Key, RfCombos.Read(cards, lastCards: true, last)!.Length));
+        Assert.Contains(RfCombos.Beating(cards, last), p => p.Cards.Count == cards.Count);
+        Assert.Null(RfCombos.Read(cards, lastCards: true, R("5D 5H 5C 6D 6H 6C 7S 7H 8S 8H")));
+    }
+
+    [Fact]
+    public void Three_with_two_can_come_out_of_four_of_a_kind()
+    {
+        var plays = RfCombos.Plays(C("9S 9H 9C 9D 3S 4H 5C"));
+        Assert.Contains(plays, p => p.Kind == RfKind.TripleWithTwo && p.Key == 9 - 3);
+        Assert.Contains(plays, p => p.IsBomb);
+    }
+
+    /// <summary>The quick check for "nobody can beat this" agrees with listing every play that could.</summary>
+    [Fact]
+    public void Outstanding_knows_which_plays_nobody_can_beat()
+    {
+        for (int seed = 0; seed < 60; seed++)
+        {
+            var pack = RfCards.ShuffledPack(new Random(seed));
+            var hand = pack.Take(16).ToList();
+            var unseen = pack.Skip(16).Take(6 + seed % 26).ToList();
+            var outstanding = new RfBot.Outstanding(unseen);
+            foreach (var p in RfCombos.Plays(hand))
+                Assert.Equal(RfCombos.Beating(unseen, p).Count == 0, outstanding.IsSure(p));
+        }
+    }
 }

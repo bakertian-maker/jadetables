@@ -152,6 +152,17 @@ public sealed class RfRoom : Room
         return ok;
     }
 
+    /// <summary>What the best computer player would do in this player's place: a play, or a pass when nothing beats the last one. Null when it isn't their turn.</summary>
+    public RfAction? Hint(string playerId)
+    {
+        lock (Sync)
+        {
+            int seat = Array.FindIndex(Seats, s => s.PlayerId == playerId);
+            if (_game is not { Phase: RfPhase.Playing } g || seat < 0 || g.CurrentSeat != seat) return null;
+            return RfBot.Decide(g, seat, RfLevel.Difficult, new Random(1));   // the same answer when asked again
+        }
+    }
+
     protected override bool Tick(DateTime now)
     {
         var g = _game;

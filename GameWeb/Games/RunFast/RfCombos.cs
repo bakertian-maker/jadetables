@@ -31,30 +31,41 @@ public static class RfCombos
 
     /// <summary>
     /// Reads cards as a play. With <paramref name="lastCards"/> (they are all the player has left), three of
-    /// a kind may carry fewer than two cards, and a plane fewer than two per three.
+    /// a kind may carry fewer than two cards, and a plane fewer than two per three. Threes in a row can sometimes be
+    /// read as more than one plane: the longest and then the highest counts, of those that beat <paramref name="last"/>.
     /// </summary>
-    public static RfCombo? Read(IReadOnlyList<int> cards, bool lastCards = false)
+    public static RfCombo? Read(IReadOnlyList<int> cards, bool lastCards = false, RfCombo? last = null) =>
+        Interpret(cards, lastCards).FirstOrDefault(p => last is null || p.Beats(last));
+
+    /// <summary>Every way these cards can be read as a play, the best first.</summary>
+    static IEnumerable<RfCombo> Interpret(IReadOnlyList<int> cards, bool lastCards)
     {
         int n = cards.Count;
-        if (n == 0 || cards.Distinct().Count() != n) return null;
+        if (n == 0 || cards.Distinct().Count() != n) yield break;
         var list = cards.OrderBy(c => c).ToList();
         var counts = Counts(list);
         var ranks = Enumerable.Range(0, 13).Where(r => counts[r] > 0).ToList();
         int top = ranks[^1];
         bool Consecutive(List<int> rs) => rs.Count > 0 && rs[^1] - rs[0] == rs.Count - 1 && rs[^1] < RfCards.RankTwo;
 
-        if (n == 1) return new RfCombo(RfKind.Single, top, list, 1);
-        if (n == 2 && ranks.Count == 1) return new RfCombo(RfKind.Pair, top, list, 1);
-        if (n == 4 && ranks.Count == 1) return new RfCombo(RfKind.Bomb, top, list, 1);
-        if (n >= 5 && ranks.Count == n && Consecutive(ranks)) return new RfCombo(RfKind.Straight, top, list, n);
-        if (n >= 4 && n % 2 == 0 && ranks.All(r => counts[r] == 2) && ranks.Count == n / 2 && Consecutive(ranks))
-            return new RfCombo(RfKind.PairRun, top, list, n / 2);
+        RfCombo? simple = null;
+        if (n == 1) simple = new RfCombo(RfKind.Single, top, list, 1);
+        else if (n == 2 && ranks.Count == 1) simple = new RfCombo(RfKind.Pair, top, list, 1);
+        else if (n == 4 && ranks.Count == 1) simple = new RfCombo(RfKind.Bomb, top, list, 1);
+        else if (n >= 5 && ranks.Count == n && Consecutive(ranks)) simple = new RfCombo(RfKind.Straight, top, list, n);
+        else if (n >= 4 && n % 2 == 0 && ranks.All(r => counts[r] == 2) && ranks.Count == n / 2 && Consecutive(ranks))
+            simple = new RfCombo(RfKind.PairRun, top, list, n / 2);
+        if (simple is not null)
+        {
+            yield return simple;
+            yield break;
+        }
 
-        // Triples and planes: find the longest run of ranks with three or more cards.
+        // Triples and planes: the runs of ranks with three or more cards.
         var triples = Enumerable.Range(0, 13).Where(r => counts[r] >= 3).ToList();
         for (int len = triples.Count; len >= 1; len--)
         {
-            for (int i = 0; i + len <= triples.Count; i++)
+            for (int i = triples.Count - len; i >= 0; i--)
             {
                 var run = triples.GetRange(i, len);
                 if (len >= 2 && !Consecutive(run)) continue;
@@ -65,10 +76,9 @@ public static class RfCombos
                 // Kickers mustn't be cards of the triples' own ranks beyond the three.
                 if (run.Any(r => counts[r] > 3)) continue;
                 var kind = len == 1 ? RfKind.TripleWithTwo : RfKind.Plane;
-                return new RfCombo(kind, run[^1], list, len);
+                yield return new RfCombo(kind, run[^1], list, len);
             }
         }
-        return null;
     }
 
     static List<int> Take(Dictionary<int, List<int>> byRank, int rank, int k) => byRank[rank].Take(k).ToList();
@@ -102,11 +112,11 @@ public static class RfCombos
                 if (len >= 2) result.Add(Read(Enumerable.Range(low, len).SelectMany(r => Take(byRank, r, 2)).ToList())!);
             }
         }
-        // Three with two, and planes, with low kickers.
-        var tripleRanks = byRank.Where(kv => kv.Value.Count == 3).Select(kv => kv.Key).OrderBy(r => r).ToList();
+        // Three with two, and planes, with low kickers. The threes may come out of a bomb.
+        var tripleRanks = byRank.Where(kv => kv.Value.Count >= 3).Select(kv => kv.Key).OrderBy(r => r).ToList();
         foreach (var r in tripleRanks)
         {
-            var three = byRank[r];
+            var three = Take(byRank, r, 3);
             var spare = hand.Where(c => RfCards.Rank(c) != r).OrderBy(c => c).ToList();
             if (spare.Count >= 2)
             {
@@ -120,8 +130,8 @@ public static class RfCombos
             for (int j = i + 1; j < tripleRanks.Count && tripleRanks[j] == tripleRanks[j - 1] + 1 && tripleRanks[j] < RfCards.RankTwo; j++)
             {
                 var run = tripleRanks.GetRange(i, j - i + 1);
-                var body = run.SelectMany(r => byRank[r]).ToList();
-                var spare = hand.Except(body).OrderBy(c => c).ToList();
+                var body = run.SelectMany(r => Take(byRank, r, 3)).ToList();
+                var spare = hand.Where(c => !run.Contains(RfCards.Rank(c))).OrderBy(c => c).ToList();
                 int need = 2 * run.Count;
                 var kick = spare.Take(need).ToList();
                 if (Read([.. body, .. kick], lastCards: hand.Count == body.Count + kick.Count) is { } p) result.Add(p);
@@ -135,7 +145,7 @@ public static class RfCombos
     {
         var list = Plays(hand).Where(p => p.Beats(last)).ToList();
         // Going out with three and fewer than two cards counts as three-with-two.
-        if (Read(hand, lastCards: true) is { } all && all.Beats(last) && !list.Any(p => p.Cards.Count == hand.Count)) list.Add(all);
+        if (Read(hand, lastCards: true, last) is { } all && !list.Any(p => p.Cards.Count == hand.Count)) list.Add(all);
         return list;
     }
 

@@ -154,8 +154,7 @@ public sealed class RfGame
         reason = null;
         if (Phase != RfPhase.Playing || CurrentSeat != seat || cards.Count == 0) return null;
         if (cards.Distinct().Count() != cards.Count || !cards.All(Hands[seat].Contains)) return null;
-        if (RfCombos.Read(cards, lastCards: cards.Count == Hands[seat].Count) is not { } combo) return null;
-        if (LastCombo is not null && !combo.Beats(LastCombo)) return null;
+        if (RfCombos.Read(cards, lastCards: cards.Count == Hands[seat].Count, LastCombo) is not { } combo) return null;
         if (MustPlayThreeOfSpades && !cards.Contains(RfCards.ThreeOfSpades)) { reason = "3s"; return null; }
         if (combo.Kind == RfKind.Single && NextHasOneCard(seat) && RfCards.Rank(combo.Cards[0]) != Hands[seat].Max(RfCards.Rank))
         {

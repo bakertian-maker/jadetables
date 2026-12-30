@@ -553,6 +553,7 @@
   <data name="In riichi" xml:space="preserve"><value>已立直</value></data>
   <data name="In the Dungeon" xml:space="preserve"><value>在天牢</value></data>
   <data name="In this game A-2-3-4-5 and 2-3-4-5-6 are straights too. They are the two lowest." xml:space="preserve"><value>这一场 A-2-3-4-5 和 2-3-4-5-6 也算顺子，是最小的两种。</value></data>
+  <data name="In this game you must beat the last play whenever you can. Hint suggests which cards to use." xml:space="preserve"><value>这个游戏有大必压：能压过上一手就必须出。“提示”会建议用哪些牌。</value></data>
   <data name="Include 3♠" xml:space="preserve"><value>要包含 3♠</value></data>
   <data name="Include 3♦" xml:space="preserve"><value>要包含方块 3</value></data>
   <data name="Invite a friend" xml:space="preserve"><value>邀请朋友</value></data>
@@ -745,6 +746,7 @@
   <data name="Not allowed" xml:space="preserve"><value>不允许</value></data>
   <data name="Not ready" xml:space="preserve"><value>未准备</value></data>
   <data name="Nothing beats it: pass." xml:space="preserve"><value>没有牌能压过，只能不出。</value></data>
+  <data name="Nothing in your hand beats this play, so pass. This is the only time you may pass." xml:space="preserve"><value>你手里没有牌能压过这一手，所以按“过”。只有这时才可以过。</value></data>
   <data name="Nothing there? Look in your spam folder, or" xml:space="preserve"><value>没收到？请查看垃圾邮件，或者</value></data>
   <data name="Now tap the row to put them in." xml:space="preserve"><value>再点要放的那一墩。</value></data>
   <data name="Off" xml:space="preserve"><value>关</value></data>
@@ -1186,6 +1188,7 @@
   <data name="The match is over." xml:space="preserve"><value>比赛结束。</value></data>
   <data name="The middle can't be stronger than the back." xml:space="preserve"><value>中墩不能比尾墩大。</value></data>
   <data name="The move limit was reached: a draw." xml:space="preserve"><value>已达到步数上限，和棋。</value></data>
+  <data name="The next player has one card left. If you play a single card, it must be your highest, so try to play something else." xml:space="preserve"><value>下家只剩一张牌。你出单张就必须出最大的，所以尽量出别的牌型。</value></data>
   <data name="The old book calls it a draw. Some later analysts think Black can win." xml:space="preserve"><value>古谱定为和局，后来也有研究者认为黑方可胜。</value></data>
   <data name="The old book says Red can win this one." xml:space="preserve"><value>古谱认为此局红方可胜，再试试看。</value></data>
   <data name="The old books call it a draw." xml:space="preserve"><value>古谱定为和局。</value></data>
@@ -1408,9 +1411,11 @@
   <data name="You hold 3♠, so you start. Your first play must include it, alone or together with other cards." xml:space="preserve"><value>黑桃 3 在你手上，由你先出。第一手必须带上它，可以单出，也可以和别的牌一起出。</value></data>
   <data name="You hold 3♦, so you start. Your first play must include it, alone or together with other cards." xml:space="preserve"><value>方块 3 在你手上，由你先出。第一手必须带上它，可以单出，也可以和别的牌一起出。</value></data>
   <data name="You hold a bomb: four of a kind, or three or more pairs in a row. It can beat a 2, and whoever played the 2 pays you points." xml:space="preserve"><value>你有炸弹：四条，或三对以上的连对。它可以砍 2，出 2 的人要付分给你。</value></data>
+  <data name="You hold a bomb: four of a kind. It beats everything except a higher bomb, and if it wins the round each player pays you {0} points." xml:space="preserve"><value>你有炸弹：四张相同的牌。只有更大的炸弹能压；用它赢下这一轮，每人付你 {0} 分。</value></data>
   <data name="You hold a bomb: four of the same card, or both jokers. It beats everything except a higher bomb, and doubles the points." xml:space="preserve"><value>你有炸弹：四张相同的牌，或大小王。它能压过一切，只输给更大的炸弹，并让分数加倍。</value></data>
   <data name="You hold a bomb: four or more of the same card, or all four jokers. It beats everything except a bigger bomb, so save it for when it matters." xml:space="preserve"><value>你有炸弹：四张或以上相同的牌，或四张王。只有更大的炸弹能压，留到关键时刻再用。</value></data>
   <data name="You hold four of the same tile. Press Kong to lay them down as a set and draw an extra tile." xml:space="preserve"><value>你有四张相同的牌。按“杠”把它们作为一组放下，再补摸一张。</value></data>
+  <data name="You lead: play one card, a pair, pairs in a row, a straight of five or more, or three of a kind with any two cards." xml:space="preserve"><value>由你领出：可以出单张、对子、连对、五张以上的顺子，或三张带任意两张。</value></data>
   <data name="You lead: play one card, a pair, three of a kind (with a pair if you like) or a straight of five. Try to get rid of low cards first." xml:space="preserve"><value>由你先出：可以出单张、对子、三张（可以带一对）或五张顺子。先把小牌出掉。</value></data>
   <data name="You lead: play one card, a pair, three of a kind or a five-card hand. Try to get rid of low cards first." xml:space="preserve"><value>由你领出：可以出单张、对子、三条或五张牌型。尽量先出小牌。</value></data>
   <data name="You lead: play one card, a pair, three of a kind with one more card, or a straight of five or more. 3 is the lowest card, then up to A, 2 and the jokers." xml:space="preserve"><value>由你领出：可以出单张、对子、三带一，或五张以上的顺子。3 最小，往上到 A、2，再到大小王。</value></data>
