@@ -15,13 +15,6 @@ public sealed record TrShape(IReadOnlyList<TrUnit> Units)
     public int LongestTractor => Units.Where(u => u.Kind == TrUnitKind.Tractor).Select(u => u.Pairs).DefaultIfEmpty(0).Max();
     public bool IsSingleUnit => Units.Count == 1;
 
-    /// <summary>"Same shape": the same tractor lengths, number of pairs and number of singles.</summary>
-    public bool SameAs(TrShape other) =>
-        Units.Count == other.Units.Count &&
-        Units.Select(u => (u.Kind, u.Pairs)).OrderBy(x => x).SequenceEqual(other.Units.Select(u => (u.Kind, u.Pairs)).OrderBy(x => x));
-
-    /// <summary>The unit that decides who wins: the biggest kind of unit (longest tractor, else pair, else single), its highest one.</summary>
-    public TrUnit Key => Units.OrderByDescending(u => u.Kind == TrUnitKind.Tractor ? 100 + u.Pairs : (int)u.Kind).ThenByDescending(u => u.TopOrder).First();
 }
 
 /// <summary>Reading plays and checking the rules for leading and following.</summary>
@@ -118,21 +111,48 @@ public static class TrPlays
 
     /// <summary>
     /// Does <paramref name="challenger"/> beat <paramref name="best"/>, the play winning the trick so far,
-    /// when <paramref name="led"/> was led? Only a play of the same shape can win: in the led group, or
-    /// all trumps against a plain-suit lead. Equal plays don't beat the earlier one.
+    /// when <paramref name="led"/> was led? Only a play that can be split into the led shape can win: in the led
+    /// group, or all trumps against a plain-suit lead. Equal plays don't beat the earlier one.
     /// </summary>
     public static bool Beats(IReadOnlyList<int> challenger, IReadOnlyList<int> best, IReadOnlyList<int> led, TrTrump trump)
     {
         int ledGroup = trump.Group(led[0]);
         var ledShape = Shape(led, trump)!;
-        var shape = Shape(challenger, trump);
-        if (shape is null || !shape.SameAs(ledShape)) return false;
+        if (challenger.Count != led.Count || challenger.Any(c => trump.Group(c) != trump.Group(challenger[0]))) return false;
+        if (TopAs(challenger, ledShape, trump) is not { } top) return false;
         int group = trump.Group(challenger[0]);
         if (group != ledGroup && group != TrCards.TrumpGroup) return false;
         int bestGroup = trump.Group(best[0]);
-        var bestShape = Shape(best, trump);
         if (group == TrCards.TrumpGroup && bestGroup != TrCards.TrumpGroup) return true;
         if (group != bestGroup) return false;
-        return shape.Key.TopOrder > bestShape!.Key.TopOrder;
+        return top > TopAs(best, ledShape, trump);
+    }
+
+    /// <summary>
+    /// Splits cards of one group into the led shape, and gives the highest order its biggest part (the longest
+    /// tractor, else a pair, else a single) can have. More pairs than were led do no harm: a pair of trumps is also
+    /// two single trumps. Null when the shape doesn't fit.
+    /// </summary>
+    static int? TopAs(IReadOnlyList<int> cards, TrShape led, TrTrump trump)
+    {
+        var lengths = led.Units.Where(u => u.Kind != TrUnitKind.Single).Select(u => u.Pairs).OrderDescending().ToList();
+        if (lengths.Count == 0) return cards.Max(trump.Order);
+        var pairs = new int[16];   // pairs of each order: the trump rank's other suits share one
+        foreach (var g in cards.GroupBy(TrCards.Face)) if (g.Count() == 2) pairs[trump.Order(g.First())]++;
+        int? Place(int i)
+        {
+            if (i == lengths.Count) return 0;
+            for (int top = pairs.Length - 1; top >= lengths[i] - 1; top--)
+            {
+                var run = Enumerable.Range(top - lengths[i] + 1, lengths[i]);
+                if (run.Any(o => pairs[o] == 0)) continue;
+                foreach (int o in run) pairs[o]--;
+                bool fits = Place(i + 1) is not null;
+                foreach (int o in run) pairs[o]++;
+                if (fits) return top;
+            }
+            return null;
+        }
+        return Place(0);
     }
 }

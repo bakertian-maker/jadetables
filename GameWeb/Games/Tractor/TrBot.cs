@@ -30,8 +30,19 @@ public static class TrBot
         };
     }
 
-    /// <summary>The cards the computer suggests for this seat (Difficult), for the hint button.</summary>
-    public static IReadOnlyList<int> Suggest(TrGame g, int seat) => ChoosePlay(g, seat, TrLevel.Difficult, new Random(1));
+    /// <summary>
+    /// For the Hint button: first what the Difficult player would play (or bury), then other plays that are allowed,
+    /// cheapest first. When following, those are the ones that would win the trick, and the lowest cards.
+    /// </summary>
+    public static List<IReadOnlyList<int>> Hints(TrGame g, int seat)
+    {
+        if (g.Phase == TrPhase.Burying) return [ChooseBury(g, seat, TrLevel.Difficult)];
+        var hints = new List<IReadOnlyList<int>> { ChoosePlay(g, seat, TrLevel.Difficult, new Random(1)) };
+        var t = g.Trump;
+        if (g.CurrentTrick.Count > 0) hints.AddRange([.. WinningFollows(g, seat), LowestPlay(g, seat)]);
+        else hints.AddRange(g.Hands[seat].GroupBy(t.Group).SelectMany(x => TrPlays.Shape(x.ToList(), t)!.Units).Select(u => u.Cards).OrderBy(c => c.Sum(x => Cost(x, t))));
+        return hints.DistinctBy(h => string.Join(',', h.Select(TrCards.Face).Order())).ToList();
+    }
 
     // ------------------------------------------------------------------ bidding
 
@@ -116,7 +127,12 @@ public static class TrBot
             var rest = hand.Except(inGroup).OrderBy(cost).Take(n - inGroup.Count);
             return [.. inGroup, .. rest];
         }
-        var ledShape = TrPlays.Shape(led, t)!;
+        return Build(inGroup, TrPlays.Shape(led, t)!, n, t, cost);
+    }
+
+    /// <summary>Picks <paramref name="n"/> cards of one group in the led shape, as far as they allow it: the tractor and pairs, then the cheapest singles.</summary>
+    static List<int> Build(IReadOnlyList<int> inGroup, TrShape ledShape, int n, TrTrump t, Func<int, double> cost)
+    {
         var chosen = new List<int>();
         var pool = inGroup.ToList();
         int L = ledShape.LongestTractor;
@@ -178,7 +194,7 @@ public static class TrBot
         if (unseen is not null) return !TrPlays.CanBeat(unseen, u, group, t);
         // Medium: by rank alone. An ace in a plain suit, or the top pair, counts as sure; trumps only at the very top.
         int top = group == TrCards.TrumpGroup ? (t.NoTrump ? 2 : 15) : 11;
-        return u.TopOrder >= top - (u.Kind == TrUnitKind.Single ? 0 : 0);
+        return u.TopOrder >= top;
     }
 
     static List<int> Lead(TrGame g, int seat, TrLevel level, List<int>? unseen, Random rng)
@@ -254,7 +270,14 @@ public static class TrBot
         {
             var cards = hand.Where(c => t.Group(c) == sg).ToList();
             if (cards.Count < led.Count) continue;
-            if (ledShape.IsSingleUnit)
+            if (!ledShape.IsSingleUnit)
+            {
+                // A throw: only trumps can win it, with the cheapest or (over someone else's trumps) the highest that fit.
+                if (sg != TrCards.TrumpGroup) continue;
+                candidates.Add(Build(cards, ledShape, led.Count, t, c => Cost(c, t)));
+                candidates.Add(Build(cards, ledShape, led.Count, t, c => -t.Order(c)));
+            }
+            else
             {
                 var unit = ledShape.Units[0];
                 if (unit.Kind == TrUnitKind.Single)

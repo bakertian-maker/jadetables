@@ -3,6 +3,7 @@ using GameWeb.Games.DouDizhu;
 using GameWeb.Games.Rooms;
 using GameWeb.Games.RunFast;
 using GameWeb.Games.TienLen;
+using GameWeb.Games.Tractor;
 using GameWeb.Games.Xiangqi;
 
 namespace GameWeb.Tests;
@@ -121,6 +122,36 @@ public class HintTests
             return view.Phase == DdzPhase.HandOver;
         });
         Assert.Equal(DdzPhase.HandOver, room.GetView("me").Phase);
+        Assert.True(followed > 0);
+    }
+
+    [Fact]
+    public void Tractor_HintsAreOnlyForThePlayerToMove_AndCanBeFollowedToTheEnd()
+    {
+        using var room = new TrRoom("HNT06", new TrRoomSettings { QuickPlay = true, TurnSeconds = 0 });
+        room.Connect("me", "Me");
+        int followed = 0;
+        Run(room, () =>
+        {
+            var view = room.GetView("me");
+            if (view.Phase == TrPhase.Bidding)
+            {
+                Assert.Null(room.Hints("me"));   // hints are for burying and playing
+                if (view.MyTurn) room.Act("me", view.MyDeclareOptions is [var first, ..] ? new TrAction(TrActionType.Declare, first.Cards) : new TrAction(TrActionType.Pass));
+                return false;
+            }
+            var hints = room.Hints("me");
+            Assert.Null(room.Hints("someone-else"));
+            Assert.Equal(view.MyTurn, hints is not null);
+            if (hints is not null)
+            {
+                Assert.Equal(hints[0], room.Hints("me")![0]);
+                Assert.True(room.Act("me", new TrAction(view.Phase == TrPhase.Burying ? TrActionType.Bury : TrActionType.Play, hints[0])));
+                followed++;
+            }
+            return view.Phase == TrPhase.DealOver;
+        });
+        Assert.Equal(TrPhase.DealOver, room.GetView("me").Phase);
         Assert.True(followed > 0);
     }
 

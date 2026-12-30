@@ -28,3 +28,20 @@
     .tr-trump-big { font-size: 24px; }
     .tr-points strong { font-size: 1.15rem; }
 }
+
+/* Upright phones: trumps and points side by side, so the cards I play don't cover them. */
+@media (max-width: 600px) and (orientation: portrait) {
+    .tr-table .gd-center { flex-flow: row wrap; }
+    .gd-table.tr-table .tr-points { padding: 4px 0; }
+    .tr-declared { flex-basis: 100%; margin: 0; }
+    .tr-table .tr-last .ddz-kind { display: none; }   /* the winning cards glow */
+}
+/* Short ones: the status beside its button, no second line, and my buried cards beside my name. */
+@media (max-width: 600px) and (max-height: 600px) and (orientation: portrait) {
+    .tr-table .mj-actions { flex-flow: row wrap; justify-content: center; gap: 4px 10px; min-height: 0; }
+    .tr-table .mj-actions .mj-timer { flex-basis: 100%; }
+    .tr-table .mj-status .mj-muted { display: none; }
+    .tr-table .gd-me { position: relative; }
+    .tr-kitty-mine:not([open]) { position: absolute; right: 0; bottom: 0; width: 80px; margin: 0; font-size: .66rem; line-height: 1.2; }
+}
+@media (max-width: 380px) and (orientation: portrait) { .tr-points-note { display: none; } }

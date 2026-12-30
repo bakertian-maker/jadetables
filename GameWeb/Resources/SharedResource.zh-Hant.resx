@@ -171,6 +171,7 @@
   <data name="Build" xml:space="preserve"><value>建造</value></data>
   <data name="Build in {0}?" xml:space="preserve"><value>在{0}建造？</value></data>
   <data name="Built {0} times" xml:space="preserve"><value>建造{0}次</value></data>
+  <data name="Bury 8 cards you don't need. Try to get rid of a whole suit, so you can win with trumps when it is led, and keep your 5s, 10s and kings." xml:space="preserve"><value>扣下 8 張用不着的牌。盡量扣光一門，別人出那門時你就能用主牌斃；5、10 和 K 最好留在手上。</value></data>
   <data name="Bury these cards" xml:space="preserve"><value>扣下這些牌</value></data>
   <data name="Buy" xml:space="preserve"><value>買下</value></data>
   <data name="Buy back" xml:space="preserve"><value>贖回</value></data>
@@ -852,6 +853,7 @@
   <data name="Play a full game of Xiangqi" xml:space="preserve"><value>下一整盤象棋</value></data>
   <data name="Play again" xml:space="preserve"><value>再來一場</value></data>
   <data name="Play again (swap sides)" xml:space="preserve"><value>再來一局（交換紅黑）</value></data>
+  <data name="Play as many cards as were led, in the same suit if you can. Without that suit you can play anything, and trumps can win the trick." xml:space="preserve"><value>出和領出同樣張數的牌，有那門就必須跟那門。沒有那門時可以出任意牌，用主牌能斃。</value></data>
   <data name="Play cards" xml:space="preserve"><value>出牌</value></data>
   <data name="Play four-player Junqi with me on Jade Tables" xml:space="preserve"><value>來玉桌和我下四國軍棋</value></data>
   <data name="Play four-player hidden Junqi online for free: two teams of partners on a cross-shaped board, with the server as referee. Play with friends or the computer." xml:space="preserve"><value>免費網上玩四國軍棋暗棋：十字形棋盤，對家組隊，兩隊對戰，由伺服器當裁判。可以和朋友或電腦一起玩。</value></data>
@@ -1140,6 +1142,7 @@
   <data name="Team" xml:space="preserve"><value>隊伍</value></data>
   <data name="Team A" xml:space="preserve"><value>A 隊</value></data>
   <data name="Team B" xml:space="preserve"><value>B 隊</value></data>
+  <data name="Team level" xml:space="preserve"><value>級別</value></data>
   <data name="Team up" xml:space="preserve"><value>組隊</value></data>
   <data name="Thanks, your email address is confirmed." xml:space="preserve"><value>多謝，你的電郵已確認。</value></data>
   <data name="That Google account is already linked to another Jade Tables account." xml:space="preserve"><value>這個 Google 帳戶已經連結了另一個玉桌帳戶。</value></data>
@@ -1286,6 +1289,7 @@
   <data name="Trade" xml:space="preserve"><value>交易</value></data>
   <data name="Trap" xml:space="preserve"><value>陷阱</value></data>
   <data name="Trumps" xml:space="preserve"><value>主牌</value></data>
+  <data name="Trumps beat every other suit. You can show a {0} to make its suit trumps, which is worth it when you hold many cards of that suit." xml:space="preserve"><value>主牌比其他花色都大。你可以亮出一張 {0}，把它的花色定為主牌；那門牌多時才值得亮。</value></data>
   <data name="Try again" xml:space="preserve"><value>再試一次</value></data>
   <data name="Try today's checkmate puzzles" xml:space="preserve"><value>挑戰今天的每日殘局</value></data>
   <data name="Tsumo (self-drawn)" xml:space="preserve"><value>自摸</value></data>
@@ -1384,6 +1388,8 @@
   <data name="You and three computer players, East round. Starts straight away." xml:space="preserve"><value>你與三位電腦玩家，打東圈，立即開始。</value></data>
   <data name="You and three computer players, four hands. Starts straight away." xml:space="preserve"><value>你與三位電腦玩家，打四局，立即開始。</value></data>
   <data name="You and two computer players, six hands. Starts straight away. No timer." xml:space="preserve"><value>你和兩個電腦玩家，共六局。即刻開始，不限時。</value></data>
+  <data name="You and {0}, opposite you, are the declarers. Only 5s, 10s and kings carry points: keep the defenders under 80." xml:space="preserve"><value>你和對家{0}是莊家方。只有 5、10 和 K 有分：別讓閒家拿到 80 分。</value></data>
+  <data name="You and {0}, opposite you, are the defenders. Win tricks with 5s, 10s and kings in them: with 80 points your team takes over." xml:space="preserve"><value>你和對家{0}是閒家。多贏有 5、10 和 K 的墩：拿到 80 分就輪到你們坐莊。</value></data>
   <data name="You are a farmer, and {0} is your partner. When your partner's cards are the highest, it is often best to pass." xml:space="preserve"><value>你是農民，{0} 是你的隊友。隊友的牌最大時，通常選「過」更好。</value></data>
   <data name="You are a lord in the year 184. Travel round China, buy cities and collect tolls. The richest lord at the end wins, or the last one left." xml:space="preserve"><value>公元184年，你是一方主公。周遊天下，買下城池，收取過路費。終局時最富有的主公，或堅持到最後的主公獲勝。</value></data>
   <data name="You are one tile from winning. Declaring riichi costs 1,000 points and locks your hand, but it gives you the yaku you need to win." xml:space="preserve"><value>你已聽牌。宣告立直要付 1,000 點，之後不能再換牌，但立直本身就是和牌所需的役。</value></data>
@@ -1415,6 +1421,7 @@
   <data name="You hold a bomb: four of the same card, or both jokers. It beats everything except a higher bomb, and doubles the points." xml:space="preserve"><value>你有炸彈：四張相同的牌，或大小王。它能壓過一切，只輸給更大的炸彈，並讓分數加倍。</value></data>
   <data name="You hold a bomb: four or more of the same card, or all four jokers. It beats everything except a bigger bomb, so save it for when it matters." xml:space="preserve"><value>你有炸彈：四張或以上相同的牌，或四張王。只有更大的炸彈能壓，留到關鍵時刻再用。</value></data>
   <data name="You hold four of the same tile. Press Kong to lay them down as a set and draw an extra tile." xml:space="preserve"><value>你有四張相同的牌。按「槓」把它們作為一組放下，再補摸一張。</value></data>
+  <data name="You lead: play one card, a pair of identical cards, or a tractor, which is two or more pairs in a row in one suit." xml:space="preserve"><value>由你領出：可以出單張、兩張完全相同的對子，或拖拉機（同一門兩對以上相連的對子）。</value></data>
   <data name="You lead: play one card, a pair, pairs in a row, a straight of five or more, or three of a kind with any two cards." xml:space="preserve"><value>由你領出：可以出單張、對子、連對、五張以上的順子，或三張帶任意兩張。</value></data>
   <data name="You lead: play one card, a pair, three of a kind (with a pair if you like) or a straight of five. Try to get rid of low cards first." xml:space="preserve"><value>由你先出：可以出單張、對子、三張（可以帶一對）或五張順子。先把細牌出掉。</value></data>
   <data name="You lead: play one card, a pair, three of a kind or a five-card hand. Try to get rid of low cards first." xml:space="preserve"><value>由你領出：可以出單張、對子、三條或五張牌型。盡量先出小牌。</value></data>
@@ -1474,6 +1481,7 @@
   <data name="Your marshal is lost, so your flag is now shown to your opponent." xml:space="preserve"><value>你的司令陣亡，軍旗已亮給對方。</value></data>
   <data name="Your name at the table" xml:space="preserve"><value>你的名稱</value></data>
   <data name="Your partner is winning this trick." xml:space="preserve"><value>現在是隊友的牌最大。</value></data>
+  <data name="Your partner is winning this trick. If it looks safe, add a 5, a 10 or a king: the points stay with your team." xml:space="preserve"><value>現在是隊友的牌最大。看起來穩的話，可以墊上 5、10 或 K，分數歸你們。</value></data>
   <data name="Your partner plays on for the team." xml:space="preserve"><value>隊友繼續為本隊出牌。</value></data>
   <data name="Your partner plays on for your team." xml:space="preserve"><value>你的隊友繼續為隊伍作戰。</value></data>
   <data name="Your partner sits opposite you, {0}." xml:space="preserve"><value>你的隊友是對家{0}。</value></data>
@@ -1487,6 +1495,7 @@
   <data name="Your team wins the match!" xml:space="preserve"><value>你們隊贏得了比賽！</value></data>
   <data name="Your team wins the round!" xml:space="preserve"><value>你們贏下本局！</value></data>
   <data name="Your team won!" xml:space="preserve"><value>你的隊伍贏了！</value></data>
+  <data name="Your tinted cards are trumps, which beat every other suit. Jokers are the highest, then every {0}, then the rest of the trump suit." xml:space="preserve"><value>有底色的牌是主牌，比其他花色都大。王最大，其次是所有的 {0}，然後是主花色的其他牌。</value></data>
   <data name="Your turn" xml:space="preserve"><value>輪到你了</value></data>
   <data name="Your turn." xml:space="preserve"><value>輪到你了。</value></data>
   <data name="Your turn: beat it or pass." xml:space="preserve"><value>輪到你：壓過它或者不出。</value></data>

@@ -51,7 +51,7 @@ else if (view is { Started: false })
 }
 else if (view is not null)
 {
-    <TractorTable View="view" OnAction="Act" OnPlayAgain="PlayAgain" GetHint="() => room?.Hint(identity.Id)" SoundOn="soundOn" OnToggleSound="ToggleSound" />
+    <TractorTable View="view" OnAction="Act" OnPlayAgain="PlayAgain" GetHints="Hints" SoundOn="soundOn" OnToggleSound="ToggleSound" />
 }
 
 @code {
@@ -139,6 +139,8 @@ else if (view is not null)
     }
 
     void Act(TrAction action) => room?.Act(identity.Id, action);
+
+    Task<IReadOnlyList<IReadOnlyList<int>>?> Hints() => Task.Run(() => room?.Hints(identity.Id));
 
     void PlayAgain() => room?.PlayAgain(identity.Id);
 

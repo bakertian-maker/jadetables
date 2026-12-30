@@ -167,14 +167,14 @@ public sealed class TrRoom : Room
         return ok;
     }
 
-    /// <summary>The play the computer would make for this player (hint), or null if it isn't their turn to play.</summary>
-    public IReadOnlyList<int>? Hint(string playerId)
+    /// <summary>What the best computer player would play or bury in this player's place, then other plays that are allowed. Null when it isn't their turn.</summary>
+    public IReadOnlyList<IReadOnlyList<int>>? Hints(string playerId)
     {
         lock (Sync)
         {
             int seat = Array.FindIndex(Seats, s => s.PlayerId == playerId);
-            if (_game is not { Phase: TrPhase.Playing } g || seat < 0 || g.CurrentSeat != seat) return null;
-            return TrBot.Suggest(g, seat);
+            if (_game is not { Phase: TrPhase.Playing or TrPhase.Burying } g || seat < 0 || g.CurrentSeat != seat) return null;
+            return TrBot.Hints(g, seat);
         }
     }
 

@@ -226,4 +226,55 @@ public class TractorTests
         Assert.True(tricks >= 1);
         Assert.Equal(TrPhase.DealOver, g.Phase);
     }
+
+    [Fact]
+    public void Trumps_beat_a_throw_when_they_can_be_split_into_its_shape()
+    {
+        var t = HeartsAt7;
+        var singles = C("AS QS", []);
+        Assert.True(TrPlays.Beats(C("3H 3H", []), singles, singles, t));            // a pair is also two singles
+        Assert.True(TrPlays.Beats(C("3H 5H", []), C("4H 4H", []), singles, t));     // then the highest card decides
+        Assert.False(TrPlays.Beats(C("3H 3H", []), C("4H 5H", []), singles, t));
+        Assert.False(TrPlays.Beats(C("3H JD", []), singles, singles, t));           // not all trumps
+        var pairAndSingle = C("AS AS KS", []);
+        Assert.True(TrPlays.Beats(C("3H 3H 4H", []), pairAndSingle, pairAndSingle, t));
+        Assert.False(TrPlays.Beats(C("3H 4H 5H", []), pairAndSingle, pairAndSingle, t));
+        Assert.True(TrPlays.Beats(C("4H 4H 3H", []), C("3H 3H BJ", []), pairAndSingle, t));   // the pair decides
+        var twoPairs = C("AS AS QS QS", []);
+        Assert.True(TrPlays.Beats(C("3H 3H 4H 4H", []), twoPairs, twoPairs, t));    // a tractor is also two pairs
+        var tractor = C("QS QS KS KS", []);
+        Assert.False(TrPlays.Beats(C("3H 3H 5H 5H", []), tractor, tractor, t));     // but two pairs aren't a tractor
+        var tractorAndPair = C("3S 3S 4S 4S AS AS", []);
+        Assert.True(TrPlays.Beats(C("3H 3H 4H 4H 5H 5H", []), tractorAndPair, tractorAndPair, t));
+        Assert.True(TrPlays.Beats(C("3H 3H 5H 5H 6H 6H", []), C("3H 3H 4H 4H 5H 5H", []), tractorAndPair, t));
+    }
+
+    /// <summary>Everything the Hint button offers can be played, whoever asks and whenever.</summary>
+    [Fact]
+    public void Hints_are_always_legal_and_the_first_is_the_best_players_choice()
+    {
+        var rng = new Random(5);
+        var g = new TrGame(new TrSettings { MaxDeals = 25 }, rng);
+        g.StartMatch();
+        int offered = 0;
+        while (g.Phase != TrPhase.MatchOver)
+        {
+            if (g.Phase == TrPhase.DealOver)
+            {
+                for (int s = 0; s < 4; s++) g.Apply(s, new TrAction(TrActionType.Ready));
+                continue;
+            }
+            int seat = g.CurrentSeat;
+            if (g.Phase is TrPhase.Playing or TrPhase.Burying)
+            {
+                var hints = TrBot.Hints(g, seat);
+                Assert.NotEmpty(hints);
+                if (g.Phase == TrPhase.Playing) Assert.All(hints, h => Assert.True(g.CheckPlay(seat, h)));
+                offered += hints.Count;
+                Assert.True(g.Apply(seat, new TrAction(g.Phase == TrPhase.Playing ? TrActionType.Play : TrActionType.Bury, hints[0])));
+            }
+            else Assert.True(g.Apply(seat, TrBot.Decide(g, seat, TrLevel.Difficult, rng)));
+        }
+        Assert.True(offered > 2000);
+    }
 }
