@@ -21,10 +21,10 @@
         <meta property="og:description" content="@description" />
     }
     <meta property="og:url" content="@PageUrl" />
-    <meta property="og:image" content="@($"{Origin}/og-image.png")" />
+    <meta property="og:image" content="@($"{Origin}/{Picture}")" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="@L["Jade Tables: free Mahjong and Xiangqi online"]" />
+    <meta property="og:image:alt" content="@(ForNewYear ? L["Chinese New Year games for the whole family"] : L["Jade Tables: free Mahjong and Xiangqi online"])" />
     <meta property="og:locale" content="@Locale" />
     <meta name="twitter:card" content="summary_large_image" />
 </HeadContent>
@@ -37,6 +37,23 @@
     /// <summary>A different title for link previews (e.g. "Join my game" on a room invite).</summary>
     [Parameter] public string? ShareTitle { get; set; }
     [Parameter] public string? ShareDescription { get; set; }
+    /// <summary>The Chinese New Year picture in link previews, all year round.</summary>
+    [Parameter] public bool NewYearPicture { get; set; }
+
+    /// <summary>Invitations to a room (the pages with a ShareTitle) have it too, while the festival is near or on.</summary>
+    bool ForNewYear => NewYearPicture || (ShareTitle is not null && InSeason(DateTime.UtcNow));
+
+    public static bool InSeason(DateTime utc) => GameWeb.Games.NewYear.ChineseNewYear.At(utc).ShowOnHome;
+
+    /// <summary>Drawn by Fonts/make_icons.py and Fonts/make_new_year_images.py.</summary>
+    string Picture => PictureFor(ForNewYear, Languages.Current);
+
+    public static string PictureFor(bool newYear, Script language) => !newYear ? "og-image.png" : language switch
+    {
+        Script.Simplified => "og-new-year-zh-hans.png",
+        Script.Traditional => "og-new-year-zh-hant.png",
+        _ => "og-new-year.png",
+    };
 
     /// <summary>The site's public address (Site:BaseUrl in production), else this request's.</summary>
     string Origin => Config["Site:BaseUrl"] is { Length: > 0 } configured

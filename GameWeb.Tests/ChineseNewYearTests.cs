@@ -1,6 +1,7 @@
 using GameWeb.Games.Catalog;
 using GameWeb.Games.NewYear;
 using GameWeb.Games.Rooms;
+using GameWeb.Localization;
 using GameWeb.Seo;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -85,4 +86,33 @@ public class ChineseNewYearTests
 
     [Fact]
     public void ThePage_IsInTheSitemap() => Assert.Contains("/chinese-new-year", SearchFiles.Pages);
+
+    [Fact]
+    public void EverySharedLinkPicture_Exists_AndIsSmallEnoughForChatApps()
+    {
+        string www = Path.Combine(SourceFolder(), "..", "GameWeb", "wwwroot");
+        foreach (var language in Enum.GetValues<Script>())
+            foreach (bool newYear in new[] { false, true })
+            {
+                var file = new FileInfo(Path.Combine(www, GameWeb.Components.Shared.PageMeta.PictureFor(newYear, language)));
+                Assert.True(file.Exists, file.FullName);
+                Assert.InRange(file.Length, 1, 300 * 1024);
+                var header = File.ReadAllBytes(file.FullName).AsSpan(16, 8);
+                Assert.Equal(1200, System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(header));
+                Assert.Equal(630, System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(header[4..]));
+            }
+        Assert.Equal(4, new[] { Script.Simplified, Script.Traditional }.Select(l => GameWeb.Components.Shared.PageMeta.PictureFor(true, l))
+            .Append(GameWeb.Components.Shared.PageMeta.PictureFor(true, default)).Append("og-image.png").Distinct().Count());
+    }
+
+    static string SourceFolder([System.Runtime.CompilerServices.CallerFilePath] string path = "") => Path.GetDirectoryName(path)!;
+
+    [Fact]
+    public void RoomInvitationsHaveTheNewYearPicture_OnlyInSeason()
+    {
+        Assert.False(GameWeb.Components.Shared.PageMeta.InSeason(Utc(2027, 1, 8)));
+        Assert.True(GameWeb.Components.Shared.PageMeta.InSeason(Utc(2027, 1, 9)));
+        Assert.True(GameWeb.Components.Shared.PageMeta.InSeason(Utc(2027, 2, 20)));
+        Assert.False(GameWeb.Components.Shared.PageMeta.InSeason(Utc(2027, 2, 21)));
+    }
 }

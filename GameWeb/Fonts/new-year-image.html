@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<!-- The Chinese New Year picture for shared links. make_new_year_images.py photographs it once per language. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+    @font-face { font-family: Outfit; src: url(../wwwroot/fonts/outfit-variable.woff); font-weight: 100 900; }
+    @font-face { font-family: Seal; src: url(../wwwroot/fonts/noto-serif-sc-900.woff); }
+    * { box-sizing: border-box; margin: 0; }
+    body { width: 1200px; height: 630px; overflow: hidden; position: relative; background: radial-gradient(circle at 72% 38%, #d8382a 0, #b3211d 38%, #7c1014 100%); }
+    svg { position: absolute; inset: 0; }
+    .text { position: absolute; left: 76px; top: 112px; width: 640px; color: #fff6e2; font-family: Outfit, "Noto Sans SC"; }
+    h1 { font: 700 100px/1.02 Outfit; letter-spacing: -.5px; color: #ffe2a0; text-shadow: 0 3px 0 #6b0c10; }
+    .with { font-size: 45px; font-weight: 600; margin-top: 22px; }
+    .games { font-size: 29px; font-weight: 500; margin-top: 30px; color: #ffd98a; white-space: nowrap; }
+    .how { font-size: 29px; margin-top: 8px; color: #f8dcc6; white-space: nowrap; }
+    .site { position: absolute; left: 76px; bottom: 46px; font: 600 29px Outfit; color: #fff6e2; display: flex; align-items: center; gap: 14px; }
+    .site span { font: 34px Seal; color: #ffd98a; }
+    [lang|=zh] .text { font-family: "Noto Sans SC"; top: 128px; }
+    [lang|=zh] h1 { font: 900 118px/1.1 "Noto Serif SC"; letter-spacing: 4px; }
+    [lang|=zh] .with { font-size: 44px; letter-spacing: 2px; }
+    .seal { font-family: "Noto Serif SC"; font-weight: 900; text-anchor: middle; }
+    .card { font-family: Outfit; font-weight: 700; }
+    .suit { font: 50px "Segoe UI Symbol"; text-anchor: middle; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1200 630">
+    <defs>
+        <radialGradient id="paper" cx=".5" cy=".45" r=".65"><stop offset="0" stop-color="#ff7a45"/><stop offset=".6" stop-color="#e5402b"/><stop offset="1" stop-color="#b32018"/></radialGradient>
+        <radialGradient id="glow"><stop offset="0" stop-color="#ffc861" stop-opacity=".55"/><stop offset="1" stop-color="#ffc861" stop-opacity="0"/></radialGradient>
+        <radialGradient id="felt" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#2c8a6a"/><stop offset="1" stop-color="#12503f"/></radialGradient>
+        <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5642f"/><stop offset="1" stop-color="#5d2f14"/></linearGradient>
+        <radialGradient id="wood" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#f9deae"/><stop offset="1" stop-color="#d9a765"/></radialGradient>
+        <filter id="drop" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#04231a" flood-opacity=".5"/></filter>
+        <pattern id="waves" width="80" height="40" patternUnits="userSpaceOnUse">
+            <g fill="none" stroke="#ffcf7a" stroke-opacity=".13" stroke-width="2">
+                <path d="M0 40a40 40 0 0 1 80 0M14 40a26 26 0 0 1 52 0M28 40a12 12 0 0 1 24 0M-40 20a40 40 0 0 1 80 0M-26 20a26 26 0 0 1 52 0M-12 20a12 12 0 0 1 24 0M40 20a40 40 0 0 1 80 0M54 20a26 26 0 0 1 52 0M68 20a12 12 0 0 1 24 0"/>
+            </g>
+        </pattern>
+        <g id="lantern">
+            <circle cx="0" cy="96" r="150" fill="url(#glow)"/>
+            <path d="M0-120V40" stroke="#ffd98a" stroke-width="3"/>
+            <rect x="-28" y="36" width="56" height="15" rx="4" fill="#f0c263"/>
+            <ellipse cx="0" cy="100" rx="70" ry="54" fill="url(#paper)" stroke="#ffd98a" stroke-width="2.5"/>
+            <path d="M0 46C-40 62-40 138 0 154M0 46C40 62 40 138 0 154M0 46C-88 62-88 138 0 154M0 46C88 62 88 138 0 154" fill="none" stroke="#ffd98a" stroke-opacity=".45" stroke-width="2"/>
+            <rect x="-28" y="149" width="56" height="15" rx="4" fill="#f0c263"/>
+            <path d="M-14 164v42M-5 164v52M5 164v52M14 164v42" stroke="#ffd98a" stroke-width="4" stroke-linecap="round"/>
+        </g>
+    </defs>
+    <rect width="1200" height="630" fill="url(#waves)"/>
+    <rect x="16" y="16" width="1168" height="598" rx="16" fill="none" stroke="#f0c263" stroke-opacity=".75" stroke-width="3"/>
+
+    <g transform="translate(790 34) scale(.86)"><use href="#lantern"/><text y="122" font-size="62" fill="#ffe9b5" class="seal">春</text></g>
+    <g transform="translate(948 -14) scale(1.14)"><use href="#lantern"/><text y="122" font-size="66" fill="#ffe9b5" class="seal">福</text></g>
+    <g transform="translate(1104 40) scale(.86)"><use href="#lantern"/><text y="122" font-size="62" fill="#ffe9b5" class="seal" id="luck">乐</text></g>
+
+    <!-- The round family table. -->
+    <g transform="translate(72 74) scale(.87)">
+    <ellipse cx="945" cy="506" rx="292" ry="146" fill="#3a0508" opacity=".45"/>
+    <ellipse cx="945" cy="488" rx="286" ry="142" fill="url(#rim)"/>
+    <ellipse cx="945" cy="476" rx="286" ry="142" fill="#b9753b"/>
+    <ellipse cx="945" cy="474" rx="264" ry="126" fill="url(#felt)"/>
+
+    <g filter="url(#drop)">
+        <!-- cards -->
+        <g transform="translate(800 505)">
+            <g transform="rotate(-26) translate(-14 4)"><rect x="-40" y="-104" width="78" height="110" rx="8" fill="#fffdf6"/><text x="-31" y="-72" font-size="32" fill="#1d2422" class="card">K</text><text x="-14" y="-22" fill="#1d2422" class="suit">♠</text></g>
+            <g transform="rotate(0) translate(16 -4)"><rect x="-40" y="-104" width="78" height="110" rx="8" fill="#fffdf6" stroke="#d9cfb4"/><text x="-31" y="-72" font-size="32" fill="#c23b22" class="card">A</text><text x="-8" y="-22" fill="#c23b22" class="suit">♥</text></g>
+            <g transform="rotate(26) translate(48 -10)"><rect x="-40" y="-104" width="78" height="110" rx="8" fill="#fffdf6" stroke="#d9cfb4"/><text x="-31" y="-72" font-size="32" fill="#c23b22" class="card">2</text><text x="0" y="-22" fill="#c23b22" class="suit">♦</text></g>
+        </g>
+        <!-- tiles -->
+        <g transform="translate(944 396)">
+            <g><rect x="0" y="9" width="76" height="102" rx="12" fill="#d6c394"/><rect width="76" height="102" rx="12" fill="#fffaf0"/><text x="38" y="70" font-size="54" fill="#c23b22" class="seal">中</text></g>
+            <g transform="translate(80 0)"><rect x="0" y="9" width="76" height="102" rx="12" fill="#d6c394"/><rect width="76" height="102" rx="12" fill="#fffaf0"/><text x="38" y="70" font-size="54" fill="#1f7a4d" class="seal">發</text></g>
+            <g transform="translate(160 0)"><rect x="0" y="9" width="76" height="102" rx="12" fill="#d6c394"/><rect width="76" height="102" rx="12" fill="#fffaf0"/><g><circle cx="38" cy="51" r="25" fill="#c23b22"/><circle cx="38" cy="51" r="16" fill="#fffaf0"/><circle cx="38" cy="51" r="8" fill="#c23b22"/></g></g>
+        </g>
+        <!-- xiangqi pieces -->
+        <g transform="translate(934 552)"><circle cy="6" r="35" fill="#9c6a35"/><circle r="35" fill="url(#wood)"/><circle r="28" fill="none" stroke="#b3261e" stroke-width="2.5"/><text y="14" font-size="39" fill="#b3261e" class="seal">帥</text></g>
+        <g transform="translate(1016 556)"><circle cy="6" r="35" fill="#9c6a35"/><circle r="35" fill="url(#wood)"/><circle r="28" fill="none" stroke="#1d2422" stroke-width="2.5"/><text y="14" font-size="39" fill="#1d2422" class="seal">將</text></g>
+    </g>
+    </g>
+</svg>
+<div class="text">
+    <h1 id="title"></h1>
+    <p class="with" id="with"></p>
+    <p class="games" id="games"></p>
+    <p class="how" id="how"></p>
+</div>
+<p class="site"><span>玉桌</span> www.jadetables.com</p>
+<script>
+    const words = {
+        en: ["Chinese<br>New Year", "Games for the whole family", "Mahjong · Guandan · Big Two · Xiangqi", "Send the link and play, free", "樂"],
+        "zh-Hans": ["新年快乐", "过年了，全家一起玩几局", "麻将 · 掼蛋 · 斗地主 · 象棋", "发出链接就能一起玩，免费", "乐"],
+        "zh-Hant": ["新年快樂", "一家人齊齊玩", "麻雀 · 鋤大地 · 鬥地主 · 象棋", "傳出連結就能一齊玩，免費", "樂"],
+    };
+    const lang = location.hash.slice(1) || "en";
+    document.documentElement.lang = lang;
+    ["title", "with", "games", "how"].forEach((id, i) => document.getElementById(id).innerHTML = words[lang][i]);
+    document.getElementById("luck").textContent = words[lang][4];
+</script>
+</body>
+</html>
