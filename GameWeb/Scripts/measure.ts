@@ -143,7 +143,7 @@ blazor?.addEventListener("enhancedload", () => {
 document.addEventListener("click", (e) => {
     const link = (e.target as Element | null)?.closest<HTMLAnchorElement>("a[data-game], a.lang-opt, a.lang-menu-item");
     if (!link) return;
-    if (link.dataset.game) send("game_selected", { game: link.dataset.game, chosen_from: link.closest("header") ? "menu" : "home" });
+    if (link.dataset.game) send("game_selected", { game: link.dataset.game, chosen_from: link.closest("header") ? "menu" : link.closest(".ny-page") ? "new_year" : "home" });
     else if (link.hreflang && link.hreflang !== document.documentElement.lang) send("language_changed", { new_language: link.hreflang });
 });
 

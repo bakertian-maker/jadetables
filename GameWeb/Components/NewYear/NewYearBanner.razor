@@ -1,0 +1,19 @@
+@* Home page strip, shown from four weeks before Chinese New Year until the Lantern Festival. *@
+@using GameWeb.Games.NewYear
+@inject NewYearText Y
+
+@if (_year.ShowOnHome)
+{
+    <a class="ny-banner" href="chinese-new-year">
+        <Lantern Character="@NewYearText.AnimalCharacter(_year)" />
+        <span>
+            <small>@(_year.IsOn ? L["Happy New Year!"] : NewYearText.Date(_year.FirstDay)) @(" · ") @Y.Countdown(_year)</small>
+            <strong>@L["Chinese New Year games for the whole family"]</strong>
+            <span>@L["Pick a game, open a private room and send the link to your relatives."]</span>
+        </span>
+    </a>
+}
+
+@code {
+    readonly ChineseNewYear _year = ChineseNewYear.At(DateTime.UtcNow);
+}

@@ -1,0 +1,14 @@
+@* A paper lantern with one character on it. Decoration only. *@
+<svg class="ny-lantern" viewBox="0 0 80 124" aria-hidden="true">
+    <path d="M40 0V14" class="ny-cord" />
+    <rect x="26" y="13" width="28" height="8" rx="2" class="ny-cap" />
+    <ellipse cx="40" cy="52" rx="38" ry="32" class="ny-paper" />
+    <path d="M40 20C18 30 18 74 40 84M40 20C62 30 62 74 40 84" class="ny-rib" />
+    <rect x="26" y="83" width="28" height="8" rx="2" class="ny-cap" />
+    <path d="M34 91V116M40 91V122M46 91V116" class="ny-tassel" />
+    <text x="40" y="64" class="ny-char">@Character</text>
+</svg>
+
+@code {
+    [Parameter, EditorRequired] public char Character { get; set; }
+}

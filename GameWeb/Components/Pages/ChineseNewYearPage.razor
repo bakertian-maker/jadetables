@@ -1,0 +1,124 @@
+@page "/chinese-new-year"
+@using GameWeb.Components.NewYear
+@using GameWeb.Games.NewYear
+@inject GameCatalog Catalog
+@inject NewYearText Y
+
+<PageMeta Title="@L["Chinese New Year Games to Play Online with Family, Free | Jade Tables"]" Description="@L["Play mahjong, Guandan, Big Two, Dou Dizhu, Xiangqi and more with your family this Chinese New Year (Lunar New Year). Open a private room and send the link: free, no download."]" />
+
+<section class="ny-hero">
+    <div class="wrap ny-hero-inner">
+        <div class="ny-lanterns" aria-hidden="true">
+            <Lantern Character="'福'" />
+            <Lantern Character="@NewYearText.AnimalCharacter(_year)" />
+        </div>
+        <div>
+            <p class="eyebrow">@Y.YearName(_year) @(" · ") @NewYearText.Date(_year.FirstDay)</p>
+            <h1>@L["Chinese New Year games for the whole family"]</h1>
+            <p class="lead">@L["Round one table or in different cities, everyone can sit down together. Open a private room, send the link and play free in the browser."]</p>
+            <p class="ny-count">@(_year.IsOn ? L["Happy New Year!"] + " " : "")@Y.Countdown(_year)</p>
+        </div>
+        <div class="ny-lanterns" aria-hidden="true">
+            <Lantern Character="'春'" />
+        </div>
+    </div>
+</section>
+
+<div class="wrap page-pad ny-page">
+    <div class="ny-start">
+        <FamilyRoomOpener @rendermode="InteractiveServer" />
+        <ol class="ny-steps">
+            <li><strong>@L["Pick a game"]</strong> @L["and create the room. Nobody needs an account or an app."]</li>
+            <li><strong>@L["Send the link"]</strong> @L["in your family chat. Each person who opens it takes a seat, on a phone, tablet or computer."]</li>
+            <li><strong>@L["Call each other"]</strong> @L["on another phone or tablet, so you can talk and laugh while you play."]</li>
+            <li><strong>@L["Start"]</strong> @L["when you are ready. If somebody has to leave, a computer player looks after their seat until they return."]</li>
+        </ol>
+    </div>
+
+    <section class="ny-section" id="games">
+        <h2>@L["Which game for how many people?"]</h2>
+        @foreach (var group in FamilyGames.Groups)
+        {
+            <h3>@GroupName(group.People)</h3>
+            <p class="ny-group-note">@GroupNote(group.People)</p>
+            <div class="home-game-list">
+                @foreach (var key in group.Games)
+                {
+                    @GameCard(key)
+                }
+            </div>
+        }
+        <h3>@L["A quiet moment alone"]</h3>
+        <p class="ny-group-note">@L["For when everyone else has fallen asleep after dinner."]</p>
+        <div class="home-game-list">
+            @foreach (var key in FamilyGames.Alone)
+            {
+                @GameCard(key)
+            }
+        </div>
+    </section>
+
+    <section class="ny-section">
+        <h2>@L["When is Chinese New Year?"]</h2>
+        <p>@L["The {0} begins on {1}. The date follows the Chinese lunar calendar, so it moves each year between 21 January and 21 February.", Y.YearName(_year), NewYearText.Date(_year.FirstDay)]</p>
+        <table class="rules-table ny-dates">
+            <tbody>
+                <tr><th scope="row">@NewYearText.DayAndDate(_year.Eve)</th><td><strong>@L["New Year's Eve"]</strong> @L["The reunion dinner, then staying up past midnight together."]</td></tr>
+                <tr><th scope="row">@NewYearText.DayAndDate(_year.FirstDay)</th><td><strong>@L["New Year's Day"]</strong> @L["New clothes, red packets, and visits to the oldest members of the family."]</td></tr>
+                <tr><th scope="row">@NewYearText.DayAndDate(_year.FirstDay.AddDays(1))</th><td><strong>@L["Second day"]</strong> @L["Married daughters traditionally visit their parents, so the table is full again."]</td></tr>
+                <tr><th scope="row">@NewYearText.DayAndDate(_year.FirstDay.AddDays(2))</th><td><strong>@L["Third day"]</strong> @L["In many places a day for staying in rather than visiting, to avoid quarrels."]</td></tr>
+                <tr><th scope="row">@NewYearText.DayAndDate(_year.LanternFestival)</th><td><strong>@L["Lantern Festival"]</strong> @L["Lanterns, riddles and sweet rice dumplings close the celebrations on the fifteenth day."]</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    @if (Languages.Current == Script.Traditional)
+    {
+        <NewYearTraditionsZhHant />
+    }
+    else if (Languages.Current == Script.Simplified)
+    {
+        <NewYearTraditionsZhHans />
+    }
+    else
+    {
+        <NewYearTraditionsEn />
+    }
+</div>
+
+@code {
+    readonly ChineseNewYear _year = ChineseNewYear.At(DateTime.UtcNow);
+
+    string GroupName(int people) => people switch
+    {
+        2 => L["Two people"],
+        3 => L["Three people"],
+        4 => L["Four people"],
+        _ => L["Five or six people"],
+    };
+
+    string GroupNote(int people) => people switch
+    {
+        2 => L["Grandparent and grandchild, or a rematch between brothers. Jungle Chess is the easiest to teach a child."],
+        3 => L["Fast card games that need only one pack."],
+        4 => L["The classic New Year table. If you are two or three, computer players take the other seats."],
+        _ => L["Everyone in one game. It works with two, three or four people too."],
+    };
+
+    RenderFragment GameCard(string key) => __builder =>
+    {
+        var game = Catalog.Find(key)!;
+        <article class="home-game">
+            <HomeGamePreview GameKey="@game.Key" />
+            <div class="home-game-copy">
+                @if (!Languages.IsChinese)
+                {
+                    <span class="home-game-zh" lang="zh-Hant">@game.ChineseName</span>
+                }
+                <h4>@L[game.Name]</h4>
+                <p>@L[game.Tagline]</p>
+            </div>
+            <a class="btn home-play" href="@game.Url" data-game="@game.Key" aria-label="@L["Play {0}", L[game.Name]]">@L["Play"]</a>
+        </article>
+    };
+}

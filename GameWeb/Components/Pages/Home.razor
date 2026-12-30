@@ -1,4 +1,5 @@
 @page "/"
+@using GameWeb.Components.NewYear
 @inject GameCatalog Catalog
 
 <PageMeta Title="@L["Free Classic Chinese Games Online: Mahjong, Xiangqi, Gomoku & More | Jade Tables"]" Description="@L["Play Hong Kong, Taiwanese, Sichuan and Riichi mahjong, Xiangqi (Chinese chess), Gomoku, Guandan, Big Two, Junqi (army chess) and Dou Dizhu free in your browser: no download, no account needed. Invite friends with a link or play the computer."]" />
@@ -13,6 +14,7 @@
 </section>
 
 <section class="wrap home-catalogue" id="games" aria-labelledby="games-heading">
+    <NewYearBanner />
     <ContinueGames @rendermode="InteractiveServer" />
     <ClassicOfTheWeek />
     <h2 id="games-heading">@L["Games"]</h2>

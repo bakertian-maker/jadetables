@@ -1,0 +1,78 @@
+/* Chinese New Year: the page (Components/Pages/ChineseNewYearPage) and the home page strip. */
+.ny-hero {
+    color: #fff3dc; border-bottom: 1px solid #d9b45f;
+    background: radial-gradient(ellipse at 50% -40%, #c9402a 0%, transparent 75%), #8d1f17;
+}
+.ny-hero-inner { display: flex; align-items: flex-start; justify-content: space-between; gap: 28px; padding-bottom: 36px; }
+.ny-hero-inner > div:not(.ny-lanterns) { flex: 1; min-width: 0; padding-top: 36px; }
+.ny-hero h1 { color: #fff; text-wrap: balance; }
+.ny-hero .eyebrow { color: #ffd98a; }
+.ny-hero .lead { color: #fbe3c8; }
+.ny-count { display: inline-block; margin: 0; padding: 6px 16px; border-radius: 999px; background: #f7d27c; color: #6d1710; font-weight: 700; }
+.ny-lanterns { display: flex; gap: 10px; flex: none; }
+.ny-lanterns .ny-lantern:nth-child(2) { margin-top: 34px; }
+
+.ny-lantern { width: 92px; flex: none; transform-origin: 50% 0; }
+.ny-hero .ny-lantern { animation: ny-sway 6s ease-in-out infinite alternate; }
+.ny-lanterns .ny-lantern:nth-child(2) { animation-duration: 7.5s; animation-direction: alternate-reverse; }
+@keyframes ny-sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) { .ny-hero .ny-lantern { animation: none; } }
+.ny-cord, .ny-tassel { stroke: #f0c263; stroke-width: 2; fill: none; }
+.ny-cap { fill: #f0c263; }
+.ny-paper { fill: #df3b25; stroke: #f0c263; stroke-width: 1.5; }
+.ny-rib { stroke: #a82515; stroke-width: 1.5; fill: none; }
+.ny-char { fill: #ffe7ae; font: 900 34px var(--font-zh); text-anchor: middle; }
+
+.ny-start { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; align-items: start; }
+.ny-opener { min-width: 0; }
+.ny-opener select, .ny-opener input { width: 100%; }
+.ny-opener-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.ny-steps { list-style: none; counter-reset: ny; margin: 0; padding: 0; display: grid; gap: 16px; color: var(--ink-2); }
+.ny-steps li { counter-increment: ny; position: relative; padding-left: 44px; }
+.ny-steps li::before {
+    content: counter(ny); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%;
+    display: grid; place-items: center; background: var(--red); color: #fff; font-weight: 700; font-size: .92rem;
+}
+.ny-steps strong { color: var(--ink); }
+
+.ny-section { margin-top: 44px; }
+.ny-section h3 { margin: 26px 0 4px; }
+.ny-section > p, .ny-group-note { color: var(--ink-2); max-width: 70ch; }
+.ny-group-note { margin-bottom: 12px; }
+.ny-dates { max-width: 860px; }
+.ny-dates th { white-space: nowrap; }
+.ny-dates td strong { display: block; }
+
+.ny-banner {
+    display: flex; align-items: center; gap: 16px; margin: 0 0 24px; padding: 12px 18px;
+    border: 1px solid #d9b45f; border-radius: 14px; color: #fff3dc; text-decoration: none;
+    background: linear-gradient(100deg, #8d1f17, #b93522);
+}
+.ny-banner:hover { color: #fff; background: linear-gradient(100deg, #9b261c, #c83e29); }
+.ny-banner .ny-lantern { width: 52px; }
+.ny-banner > span { display: grid; gap: 2px; min-width: 0; }
+.ny-banner small { color: #ffd98a; font-size: .88rem; }
+.ny-banner strong { font-size: 1.15rem; line-height: 1.25; }
+
+@media (max-width: 820px) {
+    .ny-start { grid-template-columns: 1fr; }
+    .ny-hero-inner { gap: 14px; }
+    .ny-hero .ny-lantern { width: 64px; }
+    .ny-hero .ny-lanterns:first-child .ny-lantern:first-child { display: none; }
+    .ny-hero .ny-lanterns .ny-lantern:nth-child(2) { margin-top: 0; }
+}
+/* Phones: one lantern at the side, the text has the rest. */
+@media (max-width: 560px) {
+    .ny-hero-inner { position: relative; padding-bottom: 26px; }
+    .ny-hero-inner > div:not(.ny-lanterns) { padding-top: 24px; }
+    .ny-hero .ny-lanterns:first-child { display: none; }
+    .ny-hero .ny-lanterns { position: absolute; right: 10px; top: 0; }
+    .ny-hero .ny-lantern { width: 54px; }
+    .ny-hero .eyebrow { padding-right: 60px; min-height: 40px; }
+    .ny-dates th { white-space: normal; width: 34%; }
+}
+/* The site's link green is hard to read on the dark page, and this page has many links. */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .ny-page a:not(.btn) { color: #63c4a0; }
+    :root:not([data-theme="light"]) .ny-page a:not(.btn):hover { color: #f2c94c; }
+}

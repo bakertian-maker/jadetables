@@ -1,0 +1,89 @@
+@* Opens a private room for any of the family games without going to the game's own page first. *@
+@using GameWeb.Games.NewYear
+@inject RoomService Rooms
+@inject GameCatalog Catalog
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject GameWeb.Accounts.PlayerAccountLinker Links
+
+<div class="card card-feature ny-opener">
+    <h2>@L["Open a room for your family"]</h2>
+    <div class="form-grid">
+        <label>
+            @L["Game"]
+            <select @bind="game">
+                @foreach (var group in FamilyGames.Groups)
+                {
+                    <optgroup label="@L[Catalog.Find(group.Games[0])!.Players]">
+                        @foreach (var key in group.Games)
+                        {
+                            <option value="@key">@L[Catalog.Find(key)!.Name]</option>
+                        }
+                    </optgroup>
+                }
+            </select>
+        </label>
+        <label>
+            @L["Your name at the table"]
+            @if (account is not null)
+            {
+                <input value="@account.DisplayName" readonly />
+            }
+            else
+            {
+                <input maxlength="20" value="@nickname" @onchange="SaveName" placeholder="@L["Guest"]" />
+            }
+        </label>
+    </div>
+    <p>
+        @(FamilyGames.People(game) == 2
+            ? L["Send the link to one relative. If nobody comes, you can play the computer."]
+            : L["Send the link to up to {0} relatives. Computer players take the empty seats.", FamilyGames.People(game) - 1])
+    </p>
+    @if (error is not null)
+    {
+        <p class="form-error" role="alert">@error</p>
+    }
+    <div class="ny-opener-actions">
+        <button class="btn btn-primary btn-lg" @onclick="OpenRoom" disabled="@busy">@L["Create room"]</button>
+        <a href="@Catalog.Find(game)!.Url" data-game="@game">@L["Change the rules or the timer first"]</a>
+    </div>
+</div>
+
+@code {
+    string game = FamilyGames.Suggested;
+    string nickname = "";
+    GameWeb.Accounts.SignedInPlayer? account;
+    string? error;
+    bool busy;
+
+    sealed record Identity(string Id, string Name);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var identity = await JS.InvokeAsync<Identity>("gameweb.identity", L["Guest"].Value);
+        nickname = identity.Name;
+        account = await Links.CurrentAsync();
+        StateHasChanged();
+    }
+
+    async Task SaveName(ChangeEventArgs e)
+    {
+        nickname = Room.CleanName(e.Value?.ToString());
+        await JS.InvokeVoidAsync("gameweb.setName", nickname);
+    }
+
+    void OpenRoom()
+    {
+        if (FamilyGames.People(game) == 0) return;   // not one of the choices
+        var room = Rooms.TryCreate(code => FamilyGames.Create(game, code));
+        if (room is null)
+        {
+            error = L[Rooms.Refusal];
+            return;
+        }
+        busy = true;
+        Nav.NavigateTo(room.Url);
+    }
+}
