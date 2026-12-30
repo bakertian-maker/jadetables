@@ -22,6 +22,7 @@ interface GameWebApi {
     play(names: string[]): void;
     watchTiles(state: HTMLElement | null): void;
     watchCards(state: HTMLElement | null): void;
+    watchRows(state: HTMLElement | null): void;
     watchBoard(state: HTMLElement | null): void;
 }
 
@@ -437,6 +438,48 @@ function showCards(table: Element, was: CardState, now: CardState): void {
     if (heard.length) window.setTimeout(() => window.gameweb.play(heard), landing);
 }
 
+// ---- Chinese Poker ------------------------------------------------------------------
+// Nobody takes turns here: cards move between my own rows, players finish one after another, and then the rows are turned over.
+
+interface RowState { round: number; live: boolean; done: number; mine: boolean; moved: number; swept: boolean; end: string; cards: Map<string, DOMRect> }
+
+function readRows(table: Element, state: HTMLElement): RowState {
+    const data = state.dataset;
+    return {
+        round: Number(data.round), live: data.live === "1", done: Number(data.done), mine: data.mine === "1", moved: Number(data.moved),
+        swept: data.swept === "1", end: data.end ?? "",
+        cards: new Map([...table.querySelectorAll(".cp-card .ddz-card")].map((card) => [labelOf(card), card.getBoundingClientRect()])),
+    };
+}
+
+/** When each row and then the points appear at the showdown, as in chinesepoker.css. */
+const ROW_SHOWN = [100, 800, 1500], POINTS_SHOWN = 2100;
+
+function showRows(table: Element, was: RowState, now: RowState): void {
+    if (document.hidden) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const cards = [...table.querySelectorAll(".cp-card .ddz-card")];
+    if (now.live && (!was.live || now.round !== was.round)) {
+        window.gameweb.play(["deal"]);
+        if (!still) cards.forEach((card, i) => card.animate([{ opacity: 0, translate: "0 -20px" }, { opacity: 1, translate: "0 0" }], { duration: 220, delay: i * 25, easing: "ease-out", fill: "backwards" }));
+    } else if (now.end && !was.end) {
+        if (!still) ROW_SHOWN.forEach((wait) => window.setTimeout(() => window.gameweb.play(["slaps"]), wait));
+        window.setTimeout(() => window.gameweb.play(now.swept ? ["bomb", now.end] : [now.end]), still ? 0 : POINTS_SHOWN);
+    } else if (now.mine && !was.mine) {
+        window.gameweb.play(["slaps"]);
+    } else if (now.live && now.done > was.done) {
+        window.gameweb.play(["knock"]);
+    } else if (now.moved > was.moved) {
+        window.gameweb.play([[...now.cards].filter(([name, at]) => Math.abs((was.cards.get(name)?.top ?? at.top) - at.top) > 20).length > 2 ? "slaps" : "slap"]);
+        if (still) return;
+        cards.forEach((card) => {
+            const from = was.cards.get(labelOf(card)), to = card.getBoundingClientRect();
+            if (!from || Math.abs(from.left - to.left) + Math.abs(from.top - to.top) < 2) return;
+            card.animate([{ translate: `${from.left - to.left}px ${from.top - to.top}px` }, { translate: "0 0" }], { duration: 200, easing: "cubic-bezier(.25,.7,.35,1)" });
+        });
+    }
+}
+
 // ---- Xiangqi ------------------------------------------------------------------------
 // The board slides the pieces itself (xiangqi.css); this adds the sound of a piece landing.
 
@@ -601,6 +644,22 @@ window.gameweb = {
         new MutationObserver(() => {
             const now = readCards(table, state);
             showCards(table, was, now);
+            was = now;
+        }).observe(state, { attributes: true });
+    },
+
+    /** Chinese Poker: the same for its rows. */
+    watchRows(state: HTMLElement | null): void {
+        const table = state?.closest<HTMLElement>(".cp-table");
+        if (!state || !table) return;
+        let was = readRows(table, state);
+        // Cards picked or a page scrolled since the last move: see where they are just before they are moved.
+        const look = () => { was = readRows(table, state); };
+        table.addEventListener("pointerdown", look, true);
+        table.addEventListener("keydown", look, true);
+        new MutationObserver(() => {
+            const now = readRows(table, state);
+            showRows(table, was, now);
             was = now;
         }).observe(state, { attributes: true });
     },

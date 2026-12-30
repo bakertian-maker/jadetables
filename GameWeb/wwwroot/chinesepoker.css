@@ -58,6 +58,7 @@
 .cp-tray { width: 100%; min-height: 104px; display: flex; justify-content: center; align-items: center; }
 .cp-tray .cp-card + .cp-card { margin-left: min(2px, calc((100% - var(--n) * var(--cw)) / (var(--n) - 1))); }
 .cp-warn { color: #ffb3a8; }
+.cp-swap { margin-left: 6px; color: #f2c94c; text-decoration: underline; }
 .cp-special {
     display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 14px; max-width: 640px;
     padding: 8px 14px; border-radius: 12px; background: #4a3a68; color: #fff; font-size: .9rem;
@@ -126,4 +127,47 @@
 /* Phones: the buttons stay on the screen while the rows scroll. */
 @media (max-width: 600px) and (orientation: portrait), (orientation: landscape) and (max-height: 520px) {
     .cp-table .mj-actions { position: sticky; bottom: 0; z-index: 5; padding: 6px 0 8px; background: #12523f; }
+}
+
+/* Upright phones: my own cards must not lie under the buttons. */
+@media (max-width: 600px) and (orientation: portrait) {
+    .cp-table .mj-buttons { gap: 6px; flex-wrap: nowrap; }
+    .cp-table .mj-buttons .btn { padding: 9px 10px; font-size: .84rem; white-space: nowrap; }
+    .cp-table .mj-status { font-size: .9rem; margin: 0 0 6px; }
+}
+@media (max-width: 600px) and (orientation: portrait) and (max-height: 720px) {
+    .cp-others .cp-shown.is-down { display: none; }
+    .cp-board:has(.cp-rows):has(.mj-guide) .cp-others { display: none; }
+}
+@media (max-width: 385px) and (orientation: portrait) {
+    .cp-table .mj-buttons .btn { padding: 9px 8px; font-size: .8rem; }
+}
+@media (max-width: 350px) {
+    .cp-others .cp-shown .ddz-card { --cw: 21px; }
+    .cp-table .mj-buttons { gap: 4px; }
+    .cp-table .mj-buttons .btn { padding: 9px 6px; font-size: .74rem; }
+}
+@media (max-width: 600px) and (orientation: portrait), (orientation: landscape) and (max-height: 520px) {
+    .cp-table .cp-changes { font-size: .85rem; gap: 2px 10px; }
+    .cp-table .cp-next { gap: 6px 14px; }
+}
+/* Sideways, a tip stands where the others' face-down cards are. */
+@media (orientation: landscape) and (max-height: 520px) {
+    .cp-table .mj-buttons { gap: 6px; }
+    .cp-table .mj-buttons .btn { padding: 7px 11px; font-size: .82rem; white-space: nowrap; }
+    .cp-table .mj-status { font-size: .88rem; margin: 0 0 4px; }
+    .cp-board { position: relative; }
+    .cp-board:has(.cp-rows):has(.mj-guide) .cp-others { visibility: hidden; }
+    .cp-me:has(.cp-rows) > .mj-guide { position: absolute; left: 8px; top: 6px; width: 272px; flex-direction: column; }
+    .cp-me:has(.cp-rows) > .mj-guide .mj-guide-buttons { flex-direction: row; gap: 14px; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 740px) {
+    .cp-table .mj-buttons { gap: 4px; flex-wrap: nowrap; }
+    .cp-table .mj-buttons .btn { padding: 7px 9px; font-size: .78rem; }
+    .cp-table .mj-status { font-size: .78rem; }
+}
+/* My rows at the showdown: the names beside them give way before the page gets wider than the screen. */
+@media (max-width: 760px) {
+    .cp-mine, .cp-mine .cp-shown { width: 100%; }
+    .cp-mine .cp-shown-row { grid-template-columns: minmax(0, 90px) auto minmax(0, 90px); }
 }

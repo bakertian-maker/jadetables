@@ -30,8 +30,19 @@ public static partial class CpBot
     public static CpAction Decide(CpGame g, int seat, CpLevel level)
     {
         if (g.Phase == CpPhase.Showdown) return new CpAction(CpActionType.Ready);
-        if (g.Specials[seat] != CpSpecial.None) return new CpAction(CpActionType.Declare);
+        if (g.Specials[seat] != CpSpecial.None && (level != CpLevel.Difficult || WorthDeclaring(g.Hands[seat], g.Specials[seat])))
+            return new CpAction(CpActionType.Declare);
         return new CpAction(CpActionType.Confirm, Arrange(g.Hands[seat], level));
+    }
+
+    /// <summary>
+    /// Is declaring this special hand likely to earn more than arranging the cards? Almost always, but with something
+    /// like four of a kind in the middle the rows can be worth more.
+    /// </summary>
+    public static bool WorthDeclaring(IReadOnlyList<int> hand, CpSpecial special)
+    {
+        var rows = Ranked(hand, CpLevel.Difficult, 0, Random.Shared);
+        return rows.Count == 0 || rows[0].Score <= CpHands.SpecialPoints(special);
     }
 
     /// <summary>How far Medium can misjudge a combination, in rows won.</summary>
@@ -42,11 +53,19 @@ public static partial class CpBot
 
     /// <summary>
     /// Up to three good arrangements for the "Arrange for me" button, best first, each with a different
-    /// combination of hands. They balance the rows without Medium's mistakes.
+    /// combination of hands. The first is what the Difficult player would do.
     /// </summary>
-    public static IReadOnlyList<CpLayout> Suggest(IReadOnlyList<int> hand) => Best(hand, CpLevel.Medium, 3, 0, Random.Shared);
+    public static IReadOnlyList<CpLayout> Suggest(IReadOnlyList<int> hand) => Best(hand, CpLevel.Difficult, 3, 0, Random.Shared);
 
-    static List<CpLayout> Best(IReadOnlyList<int> hand, CpLevel level, int count, double error, Random rng)
+    static List<CpLayout> Best(IReadOnlyList<int> hand, CpLevel level, int count, double error, Random rng) =>
+        Ranked(hand, level, error, rng).Take(count).Select(x =>
+        {
+            var (front, middle, back) = Splits[x.Split];
+            return new CpLayout(CpHands.SortForRow(Cards(hand, front)), CpHands.SortForRow(Cards(hand, middle)), CpHands.SortForRow(Cards(hand, back)));
+        }).ToList();
+
+    /// <summary>The best split for each combination of kinds, best first.</summary>
+    static List<(double Score, int Split)> Ranked(IReadOnlyList<int> hand, CpLevel level, double error, Random rng)
     {
         var values = new int[1 << 13];
         var chance = new double[3][];
@@ -65,7 +84,7 @@ public static partial class CpBot
             }
         }
 
-        // The best split for each combination of kinds, so suggestions differ in more than a kicker.
+        // One for each combination of kinds, so suggestions differ in more than a kicker.
         var best = new Dictionary<int, (double Score, int Split)>();
         for (int i = 0; i < Splits.Length; i++)
         {
@@ -81,11 +100,7 @@ public static partial class CpBot
             int key = (f >> 20) << 8 | (m >> 20) << 4 | b >> 20;
             if (!best.TryGetValue(key, out var old) || score > old.Score) best[key] = (score, i);
         }
-        return best.Values.OrderByDescending(x => x.Score + error * rng.NextDouble()).Take(count).Select(x =>
-        {
-            var (front, middle, back) = Splits[x.Split];
-            return new CpLayout(CpHands.SortForRow(Cards(hand, front)), CpHands.SortForRow(Cards(hand, middle)), CpHands.SortForRow(Cards(hand, back)));
-        }).ToList();
+        return best.Values.OrderByDescending(x => x.Score + error * rng.NextDouble()).ToList();
     }
 
     static List<int> Cards(IReadOnlyList<int> hand, int mask)

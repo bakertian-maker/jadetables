@@ -361,6 +361,7 @@
   <data name="Drawn" xml:space="preserve"><value>和棋</value></data>
   <data name="Drawn game" xml:space="preserve"><value>和棋</value></data>
   <data name="Each player pays {0} points: 3 for the win and 1 for each tai." xml:space="preserve"><value>其他三家各付 {0} 分：底 3 分，每台 1 分。</value></data>
+  <data name="Each row is compared with the same row of every other player, so don't put everything at the back. Losing all three rows to a player costs 3 more points." xml:space="preserve"><value>每一墩都和其他玩家的同一墩比大小，所以別把好牌全放在尾墩。三墩全輸給同一個人，要多付 3 分。</value></data>
   <data name="Each side has seven pieces, which gives it its name. It is often called the king of endgames: Red looks close to winning, but one careless move loses." xml:space="preserve"><value>紅黑雙方各有七子，故名「七星」，素有「殘局之王」之稱。紅方看似勝利在望，但稍有不慎便會落敗。</value></data>
   <data name="Each stage costs" xml:space="preserve"><value>每級造價</value></data>
   <data name="Each team has a level" xml:space="preserve"><value>每隊有級數</value></data>
@@ -729,6 +730,7 @@
   <data name="No open room with code {0}." xml:space="preserve"><value>沒有房號為 {0} 的房間。</value></data>
   <data name="No places to trade." xml:space="preserve"><value>沒有可交易的地產。</value></data>
   <data name="No rob" xml:space="preserve"><value>不搶</value></data>
+  <data name="No row has room for {0} more cards." xml:space="preserve"><value>沒有哪一墩放得下 {0} 張牌。</value></data>
   <data name="No thanks" xml:space="preserve"><value>不用了</value></data>
   <data name="No timer" xml:space="preserve"><value>不限時</value></data>
   <data name="Nobody bid: the cards are dealt again." xml:space="preserve"><value>沒人叫分，重新發牌。</value></data>
@@ -746,6 +748,7 @@
   <data name="Not a valid play" xml:space="preserve"><value>不是有效牌型</value></data>
   <data name="Not allowed" xml:space="preserve"><value>不容許</value></data>
   <data name="Not ready" xml:space="preserve"><value>未準備</value></data>
+  <data name="Not sure? Arrange for me sets out a good arrangement. Press it again to see another." xml:space="preserve"><value>拿不定主意？「幫我排牌」會擺出一種不錯的排法，再按一次換一種。</value></data>
   <data name="Nothing beats it: pass." xml:space="preserve"><value>沒有牌壓得過，只能不出。</value></data>
   <data name="Nothing in your hand beats this play, so pass. This is the only time you may pass." xml:space="preserve"><value>你手上沒有牌壓得過這一手，所以按「過」。只有這時才可以過。</value></data>
   <data name="Nothing there? Look in your spam folder, or" xml:space="preserve"><value>沒收到？看看垃圾郵件，或者</value></data>
@@ -1072,6 +1075,7 @@
   <data name="South and North against East and West" xml:space="preserve"><value>南北對東西</value></data>
   <data name="Spades" xml:space="preserve"><value>葵扇</value></data>
   <data name="Special 13-card hands" xml:space="preserve"><value>特殊牌型</value></data>
+  <data name="Special hands are rare. A declared hand isn't compared: every other player simply pays you its points." xml:space="preserve"><value>特殊牌型很少見。報到後不用比牌，其他每位玩家直接付給你相應的分數。</value></data>
   <data name="Speed" xml:space="preserve"><value>速度</value></data>
   <data name="Split 13 cards into three poker hands, each at least as strong as the one in front. Then everyone compares, row by row." xml:space="preserve"><value>把 13 張牌分成三墩，後面的不能比前面的小，然後逐墩比大小。</value></data>
   <data name="Split your 13 cards into three poker hands: three cards in front, five in the middle, five at the back, each at least as strong as the one before it. Then compare with everyone, row by row." xml:space="preserve"><value>把 13 張牌分成三墩：頭墩三張，中墩五張，尾墩五張，後面的不能比前面的小。然後和每個人逐墩比大小。</value></data>
@@ -1105,6 +1109,7 @@
   <data name="Surround more of the board." xml:space="preserve"><value>圍住更多的地方。</value></data>
   <data name="Surround the most:" xml:space="preserve"><value>圍得最多：</value></data>
   <data name="Surrounded points" xml:space="preserve"><value>圍住的空點</value></data>
+  <data name="Swap these two rows" xml:space="preserve"><value>交換這兩墩</value></data>
   <data name="Sweep" xml:space="preserve"><value>打槍</value></data>
   <data name="Sweep {0}" xml:space="preserve"><value>打槍 {0}</value></data>
   <data name="Table centre" xml:space="preserve"><value>牌桌中央</value></data>
@@ -1131,12 +1136,14 @@
   <data name="Tap a tile to pick it, tap it again to discard." xml:space="preserve"><value>點一張牌選取，再點一次打出。</value></data>
   <data name="Tap a tile to pick it, then tap it again to throw it away. Keep pairs and tiles that are close in number. Hint suggests a tile." xml:space="preserve"><value>點一張牌選中，再點一次就打出。留住對子和數字相近的牌。按「提示」會建議打哪張。</value></data>
   <data name="Tap again, or press Discard." xml:space="preserve"><value>再點一次，或按「打牌」。</value></data>
+  <data name="Tap another card to swap them." xml:space="preserve"><value>再點另一張牌，就能交換。</value></data>
   <data name="Tap any piece to turn it over." xml:space="preserve"><value>點任意一顆棋子翻開。</value></data>
   <data name="Tap here to take the picked cards out" xml:space="preserve"><value>點這裏把選中的牌拿出來</value></data>
   <data name="Tap it again to place it." xml:space="preserve"><value>再點一次就落子。</value></data>
   <data name="Tap one of your marbles to move it." xml:space="preserve"><value>點一顆自己的棋子來走。</value></data>
   <data name="Tap one of your pieces to move it." xml:space="preserve"><value>點一顆自己的棋子來走。</value></data>
   <data name="Tap one of your pieces, then where it should go." xml:space="preserve"><value>先點一枚己方棋子，再點要去的位置。</value></data>
+  <data name="Tap the cards you want, then tap a row. To swap two cards, tap one and then the other. With a mouse you can drag them." xml:space="preserve"><value>先點要用的牌，再點一墩。想交換兩張牌，先點一張，再點另一張。用滑鼠也可以拖動。</value></data>
   <data name="Tap two of your pieces to swap them. The flag must be in a headquarters, landmines in your back two rows, and bombs off your front row." xml:space="preserve"><value>點兩枚己方棋子互換位置。軍旗要在大本營，地雷要在最後兩排，炸彈不能在第一排。</value></data>
   <data name="Tap ⋮ → Install and create shortcut → Create shortcut → Add. Some versions call the menu option Add to Home screen." xml:space="preserve"><value>點「⋮」→「安裝並建立捷徑」→「建立捷徑」→「新增」。部分版本的選項叫「加到主畫面」。</value></data>
   <data name="Team" xml:space="preserve"><value>隊伍</value></data>
@@ -1192,6 +1199,7 @@
   <data name="The middle can't be stronger than the back." xml:space="preserve"><value>中墩不能比尾墩大。</value></data>
   <data name="The move limit was reached: a draw." xml:space="preserve"><value>已達到步數上限，和棋。</value></data>
   <data name="The next player has one card left. If you play a single card, it must be your highest, so try to play something else." xml:space="preserve"><value>下家只剩一張牌。你出單張就必須出最大的，所以盡量出別的牌型。</value></data>
+  <data name="The number beside each row is what you won or lost to that player there. Under the cards is the total." xml:space="preserve"><value>每一墩旁邊的數字，是你在這一墩贏了或輸給那位玩家的分數。牌下面是合計。</value></data>
   <data name="The old book calls it a draw. Some later analysts think Black can win." xml:space="preserve"><value>古譜定為和局，後來也有研究者認為黑方可勝。</value></data>
   <data name="The old book says Red can win this one." xml:space="preserve"><value>古譜認為此局紅方可勝，再試試看。</value></data>
   <data name="The old books call it a draw." xml:space="preserve"><value>古譜定為和局。</value></data>
@@ -1355,6 +1363,7 @@
   <data name="Win! Self-drawn · {0} fan" xml:space="preserve"><value>食糊！自摸 · {0} 番</value></data>
   <data name="Win! · {0} fan" xml:space="preserve"><value>食糊！· {0} 番</value></data>
   <data name="Winning a city over is dear, but worth it if it completes your province or breaks up a rival's." xml:space="preserve"><value>招降花費不小，但如果能讓你集齊一州，或拆散對手的一州，就很值得。</value></data>
+  <data name="With these cards, three rows will probably earn more." xml:space="preserve"><value>這手牌分墩比牌，多半贏得更多。</value></data>
   <data name="Wolf" xml:space="preserve"><value>狼</value></data>
   <data name="Won" xml:space="preserve"><value>勝</value></data>
   <data name="Won #{0}" xml:space="preserve"><value>第 {0} 家食糊</value></data>
@@ -1473,6 +1482,7 @@
   <data name="Your goal: five sets of three and a pair. A set is three of the same tile, or three in a row in one suit." xml:space="preserve"><value>目標：五組牌加一對。一組是三張相同的牌，或同一門的三張連續牌。</value></data>
   <data name="Your goal: four sets of three and a pair, plus a scoring pattern (yaku). The easiest way: claim nothing, get one tile from winning, then declare riichi." xml:space="preserve"><value>目標：四組牌加一對，還要有一個役。最簡單的方法：不吃不碰，聽牌後宣告立直。</value></data>
   <data name="Your goal: four sets of three and a pair. A set is three of the same tile, or three in a row in one suit." xml:space="preserve"><value>目標：四組牌加一對。一組是三張相同的牌，或同一門的三張連續牌。</value></data>
+  <data name="Your goal: split your 13 cards into three poker hands. The back must be the strongest and the front the weakest." xml:space="preserve"><value>目標：把 13 張牌分成三墩。尾墩必須最大，頭墩必須最小。</value></data>
   <data name="Your heart with a gold star is wild: it can be any card you need, except a joker." xml:space="preserve"><value>你有帶金星的紅桃，叫逢人配：可以當任何一張牌用，王除外。</value></data>
   <data name="Your lead." xml:space="preserve"><value>輪到你出牌。</value></data>
   <data name="Your lead: play anything." xml:space="preserve"><value>輪到你先出：出甚麼都可以。</value></data>

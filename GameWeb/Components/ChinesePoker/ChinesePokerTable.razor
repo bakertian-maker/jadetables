@@ -1,9 +1,13 @@
 @* The Chinese Poker table: the three others across the top, my three rows and cards below. *@
 @using GameWeb.Games.ChinesePoker
+@using GameWeb.Games.Rooms
+@using GameWeb.Components.Mahjong
 @inject GameText T
 @inject CpText C
 
 <div class="mj-table ddz-table cp-table">
+    <TableEffects Watch="watchRows" data-round="@View.RoundNumber" data-live="@(View.Phase == CpPhase.Arranging ? "1" : "0")" data-done="@View.Seats.Count(s => s.Arranged)"
+                  data-mine="@(View.MyShown is null ? "0" : "1")" data-moved="@moved" data-swept="@(Swept ? "1" : "0")" data-end="@EndSound" />
     <div class="mj-topbar">
         <div class="mj-topbar-info">
             <span class="mj-chip">@L["Round {0} of {1}", View.RoundNumber, View.Settings.Rounds]</span>
@@ -18,8 +22,7 @@
             <span class="mj-chip mj-hide-sm">@L["Room"] @View.Code</span>
         </div>
         <div class="mj-topbar-links">
-            <button type="button" class="mj-link-button" aria-pressed="@(SoundOn ? "true" : "false")" @onclick="OnToggleSound"
-                    title="@L["Play a chime when it's your turn and this tab is in the background"]">@(SoundOn ? L["Sound on"] : L["Sound off"])</button>
+            <TableTools SoundOn="SoundOn" SoundTitle="@L["Card sounds, and a chime when it's your turn and this tab is in the background"]" OnToggleSound="OnToggleSound" OnShowTips="ShowTips" />
             <a href="chinese-poker/rules" target="_blank">@L["Rules"]</a>
             <a href="chinese-poker">@L["Leave"]</a>
         </div>
@@ -35,6 +38,7 @@
         </div>
 
         <div class="cp-me">
+            <TableTips @ref="tips" Pref="cp.tips" Fitting="FittingTips()" />
             @if (Arranging)
             {
                 @ArrangeArea()
@@ -69,6 +73,11 @@
     int suggestionIndex = -1;
     bool bySuit;
     int? dragged;
+    /// <summary>Goes up whenever my cards move, so the browser can show and sound it.</summary>
+    int moved;
+    /// <summary>My special hand is likely to earn more than my rows would.</summary>
+    bool worthDeclaring;
+    TableTips? tips;
     int lastPhaseVersion = -1;
     string timerStyle = "";
 
@@ -79,6 +88,12 @@
     string SeatName(CpSeatView s) => s.IsBot ? T.BotName(s.BotIndex) : s.Name;
     static string Signed(int n) => n > 0 ? "+" + n : n.ToString();
     static string Tone(int n) => n > 0 ? "is-pos" : n < 0 ? "is-neg" : "";
+
+    /// <summary>The best of the round is me, or somebody else.</summary>
+    string EndSound => View.Phase != CpPhase.Showdown || View.Result is not { } r ? ""
+        : View.MySeat >= 0 && r.Changes[View.MySeat] > 0 && r.Changes[View.MySeat] == r.Changes.Max() ? "win" : "gong";
+    /// <summary>I won or lost all three rows against somebody.</summary>
+    bool Swept => View.MySeat >= 0 && View.Result is { } r && r.Duels[View.MySeat].Any(d => d is { Sweep: not 0 });
 
     protected override void OnParametersSet()
     {
@@ -91,8 +106,29 @@
         dragged = null;
         suggestions = null;
         suggestionIndex = -1;
+        worthDeclaring = Arranging && View.MySpecial != CpSpecial.None && CpBot.WorthDeclaring(View.MyHand, View.MySpecial);
         ClearRows();
         if (View.MyDraft is { } draft) SetRows(draft);
+    }
+
+    // ---------- First-game tips ----------
+
+    Task ShowTips() => tips?.ShowAgain() ?? Task.CompletedTask;
+
+    /// <summary>The first-game tips that fit this moment, most urgent first.</summary>
+    IEnumerable<GameTip> FittingTips()
+    {
+        if (Arranging)
+        {
+            if (View.MySpecial != CpSpecial.None)
+                yield return new("special", L["Special hands are rare. A declared hand isn't compared: every other player simply pays you its points."]);
+            yield return new("goal", L["Your goal: split your 13 cards into three poker hands. The back must be the strongest and the front the weakest."]);
+            yield return new("move", L["Tap the cards you want, then tap a row. To swap two cards, tap one and then the other. With a mouse you can drag them."]);
+            yield return new("compare", L["Each row is compared with the same row of every other player, so don't put everything at the back. Losing all three rows to a player costs 3 more points."]);
+            yield return new("help", L["Not sure? Arrange for me sets out a good arrangement. Press it again to see another."]);
+        }
+        else if (View.Phase == CpPhase.Showdown && Me is { Ready: false })
+            yield return new("result", L["The number beside each row is what you won or lost to that player there. Under the cards is the total."]);
     }
 
     // ---------- Arranging ----------
@@ -104,6 +140,12 @@
         places[Tray].AddRange(View.MyHand);
         SortTray();
         selected.Clear();
+    }
+
+    void StartOver()
+    {
+        ClearRows();
+        moved++;
     }
 
     void SetRows(CpLayout layout)
@@ -131,6 +173,8 @@
     }
 
     int PlaceOf(int card) => Array.FindIndex(places, p => p.Contains(card));
+    /// <summary>Can all the picked cards go in this row?</summary>
+    bool Fits(int row) => selected.Count > 0 && Room(row) >= selected.Count && !selected.Any(c => PlaceOf(c) == row);
     int Room(int place) => place == Tray ? int.MaxValue : CpHands.RowSize(place) - places[place].Count;
 
     /// <summary>
@@ -191,27 +235,49 @@
         dragged = null;
         int place = PlaceOf(card);
         if (PlaceOf(from) == place) return Task.CompletedTask;
+        if (TakesAll(from, place)) return MoveSelected(place);
         selected.Clear();
         selected.Add(from);
         return Room(place) >= 1 ? MoveSelected(place) : Swap(from, card);
     }
+
+    /// <summary>Dragging one of the picked cards takes them all, if they fit.</summary>
+    bool TakesAll(int from, int place) => selected.Contains(from) && Room(place) >= selected.Count;
 
     Task DropOnPlace(int place)
     {
         if (dragged is not int from) return Task.CompletedTask;
         dragged = null;
         if (PlaceOf(from) == place || Room(place) < 1) return Task.CompletedTask;
+        if (TakesAll(from, place)) return MoveSelected(place);
         selected.Clear();
         selected.Add(from);
         return MoveSelected(place);
     }
 
-    Task Suggest()
+    async Task Suggest()
     {
         suggestions ??= CpBot.Suggest(View.MyHand);
         suggestionIndex = (suggestionIndex + 1) % suggestions.Count;
         SetRows(suggestions[suggestionIndex]);
+        await Changed();
+        await Acted();
+    }
+
+    /// <summary>For when the middle is stronger than the back.</summary>
+    Task SwapRows()
+    {
+        (places[1], places[2]) = (places[2], places[1]);
+        selected.Clear();
         return Changed();
+    }
+
+    Task Acted() => tips?.Acted() ?? Task.CompletedTask;
+
+    async Task Do(CpAction action)
+    {
+        await OnAction.InvokeAsync(action);
+        await Acted();
     }
 
     /// <summary>Tidies full rows and keeps a legal arrangement on the server, in case the time runs out.</summary>
@@ -224,12 +290,13 @@
             places[r].AddRange(sorted);
         }
         SortTray();
+        moved++;
         return Layout is { IsValid: true } layout ? OnAction.InvokeAsync(new CpAction(CpActionType.Draft, layout)) : Task.CompletedTask;
     }
 
     CpLayout? Layout => places[Tray].Count == 0 ? new CpLayout(places[0].ToList(), places[1].ToList(), places[2].ToList()) : null;
 
-    Task Confirm() => Layout is { IsValid: true } layout ? OnAction.InvokeAsync(new CpAction(CpActionType.Confirm, layout)) : Task.CompletedTask;
+    Task Confirm() => Layout is { IsValid: true } layout ? Do(new CpAction(CpActionType.Confirm, layout)) : Task.CompletedTask;
 
     /// <summary>Is this full row stronger than the full row behind it?</summary>
     bool TooStrong(int row) => row < 2 && Room(row) == 0 && Room(row + 1) == 0 && CpHands.Value(places[row]) > CpHands.Value(places[row + 1]);
@@ -239,8 +306,13 @@
         @if (View.MySpecial != CpSpecial.None)
         {
             <div class="cp-special">
-                <span>@L["Your 13 cards are a special hand: {0}. Declare it to collect {1} from each player, or arrange your cards as usual.", C.SpecialName(View.MySpecial), CpHands.SpecialPoints(View.MySpecial)]</span>
-                <button class="btn btn-primary" @onclick="() => OnAction.InvokeAsync(new CpAction(CpActionType.Declare))">@L["Declare it"]</button>
+                <span>@L["Your 13 cards are a special hand: {0}. Declare it to collect {1} from each player, or arrange your cards as usual.", C.SpecialName(View.MySpecial), CpHands.SpecialPoints(View.MySpecial)]
+                    @if (!worthDeclaring)
+                    {
+                        <b>@L["With these cards, three rows will probably earn more."]</b>
+                    }
+                </span>
+                <button class="btn @(worthDeclaring ? "btn-primary" : "btn-ghost")" @onclick="() => Do(new CpAction(CpActionType.Declare))">@L["Declare it"]</button>
             </div>
         }
         <div class="cp-rows">
@@ -248,7 +320,7 @@
             {
                 int row = r;
                 bool full = Room(row) == 0;
-                <div class="cp-row @(TooStrong(row) ? "is-bad" : "") @(selected.Count > 0 && Room(row) > 0 ? "is-open" : "")"
+                <div class="cp-row @(TooStrong(row) ? "is-bad" : "") @(Fits(row) ? "is-open" : "")"
                      @onclick="() => TapPlace(row)" @ondragover:preventDefault="true" @ondrop="() => DropOnPlace(row)" @ondrop:preventDefault="true">
                     <span class="cp-row-name">@C.RowName(row)</span>
                     <div class="cp-row-cards">
@@ -279,7 +351,7 @@
              @ondragover:preventDefault="true" @ondrop="() => DropOnPlace(Tray)" @ondrop:preventDefault="true">
             @if (places[Tray].Count > 0)
             {
-                <div class="ddz-hand" style="--n:@places[Tray].Count">
+                <div class="ddz-hand" style="--n:@places[Tray].Count" data-swipe-select>
                     @foreach (var c in places[Tray])
                     {
                         @CardButton(c)
@@ -295,7 +367,7 @@
             <p class="mj-status">@Prompt()</p>
             <div class="mj-buttons">
                 <button class="btn btn-ghost" @onclick="ToggleSort">@(bySuit ? L["Sort by rank"] : L["Sort by suit"])</button>
-                <button class="btn btn-ghost" @onclick="ClearRows" disabled="@(places[Tray].Count == CpGame.HandSize)">@L["Start over"]</button>
+                <button class="btn btn-ghost" @onclick="StartOver" disabled="@(places[Tray].Count == CpGame.HandSize)">@L["Start over"]</button>
                 <button class="btn btn-ghost" @onclick="Suggest">@(suggestionIndex < 0 ? L["Arrange for me"] : L["Another way"])</button>
                 <button class="btn btn-primary" @onclick="Confirm" disabled="@(Layout is not { IsValid: true })">@L["Confirm"]</button>
             </div>
@@ -326,10 +398,15 @@
         else if (TooStrong(1))
         {
             <strong class="cp-warn">@L["The middle can't be stronger than the back."]</strong>
+            <button type="button" class="mj-link-button cp-swap" @onclick="SwapRows">@L["Swap these two rows"]</button>
         }
         else if (Layout is not null)
         {
             <strong>@L["Ready. Confirm, or swap cards by tapping two of them."]</strong>
+        }
+        else if (selected.Count > 0 && !Enumerable.Range(0, Tray).Any(Fits))
+        {
+            <strong>@(selected.Count == 1 ? L["Tap another card to swap them."] : L["No row has room for {0} more cards.", selected.Count])</strong>
         }
         else if (selected.Count > 0)
         {
@@ -439,7 +516,7 @@
                     </ul>
                     @if (Me is { Ready: false })
                     {
-                        <button class="btn btn-primary" @onclick="() => OnAction.InvokeAsync(new CpAction(CpActionType.Ready))">
+                        <button class="btn btn-primary" @onclick="() => Do(new CpAction(CpActionType.Ready))">
                             @(r.MatchOver ? L["See the result"] : L["Next round"])
                         </button>
                     }

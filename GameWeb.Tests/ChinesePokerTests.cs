@@ -246,6 +246,37 @@ public class ChinesePokerGameTests
         Assert.True(g.Accepts(1, g.AutoAction(1).Layout));
     }
 
+    [Fact]
+    public void SomeSpecialHandsAreWorthMoreInRows()
+    {
+        // Six pairs, but with two fours of a kind: 8 points in the middle and 4 at the back.
+        var fours = Bt.Cs("KS KH KD KC QS QH QD QC 7S 7H 4D 4C 3S");
+        Assert.Equal(CpSpecial.SixPairs, CpHands.FindSpecial(fours, out _));
+        Assert.False(CpBot.WorthDeclaring(fours, CpSpecial.SixPairs));
+        var plain = Bt.Cs("2S 2H 4D 4C 6S 6H 8D 8C 10S 10H QD QC AS");
+        Assert.True(CpBot.WorthDeclaring(plain, CpSpecial.SixPairs));
+
+        var g = new CpGame(new CpSettings());
+        var rest = Enumerable.Range(0, 52).Except(fours).ToList();
+        g.StartWithHands([fours, rest[..13], rest[13..26], rest[26..]]);
+        Assert.Equal(CpActionType.Confirm, CpBot.Decide(g, 0, CpLevel.Difficult).Type);
+        Assert.Equal(CpActionType.Declare, CpBot.Decide(g, 0, CpLevel.Medium).Type);
+        // Running out of time does the better thing too.
+        Assert.Equal(CpActionType.Confirm, g.AutoAction(0).Type);
+        Assert.True(g.Apply(0, g.AutoAction(0)));
+        Assert.Equal(CpKind.FourOfAKind, CpHands.Kind(g.ShownBy(0)!.Values[1]));
+    }
+
+    [Fact]
+    public void TheFirstSuggestionIsWhatDifficultWouldDo()
+    {
+        for (int seed = 0; seed < 20; seed++)
+        {
+            var hand = BtCards.ShuffledPack(new Random(seed)).GetRange(0, 13);
+            Assert.Equal(CpBot.Arrange(hand, CpLevel.Difficult).All, CpBot.Suggest(hand)[0].All);
+        }
+    }
+
     [Trait("Category", "Strength")]
     [Fact]
     public void EachLevelBeatsTheOneBelow()

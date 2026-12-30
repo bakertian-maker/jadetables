@@ -222,6 +222,6 @@ public sealed class CpGame
     /// <summary>What happens when a player runs out of time: their unconfirmed arrangement, or a suggested one.</summary>
     public CpAction AutoAction(int seat) =>
         Phase == CpPhase.Showdown ? new CpAction(CpActionType.Ready)
-        : Specials[seat] != CpSpecial.None && _drafts[seat] is null ? new CpAction(CpActionType.Declare)
+        : Specials[seat] != CpSpecial.None && _drafts[seat] is null && CpBot.WorthDeclaring(Hands[seat], Specials[seat]) ? new CpAction(CpActionType.Declare)
         : new CpAction(CpActionType.Confirm, _drafts[seat] ?? CpBot.Suggest(Hands[seat])[0]);
 }
