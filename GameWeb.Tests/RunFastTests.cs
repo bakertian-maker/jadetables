@@ -192,4 +192,83 @@ public class RunFastTests
                 Assert.Equal(RfCombos.Beating(unseen, p).Count == 0, outstanding.IsSure(p));
         }
     }
+
+    /// <summary>The look-ahead's quick answers and leads are always allowed, and it answers exactly when the rules say a player must.</summary>
+    [Fact]
+    public void Expert_answers_when_it_must_and_only_makes_legal_plays()
+    {
+        // Real cards from the hand for so many of each rank.
+        static List<int> Cards(List<int> hand, ulong counts) =>
+            hand.GroupBy(RfCards.Rank).SelectMany(g => g.Take(RfExpert.Held(counts, g.Key))).ToList();
+        var leader = new RfExpert.Leader();
+        int answered = 0, passed = 0;
+        for (int seed = 0; seed < 1500; seed++)
+        {
+            var pack = RfCards.ShuffledPack(new Random(seed));
+            var mine = pack.Take(1 + seed % 16).ToList();
+            var next = pack.Skip(16).Take(1 + seed / 16 % 3).ToList();
+            var before = pack.Skip(32).ToList();
+            ulong hand = RfExpert.HandOf(mine);
+            Assert.Equal(mine.Count, RfExpert.Size(hand));
+
+            var g = new RfGame(new RfSettings(), new Random(1));
+            g.StartWithHands([mine, next, before], 0);
+            var (cards, play) = leader.Lead(hand, mine.Count, next.Count, next.Count);
+            var lead = g.CheckPlay(0, Cards(mine, cards));
+            Assert.NotNull(lead);
+            Assert.Equal(play, RfExpert.Play.Of(lead));
+
+            foreach (var last in RfCombos.Plays(before).Where(p => p.Cards.Count < before.Count).DistinctBy(RfExpert.Play.Of))
+            {
+                g = new RfGame(new RfSettings(), new Random(1));
+                g.StartWithHands([mine, next, before], 2);
+                // Not every play is allowed with the player after them on one card.
+                if (!g.Apply(2, new RfAction(RfActionType.Play, last.Cards))) continue;
+                (cards, play) = RfExpert.Answer(hand, RfExpert.Play.Of(last), next.Count == 1);
+                Assert.Equal(g.CanBeat(0), cards != 0);
+                if (cards == 0) { passed++; continue; }
+                answered++;
+                var answer = g.CheckPlay(0, Cards(mine, cards));
+                Assert.NotNull(answer);
+                Assert.Equal(play, RfExpert.Play.Of(answer));
+            }
+        }
+        Assert.True(answered > 1000 && passed > 1000);
+    }
+
+    /// <summary>Difficult doesn't look at the others' cards: swapping them around changes nothing.</summary>
+    [Fact]
+    public void Difficult_decides_from_what_it_can_see()
+    {
+        for (int seed = 0; seed < 20; seed++)
+        {
+            var pack = RfCards.ShuffledPack(new Random(seed));
+            RfAction Decide(params int[] order)
+            {
+                var g = new RfGame(new RfSettings(), new Random(1));
+                g.StartWithHands(order.Select(k => pack.Skip(k * 16).Take(16).ToList()).ToArray(), 0);
+                return RfBot.Decide(g, 0, RfLevel.Difficult, new Random(3));
+            }
+            Assert.Equal(Decide(0, 1, 2).Cards, Decide(0, 2, 1).Cards);
+        }
+    }
+
+    [Fact]
+    [Trait("Category", "Strength")]   // statistical: skipped by Deploy/build-release.ps1
+    public void One_difficult_player_gains_against_two_medium()
+    {
+        const int deals = 1800;
+        int points = 0;
+        Parallel.For(0, deals, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i =>
+        {
+            int me = i % 3;
+            var rng = new Random(i);
+            var g = new RfGame(new RfSettings { Deals = 1 }, new Random(i / 3));   // each deal from every seat
+            g.StartMatch();
+            while (g.Phase == RfPhase.Playing)
+                Assert.True(g.Apply(g.CurrentSeat, RfBot.Decide(g, g.CurrentSeat, g.CurrentSeat == me ? RfLevel.Difficult : RfLevel.Medium, rng)));
+            Interlocked.Add(ref points, g.LastResult!.Changes[me]);
+        });
+        Assert.True(points > deals * 3, $"{(double)points / deals:0.00} points a deal");
+    }
 }

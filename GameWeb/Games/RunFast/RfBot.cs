@@ -10,7 +10,8 @@ public enum RfLevel { Beginner, Medium, Difficult }
 /// two, planes), leads plays that keep the plan short, keeps 2♠, aces and bombs for later, and plays to
 /// stop a player who is close to going out.</item>
 /// <item><b>Difficult</b> also counts the cards still out: it knows which of its plays nobody can beat and
-/// uses them to keep the lead on the way out.</item>
+/// uses them to keep the lead on the way out. It then plays its best few choices to the end on many random deals
+/// of the cards it can't see (<see cref="RfExpert"/>).</item>
 /// </list>
 /// It never looks at other players' cards. When it can beat the last play it must (as the rules say),
 /// so its only choice then is which play.
@@ -34,7 +35,7 @@ public static class RfBot
             return new RfAction(RfActionType.Play, [lowest]);
         }
         if (candidates.FirstOrDefault(p => p.Cards.Count == hand.Count) is { } finish) return Play(finish);
-        return level == RfLevel.Beginner ? Beginner(candidates, leading) : Planned(g, seat, candidates, leading, level);
+        return level == RfLevel.Beginner ? Beginner(candidates, leading) : Planned(g, seat, candidates, leading, level, rng);
     }
 
     /// <summary>Every lead, including going out with three and fewer than two cards.</summary>
@@ -107,7 +108,10 @@ public static class RfBot
         public bool IsSure(RfCombo p) => !_strongest.Any(s => s.Beats(p));
     }
 
-    static RfAction Planned(RfGame g, int seat, List<RfCombo> candidates, bool leading, RfLevel level)
+    /// <summary>Options the Difficult player's look-ahead compares.</summary>
+    const int Shortlist = 10;
+
+    static RfAction Planned(RfGame g, int seat, List<RfCombo> candidates, bool leading, RfLevel level, Random rng)
     {
         var hand = g.Hands[seat];
         bool difficult = level == RfLevel.Difficult;
@@ -147,12 +151,14 @@ public static class RfBot
                 }
                 return d;
             }
-            return Play(candidates.OrderBy(p => After(p) + Danger(p) + 0.003 * p.Key - 0.04 * p.Cards.Count + (p.IsBomb ? 0.4 * early : 0)).First());
+            var leads = candidates.OrderBy(p => After(p) + Danger(p) + 0.003 * p.Key - 0.04 * p.Cards.Count + (p.IsBomb ? 0.4 * early : 0));
+            return Play(difficult ? RfExpert.Choose(g, seat, leads.Take(Shortlist).ToList(), rng) : leads.First());
         }
 
         // Following: the rules make us play if we can, so pick the play that keeps the hand's plan cheapest.
         // Early on, prefer not to spend 2♠, aces and bombs if something cheaper also beats it.
         double hold = (minOpp <= 3 ? 0 : 0.6) * early;
-        return Play(candidates.MinBy(p => After(p) + control(p) * hold + 0.001 * p.Key)!);
+        var answers = candidates.OrderBy(p => After(p) + control(p) * hold + 0.001 * p.Key);
+        return Play(difficult ? RfExpert.Choose(g, seat, answers.Take(Shortlist).ToList(), rng) : answers.First());
     }
 }
