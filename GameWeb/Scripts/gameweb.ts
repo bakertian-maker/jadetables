@@ -19,6 +19,7 @@ interface GameWebApi {
     setPref(key: string, value: string): void;
     syncPrefs(soundOn: boolean, letters: boolean | null): void;
     followMap(view: HTMLElement | null, jump: boolean, mine: boolean): void;
+    moveWater(canvas: HTMLCanvasElement | null): void;
     play(names: string[]): void;
     watchTiles(state: HTMLElement | null): void;
     watchCards(state: HTMLElement | null): void;
@@ -290,6 +291,146 @@ function glide(view: HTMLElement, left: number, top: number, time: number): void
         if (done < 1) mapGlide = requestAnimationFrame(step);
     };
     mapGlide = requestAnimationFrame(step);
+}
+
+/** Lets a mouse take hold of a map and pull it around, as a finger does. A press that doesn't move is still a click. */
+function dragWithMouse(view: HTMLElement): void {
+    let from: { id: number; x: number; y: number; left: number; top: number } | null = null, moved = false;
+    let last = { x: 0, y: 0, at: 0 }, speed = { x: 0, y: 0 };
+    view.addEventListener("dragstart", (e) => e.preventDefault());
+    view.addEventListener("pointerdown", (e) => {
+        moved = false;
+        if (e.pointerType !== "mouse" || e.button !== 0) return;
+        if (view.scrollWidth <= view.clientWidth && view.scrollHeight <= view.clientHeight) return;
+        from = { id: e.pointerId, x: e.clientX, y: e.clientY, left: view.scrollLeft, top: view.scrollTop };
+        last = { x: e.clientX, y: e.clientY, at: performance.now() };
+        speed = { x: 0, y: 0 };
+    });
+    view.addEventListener("pointermove", (e) => {
+        if (!from || e.pointerId !== from.id) return;
+        if (!(e.buttons & 1)) { end(); return; }
+        if (!moved) {
+            if (Math.hypot(e.clientX - from.x, e.clientY - from.y) < 5) return;
+            moved = true;
+            view.setPointerCapture(from.id);
+            view.classList.add("is-dragging");
+        }
+        mapDragged.set(view, Date.now());
+        cancelAnimationFrame(mapGlide);
+        const now = performance.now(), time = Math.max(1, now - last.at);
+        speed = { x: speed.x * 0.6 + (e.clientX - last.x) / time * 0.4, y: speed.y * 0.6 + (e.clientY - last.y) / time * 0.4 };
+        last = { x: e.clientX, y: e.clientY, at: now };
+        view.scrollTo({ left: from.left + from.x - e.clientX, top: from.top + from.y - e.clientY, behavior: "instant" });
+    });
+    const end = () => {
+        from = null;
+        view.classList.remove("is-dragging");
+    };
+    view.addEventListener("pointerup", (e) => {
+        if (from && moved && performance.now() - last.at < 60 && Math.hypot(speed.x, speed.y) > 0.25 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            // Let go while moving: it slides on a little.
+            let at = performance.now(), { scrollLeft: x, scrollTop: y } = view;
+            const slide = (now: number) => {
+                const time = Math.min(40, now - at);
+                at = now;
+                x -= speed.x * time; y -= speed.y * time;
+                speed = { x: speed.x * 0.94 ** (time / 16), y: speed.y * 0.94 ** (time / 16) };
+                view.scrollTo({ left: x, top: y, behavior: "instant" });
+                if (Math.hypot(speed.x, speed.y) > 0.03) mapGlide = requestAnimationFrame(slide);
+            };
+            mapGlide = requestAnimationFrame(slide);
+        }
+        if (e.pointerId === from?.id) end();
+    });
+    view.addEventListener("pointercancel", end);
+    // A drag that ends on a city doesn't open it.
+    view.addEventListener("click", (e) => {
+        if (moved) { e.stopPropagation(); e.preventDefault(); }
+        moved = false;
+    }, true);
+}
+
+// ---- The water of Three Kingdoms Tycoon ---------------------------------------------
+// Ripples that run down the rivers, boats on them, waves on the sea and foam that rolls up the shore. Drawn on a canvas that
+// covers only the part of the map in sight, about 24 times a second, and not at all while nobody can see it.
+// Everything is in the units of the board, 160 by 100.
+
+interface River { x: number[]; y: number[]; half: number[]; yellow: boolean }
+interface Ripple { river: River; at: number; lane: number; length: number; speed: number; age: number; life: number; light: boolean; width: number }
+interface Wave { x: number; y: number; size: number; age: number; life: number; light: boolean }
+interface RiverBoat { river: River; at: number; speed: number; size: number }
+
+/** How see-through the sea picture is, 400 by 250, and three rings of foam at growing distances from the shore. */
+async function readSea(url: string): Promise<{ wet: Uint8Array; foam: HTMLCanvasElement[] } | null> {
+    const w = 400, h = 250, image = new Image();
+    image.src = url;
+    try { await image.decode(); } catch { return null; }
+    const small = document.createElement("canvas");
+    small.width = w; small.height = h;
+    const pen = small.getContext("2d", { willReadFrequently: true })!;
+    pen.drawImage(image, 0, 0, w, h);
+    const data = pen.getImageData(0, 0, w, h).data, wet = new Uint8Array(w * h), far = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) { wet[i] = data[i * 4 + 3]! > 127 ? 1 : 0; far[i] = wet[i] ? 1e6 : 0; }
+    // The distance from land: once forwards, once backwards.
+    const look = (i: number, j: number, d: number) => { if (far[j]! + d < far[i]!) far[i] = far[j]! + d; };
+    for (let y = 1; y < h; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; look(i, i - 1, 1); look(i, i - w, 1); look(i, i - w - 1, 1.41); look(i, i - w + 1, 1.41); }
+    for (let y = h - 2; y >= 0; y--) for (let x = w - 2; x > 0; x--) { const i = y * w + x; look(i, i + 1, 1); look(i, i + w, 1); look(i, i + w + 1, 1.41); look(i, i + w - 1, 1.41); }
+    const foam = [1.3, 2.7, 4.3].map((ring, n) => {
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        const p = c.getContext("2d")!, out = p.createImageData(w, h);
+        for (let i = 0; i < w * h; i++) {
+            const x = i % w, y = (i - x) / w;
+            // Uneven, with gaps, as foam is
+            const break_ = 0.4 + 0.35 * Math.sin(x * 0.21 + y * 0.13 + n * 2) + 0.25 * Math.sin(y * 0.31 - x * 0.09 + n);
+            const a = Math.max(0, 1 - Math.abs(far[i]! - ring - Math.sin(x * 0.17 + y * 0.23) * 0.5) / 0.95) * Math.max(0, break_);
+            out.data.set([255, 252, 240, Math.min(255, a * 255)], i * 4);
+        }
+        p.putImageData(out, 0, 0);
+        return c;
+    });
+    return { wet, foam };
+}
+
+function readRiver(path: SVGPathElement): River {
+    const total = path.getTotalLength(), n = Math.max(8, Math.round(total * 2)), width = Number(path.dataset.width) || 1.5;
+    const river: River = { x: [], y: [], half: [], yellow: /^true$/i.test(path.dataset.yellow ?? "") };
+    for (let i = 0; i <= n; i++) {
+        const p = path.getPointAtLength(total * i / n);
+        river.x.push(p.x); river.y.push(p.y);
+        river.half.push(width / 2 * Math.min(1, 0.14 + i / n * 4));
+    }
+    return river;
+}
+
+/** A point of a river, some way from its middle, and the direction the water runs there. */
+function onRiver(r: River, at: number, lane: number): [number, number, number, number] {
+    const i = Math.min(r.x.length - 2, Math.max(0, Math.floor(at))), t = at - i;
+    const dx = r.x[i + 1]! - r.x[i]!, dy = r.y[i + 1]! - r.y[i]!, d = Math.hypot(dx, dy) || 1, off = lane * r.half[i]!;
+    return [r.x[i]! + dx * t - dy / d * off, r.y[i]! + dy * t + dx / d * off, dx / d, dy / d];
+}
+
+function drawBoat(p: CanvasRenderingContext2D, boat: RiverBoat, time: number): void {
+    const [x, y, dx] = onRiver(boat.river, boat.at, 0.1), left = dx * boat.speed < 0, s = boat.size;
+    const end = boat.river.x.length - 1;
+    p.save();
+    p.globalAlpha = Math.max(0, Math.min(1, boat.at / 12 - 1.5, (end - boat.at) / 10));
+    p.translate(x, y);
+    p.scale(left ? -s : s, s);
+    // Its wake
+    p.strokeStyle = "rgba(255,252,238,.75)"; p.lineWidth = 0.09;
+    p.beginPath();
+    for (const k of [0, 1]) { const w = 1.1 + k * 0.7 + Math.sin(time * 3 + k) * 0.12; p.moveTo(-0.7 - k * 0.5, 0.18 + k * 0.1); p.quadraticCurveTo(-w, 0.3, -w - 0.7, 0.2 + k * 0.22); }
+    p.stroke();
+    p.rotate(Math.sin(time * 1.9 + s * 9) * 0.05);
+    p.strokeStyle = "#2f2a20"; p.lineWidth = 0.07; p.lineJoin = "round";
+    p.fillStyle = "#7a4a2a";
+    p.beginPath(); p.moveTo(-1, -0.1); p.quadraticCurveTo(-0.8, 0.4, -0.5, 0.42); p.lineTo(0.65, 0.42); p.quadraticCurveTo(1.05, 0.3, 1.2, -0.2); p.lineTo(0.7, 0.03); p.lineTo(-0.7, 0.03); p.closePath(); p.fill(); p.stroke();
+    p.fillStyle = "#ecd09a";
+    p.beginPath(); p.moveTo(0, 0); p.lineTo(0, -1.7); p.quadraticCurveTo(0.85, -1.35, 0.85, -0.25); p.lineTo(0, -0.15); p.moveTo(-0.55, 0); p.lineTo(-0.55, -1.1); p.quadraticCurveTo(-1.05, -0.8, -0.95, -0.14); p.lineTo(-0.55, -0.12); p.fill(); p.stroke();
+    p.lineWidth = 0.045;
+    p.beginPath(); p.moveTo(0, -1.25); p.lineTo(0.66, -1.12); p.moveTo(0, -0.85); p.lineTo(0.8, -0.78); p.moveTo(0, -0.5); p.lineTo(0.85, -0.47); p.stroke();
+    p.restore();
 }
 
 // ---- Mahjong tiles ------------------------------------------------------------------
@@ -618,7 +759,7 @@ window.gameweb = {
         if (letters !== null) write("gw.pref.xq.letters", letters ? "1" : "0");
     },
 
-    /** Three Kingdoms Tycoon on a phone: scrolls the map so the lord whose turn it is can be seen above the panel. */
+    /** Three Kingdoms Tycoon: scrolls the map so the lord whose turn it is can be seen above the panel. */
     followMap(view: HTMLElement | null, jump: boolean, mine: boolean): void {
         if (!view) return;
         if (!mapDragged.has(view)) {
@@ -626,10 +767,11 @@ window.gameweb = {
             const dragged = () => { mapDragged.set(view, Date.now()); cancelAnimationFrame(mapGlide); };
             view.addEventListener("touchmove", dragged, { passive: true });
             view.addEventListener("wheel", dragged, { passive: true });
+            dragWithMouse(view);
         }
         const board = view.firstElementChild as HTMLElement | null;
         const token = view.querySelector<HTMLElement>(".tk-token.is-turn");
-        // Wider screens show the whole map and have nothing to scroll.
+        // The whole map has nothing to scroll.
         if (!board || !token || (view.scrollWidth <= view.clientWidth && view.scrollHeight <= view.clientHeight)) return;
         if (!jump && !mine && Date.now() - (mapDragged.get(view) ?? 0) < 4000) return;
         // Where the lord is going, not where the moving token is just now.
@@ -643,6 +785,129 @@ window.gameweb = {
         const left = Math.min(Math.max(0, x - view.clientWidth / 2), view.scrollWidth - view.clientWidth);
         const top = Math.min(Math.max(0, y - height / 2), view.scrollHeight - view.clientHeight);
         glide(view, left, top, still ? 1 : view.closest(".is-fast") ? 220 : 420);
+    },
+
+    /** Three Kingdoms Tycoon: from now on the water on the map moves. */
+    moveWater(canvas: HTMLCanvasElement | null): void {
+        const board = canvas?.parentElement, view = board?.parentElement, pen = canvas?.getContext("2d");
+        if (!canvas || !board || !view || !pen) return;
+        const rivers = [...board.querySelectorAll<SVGPathElement>(".tk-current")].map(readRiver);
+        const between = (a: number, b: number) => a + Math.random() * (b - a);
+        const ripples: Ripple[] = [], waves: Wave[] = [], boats: RiverBoat[] = [];
+        const ripple = (river: River): Ripple => {
+            const lane = between(-0.82, 0.82), light = Math.random() < 0.68;
+            return { river, at: between(0, river.x.length - 3), lane, length: between(1.5, 6), speed: between(3.4, 5.4) * (1.15 - lane * lane * 0.7), age: 0, life: between(1.6, 4), light, width: light ? between(0.06, 0.15) : between(0.05, 0.09) };
+        };
+        for (const river of rivers) {
+            const count = Math.round(river.x.length * Math.max(...river.half) * 0.75);
+            for (let i = 0; i < count; i++) { const r = ripple(river); r.age = between(0, r.life); ripples.push(r); }
+        }
+        const [yellow, yangtze] = rivers;
+        if (yangtze) boats.push({ river: yangtze, at: 60, speed: 1.5, size: 1 }, { river: yangtze, at: 200, speed: -0.9, size: 0.9 }, { river: yangtze, at: 150, speed: 1.2, size: 0.75 });
+        if (yellow) boats.push({ river: yellow, at: 170, speed: 1, size: 0.8 });
+
+        let sea: Awaited<ReturnType<typeof readSea>> = null;
+        const isSea = (x: number, y: number) => x > 0 && y > 0 && x < 160 && y < 100 && !!sea?.wet[Math.floor(y * 2.5) * 400 + Math.floor(x * 2.5)];
+        const wave = (): Wave | null => {
+            for (let i = 0; i < 40; i++) {
+                const x = between(92, 159), y = between(1, 99);
+                if (isSea(x - 3, y) && isSea(x + 2, y) && isSea(x, y - 1.5) && isSea(x, y + 1)) return { x, y, size: between(0.7, 1.5), age: 0, life: between(3, 6.5), light: Math.random() < 0.7 };
+            }
+            return null;
+        };
+
+        const still = matchMedia("(prefers-reduced-motion: reduce)");
+        let before = 0, box = "", seen = true;
+        const draw = (step: number, time: number) => {
+            // The canvas covers what is in sight and a little around it. It lies on the board, so it goes along with it between two drawings.
+            const v = view.getBoundingClientRect(), b = board.getBoundingClientRect(), all = board.clientWidth, tall = board.clientHeight, edge = 90;
+            const left = Math.max(0, Math.floor(v.left - b.left) - edge), top = Math.max(0, Math.floor(v.top - b.top) - edge);
+            const width = Math.min(all, Math.ceil(v.right - b.left) + edge) - left, height = Math.min(tall, Math.ceil(v.bottom - b.top) + edge) - top;
+            if (width < 10 || height < 10) return;
+            const ratio = Math.min(1.5, devicePixelRatio || 1), place = [left, top, width, height, ratio].join();
+            if (place !== box) {
+                box = place;
+                canvas.style.cssText = `left:${left}px;top:${top}px;width:${width}px;height:${height}px`;
+                const w = Math.round(width * ratio), h = Math.round(height * ratio);
+                if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+            }
+            const unit = all / 160, x0 = left / unit - 4, x1 = (left + width) / unit + 4, y0 = top / unit - 4, y1 = (top + height) / unit + 4;
+            pen.setTransform(1, 0, 0, 1, 0, 0);
+            pen.clearRect(0, 0, canvas.width, canvas.height);
+            pen.setTransform(unit * ratio, 0, 0, unit * ratio, -left * ratio, -top * ratio);
+            pen.lineCap = "round";
+
+            if (sea) {
+                // Three rings of foam, each brightest after the one further out: waves that roll in.
+                sea.foam.forEach((ring, n) => {
+                    pen.globalAlpha = 0.1 + 0.75 * Math.max(0, Math.sin(time * 1.25 + n * 1.35)) ** 1.6;
+                    pen.drawImage(ring, 0, 0, 160, 100);
+                });
+                for (let i = 0; i < waves.length; i++) {
+                    let w = waves[i]!;
+                    w.age += step;
+                    if (w.age > w.life) { const next = wave(); if (!next) continue; w = waves[i] = next; }
+                    const x = w.x - w.age * 0.42, y = w.y + Math.sin(w.age * 1.3) * 0.12, s = w.size;
+                    if (x < x0 || x > x1 || y < y0 || y > y1) continue;
+                    pen.globalAlpha = Math.sin(Math.PI * w.age / w.life) * (w.light ? 0.85 : 0.5);
+                    pen.strokeStyle = w.light ? "#fdfbee" : "#2f5a62";
+                    pen.lineWidth = w.light ? 0.15 : 0.1;
+                    pen.beginPath();
+                    pen.moveTo(x - s * 1.5, y); pen.quadraticCurveTo(x - s * 0.75, y - s * 0.75, x, y); pen.quadraticCurveTo(x + s * 0.7, y - s * 0.7, x + s * 1.4, y + s * 0.05);
+                    if (w.light) { pen.moveTo(x - s * 0.75, y + s * 0.18); pen.quadraticCurveTo(x, y - s * 0.32, x + s * 0.7, y + s * 0.2); }
+                    pen.stroke();
+                }
+            }
+
+            for (let i = 0; i < ripples.length; i++) {
+                let r = ripples[i]!;
+                r.age += step;
+                r.at += r.speed * step * 2;
+                const end = r.river.x.length - 2 - r.length * 2;
+                if (r.age > r.life || r.at > end) { r = ripples[i] = ripple(r.river); r.at = Math.min(r.at, end); }
+                const [x, y] = onRiver(r.river, r.at, r.lane);
+                if (x < x0 - 6 || x > x1 + 6 || y < y0 - 6 || y > y1 + 6) continue;
+                pen.globalAlpha = Math.sin(Math.PI * r.age / r.life) * (r.light ? 0.9 : 0.5);
+                pen.strokeStyle = r.light ? (r.river.yellow ? "#fbe6b6" : "#f4fbf4") : r.river.yellow ? "#6a4116" : "#2c525b";
+                pen.lineWidth = r.width;
+                pen.beginPath();
+                pen.moveTo(x, y);
+                for (let k = 1; k <= r.length * 2; k++) {
+                    const p = onRiver(r.river, r.at + k, r.lane + Math.sin(r.at * 0.5 + k * 0.9) * 0.07);
+                    pen.lineTo(p[0], p[1]);
+                }
+                pen.stroke();
+            }
+            for (const boat of boats) {
+                boat.at += boat.speed * step * 2;
+                const end = boat.river.x.length - 1;
+                if (boat.at > end) boat.at = 18; else if (boat.at < 18) boat.at = end;
+                drawBoat(pen, boat, time);
+            }
+            pen.globalAlpha = 1;
+        };
+        const frame = (now: number) => {
+            if (!canvas.isConnected) { watcher.disconnect(); return; }
+            requestAnimationFrame(frame);
+            if (!seen || now - before < 40) return;
+            const step = Math.min(0.1, (now - before) / 1000);
+            before = now;
+            if (still.matches) {
+                // No movement: drawn again only when another part of the map comes into sight.
+                const v = view.getBoundingClientRect(), b = board.getBoundingClientRect(), at = [v.left - b.left, v.top - b.top, v.width, v.height, b.width, !!sea].join();
+                if (at !== stillAt) { stillAt = at; draw(0, 1); }
+                return;
+            }
+            draw(step, now / 1000);
+        };
+        let stillAt = "";
+        const watcher = new IntersectionObserver((entries) => { seen = entries[entries.length - 1]!.isIntersecting; });
+        watcher.observe(view);
+        requestAnimationFrame(frame);
+        if (canvas.dataset.sea) void readSea(canvas.dataset.sea).then((read) => {
+            sea = read;
+            for (let i = 0; i < 75; i++) { const w = wave(); if (w) { w.age = between(0, w.life); waves.push(w); } }
+        });
     },
 
     /** Game sounds, one shortly after the other. Quiet in the background, where only the "your turn" chime is wanted. */

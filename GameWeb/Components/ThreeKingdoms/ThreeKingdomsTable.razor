@@ -62,10 +62,9 @@
                         }
                     </span>
                 }
-                @DiceAndEvent
             </div>
             </div>
-            @* On a phone the map scrolls, so the dice and the event card lie over it instead. *@
+            @* The map moves in its window, so the dice and the event card lie over it. *@
             <div class="tk-over">@DiceAndEvent</div>
             <button type="button" class="tk-zoom" @onclick="() => whole = !whole">@(WholeMap ? L["Zoom in"] : L["Whole map"])</button>
             <ol class="tk-news" aria-live="polite">
@@ -230,21 +229,24 @@
     bool guide;
     /// <summary>A rival's place that the deal starts with.</summary>
     int? wanted;
-    /// <summary>Only phones show these: the menu, my cards inside the panel, and a map that is zoomed in until asked for whole.</summary>
-    bool more, showHand, whole;
+    /// <summary>The map is zoomed in until asked for whole.</summary>
+    bool whole;
+    /// <summary>Only phones show these: the menu, and my cards inside the panel.</summary>
+    bool more, showHand;
     int? openSeat;
-    ElementReference viewport;
+    ElementReference viewport, water;
     (int, int, TkPhase, bool) lastLook;
     /// <summary>At a fork the whole map shows, so both ends can be seen.</summary>
     bool WholeMap => whole || (View.MyMove && View.Phase == TkPhase.Fork);
 
-    /// <summary>On a phone, keeps the lord whose turn it is in sight.</summary>
+    /// <summary>Keeps the lord whose turn it is in sight.</summary>
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         var sounds = SoundOn ? TkSounds.Between(heard, View) : [];
         heard = View;
         if (sounds.Count > 0) await Play(sounds);
         if (firstRender) await LoadTips();
+        if (firstRender) await MoveWater();
         // While a rival thinks about a deal the map stays where it is.
         int who = View.Phase == TkPhase.Trade ? View.Current : View.Actor;
         int at = who >= 0 && who < View.Seats.Count ? View.Seats[who].Position : -1;
@@ -270,6 +272,18 @@
         try
         {
             await JS.InvokeVoidAsync("gameweb.play", sounds);
+        }
+        catch (Exception e) when (e is JSDisconnectedException or TaskCanceledException)
+        {
+            // The browser has gone.
+        }
+    }
+
+    async Task MoveWater()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("gameweb.moveWater", water);
         }
         catch (Exception e) when (e is JSDisconnectedException or TaskCanceledException)
         {
@@ -351,16 +365,26 @@
             <span class="tk-sea" aria-hidden="true"></span>
             <span class="tk-sea is-near" aria-hidden="true"></span>
         }
-        <img class="tk-land" src="@Assets[Art.Find("map") ?? "img/three-kingdoms/map-drawn.webp"]" alt="" decoding="async" />
-        @if (!drawn && Art.Find("map-sea") is { } sea)
-        {
-            @* Waves over the painted sea, and nowhere else *@
-            <span class="tk-tide" style="--sea:url('@Assets[sea]')" aria-hidden="true"><span class="tk-sea is-near"></span></span>
-        }
-        <svg class="tk-roads" viewBox="0 0 @TkRoute.Width @TkRoute.Height" preserveAspectRatio="none" aria-hidden="true">
-            @foreach (string river in drawn ? TkRivers.Courses : TkRoute.PaintedRivers)
+        <picture>
+            @if (!drawn && Art.Find("map-phone") is { } smaller)
             {
-                <path class="tk-current" d="@river" />
+                <source media="(max-width: 700px), (max-height: 520px)" srcset="@Assets[smaller]" />
+            }
+            <img class="tk-land" src="@Assets[Art.Find("map") ?? "img/three-kingdoms/map-drawn.webp"]" alt="" decoding="async" />
+        </picture>
+        @* The water that moves over it (gameweb.moveWater): the rivers along these courses, the sea wherever the picture of the sea is. *@
+        <canvas class="tk-water" @ref="water" data-sea="@(!drawn && Art.Find("map-sea") is { } sea ? Assets[sea] : null)" aria-hidden="true"></canvas>
+        <svg class="tk-roads" viewBox="0 0 @TkRoute.Width @TkRoute.Height" preserveAspectRatio="none" aria-hidden="true">
+            @foreach (var river in drawn ? TkRivers.Courses.Select(c => new TkRiver(c, 1.6, false)) : TkRoute.PaintedRivers)
+            {
+                <path class="tk-current" d="@river.Course" data-width="@river.Width" data-yellow="@river.Yellow" />
+            }
+            @if (!drawn)
+            {
+                @foreach (var b in TkRoute.Bridges)
+                {
+                    <path class="tk-bridge" d="@TkRoute.Bridge(b)" /><path class="tk-bridge-posts" d="@TkRoute.Bridge(b)" />
+                }
             }
             <path class="tk-road-edge" d="@TkRoute.Road" /><path class="tk-road" d="@TkRoute.Road" /><path class="tk-road-ruts" d="@TkRoute.Road" />
             @foreach (var (s, n) in TkBoard.Shortcuts.Select((s, i) => (s, i)))
@@ -371,7 +395,7 @@
         <TkSky />
         <span class="tk-realm-name realm-wei" style="@TkRoute.At(109, 23)" aria-hidden="true">魏</span>
         <span class="tk-realm-name realm-shu" style="@TkRoute.At(28, 74.5)" aria-hidden="true">蜀</span>
-        <span class="tk-realm-name realm-wu" style="@TkRoute.At(103, 86)" aria-hidden="true">@(Languages.IsTraditional ? "吳" : "吴")</span>
+        <span class="tk-realm-name realm-wu" style="@TkRoute.At(115, 88)" aria-hidden="true">@(Languages.IsTraditional ? "吳" : "吴")</span>
         @foreach (var (s, x, y) in new[] { (TkBoard.Shortcuts[0], 37d, 37.3), (TkBoard.Shortcuts[1], 75.7, 79.5), (TkBoard.Shortcuts[2], 100d, 41.5) })
         {
             <span class="tk-road-name" style="@TkRoute.At(x, y)" title="@TkText.Shortcut(s)">@(Languages.IsTraditional ? s.Hant : s.Hans)</span>

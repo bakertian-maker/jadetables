@@ -115,21 +115,20 @@ def main():
             unknown.append(file)
             continue
         picture = ImageOps.exif_transpose(Image.open(os.path.join(SOURCE, file))).convert("RGB")
-        if name == "cover":
+        if name == "map":
+            print("The map changed? Then also run build_three_kingdoms_map.py.")
+        elif name == "cover":
             ImageOps.fit(picture, (1600, 900), Image.LANCZOS).save(os.path.join(TARGET, name + ".webp"), quality=80, method=6)
         else:
-            ImageOps.fit(picture, (1600, 1000) if name == "map" else (560, 560), Image.LANCZOS).save(os.path.join(TARGET, name + ".webp"), quality=80, method=6)
-            if name == "map":
-                sea_of(picture).save(os.path.join(TARGET, "map-sea.webp"), quality=60, method=6)
-            else:
-                # Portraits: the small one is a round token, so it is cut close to the face.
-                w, h = picture.size
-                s = min(w, h)
-                box = (int(w / 2 - s * .32), int(s * .04), int(w / 2 + s * .32), int(s * .68)) if name.startswith("lord-") else None
-                small = picture.crop(box) if box else picture
-                ImageOps.fit(small, (160, 160), Image.LANCZOS).save(os.path.join(TARGET, name + "-s.webp"), quality=80, method=6)
-                if name.startswith(PLACES) or name in ("card-back", "event-back"):
-                    cut_out(picture, name).save(os.path.join(TARGET, name + "-m.webp"), quality=80, method=6)
+            ImageOps.fit(picture, (560, 560), Image.LANCZOS).save(os.path.join(TARGET, name + ".webp"), quality=80, method=6)
+            # Portraits: the small one is a round token, so it is cut close to the face.
+            w, h = picture.size
+            s = min(w, h)
+            box = (int(w / 2 - s * .32), int(s * .04), int(w / 2 + s * .32), int(s * .68)) if name.startswith("lord-") else None
+            small = picture.crop(box) if box else picture
+            ImageOps.fit(small, (160, 160), Image.LANCZOS).save(os.path.join(TARGET, name + "-s.webp"), quality=80, method=6)
+            if name.startswith(PLACES) or name in ("card-back", "event-back"):
+                cut_out(picture, name).save(os.path.join(TARGET, name + "-m.webp"), quality=80, method=6)
         done += 1
     ready = {f[:-5] for f in os.listdir(TARGET) if f.endswith(".webp")}
     missing = [n for n in names if n not in ready]
