@@ -1,0 +1,22 @@
+@* A link to our other website, Amber Tables: to one related game there, or (without Game) to its home page. *@
+<a href="@Address(Game, Languages.Current)">@Text</a>
+
+@code {
+    /// <summary>The game's address on Amber Tables, such as "chess"; empty for the home page.</summary>
+    [Parameter] public string Game { get; set; } = "";
+
+    string Text => Game switch
+    {
+        "chess" => L["Play Chess on Amber Tables, our other website"],
+        "checkers" => L["Play Checkers on Amber Tables, our other website"],
+        "solitaire" => L["Play Solitaire on Amber Tables, our other website"],
+        "four-in-a-row" => L["Play Four in a Row on Amber Tables, our other website"],
+        "reversi" => L["Play Reversi on Amber Tables, our other website"],
+        "" => L["Amber Tables: Chess, Backgammon and Sudoku"],
+        _ => throw new ArgumentException($"No link text for '{Game}'."),
+    };
+
+    /// <summary>Amber Tables has English and Simplified Chinese, so Traditional readers get the Chinese pages too.</summary>
+    public static string Address(string game, Script language) =>
+        "https://www.ambertables.com/" + (language == Script.Latin ? "" : "zh-cn/") + game;
+}

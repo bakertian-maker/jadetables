@@ -118,6 +118,8 @@ a:hover { color: var(--red); }
 :lang(zh) .eyebrow { letter-spacing: .2em; }
 
 .site-footer { background: var(--jade-900); color: #a9b5ae; font-size: .9rem; }
+.site-footer a { color: inherit; }
+.site-footer a:hover { color: #fff; }
 .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 22px; padding-bottom: 22px; }
 
 /* Buttons */
@@ -455,6 +457,9 @@ input:focus, select:focus { outline: 3px solid color-mix(in srgb, var(--focus) 6
 .consent-btn:hover { background: #fff; }
 .footer-link { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
 .footer-link:hover { color: #fff; }
+
+/* The link to a related game on our other website, under a game's description. */
+.how-more { margin: 18px 0 0; }
 
 /* Accounts: log in, register and the My games page (Components/Account) */
 .site-nav a.nav-account { border: 1px solid rgba(243,234,212,.3); max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

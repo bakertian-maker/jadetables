@@ -90,6 +90,8 @@
   <data name="Allowed" xml:space="preserve"><value>允许</value></data>
   <data name="Already have an account?" xml:space="preserve"><value>已经有账号了？</value></data>
   <data name="Also called 升级 or 80 Points: declare trumps, win tricks with pairs and tractors, collect the 5s, 10s and kings, and climb the levels." xml:space="preserve"><value>也叫升级或打 80 分：亮主，用对子和拖拉机赢墩，抢 5、10 和 K，一级级往上打。</value></data>
+  <data name="Also from us:" xml:space="preserve"><value>我们的另一个网站：</value></data>
+  <data name="Amber Tables: Chess, Backgammon and Sudoku" xml:space="preserve"><value>Amber Tables（国际象棋、西洋双陆棋、数独）</value></data>
   <data name="Ambush from Ten Sides" xml:space="preserve"><value>十面埋伏</value></data>
   <data name="Ambushed! Go to the Dungeon." xml:space="preserve"><value>中了埋伏！进天牢。</value></data>
   <data name="An enemy animal is in your trap. It has no rank there, so any of your animals can capture it." xml:space="preserve"><value>对方的动物踩进了你的陷阱。它在那里没有大小，你的任何动物都能吃掉它。</value></data>
@@ -843,6 +845,8 @@
   <data name="Play" xml:space="preserve"><value>开始</value></data>
   <data name="Play Big Two (锄大地 / 大老二) Online Free – with Friends or the Computer | Jade Tables" xml:space="preserve"><value>免费在线玩锄大地（大老二）– 与朋友或电脑对局 | 玉桌</value></data>
   <data name="Play Big Two online for free: four players, 13 cards each, pairs, straights, flushes and full houses. Play the computer straight away or invite three friends." xml:space="preserve"><value>免费在线玩锄大地：四人对战，每人 13 张，对子、顺子、同花、葫芦。马上和电脑玩，或邀请三位朋友。</value></data>
+  <data name="Play Checkers on Amber Tables, our other website" xml:space="preserve"><value>想玩西洋跳棋？去我们的另一个网站 Amber Tables</value></data>
+  <data name="Play Chess on Amber Tables, our other website" xml:space="preserve"><value>想玩国际象棋？去我们的另一个网站 Amber Tables</value></data>
   <data name="Play Chinese Checkers" xml:space="preserve"><value>下跳棋</value></data>
   <data name="Play Chinese Checkers (跳棋) Online Free: 2 to 6 Players | Jade Tables" xml:space="preserve"><value>免费在线下跳棋 – 2 到 6 人 | 玉桌</value></data>
   <data name="Play Chinese Checkers (跳棋) online for free with 2, 3, 4 or 6 players. Hop across the star against the computer or your friends. No download or account needed." xml:space="preserve"><value>免费在线下跳棋，支持 2、3、4、6 人。和三个难度的电脑或朋友一起玩。无需下载，无需注册。</value></data>
@@ -856,6 +860,7 @@
   <data name="Play Dou Dizhu" xml:space="preserve"><value>开始斗地主</value></data>
   <data name="Play Dou Dizhu (Fight the Landlord) online for free: bid to be the landlord, or team up as farmers. Play the computer straight away or invite two friends." xml:space="preserve"><value>免费在线斗地主：叫分当地主，或者和队友一起当农民。可以立即和电脑玩，或者邀请两位朋友一起玩。</value></data>
   <data name="Play Dou Dizhu Online Free – Fight the Landlord vs the Computer or Friends | Jade Tables" xml:space="preserve"><value>免费在线斗地主 – 和电脑或朋友一起玩 | 玉桌</value></data>
+  <data name="Play Four in a Row on Amber Tables, our other website" xml:space="preserve"><value>想玩四子棋？去我们的另一个网站 Amber Tables</value></data>
   <data name="Play Four-player Junqi (四国军棋) Online Free | Jade Tables" xml:space="preserve"><value>免费在线下四国军棋 | 玉桌</value></data>
   <data name="Play Go (Weiqi, 圍棋) online for free on 9×9, 13×13 or 19×19 boards. Play the computer at three levels or send a link to a friend. Chinese rules, no download or account needed." xml:space="preserve"><value>免费在线下围棋，可选 9×9、13×13 或 19×19 棋盘。和三个难度的电脑对弈，或把链接发给朋友。中国规则，无需下载或注册。</value></data>
   <data name="Play Go (圍棋, Weiqi, Baduk) Online Free | Jade Tables" xml:space="preserve"><value>免费在线下围棋 | 玉桌</value></data>
@@ -878,12 +883,14 @@
   <data name="Play Junqi with me on Jade Tables" xml:space="preserve"><value>来玉桌和我下军棋</value></data>
   <data name="Play Mahjong" xml:space="preserve"><value>开始打麻将</value></data>
   <data name="Play Mahjong Solitaire" xml:space="preserve"><value>玩上海麻将</value></data>
+  <data name="Play Reversi on Amber Tables, our other website" xml:space="preserve"><value>想玩黑白棋？去我们的另一个网站 Amber Tables</value></data>
   <data name="Play Riichi (Japanese) mahjong online for free: riichi, dora, red fives and full yaku scoring. Play the computer at three levels or open a private room for friends." xml:space="preserve"><value>免费在线玩立直麻将（日本麻将）：立直、宝牌、赤五和完整的役种计分。和三个难度的电脑对战，或开私人房间邀请朋友。</value></data>
   <data name="Play Riichi Mahjong Online Free – Japanese Mahjong | Jade Tables" xml:space="preserve"><value>免费在线玩立直麻将（日本麻将）| 玉桌</value></data>
   <data name="Play Run Fast (跑得快) Online Free – with Friends or the Computer | Jade Tables" xml:space="preserve"><value>免费在线玩跑得快 – 和朋友或电脑对战 | 玉桌</value></data>
   <data name="Play Run Fast (跑得快, Pao De Kuai) online for free: three players, 16 cards each, straights, three with two, planes and bombs. You must beat if you can. Play the computer or invite two friends." xml:space="preserve"><value>免费在线玩跑得快：三人对战，每人 16 张，顺子、三带二、飞机和炸弹，有大必压。和电脑玩，或邀请两位朋友。</value></data>
   <data name="Play Sichuan Mahjong (Blood Battle) Online Free | Jade Tables" xml:space="preserve"><value>免费在线玩四川麻将（血战到底）| 玉桌</value></data>
   <data name="Play Sichuan blood-battle mahjong online for free: 108 tiles, a missing suit, and play on until three players win. Play the computer or open a private room for friends." xml:space="preserve"><value>免费在线玩四川血战麻将：108 张牌，定缺一门，打到三家胡牌为止。可以与电脑对局，也可以为朋友开私人房间。</value></data>
+  <data name="Play Solitaire on Amber Tables, our other website" xml:space="preserve"><value>想玩纸牌接龙？去我们的另一个网站 Amber Tables</value></data>
   <data name="Play Taiwanese 16-tile mahjong online for free, with flowers, tai scoring and dealer streaks. Play the computer straight away or open a private room for friends." xml:space="preserve"><value>免费在线玩台湾十六张麻将：有花牌、台数计分和连庄。可以立即与电脑对局，也可以为朋友开私人房间。</value></data>
   <data name="Play Taiwanese Mahjong Online Free – 16 Tiles | Jade Tables" xml:space="preserve"><value>免费在线玩台湾麻将（十六张）| 玉桌</value></data>
   <data name="Play Three Kingdoms Tycoon (富甲三国) Online Free – with Friends or the Computer | Jade Tables" xml:space="preserve"><value>富甲三国在线免费玩：与朋友或电脑对战 | 玉桌</value></data>

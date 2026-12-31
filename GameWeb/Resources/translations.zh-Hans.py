@@ -2057,4 +2057,11 @@ ZH_HANS = {
     "Tap two tiles with the same face to remove them. A tile is free when nothing lies on it and its left or right side is open. Darker tiles aren't free yet.": "点两张相同的牌就能消除。上面没有压着牌、左侧或右侧空着的牌才能选。颜色较暗的牌暂时还不能选。",
     "Take the pairs that open the most: tiles on top of the pile and at the ends of long rows.": "先消除能打开局面的牌：压在最上层的，以及长排两端的。",
     "There are four of each face, and three of one face are free now. Take the two that uncover more, and keep the easiest one for the fourth tile.": "每种牌面各有四张，现在有一种牌面三张都能选。先消除能露出更多牌的两张，把最容易拿到的一张留给第四张。",
+    "Also from us:": "我们的另一个网站：",
+    "Amber Tables: Chess, Backgammon and Sudoku": "Amber Tables（国际象棋、西洋双陆棋、数独）",
+    "Play Chess on Amber Tables, our other website": "想玩国际象棋？去我们的另一个网站 Amber Tables",
+    "Play Checkers on Amber Tables, our other website": "想玩西洋跳棋？去我们的另一个网站 Amber Tables",
+    "Play Solitaire on Amber Tables, our other website": "想玩纸牌接龙？去我们的另一个网站 Amber Tables",
+    "Play Four in a Row on Amber Tables, our other website": "想玩四子棋？去我们的另一个网站 Amber Tables",
+    "Play Reversi on Amber Tables, our other website": "想玩黑白棋？去我们的另一个网站 Amber Tables",
 }
