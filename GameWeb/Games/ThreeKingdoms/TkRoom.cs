@@ -283,6 +283,7 @@ public sealed class TkRoom : Room
         {
             case TkPhase.Moving:
             {
+                ComputerActs();
                 var walking = elapsed - (_rolled ? DiceTime : TimeSpan.Zero);
                 // When the lord sets off for each space; the first after one step's wait.
                 int steps = 0;
@@ -298,6 +299,7 @@ public sealed class TkRoom : Room
                 break;
             }
             case TkPhase.Event:
+                ComputerActs();
                 if (elapsed >= EventTime) changed = g.Advance();
                 break;
             default:

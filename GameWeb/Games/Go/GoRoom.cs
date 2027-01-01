@@ -235,6 +235,7 @@ public sealed class GoRoom : Room
         var copy = g.Clone();
         GoEngine.Run(load => GoBot.EstimateDead(copy, (int)(400 / load) + 100)).ContinueWith(t =>
         {
+            NoteIfFailed(t);
             lock (Sync)
             {
                 if (_game != g) return;
@@ -341,6 +342,7 @@ public sealed class GoRoom : Room
         var side = g.ToMove;
         GoEngine.Run(load => GoBot.Decide(copy, level, GoBot.Limits(level, copy.Size, load))).ContinueWith(t =>
         {
+            NoteIfFailed(t);
             lock (Sync)
             {
                 if (_game != g) return;

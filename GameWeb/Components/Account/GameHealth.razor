@@ -1,0 +1,259 @@
+@page "/account/health"
+@inherits AccountPageBase
+@using System.Globalization
+@using GameWeb.Games.Health
+@inject GameCatalog Catalog
+@inject RoomService Rooms
+@* For the site's owner only (see SiteOwner), so it is in English and not in the dictionaries. *@
+
+<PageTitle>Game health · Jade Tables</PageTitle>
+
+@if (allowed)
+{
+    <div class="wrap page-pad account-page health-page">
+        <p class="eyebrow">Only you can see this page</p>
+        <h1>Game health</h1>
+        <p class="lead">What is being played now, how games end, and what goes wrong. Nothing here says who played.
+            <a href="@Link(Days, ByLevel)">Refresh</a></p>
+
+        <h2 class="account-h2">Playing now</h2>
+        @if (live.Count == 0)
+        {
+            <p class="muted">Nobody is playing at the moment.</p>
+        }
+        else
+        {
+            <div class="history-wrap">
+                <table class="rules-table history">
+                    <thead><tr><th>Game</th><th>Who plays</th><th>Started</th><th>Last move</th><th>State</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var r in live)
+                        {
+                            <tr>
+                                <td>@Name(r.Game)<span class="history-side">Room @r.RoomCode</span></td>
+                                <td>@Who(r.Mode, r.People)<span class="history-side">@Level(r.Level)</span></td>
+                                <td>@(r.Started ? Ago(r.StartedAt) : "–")</td>
+                                <td>@(r.Started ? Ago(r.LastMove) : "–")</td>
+                                <td>
+                                    @if (r.ComputerStuck)
+                                    {
+                                        <strong class="health-bad">⚠ Computer stuck</strong>
+                                    }
+                                    else if (!r.Started)
+                                    {
+                                        @:Waiting to start
+                                    }
+                                    else if (r.PeopleHere == 0)
+                                    {
+                                        @:Everybody has left
+                                    }
+                                    else if (now - r.LastMove > UpdateMode.Abandoned)
+                                    {
+                                        @:No move for a while
+                                    }
+                                    else
+                                    {
+                                        @:Playing
+                                    }
+                                    @if (r.Faults > 0)
+                                    {
+                                        <span class="history-side health-bad">@Count(r.Faults, "problem")</span>
+                                    }
+                                </td>
+                                @* Before the start, opening the room would take a seat in it. *@
+                                <td>@if (r.Started)
+                                    {
+                                        <a href="@r.Url" target="_blank" rel="noopener">Watch</a>
+                                    }</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <h2 class="account-h2">How games end</h2>
+        <p class="health-choice">
+            @foreach (int d in Periods)
+            {
+                <a href="@Link(d, ByLevel)" class="@(d == Days ? "is-current" : null)" aria-current="@(d == Days ? "true" : null)">@(d == 1 ? "24 hours" : $"{d} days")</a>
+            }
+            <a href="@Link(Days, !ByLevel)">@(ByLevel ? "Put the levels together" : "Split by the computer's level")</a>
+        </p>
+        @if (rows.Count == 0)
+        {
+            <p class="muted">No games have ended in this time. Counting began when this page was added to the site.</p>
+        }
+        else
+        {
+            <div class="account-stats">
+                <div><strong>@rows.Sum(r => r.Counted)</strong><span>Games ended</span></div>
+                <div><strong>@Percent(Rate(rows.Sum(r => r.Finished), rows.Sum(r => r.Counted)))</strong><span>Played to the end</span></div>
+                <div><strong>@rows.Sum(r => r.Left)</strong><span>Left before the end, @rows.Sum(r => r.LeftEarly) of them within 2 minutes</span></div>
+                <div><strong class="@(rows.Any(r => r.WithFaults > 0) ? "health-bad" : null)">@rows.Sum(r => r.WithFaults)</strong><span>Games with a problem</span></div>
+            </div>
+            <div class="history-wrap">
+                <table class="rules-table history health-numbers">
+                    <thead>
+                        <tr><th>Game</th><th>Ended</th><th>Played to the end</th><th>Resigned</th><th>Left</th><th>Left in 2 min</th><th>Restarted</th><th>Site stopped</th><th>Problems</th><th>Minutes, finished</th><th>Minutes, left</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in rows)
+                        {
+                            <tr>
+                                <td>@Name(r.Game)
+                                    @if (ByLevel)
+                                    {
+                                        <span class="history-side">@(r.Level is null ? "No computer" : Level(r.Level))</span>
+                                    }
+                                </td>
+                                <td>@r.Counted</td>
+                                <td><strong>@Percent(r.FinishRate)</strong></td>
+                                <td>@r.Resigned</td>
+                                <td>@r.Left</td>
+                                <td>@r.LeftEarly</td>
+                                <td>@r.Restarted</td>
+                                <td>@r.SiteStopped</td>
+                                <td class="@(r.WithFaults > 0 ? "health-bad" : null)">@r.WithFaults</td>
+                                <td>@Minutes(r.MinutesFinished)</td>
+                                <td>@Minutes(r.MinutesLeft)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="muted">People leaving is normal. Look for a game with a much lower share played to the end than the others, and wait for at least 20 games before judging it.
+                Games cut short by the site stopping don't count. Mahjong Solitaire and the daily puzzles have no rooms, so they aren't here.</p>
+        }
+
+        <h2 class="account-h2">Problems</h2>
+        @if (faults.Count == 0)
+        {
+            <p class="muted">No problems noted in this time.</p>
+        }
+        else
+        {
+            foreach (var f in faults)
+            {
+                <details class="card health-fault">
+                    <summary><strong>@Kind(f.Kind)</strong>@(f.Game is null ? "" : $" in {Name(f.Game)}"): @f.Message
+                        <span class="history-side">@(f.Times == 1 ? "Once" : $"{f.Times} times"), last @Ago(f.Last)@(f.RoomCode is null ? "" : $", room {f.RoomCode}")</span></summary>
+                    <pre>@(f.Detail ?? "No further details.")</pre>
+                </details>
+            }
+        }
+
+        <h2 class="account-h2">Latest games not finished, or with a problem</h2>
+        @if (unfinished.Count == 0)
+        {
+            <p class="muted">None in this time.</p>
+        }
+        else
+        {
+            <div class="history-wrap">
+                <table class="rules-table history">
+                    <thead><tr><th>Game</th><th>Who played</th><th>Started</th><th>Lasted</th><th>How it ended</th><th>Problems</th></tr></thead>
+                    <tbody>
+                        @foreach (var g in unfinished)
+                        {
+                            <tr>
+                                <td>@Name(g.Game)<span class="history-side">Room @g.RoomCode</span></td>
+                                <td>@Who(g.Mode, g.People)<span class="history-side">@Level(g.Level)</span></td>
+                                <td>@Ago(g.StartedAt)<span class="history-side">@g.StartedAt.ToString("d MMM HH:mm", CultureInfo.InvariantCulture) UTC</span></td>
+                                <td>@(g.EndedAt is { } end ? $"{Minutes(Math.Max(0, (end - g.StartedAt).TotalMinutes))} min" : "–")</td>
+                                <td>@Ending(g.Ending)</td>
+                                <td class="@(g.Faults > 0 ? "health-bad" : null)">@g.Faults</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <p class="muted">These records are deleted after 90 days.</p>
+    </div>
+}
+
+@code {
+    static readonly int[] Periods = [1, 7, 30, 90];
+
+    [SupplyParameterFromQuery(Name = "days")] int? DaysAsked { get; set; }
+    [SupplyParameterFromQuery(Name = "levels")] bool ByLevel { get; set; }
+
+    int Days => DaysAsked is int d && Periods.Contains(d) ? d : 7;
+
+    bool allowed;
+    DateTime now;
+    IReadOnlyList<LiveRoom> live = [];
+    IReadOnlyList<GameHealthRow> rows = [];
+    IReadOnlyList<FaultRow> faults = [];
+    IReadOnlyList<PlayedGame> unfinished = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Features.Enabled)
+        {
+            Nav.NotFound();
+            return;
+        }
+        if (!SignedIn)
+        {
+            Go("account/login?returnUrl=account/health");
+            return;
+        }
+        if (!await Services.GetRequiredService<SiteOwner>().IsAsync(HttpContext?.User))
+        {
+            Nav.NotFound(); // like any address that doesn't exist
+            return;
+        }
+        now = DateTime.UtcNow;
+        var since = now.AddDays(-Days);
+        var store = Services.GetRequiredService<GameHealthStore>();
+        live = Rooms.Live();
+        rows = await store.SummaryAsync(since, ByLevel);
+        faults = await store.FaultsAsync(since, 30);
+        unfinished = await store.UnfinishedAsync(since, 40);
+        allowed = true;
+    }
+
+    static string Link(int days, bool levels) => $"account/health?days={days}{(levels ? "&levels=true" : "")}";
+
+    string Name(string key) => key == "xiangqi-classics" ? "Classic Xiangqi endgames" : Catalog.Find(key)?.Name ?? key;
+
+    static string Who(string mode, int people) => mode switch
+    {
+        "computer" => "Quick play against the computer",
+        "friends" => $"Private room, {people} people",
+        _ => "Private room, one person",
+    };
+
+    static string Level(string? level) => level is null ? "" : $"Computer: {level}";
+
+    static string Ending(GameEnding e) => e switch
+    {
+        GameEnding.Left => "Everybody left",
+        GameEnding.Restarted => "Started again",
+        GameEnding.SiteStopped => "The site stopped or was updated",
+        _ => e.ToString(),
+    };
+
+    static string Kind(FaultKind k) => k switch
+    {
+        FaultKind.Game => "Game error",
+        FaultKind.Computer => "Computer move failed",
+        FaultKind.Stuck => "Computer stuck",
+        FaultKind.Page => "A player's page broke",
+        _ => "Site error",
+    };
+
+    static double? Rate(int part, int whole) => whole == 0 ? null : (double)part / whole;
+    static string Percent(double? share) => share is { } s ? $"{Math.Round(s * 100)}%" : "–";
+    static string Minutes(double? m) => m is { } x ? x.ToString(x < 10 ? "0.#" : "0", CultureInfo.InvariantCulture) : "–";
+    static string Count(int n, string word) => n == 1 ? $"1 {word}" : $"{n} {word}s";
+
+    string Ago(DateTime t)
+    {
+        var d = now - t;
+        return d < TimeSpan.FromMinutes(1) ? "just now" : d < TimeSpan.FromHours(1) ? $"{(int)d.TotalMinutes} min ago"
+            : d < TimeSpan.FromDays(1) ? $"{Count((int)d.TotalHours, "hour")} ago" : $"{Count((int)d.TotalDays, "day")} ago";
+    }
+}

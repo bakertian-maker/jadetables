@@ -5,6 +5,7 @@ using GameWeb.Components;
 using GameWeb.Data;
 using GameWeb.Games.Archive;
 using GameWeb.Games.Catalog;
+using GameWeb.Games.Health;
 using GameWeb.Games.Rooms;
 using GameWeb.Localization;
 using Microsoft.AspNetCore.Localization;
@@ -69,6 +70,12 @@ if (!string.IsNullOrWhiteSpace(gamesDb))
     builder.Services.AddSingleton<IGameArchive>(sp => sp.GetRequiredService<SqlGameStore>());
     builder.Services.AddSingleton<IOpeningBook>(sp => sp.GetRequiredService<SqlGameStore>());
     builder.Services.AddHostedService(sp => sp.GetRequiredService<SqlGameStore>());
+    // How games go and what goes wrong, for the site's owner (/account/health).
+    builder.Services.AddSingleton<GameWatch>();
+    builder.Services.AddSingleton<ILoggerProvider, GameWatchLoggerProvider>();
+    builder.Services.AddSingleton<GameHealthStore>();
+    builder.Services.AddHostedService(sp => sp.GetRequiredService<GameHealthStore>());
+    builder.Services.AddScoped<SiteOwner>();
     // Player accounts (register, log in, game history) live in the same database.
     builder.AddAccounts();
 }
@@ -154,7 +161,7 @@ if (accounts)
 
 app.UseCookiePolicy();
 // Render errors at the requested URL, retaining the HTTP status and original language.
-app.UseStatusCodePagesWithReExecute("/Error", "?statusCode={0}");
+app.UseStatusCodePagesWithReExecute("/Error", "?statusCode={0}", createScopeForStatusCodePages: true); // a page may itself say "not found"
 
 app.MapStaticAssets(); // fingerprinted URLs for CSS/JS so browsers never keep stale files
 

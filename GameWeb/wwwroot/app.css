@@ -495,6 +495,16 @@ input:focus, select:focus { outline: 3px solid color-mix(in srgb, var(--focus) 6
 .history-result.is-loss { color: var(--red); }
 .history-pages { display: flex; justify-content: space-between; gap: 12px; }
 .account-h2 { margin-top: 36px; }
+
+/* The site owner's page (/account/health) */
+.health-bad { color: var(--red); }
+.health-numbers { min-width: 900px; }
+.health-numbers td { font-variant-numeric: tabular-nums; }
+.health-choice { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.health-choice .is-current { color: inherit; font-weight: 600; text-decoration: none; }
+.health-fault { padding: 12px 16px; margin: 0 0 10px; }
+.health-fault summary { cursor: pointer; overflow-wrap: anywhere; }
+.health-fault pre { overflow-x: auto; font-size: .8rem; margin: 10px 0 0; }
 .account-settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
 .account-settings h3 { margin: 0 0 10px; }
 .account-settings p { margin: 0 0 12px; font-size: .92rem; }
@@ -633,6 +643,8 @@ input:focus, select:focus { outline: 3px solid color-mix(in srgb, var(--focus) 6
 }
 @media (max-width: 420px) {
     .site-nav .nav-menu summary, .site-nav a.nav-account, .site-nav .lang-menu summary { padding: 0 10px; }
+    /* A long account name is cut short rather than pushing the language menu off the screen. */
+    .site-nav a.nav-account { display: block; line-height: 34px; max-width: 76px; }
 }
 
 /* ---------- Phones held sideways (short landscape screens) ----------

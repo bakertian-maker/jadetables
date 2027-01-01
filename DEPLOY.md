@@ -99,6 +99,18 @@ Backups go to `C:\Backups\JadeTables` as `Games-<date>.bak`. SQL Server checks e
 - A finished game appears in the `Games` table.
 - If the site doesn't start, set `stdoutLogEnabled="true"` in the published `web.config`, create a `logs` folder next to it, and read the log. Switch it off again afterwards.
 
+## Game health page
+
+https://www.jadetables.com/account/health shows what is being played now, how games end, and errors. Only the site's owner can open it; everyone else gets "page not found". Say which account that is with one app-pool variable, then recycle the pool (when nobody is playing):
+
+```
+%windir%\system32\inetsrv\appcmd set config -section:system.applicationHost/applicationPools /+"[name='JadeTables'].environmentVariables.[name='Site__OwnerEmail',value='you@example.com']" /commit:apphost
+```
+
+- It must be the address of an account on the site, and the address must be confirmed (signing in with Google counts).
+- The link to the page is on **My games** when that account is logged in.
+- The records are in the tables `PlayedGames` and `GameFaults` and are deleted after 90 days. They need `Database/2027-01-01_GameHealth.sql`, or `Database:MigrateOnStartup`, which is on in production.
+
 ## Accounts: email and Google sign-in
 
 Accounts work as soon as the database is connected. Two optional settings turn on email and Google sign-in. Like the connection string, put them on the application pool as environment variables, never in a file in the site folder. Recycle the pool after changing them.

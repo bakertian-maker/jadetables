@@ -1,4 +1,5 @@
 using GameWeb.Games.Archive;
+using GameWeb.Games.Health;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -96,6 +97,9 @@ public sealed class GamesDbContext(DbContextOptions<GamesDbContext> options) : I
     public DbSet<PlayerLink> PlayerLinks => Set<PlayerLink>();
     public DbSet<PlayerRating> PlayerRatings => Set<PlayerRating>();
 
+    public DbSet<PlayedGame> PlayedGames => Set<PlayedGame>();
+    public DbSet<GameFault> GameFaults => Set<GameFault>();
+
     protected override void OnModelCreating(ModelBuilder model)
     {
         base.OnModelCreating(model);   // the Identity tables
@@ -152,6 +156,31 @@ public sealed class GamesDbContext(DbContextOptions<GamesDbContext> options) : I
             e.Property(p => p.PlayerKey).HasColumnType("binary(16)");
             // A player's own game history.
             e.HasIndex(p => p.PlayerKey).HasFilter("[PlayerKey] IS NOT NULL");
+        });
+
+        model.Entity<PlayedGame>(e =>
+        {
+            e.ToTable("PlayedGames");
+            e.Property(g => g.Id).ValueGeneratedNever();
+            e.HasKey(g => g.Id).IsClustered(false);
+            e.Property(g => g.Game).HasMaxLength(30).IsUnicode(false).IsRequired();
+            e.Property(g => g.RoomCode).HasColumnType("char(5)").IsRequired();
+            e.Property(g => g.Mode).HasMaxLength(12).IsUnicode(false).IsRequired();
+            e.Property(g => g.Level).HasMaxLength(20).IsUnicode(false);
+            e.Property(g => g.StartedAt).HasColumnType("datetime2(0)");
+            e.Property(g => g.EndedAt).HasColumnType("datetime2(0)");
+            e.HasIndex(g => g.StartedAt).IsClustered();
+        });
+
+        model.Entity<GameFault>(e =>
+        {
+            e.ToTable("GameFaults");
+            e.Property(f => f.At).HasColumnType("datetime2(0)");
+            e.Property(f => f.Game).HasMaxLength(30).IsUnicode(false);
+            e.Property(f => f.RoomCode).HasColumnType("char(5)");
+            e.Property(f => f.Message).HasMaxLength(GameFault.MessageLength).IsRequired();
+            e.Property(f => f.Detail).HasMaxLength(GameFault.DetailLength);
+            e.HasIndex(f => f.At);
         });
 
         model.Entity<BookEntry>(e =>

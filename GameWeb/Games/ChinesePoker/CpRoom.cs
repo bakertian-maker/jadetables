@@ -169,6 +169,7 @@ public sealed class CpRoom : Room
                     if (g.HasArranged(s)) continue;
                     if (Seats[s].IsBot)
                     {
+                        ComputerActs();
                         if (elapsed >= BotDelay(s)) changed |= g.Apply(s, CpBot.Decide(g, s, Settings.BotLevel));
                     }
                     else if ((IsBotControlled(s, now) && elapsed >= BotDelay(s))

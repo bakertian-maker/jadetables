@@ -279,6 +279,7 @@ public sealed class XiangqiRoom : Room
             return classic ? XqBot.AcceptsClassicDraw(score, plies) : XqBot.AcceptsDraw(score, plies);
         }).ContinueWith(t =>
         {
+            NoteIfFailed(t);
             lock (Sync)
             {
                 if (_game != g || g.IsOver || _drawOffer != offerer) return;
@@ -433,6 +434,7 @@ public sealed class XiangqiRoom : Room
         int seat = SeatOfSide(g.SideToMove);
         if (Seats[seat].IsBot)
         {
+            ComputerActs();
             if (!_botThinking && now - _turnStart >= BotMinimumDelay) StartBotMove(g);
             return false;
         }
@@ -483,14 +485,17 @@ public sealed class XiangqiRoom : Room
             return XqBot.ChooseMove(position, level, context: context);
         }).ContinueWith(t =>
         {
+            bool played = false;
+            NoteIfFailed(t);
             lock (Sync)
             {
                 if (_game != g) return;
                 _botThinking = false;
                 if (t.IsCompletedSuccessfully && g.Version == version && !g.IsOver)
-                    PlayMove(g, t.Result, Clock());
+                    played = PlayMove(g, t.Result, Clock());
             }
-            NotifyChanged();
+            if (played) NotifyChanged();
+            else NotifyView();
         }, TaskScheduler.Default);
     }
 

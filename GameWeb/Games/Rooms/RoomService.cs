@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using GameWeb.Games.Archive;
+using GameWeb.Games.Health;
 
 namespace GameWeb.Games.Rooms;
 
@@ -20,13 +21,15 @@ public sealed class RoomService : IDisposable
     readonly IGameArchive _archive;
     readonly IOpeningBook _book;
     readonly UpdateMode? _update;
+    readonly GameWatch? _watch;
 
-    public RoomService(ILogger<RoomService> logger, IGameArchive? archive = null, IOpeningBook? book = null, UpdateMode? update = null)
+    public RoomService(ILogger<RoomService> logger, IGameArchive? archive = null, IOpeningBook? book = null, UpdateMode? update = null, GameWatch? watch = null)
     {
         _logger = logger;
         _archive = archive ?? NullGameStore.Instance;
         _book = book ?? NullGameStore.Instance;
         _update = update;
+        _watch = watch;
         _cleanup = new Timer(_ => Cleanup(), null, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1));
     }
 
@@ -59,6 +62,7 @@ public sealed class RoomService : IDisposable
             var room = create(code);
             room.Archive = _archive;
             room.Book = _book;
+            room.Watch = _watch;
             room.NewGamesClosed = () => Closed;
             if (_rooms.TryAdd(code, room))
             {
@@ -71,6 +75,10 @@ public sealed class RoomService : IDisposable
 
     public Room? Get(string code) => _rooms.TryGetValue(code.Trim(), out var r) ? r : null;
 
+    /// <summary>Rooms with somebody in them, or a game not yet over, the latest moves first (the site owner's page).</summary>
+    public IReadOnlyList<LiveRoom> Live() =>
+        _rooms.Values.Where(r => r.HasConnectedHumans || (r.Started && !r.IsFinished)).Select(r => r.Live()).OrderByDescending(r => r.LastMove).ToList();
+
     /// <summary>Unfinished rooms where this player holds a seat (optionally of one game), most recent first.</summary>
     public IReadOnlyList<Room> RoomsWithSeatFor(string playerId, string? gameKey = null) =>
         string.IsNullOrEmpty(playerId)
@@ -80,9 +88,10 @@ public sealed class RoomService : IDisposable
                 .Take(3)
                 .ToList();
 
-    void Cleanup()
+    void Cleanup() => Cleanup(DateTime.UtcNow);
+
+    internal void Cleanup(DateTime now)
     {
-        var now = DateTime.UtcNow;
         foreach (var (code, room) in _rooms)
         {
             if (room.HasConnectedHumans) continue;
@@ -91,6 +100,7 @@ public sealed class RoomService : IDisposable
             if (_rooms.TryRemove(code, out _))
             {
                 room.Dispose();
+                room.NoteLeft();
                 _logger.LogInformation("Closed idle room {Code}", code);
             }
         }

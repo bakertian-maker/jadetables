@@ -1,4 +1,5 @@
 using GameWeb.Games.Archive;
+using GameWeb.Games.Health;
 
 namespace GameWeb.Games.Rooms;
 
@@ -47,6 +48,9 @@ public abstract class Room : IDisposable
     /// <summary>Where finished games are saved. Set by <see cref="RoomService"/>; does nothing in tests.</summary>
     public IGameArchive Archive { get; internal set; } = NullGameStore.Instance;
 
+    /// <summary>Told how each game goes. Set by <see cref="RoomService"/>; null in most tests.</summary>
+    internal GameWatch? Watch { get; set; }
+
     /// <summary>The opening book (Xiangqi). Set by <see cref="RoomService"/>; empty in tests.</summary>
     public IOpeningBook Book { get; internal set; } = NullGameStore.Instance;
 
@@ -70,11 +74,21 @@ public abstract class Room : IDisposable
 
     protected void NotifyChanged()
     {
+        Interlocked.Exchange(ref _lastMove, DateTime.UtcNow.Ticks);
+        _moved = true;
+        NoteIfOver();
+        NotifyView();
+    }
+
+    /// <summary>Something to show has changed, but the game hasn't moved on.</summary>
+    protected void NotifyView()
+    {
         Interlocked.Exchange(ref _lastChange, DateTime.UtcNow.Ticks);
         Changed?.Invoke();
     }
 
     long _lastChange = DateTime.UtcNow.Ticks;
+    long _lastMove = DateTime.UtcNow.Ticks;
 
     /// <summary>
     /// True if somebody is in the middle of a game here. A game left open without a move for
@@ -107,8 +121,113 @@ public abstract class Room : IDisposable
     /// <summary>Each room calls this whenever it begins a new game. Call under the lock.</summary>
     protected void CountMatch()
     {
+        EndPlayed(GameEnding.Restarted); // unless it was over, which has been noted by now
         _matches++;
         _resigned.Clear();
+        var (quick, level) = Setup;
+        int people = Seats.Count(s => s.IsHuman);
+        _played = new PlayedGame
+        {
+            Game = MeasuredAs, RoomCode = Code, StartedAt = DateTime.UtcNow, People = (byte)people,
+            Mode = ModeOf(quick, people), Level = Seats.Any(s => s.IsBot) ? level?.ToLowerInvariant() : null,
+        };
+        _waitingSince = null;
+        Watch?.Note(_played);
+    }
+
+    static string ModeOf(bool quick, int people) => quick ? "computer" : people > 1 ? "friends" : "room_alone";
+
+    // ---- How games go, for the site's owner (see GameWatch) ----
+
+    /// <summary>When the computer has to move and nothing happens for this long, something is wrong.</summary>
+    internal static readonly TimeSpan StuckAfter = TimeSpan.FromSeconds(45);
+
+    /// <summary>The game going on; null once its end has been noted.</summary>
+    PlayedGame? _played;
+    volatile bool _moved;
+    bool _computerActs, _stuck;
+    DateTime? _waitingSince;
+    DateTime _lastTick;
+
+    void EndPlayed(GameEnding ending, DateTime? at = null)
+    {
+        if (_played is not { } game) return;
+        _played = null;
+        _stuck = false;
+        game.Ending = ending;
+        game.EndedAt = at ?? DateTime.UtcNow;
+        Watch?.Note(game);
+    }
+
+    void NoteIfOver()
+    {
+        lock (Sync)
+            if (_played is not null && IsFinished) EndPlayed(_resigned.Count > 0 ? GameEnding.Resigned : GameEnding.Finished);
+    }
+
+    /// <summary>The room is being closed because everybody has gone.</summary>
+    internal void NoteLeft()
+    {
+        NoteIfOver();
+        lock (Sync)
+        {
+            if (_played is null) return;
+            // The others may have played on after the last person resigned or was knocked out: over for everyone who was there.
+            var people = Enumerable.Range(0, Seats.Length).Where(i => Seats[i].IsHuman).ToList();
+            bool Resigned(int i) => _resigned.Contains(Seats[i].PlayerId!);
+            EndPlayed(people.Count == 0 || !people.All(i => Resigned(i) || IsOut(i)) ? GameEnding.Left
+                : people.Any(Resigned) ? GameEnding.Resigned : GameEnding.Finished,
+                new DateTime(Interlocked.Read(ref _lastMove), DateTimeKind.Utc));
+        }
+    }
+
+    /// <summary>Notes a problem in the game that is going on.</summary>
+    protected void NoteFault(FaultKind kind, string message, Exception? exception = null)
+    {
+        lock (Sync)
+            if (_played is not null) _played.Faults++;
+        Watch?.Fault(kind, message, exception, MeasuredAs, Code);
+    }
+
+    /// <summary>To follow a computer move worked out in the background: notes it if that failed.</summary>
+    protected void NoteIfFailed(Task work)
+    {
+        if (work.Exception?.InnerException is { } ex) NoteFault(FaultKind.Computer, $"{ex.GetType().Name}: {ex.Message}", ex);
+    }
+
+    /// <summary>A tick says that the computer, or the room itself, has to do something next.</summary>
+    protected void ComputerActs() => _computerActs = true;
+
+    /// <summary>Looks whether the computer has kept the players waiting for too long. Call under the lock after a tick.</summary>
+    void WatchComputer(DateTime now, bool changed)
+    {
+        // Nobody was connected for a while, or the server slept: that time doesn't count.
+        bool paused = now - _lastTick > TimeSpan.FromSeconds(5);
+        _lastTick = now;
+        if (changed || _moved || paused || !_computerActs || _played is null)
+        {
+            _moved = false;
+            _stuck = false;
+            _waitingSince = _computerActs ? now : null;
+            return;
+        }
+        _waitingSince ??= now;
+        if (_stuck || now - _waitingSince < StuckAfter) return;
+        _stuck = true;
+        NoteFault(FaultKind.Stuck, $"The computer had to move, but nothing happened for {StuckAfter.TotalSeconds:0} seconds.");
+    }
+
+    /// <summary>How the room stands now.</summary>
+    internal LiveRoom Live()
+    {
+        lock (Sync)
+        {
+            var (quick, level) = Setup;
+            int people = Seats.Count(s => s.IsHuman);
+            return new LiveRoom(MeasuredAs, Code, Url, Started, ModeOf(quick, people), Seats.Any(s => s.IsBot) ? level?.ToLowerInvariant() : null,
+                people, Seats.Count(s => s.IsHuman && s.Connections > 0), _played?.StartedAt ?? LastActivity,
+                new DateTime(Interlocked.Read(ref _lastMove), DateTimeKind.Utc), _stuck, _played?.Faults ?? 0);
+        }
     }
 
     /// <summary>Always true, to follow a resignation the game has accepted. Call under the lock.</summary>
@@ -130,7 +249,7 @@ public abstract class Room : IDisposable
             string? ending = !Started ? null : _resigned.Contains(playerId) ? "resigned" : IsFinished ? "finished" : IsOut(seat) ? "knocked_out" : null;
             return new GamePlay(
                 MeasuredAs, $"{Code}-{Math.Max(1, _matches)}",
-                Mode: quick ? "computer" : people > 1 ? "friends" : "room_alone",
+                Mode: ModeOf(quick, people),
                 Difficulty: Seats.Any(s => s.IsBot) ? level?.ToLowerInvariant() : null,
                 people, Private: !quick, Host: playerId == HostId, Started, Again: _matches > 1, Over: ending is not null, ending);
         }
@@ -148,8 +267,9 @@ public abstract class Room : IDisposable
     protected bool IsBotControlled(int seat, DateTime now)
     {
         var s = Seats[seat];
-        if (s.IsBot) return true;
-        return s.Connections == 0 && s.DisconnectedAt is DateTime d && now - d > ReconnectGrace;
+        bool bot = s.IsBot || (s.Connections == 0 && s.DisconnectedAt is DateTime d && now - d > ReconnectGrace);
+        if (bot) ComputerActs(); // rooms only ask about a seat that has something to do
+        return bot;
     }
 
     protected bool IsAway(int seat) => Seats[seat] is { IsHuman: true, Connections: 0 };
@@ -179,7 +299,7 @@ public abstract class Room : IDisposable
             }
             else outcome = Started ? JoinOutcome.Spectating : JoinOutcome.Full;
         }
-        NotifyChanged();
+        NotifyView();
         return outcome;
     }
 
@@ -193,7 +313,7 @@ public abstract class Room : IDisposable
             s.Connections = Math.Max(0, s.Connections - 1);
             if (s.Connections == 0) s.DisconnectedAt = DateTime.UtcNow;
         }
-        NotifyChanged();
+        NotifyView();
     }
 
     public bool AddBot(string playerId)
@@ -295,12 +415,16 @@ public abstract class Room : IDisposable
                 if (!Seats.Any(s => s.IsHuman && s.Connections > 0)) return; // pause while nobody is here
                 LastActivity = now;
                 changed = MaintainSeats(now);
-                changed |= Tick(now);
+                _computerActs = false;
+                bool moved = Tick(now);
+                WatchComputer(now, moved);
+                changed |= moved;
             }
         }
         catch (Exception ex)
         {
             Console.Error.WriteLine($"Room {Code} tick failed: {ex}");
+            NoteFault(FaultKind.Game, $"{ex.GetType().Name}: {ex.Message}", ex);
             return;
         }
         if (changed) NotifyChanged();

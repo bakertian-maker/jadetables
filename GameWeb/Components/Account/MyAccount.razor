@@ -181,6 +181,11 @@
             </p>
         }
 
+        @if (isOwner)
+        {
+            <p><a href="account/health">Game health</a></p>
+        }
+
         <h2 class="account-h2">@L["Account settings"]</h2>
         <div class="account-settings">
             <section class="card">
@@ -295,6 +300,8 @@
     int? checkersRank;
     readonly List<string> passwordErrors = [], deleteErrors = [];
 
+    bool isOwner;
+
     protected override async Task OnInitializedAsync()
     {
         if (!Features.Enabled) return;
@@ -304,6 +311,7 @@
             Go("account/login?returnUrl=account");
             return;
         }
+        isOwner = await Services.GetRequiredService<SiteOwner>().IsAsync(HttpContext!.User);
         if (Page < 1) Page = 1;
         hasPassword = await Users.HasPasswordAsync(user);
         NameForm.DisplayName ??= user.DisplayName;
