@@ -294,6 +294,22 @@ function glide(view: HTMLElement, left: number, top: number, time: number): void
     mapGlide = requestAnimationFrame(step);
 }
 
+/** Keeps a ship on its voyage in the middle of the map's window, until it lands or the player takes hold of the map. */
+function goAlong(view: HTMLElement, ship: HTMLElement, height: number): void {
+    cancelAnimationFrame(mapGlide);
+    let x = view.scrollLeft, y = view.scrollTop, before = performance.now();
+    const step = (now: number) => {
+        if (!ship.isConnected || !ship.classList.contains("is-at-sea")) return;
+        const at = getComputedStyle(ship), near = 1 - Math.exp((before - now) / 160);
+        before = now;
+        x += (Math.min(Math.max(0, parseFloat(at.left) - view.clientWidth / 2), view.scrollWidth - view.clientWidth) - x) * near;
+        y += (Math.min(Math.max(0, parseFloat(at.top) - height / 2), view.scrollHeight - view.clientHeight) - y) * near;
+        view.scrollTo({ left: x, top: y, behavior: "instant" });
+        mapGlide = requestAnimationFrame(step);
+    };
+    mapGlide = requestAnimationFrame(step);
+}
+
 /** Lets a mouse take hold of a map and pull it around, as a finger does. A press that doesn't move is still a click. */
 function dragWithMouse(view: HTMLElement): void {
     let from: { id: number; x: number; y: number; left: number; top: number } | null = null, moved = false;
@@ -359,7 +375,8 @@ function dragWithMouse(view: HTMLElement): void {
 interface River { x: number[]; y: number[]; half: number[]; yellow: boolean }
 interface Ripple { river: River; at: number; lane: number; length: number; speed: number; age: number; life: number; light: boolean; width: number }
 interface Wave { x: number; y: number; size: number; age: number; life: number; light: boolean }
-interface RiverBoat { river: River; at: number; speed: number; size: number }
+/** A ship on a river: its picture, how long it is on the map, and whether it rows. */
+interface RiverBoat { river: River; at: number; speed: number; size: number; picture: HTMLImageElement | null; rows: boolean }
 
 /** How see-through the sea picture is, 400 by 250, and three rings of foam at growing distances from the shore. */
 /** Fetches a file and tells how much of it has come. Afterwards the browser has it at hand. */
@@ -381,16 +398,25 @@ function rideAlong(token: HTMLElement): void {
     const style = getComputedStyle(token), time = parseFloat(style.transitionDuration) * 1000, board = token.offsetParent as HTMLElement | null;
     // Where the lord is at this moment
     const x = parseFloat(style.left) / (board?.clientWidth || 1) * 100, y = parseFloat(style.top) / (board?.clientHeight || 1) * 100;
+    const early = last?.going.playState === "running";
     last?.going.cancel();
     rides.delete(token);
     const n = way.split(" ").map(Number);
+    if (!way && early && time > 0) token.animate([{ left: `${x}%`, top: `${y}%` }, { left: token.style.left, top: token.style.top }], { duration: time });
     if (!way || !(time > 0) || n.length < 4) return;
+    // Join the road at its nearest point, and only ever go on from there: never back to where the road begins.
+    let next = 2, near = Infinity;
+    for (let i = 0; i + 3 < n.length; i += 2) {
+        const dx = (n[i + 2]! - n[i]!) * 1.6, dy = n[i + 3]! - n[i + 1]!, px = (x - n[i]!) * 1.6, py = y - n[i + 1]!;
+        const t = Math.min(1, Math.max(0, (px * dx + py * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(px - dx * t, py - dy * t);
+        if (d < near - 1e-6) { near = d; next = i + 2; }
+    }
     const points = [{ x, y }];
-    for (let i = 2; i + 1 < n.length; i += 2) points.push({ x: n[i]!, y: n[i + 1]! });
+    for (let i = next; i + 1 < n.length; i += 2) points.push({ x: n[i]!, y: n[i + 1]! });
     const far = [0];
     for (let i = 1; i < points.length; i++) far.push(far[i - 1]! + Math.hypot((points[i]!.x - points[i - 1]!.x) * 1.6, points[i]!.y - points[i - 1]!.y));
     const all = far[far.length - 1]! || 1;
-    const going = token.animate(points.map((p, i) => ({ left: `${p.x}%`, top: `${p.y}%`, offset: far[i]! / all })), { duration: time, easing: token.classList.contains("is-sailing") ? "ease-in-out" : "linear" });
+    const going = token.animate(points.map((p, i) => ({ left: `${p.x}%`, top: `${p.y}%`, offset: far[i]! / all })), { duration: time, easing: token.classList.contains("is-sailing") && !token.classList.contains("is-at-sea") ? "ease-in-out" : "linear" });
     rides.set(token, { way, going });
 }
 
@@ -444,25 +470,32 @@ function onRiver(r: River, at: number, lane: number): [number, number, number, n
 }
 
 function drawBoat(p: CanvasRenderingContext2D, boat: RiverBoat, time: number): void {
-    const [x, y, dx] = onRiver(boat.river, boat.at, 0.1), left = dx * boat.speed < 0, s = boat.size;
-    const end = boat.river.x.length - 1;
+    const { picture, size } = boat;
+    if (!picture?.complete || !picture.naturalWidth) return;
+    const [x, y, dx] = onRiver(boat.river, boat.at, 0.1), left = dx * boat.speed < 0, end = boat.river.x.length - 1;
+    // In the measures of its picture, with the water line (88% down) on the river
+    const scale = size / picture.naturalWidth, w = picture.naturalWidth, h = picture.naturalHeight, line = h * 0.88;
     p.save();
     p.globalAlpha = Math.max(0, Math.min(1, boat.at / 12 - 1.5, (end - boat.at) / 10));
-    p.translate(x, y);
-    p.scale(left ? -s : s, s);
+    p.translate(x, y + size * 0.12);
+    p.scale(left ? -scale : scale, scale);
     // Its wake
-    p.strokeStyle = "rgba(255,252,238,.75)"; p.lineWidth = 0.09;
+    p.strokeStyle = "rgba(255,252,238,.75)"; p.lineWidth = w * 0.016; p.lineCap = "round";
     p.beginPath();
-    for (const k of [0, 1]) { const w = 1.1 + k * 0.7 + Math.sin(time * 3 + k) * 0.12; p.moveTo(-0.7 - k * 0.5, 0.18 + k * 0.1); p.quadraticCurveTo(-w, 0.3, -w - 0.7, 0.2 + k * 0.22); }
+    for (const k of [0, 1]) { const far = w * (0.5 + k * 0.13 + Math.sin(time * 3 + k) * 0.02); p.moveTo(-w * 0.4, k * 10); p.quadraticCurveTo(-far, 14 + k * 8, -far - w * 0.13, 4 + k * 20); }
     p.stroke();
-    p.rotate(Math.sin(time * 1.9 + s * 9) * 0.05);
-    p.strokeStyle = "#2f2a20"; p.lineWidth = 0.07; p.lineJoin = "round";
-    p.fillStyle = "#7a4a2a";
-    p.beginPath(); p.moveTo(-1, -0.1); p.quadraticCurveTo(-0.8, 0.4, -0.5, 0.42); p.lineTo(0.65, 0.42); p.quadraticCurveTo(1.05, 0.3, 1.2, -0.2); p.lineTo(0.7, 0.03); p.lineTo(-0.7, 0.03); p.closePath(); p.fill(); p.stroke();
-    p.fillStyle = "#ecd09a";
-    p.beginPath(); p.moveTo(0, 0); p.lineTo(0, -1.7); p.quadraticCurveTo(0.85, -1.35, 0.85, -0.25); p.lineTo(0, -0.15); p.moveTo(-0.55, 0); p.lineTo(-0.55, -1.1); p.quadraticCurveTo(-1.05, -0.8, -0.95, -0.14); p.lineTo(-0.55, -0.12); p.fill(); p.stroke();
-    p.lineWidth = 0.045;
-    p.beginPath(); p.moveTo(0, -1.25); p.lineTo(0.66, -1.12); p.moveTo(0, -0.85); p.lineTo(0.8, -0.78); p.moveTo(0, -0.5); p.lineTo(0.85, -0.47); p.stroke();
+    p.rotate(Math.sin(time * 1.9 + size * 9) * 0.025);
+    p.drawImage(picture, -w / 2, -line);
+    if (boat.rows) {
+        // All oars together: forward through the air, back through the water
+        const sweep = Math.sin(time * 2.6) * 20, lift = Math.max(0, Math.cos(time * 2.6)) * 9;
+        for (const [color, width] of [["#2c1d10", 7], ["#c0935a", 4]] as const) {
+            p.strokeStyle = color; p.lineWidth = width;
+            p.beginPath();
+            for (let i = 0; i < 9; i++) { const at = 88 + 32 * i - w / 2; p.moveTo(at, 240 - line); p.lineTo(at - 12 + sweep, 306 - line - lift); }
+            p.stroke();
+        }
+    }
     p.restore();
 }
 
@@ -801,10 +834,14 @@ window.gameweb = {
             view.addEventListener("touchmove", dragged, { passive: true });
             view.addEventListener("wheel", dragged, { passive: true });
             dragWithMouse(view);
+            // At once when a lord sets off. Waiting for this function to be called again takes a trip to the server and back,
+            // and until then the lord would cut across, to be pulled back onto the road afterwards.
+            new MutationObserver((changes) => new Set(changes.map((c) => c.target as HTMLElement)).forEach(rideAlong))
+                .observe(view, { subtree: true, attributes: true, attributeFilter: ["data-way"] });
+            view.querySelectorAll<HTMLElement>(".tk-token").forEach(rideAlong);
         }
         const board = view.firstElementChild as HTMLElement | null;
         const token = view.querySelector<HTMLElement>(".tk-token.is-turn");
-        view.querySelectorAll<HTMLElement>(".tk-token").forEach(rideAlong);
         // The whole map has nothing to scroll.
         if (!board || !token || (view.scrollWidth <= view.clientWidth && view.scrollHeight <= view.clientHeight)) return;
         if (!jump && !mine && Date.now() - (mapDragged.get(view) ?? 0) < 4000) return;
@@ -818,7 +855,8 @@ window.gameweb = {
         const still = jump || matchMedia("(prefers-reduced-motion: reduce)").matches;
         const left = Math.min(Math.max(0, x - view.clientWidth / 2), view.scrollWidth - view.clientWidth);
         const top = Math.min(Math.max(0, y - height / 2), view.scrollHeight - view.clientHeight);
-        glide(view, left, top, still ? 1 : view.closest(".is-fast") ? 220 : 420);
+        if (!still && token.classList.contains("is-at-sea")) goAlong(view, token, height);
+        else glide(view, left, top, still ? 1 : view.closest(".is-fast") ? 220 : 420);
     },
 
     /** Three Kingdoms Tycoon: fetches the pictures of the map while the bar fills. Done when all are there, or after 20 seconds: whatever is missing then comes later. */
@@ -875,8 +913,12 @@ window.gameweb = {
             for (let i = 0; i < count; i++) { const r = ripple(river); r.age = between(0, r.life); ripples.push(r); }
         }
         const [yellow, yangtze] = rivers;
-        if (yangtze) boats.push({ river: yangtze, at: 60, speed: 1.5, size: 1 }, { river: yangtze, at: 200, speed: -0.9, size: 0.9 }, { river: yangtze, at: 150, speed: 1.2, size: 0.75 });
-        if (yellow) boats.push({ river: yellow, at: 170, speed: 1, size: 0.8 });
+        const ship = (name: string) => board.querySelector<HTMLImageElement>(`.tk-boat.is-${name} img`);
+        const sets = (river: River | undefined, at: number, speed: number, size: number, name: string) => { if (river) boats.push({ river, at, speed, size, picture: ship(name), rows: name === "attack" }); };
+        sets(yangtze, 60, 1.5, 4.6, "attack");
+        sets(yangtze, 200, -0.9, 3.5, "cargo");
+        sets(yangtze, 150, 1.2, 3.1, "cargo");
+        sets(yellow, 170, 1, 3.1, "cargo");
 
         let sea: Awaited<ReturnType<typeof readSea>> = null;
         const isSea = (x: number, y: number) => x > 0 && y > 0 && x < 160 && y < 100 && !!sea?.wet[Math.floor(y * 2.5) * 400 + Math.floor(x * 2.5)];

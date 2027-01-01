@@ -1,18 +1,8 @@
 @* The boats, clouds and wild geese that move over the map. The boats on the rivers are drawn with the water (gameweb.moveWater). Decoration only; they keep still for people who ask for less motion. *@
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="tk-junk" viewBox="-8 -11 17 15">
-        <g fill="none" stroke="#2f2a20" stroke-width=".4" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M-6 0 Q-5 3 -3 3 H4 Q6.5 2.5 7.5 -1 L4.5 .3 H-4Z" fill="#7a4a2a"/>
-            <path d="M-.5 0 V-10" stroke-width=".6"/>
-            <path d="M-.3 -9.5 Q5 -8 5.2 -1.5 L-.3 -1Z" fill="#e4c48d"/>
-            <path d="M0 -7.3 L4 -6.5 M0 -5 L5 -4.6 M0 -2.9 L5.2 -2.9" stroke-width=".3"/>
-            <path d="M-3.5 0 V-6.5 M-3.4 -6.2 Q-6.5 -4.5 -6 -.8 L-3.4 -.8Z" fill="#e4c48d"/>
-        </g>
-    </symbol>
-</svg>
-@foreach (var name in new[] { "one", "two", "three" })
+@* A tower ship, an attack ship and a cargo boat, as they were around AD 200 (Resources/draw_three_kingdoms_ships.py). The water draws the last two on the rivers as well. *@
+@foreach (var name in new[] { "tower", "attack", "cargo" })
 {
-    <span class="tk-boat is-@name" aria-hidden="true"><svg><use href="#tk-junk" /></svg></span>
+    <span class="tk-boat is-@name" aria-hidden="true"><img src="@Assets[$"img/three-kingdoms/ship-{name}.webp"]" alt="" decoding="async" /></span>
 }
 @foreach (var (name, n) in new[] { ("one", 1), ("two", 2), ("three", 3), ("four", 1), ("five", 2) })
 {

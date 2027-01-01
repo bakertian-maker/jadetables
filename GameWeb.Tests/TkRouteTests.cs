@@ -25,6 +25,33 @@ public class TkRouteTests
     }
 
     [Fact]
+    public void TheVoyageTakesLonger_AndGoesByWater()
+    {
+        Assert.True(TkBoard.IsSeaTrip(22, 27) && TkBoard.IsBoatTrip(22, 27) && TkBoard.IsBoatTrip(17, 20) && !TkBoard.IsSeaTrip(17, 20) && !TkBoard.IsBoatTrip(22, 23));
+        using var room = new TkRoom("SEA1", new TkRoomSettings { Players = 2 }, new Random(3));
+        var now = DateTime.UtcNow;
+        room.Clock = () => now;
+        string[] ids = ["a", "b"];
+        foreach (string id in ids) room.Connect(id, id);
+        Assert.True(room.Start("a"));
+        var g = room.Game!;
+        int me = g.Actor;
+        g.Players[me].Position = 21;
+        g.NextRoll(1, 2); // 会稽, 北平, 桃园
+        int sea = Enumerable.Range(0, g.Roads.Count).Single(i => g.Roads[i].SequenceEqual([22, 27, 28]));
+        Assert.True(room.Act(ids[me], new TkAction(TkActionType.TakeRoad, sea)));
+        double atSea = 0;
+        for (int i = 0; i < 60 && g.Phase == TkPhase.Moving; i++)
+        {
+            now = now.AddMilliseconds(200);
+            room.TickNow();
+            if (room.GetView("a") is { RidingFrom: 22 } v && v.Seats[me].Position == 27) atSea += .2;
+        }
+        Assert.Equal(3.6, atSea, 0.25);
+        Assert.Equal(28, g.Players[me].Position);
+    }
+
+    [Fact]
     public void TheFirstRollWaitsUntilTheMapIsThere_ButNotForEver()
     {
         foreach (bool arrives in new[] { true, false })

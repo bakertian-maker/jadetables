@@ -238,6 +238,8 @@ public class ThreeKingdomsTests
         Assert.Equal([5, 10], TkBoard.Ends(2, 3));
         Assert.Equal([18, 20], TkBoard.Ends(Jiangling, 1));
         Assert.Equal([9], TkBoard.Ends(3, 6));
+        Assert.Equal([23, 27], TkBoard.Ends(22, 1));           // 会稽: on to 建业, or by sea to 北平
+        Assert.Equal([26, 32, 30, 28, 34], TkBoard.Ends(Jiangling, 9)); // the river and then the sea also ends on 32: offered once
         for (int from = 0; from < TkBoard.Size; from++)
             for (int steps = 1; steps <= 12; steps++)
             {
@@ -614,6 +616,33 @@ public class ThreeKingdomsTests
         Assert.NotEqual(TkActionType.OfferTrade, TkBot.Decide(g, 0, TkLevel.Medium, new Random(1)).Type);
         g.Round += TkBot.OfferEvery;
         Assert.False(TkBot.Decide(g, 0, TkLevel.Medium, new Random(1)) is { Type: TkActionType.OfferTrade } again && again.Trade!.Gets.Intersect(a.Trade!.Gets).Any());
+    }
+
+    [Fact]
+    public void ALordOnTheRoad_RidesOnWhenSomeoneElseGivesUp()
+    {
+        using var room = new TkRoom("TEST9", new TkRoomSettings { Players = 3, Rounds = 30 }, new Random(3));
+        var now = DateTime.UtcNow;
+        room.Clock = () => now;
+        string[] ids = ["a", "b", "c"];
+        foreach (string id in ids) room.Connect(id, id);
+        Assert.True(room.Start("a"));
+        var g = room.Game!;
+        int me = g.Actor;
+        g.NextRoll(3, 4);
+        Assert.True(room.Act(ids[me], new TkAction(TkActionType.TakeRoad, 0))); // past the fork at Chang'an
+        void Wait(int ms) { for (int i = 0; i < ms; i += 200) { now = now.AddMilliseconds(200); room.TickNow(); } }
+        for (int i = 0; i < 40 && room.GetView("a").RidingFrom < 0; i++) Wait(200);
+        Wait(1200);
+        var before = room.GetView("a");
+        Assert.Equal(TkPhase.Moving, before.Phase);
+        Assert.NotEqual(g.Players[me].Position, before.RidingFrom); // past the first space
+        Assert.True(room.Resign(ids[(me + 1) % 3]));
+        room.TickNow();
+        var after = room.GetView("a");
+        Assert.Equal((before.RidingFrom, before.Seats[me].Position), (after.RidingFrom, after.Seats[me].Position));
+        Wait(600);
+        Assert.Equal(before.Seats[me].Position, room.GetView("a").RidingFrom);
     }
 
     [Fact]

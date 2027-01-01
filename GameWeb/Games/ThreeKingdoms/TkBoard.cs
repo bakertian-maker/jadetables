@@ -110,9 +110,11 @@ public static class TkBoard
         new(2, 8, "Chencang plank road", "陈仓栈道", "陳倉棧道"),
         new(17, 20, "Yangtze by boat", "长江水路", "長江水路"),
         new(24, 31, "Central Plains road", "中原驿道", "中原驛道"),
+        new(22, 27, "East Sea voyage", "东海航路", "東海航路"),
     ];
 
-    /// <summary>Every way to go this many steps forward: the main road first, then those that use a shortcut.</summary>
+    /// <summary>Every way to go this many steps forward: the main road first, then those that use a shortcut.
+    /// Two ways that end on the same space are one choice: the Yangtze and the sea together save as much as the Central Plains road.</summary>
     public static IReadOnlyList<IReadOnlyList<int>> Roads(int from, int steps)
     {
         var roads = new List<IReadOnlyList<int>>();
@@ -121,7 +123,7 @@ public static class TkBoard
 
         void Walk(int at, List<int> path)
         {
-            if (path.Count == steps) { roads.Add(path); return; }
+            if (path.Count == steps) { if (!roads.Any(r => r[^1] == path[^1])) roads.Add(path); return; }
             Walk((at + 1) % Size, [.. path, (at + 1) % Size]);
             foreach (var s in Shortcuts)
                 if (s.From == at) Walk(s.To, [.. path, s.To]);
@@ -133,8 +135,10 @@ public static class TkBoard
     static readonly int[][][] EndsOf = Enumerable.Range(0, Size)
         .Select(from => Enumerable.Range(0, 13).Select(steps => Roads(from, steps).Select(r => steps == 0 ? from : r[^1]).ToArray()).ToArray()).ToArray();
 
-    /// <summary>The Yangtze shortcut goes by water.</summary>
-    public static bool IsBoatTrip(int from, int to) => from == Shortcuts[1].From && to == Shortcuts[1].To;
+    /// <summary>The Yangtze shortcut and the voyage go by water.</summary>
+    public static bool IsBoatTrip(int from, int to) => from == Shortcuts[1].From && to == Shortcuts[1].To || IsSeaTrip(from, to);
+    /// <summary>The voyage up the coast, from 会稽 to 北平.</summary>
+    public static bool IsSeaTrip(int from, int to) => from == Shortcuts[3].From && to == Shortcuts[3].To;
 
     /// <summary>The shortcuts used on a way that starts from a space.</summary>
     public static IEnumerable<TkShortcut> ShortcutsOn(int from, IReadOnlyList<int> path) =>

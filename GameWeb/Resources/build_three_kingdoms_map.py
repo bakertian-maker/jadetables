@@ -68,6 +68,19 @@ WATER = [(curve(p), w, yellow) for p, w, yellow in RIVERS]
 SHORT = [(POINTS[a][0] + (POINTS[b][0] - POINTS[a][0]) * t / 30, POINTS[a][1] + (POINTS[b][1] - POINTS[a][1]) * t / 30) for a, b in SHORTCUTS for t in range(31)]
 
 
+def sea_lane():
+    with io.open(os.path.join(HERE, "..", "Games", "ThreeKingdoms", "TkRoute.cs"), encoding="utf-8") as source:
+        text = source.read()
+    text = text[text.index("SeaLane ="):]
+    return [(float(a), float(b)) for a, b in re.findall(r"\(([\d.]+), ([\d.]+)\)", text[:text.index("];")])]
+
+
+# The voyage from 会稽 to 北平: 24 points a stretch. The first two stretches and the last two are tracks to the harbours.
+LANE = curve(sea_lane())
+TRACKS = LANE[:49], LANE[-49:]
+SHORT += [(x, y + k) for x, y in TRACKS[0] + TRACKS[1] for k in (-1.6, 0, 1.6)]  # room for villages beside them
+
+
 def distances(points):
     """How far every half unit of the board is from the nearest of these points."""
     gx, gy = np.meshgrid(np.arange(321) / 2, np.arange(201) / 2)
@@ -722,6 +735,26 @@ def landing(x, y, side):
     return out + '<ellipse cx="%s" cy="%s" rx=".26" ry=".32" fill="#c8432b" stroke="%s" stroke-width=".05"/>' % (f(line[-1][0]), f(y - 1.75), INK)
 
 
+def voyage():
+    """东海航路: a track to each harbour, a jetty with a shed and a flag, and a row of strokes that shows the way over the sea."""
+    out = []
+    for track in TRACKS:
+        line = resample(track, .3)
+        out += [verge(line, 2.3, "#a58350", .5), verge(line, 1.55, "#b8925b", .95), verge(line, .95, "#d0ae76", .8), specks(line, 1.4, 60)]
+        for side in (-.36, .36):
+            out.append(ink(path([beside(p, side + .05 * math.sin(i * .35 + side)) for i, p in enumerate(line)]), stroke="#795430", width=.13, extra='opacity=".7"'))
+        for p in line[1::3]:
+            out.append(tuft(*beside(p, rnd.choice([-1, 1]) * rnd.uniform(.8, 1.1))))
+    sea = resample(LANE[48:-48], .2)[18:-16]
+    for i in range(0, len(sea) - 6, 11):
+        bit = path([p[:2] for p in sea[i:i + 6]])
+        out.append(ink(bit, stroke="#2c4a50", width=.5, extra='opacity=".4"') + ink(bit, stroke="#f6ecc8", width=.3, extra='opacity=".92"'))
+    for (x, y), flip in ((TRACKS[0][-1], False), (TRACKS[1][0], True)):
+        out.append(landing(x - .2, y, 1))
+        out.append(hut(x - 1.9, y - 1.5, 1, flip) + ink("M%s %sv-2.6" % (f(x - .4), f(y - .9)), width=.09) + ink("M%s %sh1.1l-.3 .3l.3 .3h-1.1z" % (f(x - .4), f(y - 3.5)), "#a8321f", width=.05))
+    return "".join(out)
+
+
 def make_roads():
     """Lies over the moving water, so it is a picture of its own."""
     global rnd
@@ -733,7 +766,7 @@ def make_roads():
         if not any(math.hypot(line[i][0] - x, line[i][1] - y) < n / 2 + .5 for x, y, _, _, n in bridges):
             out.append(tuft(*beside(line[i], rnd.choice([-1, 1]) * rnd.uniform(1.1, 1.45))))
     out.append(paved(line, step, 1.75, 4, bridges))
-    drawn = [post_road(), "".join(out), plank_road(), landing(68.6, 75.3, 1), landing(83.4, 73.2, -1)] + [bridge(*b) for b in bridges]
+    drawn = [post_road(), "".join(out), plank_road(), landing(68.6, 75.3, 1), landing(83.4, 73.2, -1), voyage()] + [bridge(*b) for b in bridges]
     print("bridges:", len(bridges))
     big = render(DEFS + "".join(drawn))
     save(big, "map-roads", dict(quality=66, alpha_quality=60), dict(quality=62, alpha_quality=50))

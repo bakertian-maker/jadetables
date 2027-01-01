@@ -1,5 +1,5 @@
 /* 富甲三国 (Three Kingdoms Tycoon): the board, the panel beside it and the lord picker. */
-.tk-table.is-fast { --step: .41s; --roll: .5s; --sail-time: .75s; }
+.tk-table.is-fast { --step: .41s; --roll: .5s; --sail-time: .75s; --sea-time: 2.15s; }
 .tk-table { --s0: #e2532f; --s1: #16a3a0; --s2: #e9a51e; --s3: #8d5bd1; }
 .seat-0, .owner-0 { --seat: var(--s0); } .seat-1, .owner-1 { --seat: var(--s1); }
 .seat-2, .owner-2 { --seat: var(--s2); } .seat-3, .owner-3 { --seat: var(--s3); }
@@ -59,12 +59,11 @@
 @keyframes tk-tide-back { from { transform: translate(-11cqw, 0); } to { transform: none; } }
 @keyframes tk-shine { from { opacity: .35; } }
 .tk-boat, .tk-cloud, .tk-geese { position: absolute; pointer-events: none; }
-.tk-boat svg { display: block; width: 100%; height: 100%; }
-.tk-boat { width: 6.4cqw; height: 5.7cqw; animation: tk-sail 48s linear infinite; filter: drop-shadow(0 .5cqw .3cqw rgba(20, 50, 56, .35)); }
-.tk-boat svg { animation: tk-bob 3.6s ease-in-out infinite alternate; transform-origin: 50% 90%; }
-.tk-boat.is-one { left: 83%; top: 40%; --sail: 11cqw; }
-.tk-boat.is-two { left: 79%; top: 89%; --sail: 15cqw; animation-duration: 64s; animation-delay: -30s; width: 5.2cqw; height: 4.6cqw; }
-.tk-boat.is-three { left: 88%; top: 8%; --sail: 9cqw; animation-duration: 56s; animation-delay: -20s; width: 4.6cqw; height: 4cqw; }
+.tk-boat { width: 7.6cqw; animation: tk-sail 48s linear infinite; filter: drop-shadow(0 .35cqw .3cqw rgba(20, 50, 56, .35)); }
+.tk-boat img { display: block; width: 100%; height: auto; animation: tk-bob 3.6s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+.tk-boat.is-tower { left: 88%; top: 77%; --sail: 4cqw; }
+.tk-boat.is-attack { left: 79%; top: 89%; --sail: 14cqw; animation-duration: 64s; animation-delay: -30s; width: 5.6cqw; }
+.tk-boat.is-cargo { left: 86%; top: 37%; --sail: 3.5cqw; animation-duration: 56s; animation-delay: -20s; width: 4.4cqw; }
 @keyframes tk-sail { 0% { opacity: 0; } 8%, 92% { opacity: 1; } 100% { transform: translateX(var(--sail)); opacity: 0; } }
 @keyframes tk-bob { from { transform: rotate(-3deg) translateY(4%); } to { transform: rotate(3deg) translateY(-4%); } }
 /* Painted clouds, each with its shadow on the land. They drift over the whole map, swell a little and thin out at both ends. */
@@ -165,9 +164,17 @@
 }
 .tk-token.is-riding { z-index: 6; }
 .tk-token.is-sailing { transition: left var(--sail-time, 1.3s) ease-in-out, top var(--sail-time, 1.3s) ease-in-out; }
+.tk-token.is-at-sea { transition: left var(--sea-time, 3.5s) linear, top var(--sea-time, 3.5s) linear; }
 .tk-horse { position: absolute; left: 50%; top: 50%; translate: -50% -66%; width: 260%; height: auto; overflow: visible; }
 .tk-token.is-left .tk-horse { scale: -1 1; }
 .tk-horse.is-boat { translate: -50% -82%; animation: tk-bob .8s ease-in-out infinite alternate; }
+.tk-horse.is-sea { translate: -50% -88%; width: 330%; animation: tk-bob .8s ease-in-out infinite alternate, tk-embark var(--sea-time, 3.5s) linear both; }
+.tk-horse.is-ashore { opacity: 0; animation: tk-ashore var(--sea-time, 3.5s) linear both; }
+/* The harbours lie at 9% and 87% of the way (TkRoute.SeaLane). */
+@keyframes tk-embark { 0%, 8% { opacity: 0; } 10%, 86% { opacity: 1; } 88%, 100% { opacity: 0; } }
+@keyframes tk-ashore { 0%, 8% { opacity: 1; } 10%, 86% { opacity: 0; } 88%, 100% { opacity: 1; } }
+.tk-oars { transform-box: view-box; transform-origin: 0 168px; animation: tk-row .7s ease-in-out infinite alternate; }
+@keyframes tk-row { from { transform: skewX(-16deg); } to { transform: skewX(20deg); } }
 /* The gallop. Each rider sets --beat, how far into the stride they are. The hind legs push while the front legs reach out, then all four gather under the horse. */
 .tk-rider { transform-origin: 62px 80px; animation: tk-gallop .46s ease-in-out infinite; animation-delay: var(--beat); }
 .tk-tail, .tk-cloak { transform-box: fill-box; transform-origin: 100% 30%; animation: tk-stream .46s ease-in-out infinite alternate; animation-delay: var(--beat); }
@@ -207,7 +214,7 @@
     .tk-token { width: 2.8%; } .tk-horse { width: 290%; } .tk-horse.is-boat { width: 250%; } .tk-token-face { border-width: 2px; }
     .tk-road-name { font-size: .66cqw; } .tk-realm-name { font-size: 3cqw; }
     .tk-title { font-size: 2cqw; } .tk-title i { font-size: .8cqw; }
-    .tk-boat { width: 3.6cqw; height: 3.2cqw; }
+    .tk-boat { width: 5.4cqw; } .tk-boat.is-attack { width: 4.2cqw; } .tk-boat.is-cargo { width: 3.2cqw; }
 }
 
 /* The panel */
@@ -396,7 +403,7 @@ button.tk-card:hover { background: #f8ecc8; }
     .tk-hero span { width: 54px; height: 54px; }
     .tk-lords { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 }
-@media (prefers-reduced-motion: reduce) { .tk-die, .tk-card.is-event { animation: none; } .tk-token, .tk-token-face { transition: none; } .tk-token .tk-token-face, .tk-horse, .tk-rider, .tk-banner, .tk-hip, .tk-knee, .tk-tail, .tk-cloak, .tk-dust { animation: none !important; } .tk-sea, .tk-boat, .tk-boat svg, .tk-cloud, .tk-cloud img { animation: none !important; } .tk-geese { display: none; } .tk-cloud.is-one { left: 24%; } .tk-cloud.is-two { left: 80%; } .tk-cloud.is-three { left: 1%; } .tk-cloud.is-four { left: 44%; } .tk-cloud.is-five { left: 62%; } }
+@media (prefers-reduced-motion: reduce) { .tk-die, .tk-card.is-event { animation: none; } .tk-token, .tk-token.is-sailing, .tk-token.is-at-sea, .tk-token-face { transition: none; } .tk-horse.is-sea { display: none; } .tk-horse.is-ashore { opacity: 1; } .tk-token .tk-token-face, .tk-horse, .tk-oars, .tk-rider, .tk-banner, .tk-hip, .tk-knee, .tk-tail, .tk-cloak, .tk-dust { animation: none !important; } .tk-sea, .tk-boat, .tk-boat img, .tk-cloud, .tk-cloud img { animation: none !important; } .tk-geese { display: none; } .tk-cloud.is-one { left: 24%; } .tk-cloud.is-two { left: 80%; } .tk-cloud.is-three { left: 1%; } .tk-cloud.is-four { left: 44%; } .tk-cloud.is-five { left: 62%; } }
 /* While the map loads (gameweb.loadMap fills the bar). */
 .tk-loading { position: fixed; inset: 0; z-index: 90; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; color: #f3e4bd; background: radial-gradient(circle at 50% 40%, #6b2418, #34100b 75%); }
 .tk-loading strong { font: 900 clamp(2.4rem, 9vw, 4rem)/1.1 var(--font-zh); color: #f6d98a; letter-spacing: .08em; }

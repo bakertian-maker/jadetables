@@ -56,6 +56,14 @@ public static class TkRoute
         new(Through([(65.5, 76.2), (69.5, 76.4), (74, 75.2), (79, 74.9), (83, 73.6), (86.5, 72.4)]), 1.7, false),    // 长江水路, the shortcut from 江陵 to 赤壁渡
     ];
 
+    /// <summary>东海航路: a track from 会稽 to its harbour (the first three points), up the coast by sea, and a track from the northern harbour to 北平
+    /// (the last three). build_three_kingdoms_map.py paints it.</summary>
+    public static readonly IReadOnlyList<(double X, double Y)> SeaLane =
+    [
+        (117, 79), (121.5, 80.2), (126.6, 79.6), (130.5, 79.4), (136, 77.5), (143, 73.5), (149, 67.5), (150, 60), (148.5, 51), (146.5, 43), (147.3, 35.5),
+        (147.5, 28), (146.5, 22), (143, 18.8), (137.4, 18.6), (131.5, 16), (125, 12),
+    ];
+
     /// <summary>洞庭湖 and 鄱阳湖: the middle, and half the width and height.</summary>
     public static readonly IReadOnlyList<TkLake> Lakes = [new TkLake(79.5, 81.5, 3.6, 2.2), new TkLake(106.5, 82.5, 2.8, 3.2)];
 
@@ -95,6 +103,7 @@ public static class TkRoute
         if (from < 0 || from >= n || to < 0 || to >= n) return "";
         if (to == (from + 1) % n) way = RoadPoints.GetRange(from * 12, 13);
         else if (from == (to + 1) % n) { way = RoadPoints.GetRange(to * 12, 13); way.Reverse(); }
+        else if (TkBoard.IsSeaTrip(from, to)) way = Sample(Through([.. SeaLane]));
         else if (TkBoard.IsBoatTrip(from, to))
         {
             way = [Points[from], .. Sample(PaintedRivers[^1].Course).Where(p => p.X > Points[from].X + 1 && p.X < Points[to].X - 1), Points[to]];

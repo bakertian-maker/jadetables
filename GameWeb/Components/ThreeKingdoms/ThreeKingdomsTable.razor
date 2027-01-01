@@ -54,7 +54,7 @@
                         @* On the road only the riders show; the lord's portrait is back at the end of it. *@
                         @if (IsRiding(s))
                         {
-                            <TkHorse Lord="s.Lord" Boat="ByBoat(s)" />
+                            <TkHorse Lord="s.Lord" Boat="ByBoat(s)" Sea="BySea(s)" />
                         }
                         else
                         {
@@ -431,7 +431,7 @@
         <span class="tk-realm-name realm-wei" style="@TkRoute.At(109, 23)" aria-hidden="true">魏</span>
         <span class="tk-realm-name realm-shu" style="@TkRoute.At(28, 74.5)" aria-hidden="true">蜀</span>
         <span class="tk-realm-name realm-wu" style="@TkRoute.At(115, 88)" aria-hidden="true">@(Languages.IsTraditional ? "吳" : "吴")</span>
-        @foreach (var (s, x, y) in new[] { (TkBoard.Shortcuts[0], 37d, 37.3), (TkBoard.Shortcuts[1], 75.7, 79.5), (TkBoard.Shortcuts[2], 100d, 41.5) })
+        @foreach (var (s, x, y) in new[] { (TkBoard.Shortcuts[0], 37d, 37.3), (TkBoard.Shortcuts[1], 75.7, 79.5), (TkBoard.Shortcuts[2], 100d, 41.5), (TkBoard.Shortcuts[3], 142d, 49) })
         {
             <span class="tk-road-name" style="@TkRoute.At(x, y)" title="@TkText.Shortcut(s)">@(Languages.IsTraditional ? s.Hant : s.Hans)</span>
         }
@@ -446,9 +446,10 @@
     };
 
     bool IsRiding(TkSeatView s) => View.RidingFrom >= 0 && s.Seat == View.Actor;
-    /// <summary>The Yangtze shortcut goes by water.</summary>
+    /// <summary>The Yangtze shortcut and the voyage up the coast go by water.</summary>
     bool ByBoat(TkSeatView s) => TkBoard.IsBoatTrip(View.RidingFrom, s.Position);
-    string Riding(TkSeatView s) => !IsRiding(s) ? "" : TkRoute.Points[s.Position].X < TkRoute.Points[View.RidingFrom].X ? "is-riding is-left" : ByBoat(s) ? "is-riding is-sailing" : "is-riding";
+    bool BySea(TkSeatView s) => TkBoard.IsSeaTrip(View.RidingFrom, s.Position);
+    string Riding(TkSeatView s) => !IsRiding(s) ? "" : TkRoute.Points[s.Position].X < TkRoute.Points[View.RidingFrom].X ? "is-riding is-left" : BySea(s) ? "is-riding is-sailing is-at-sea" : ByBoat(s) ? "is-riding is-sailing" : "is-riding";
 
     RenderFragment DiceAndEvent => __builder =>
     {

@@ -28,7 +28,7 @@ with io.open(os.path.join(HERE, "..", "Games", "ThreeKingdoms", "TkRoute.cs"), e
 SPACES = [(float(a), float(b)) for a, b in re.findall(r"\(([\d.]+), ([\d.]+)\)", source[source.index("Points ="):source.index("];")])]
 with io.open(os.path.join(HERE, "..", "Games", "ThreeKingdoms", "TkBoard.cs"), encoding="utf-8") as f:
     source = f.read()
-SHORTCUTS = [(int(a), int(b)) for a, b in re.findall(r'new\((\d+), (\d+), "', source[source.index("Shortcuts ="):])]
+SHORTCUTS = [(int(a), int(b)) for a, b in re.findall(r'new\((\d+), (\d+), "', source[source.index("Shortcuts ="):])][:3]  # the fourth goes by sea
 assert len(SPACES) == 36 and len(SHORTCUTS) == 3
 
 # Everything below is placed on the table's map, 160 wide and 100 high.

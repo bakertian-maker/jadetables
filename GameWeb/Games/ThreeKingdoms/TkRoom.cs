@@ -106,6 +106,7 @@ public sealed class TkRoom : Room
     TimeSpan StepTime => Time(600, 400);
     /// <summary>The boat trip on the Yangtze shortcut takes longer, so it can be seen.</summary>
     TimeSpan BoatTime => Time(1400, 800);
+    TimeSpan SeaTime => Time(3600, 2200);
     TimeSpan ArriveTime => Time(600, 200);
     TimeSpan EventTime => Time(2600, 1800);
     TimeSpan Time(int normal, int fast) => TimeSpan.FromMilliseconds(Settings.Fast ? fast : normal);
@@ -114,6 +115,8 @@ public sealed class TkRoom : Room
     readonly Random _rng;
     TkGame? _game;
     int _lastVersion = -1, _lastRoll, _steps;
+    /// <summary>The way of the lord who is moving.</summary>
+    IReadOnlyList<int>? _path;
     bool _rolled;
     DateTime _phaseStart = DateTime.UtcNow;
     /// <summary>When the player's time began. Building and mortgaging before a roll don't start it again.</summary>
@@ -326,7 +329,8 @@ public sealed class TkRoom : Room
                 while (steps < g.Path.Count && walking >= next)
                 {
                     steps++;
-                    next += TkBoard.IsBoatTrip(steps == 1 ? g.Players[g.Actor].Position : g.Path[steps - 2], g.Path[steps - 1]) ? BoatTime : StepTime;
+                    var (from, to) = (steps == 1 ? g.Players[g.Actor].Position : g.Path[steps - 2], g.Path[steps - 1]);
+                    next += TkBoard.IsSeaTrip(from, to) ? SeaTime : TkBoard.IsBoatTrip(from, to) ? BoatTime : StepTime;
                 }
                 steps = Math.Max(steps, _steps); // never back, if the speed was changed on the way
                 if (steps != _steps) { _steps = steps; changed = true; }
@@ -364,6 +368,9 @@ public sealed class TkRoom : Room
     {
         if (g.Version == _lastVersion) return;
         _lastVersion = g.Version;
+        // Someone else gave up while a lord is on the road: the lord rides on, not once more from the start.
+        if (g.Phase == TkPhase.Moving && ReferenceEquals(g.Path, _path)) return;
+        _path = g.Phase == TkPhase.Moving ? g.Path : null;
         _phaseStart = now;
         var decision = (g.Phase, g.Actor, g.RollNumber);
         if (g.Phase != TkPhase.Roll || decision != _decision) _decisionStart = now;

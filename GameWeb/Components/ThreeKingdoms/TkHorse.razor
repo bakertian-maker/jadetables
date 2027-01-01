@@ -1,19 +1,30 @@
-@* A lord on the road: a small troop of horsemen of the time at a gallop, the first with the lord's banner. By water: a boat with the same banner.
+@* A lord on the road: a small troop of horsemen of the time at a gallop, the first with the lord's banner. By water: an attack ship with the same banner. Up the coast: a tower ship,
+   with the riders on the way to the harbour and from it (tk-embark and tk-ashore in threekingdoms.css).
    They wear what cavalry wore around AD 200: laced iron plates with shoulder guards, a helmet with a neck guard and a red tassel,
    red trousers and black boots, and carry the ji halberd. High saddles, no stirrups yet.
    Everything faces right; the table turns it round, and the name on the banner back again. *@
 @using GameWeb.Games.ThreeKingdoms
 
-@if (Boat)
+@if (Sea)
 {
-    <svg class="tk-horse is-boat" viewBox="0 0 236 220" aria-hidden="true">
-        <use href="#tk-junk" x="14" y="22" width="216" height="190" />
-        <g transform="translate(18 128)">@Banner</g>
+    <svg class="tk-horse is-boat is-sea" viewBox="0 0 250 216" aria-hidden="true">
+        <g transform="translate(-26 78)">@Banner</g>
+        <image href="@Assets["img/three-kingdoms/ship-tower.webp"]" width="250" height="216" />
     </svg>
 }
-else
+else if (Boat)
 {
-    <svg class="tk-horse" viewBox="0 0 320 190" aria-hidden="true">
+    <svg class="tk-horse is-boat" viewBox="0 0 236 220" aria-hidden="true">
+        <g transform="translate(-14 112)">@Banner</g>
+        <image href="@Assets["img/three-kingdoms/ship-attack.webp"]" x="2" y="52" width="232" height="164.3" />
+        <g class="tk-oars" fill="none" stroke-linecap="round">
+            <path d="@Oars" stroke="@Line" stroke-width="3.6" /><path d="@Oars" stroke="#c0935a" stroke-width="2" />
+        </g>
+    </svg>
+}
+@if (Sea || !Boat)
+{
+    <svg class="tk-horse @(Sea ? "is-ashore" : "")" viewBox="0 0 320 190" aria-hidden="true">
         @foreach (var (x, y, coat, mane, beat) in Troop)
         {
             <g transform="translate(@N(x) @N(y)) scale(.56)" style="--beat:@(N(beat))s">@Horseman(coat, mane, x > 200)</g>
@@ -24,8 +35,13 @@ else
 @code {
     [Parameter, EditorRequired] public TkLord Lord { get; set; }
     [Parameter] public bool Boat { get; set; }
+    /// <summary>A voyage: partly by land.</summary>
+    [Parameter] public bool Sea { get; set; }
 
     const string Line = "#23160c";
+
+    /// <summary>From the ports of the ship down into the water.</summary>
+    static readonly string Oars = string.Concat(Enumerable.Range(0, 9).Select(i => $"M{N(44.5 + i * 15.47)} 168l-7 34"));
 
     /// <summary>A war banner: a pole with a spear point, a bordered field with a tongued edge, and the lord's name.</summary>
     RenderFragment Banner => __builder =>
