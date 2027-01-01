@@ -20,6 +20,7 @@ interface GameWebApi {
     syncPrefs(soundOn: boolean, letters: boolean | null): void;
     followMap(view: HTMLElement | null, jump: boolean, mine: boolean): void;
     moveWater(canvas: HTMLCanvasElement | null): void;
+    loadMap(view: HTMLElement | null, bar: HTMLElement | null): Promise<void>;
     play(names: string[]): void;
     watchTiles(state: HTMLElement | null): void;
     watchCards(state: HTMLElement | null): void;
@@ -361,6 +362,38 @@ interface Wave { x: number; y: number; size: number; age: number; life: number; 
 interface RiverBoat { river: River; at: number; speed: number; size: number }
 
 /** How see-through the sea picture is, 400 by 250, and three rings of foam at growing distances from the shore. */
+/** Fetches a file and tells how much of it has come. Afterwards the browser has it at hand. */
+async function fetchWith(url: string, came: (bytes: number) => void): Promise<void> {
+    const reader = (await fetch(url)).body?.getReader();
+    for (let sum = 0; reader;) {
+        const { done, value } = await reader.read();
+        if (done) return;
+        came(sum += value.length);
+    }
+}
+
+const rides = new WeakMap<HTMLElement, { way: string; going: Animation }>();
+
+/** Lets a lord on the road follow its bends instead of cutting across. The way is in percent of the map, as TkRoute.Way writes it. */
+function rideAlong(token: HTMLElement): void {
+    const way = token.dataset.way ?? "", last = rides.get(token);
+    if (way === (last?.way ?? "")) return;
+    const style = getComputedStyle(token), time = parseFloat(style.transitionDuration) * 1000, board = token.offsetParent as HTMLElement | null;
+    // Where the lord is at this moment
+    const x = parseFloat(style.left) / (board?.clientWidth || 1) * 100, y = parseFloat(style.top) / (board?.clientHeight || 1) * 100;
+    last?.going.cancel();
+    rides.delete(token);
+    const n = way.split(" ").map(Number);
+    if (!way || !(time > 0) || n.length < 4) return;
+    const points = [{ x, y }];
+    for (let i = 2; i + 1 < n.length; i += 2) points.push({ x: n[i]!, y: n[i + 1]! });
+    const far = [0];
+    for (let i = 1; i < points.length; i++) far.push(far[i - 1]! + Math.hypot((points[i]!.x - points[i - 1]!.x) * 1.6, points[i]!.y - points[i - 1]!.y));
+    const all = far[far.length - 1]! || 1;
+    const going = token.animate(points.map((p, i) => ({ left: `${p.x}%`, top: `${p.y}%`, offset: far[i]! / all })), { duration: time, easing: token.classList.contains("is-sailing") ? "ease-in-out" : "linear" });
+    rides.set(token, { way, going });
+}
+
 async function readSea(url: string): Promise<{ wet: Uint8Array; foam: HTMLCanvasElement[] } | null> {
     const w = 400, h = 250, image = new Image();
     image.src = url;
@@ -771,6 +804,7 @@ window.gameweb = {
         }
         const board = view.firstElementChild as HTMLElement | null;
         const token = view.querySelector<HTMLElement>(".tk-token.is-turn");
+        view.querySelectorAll<HTMLElement>(".tk-token").forEach(rideAlong);
         // The whole map has nothing to scroll.
         if (!board || !token || (view.scrollWidth <= view.clientWidth && view.scrollHeight <= view.clientHeight)) return;
         if (!jump && !mine && Date.now() - (mapDragged.get(view) ?? 0) < 4000) return;
@@ -785,6 +819,44 @@ window.gameweb = {
         const left = Math.min(Math.max(0, x - view.clientWidth / 2), view.scrollWidth - view.clientWidth);
         const top = Math.min(Math.max(0, y - height / 2), view.scrollHeight - view.clientHeight);
         glide(view, left, top, still ? 1 : view.closest(".is-fast") ? 220 : 420);
+    },
+
+    /** Three Kingdoms Tycoon: fetches the pictures of the map while the bar fills. Done when all are there, or after 20 seconds: whatever is missing then comes later. */
+    async loadMap(view: HTMLElement | null, bar: HTMLElement | null): Promise<void> {
+        if (!view) return;
+        const phone = matchMedia("(max-width: 700px), (max-height: 520px)");
+        const images = [...view.querySelectorAll("img")], maps = images.filter((i) => i.dataset.wide), small = images.filter((i) => !i.dataset.wide);
+        const pick = (i: HTMLImageElement) => (phone.matches ? i.dataset.phone : i.dataset.wide)!;
+        const SMALL = 30000, came = maps.map(() => 0), sizes = maps.map((i) => Number(phone.matches ? i.dataset.phoneSize : i.dataset.wideSize) || 1e6);
+        let ready = 0;
+        const sum = (n: number[]) => n.reduce((a, b) => a + b, 0), total = sum(sizes) + small.length * SMALL;
+        const show = () => bar?.style.setProperty("--done", `${Math.min(100, (sum(came) + ready * SMALL) / total * 100).toFixed(1)}%`);
+        const jobs = maps.map(async (image, n) => {
+            const url = pick(image);
+            try {
+                await fetchWith(url, (bytes) => { came[n] = Math.min(bytes, sizes[n]!); show(); });
+            } catch {
+                // The picture itself may still come.
+            }
+            image.src = url;
+            try { await image.decode(); } catch { /* shown without */ }
+            came[n] = sizes[n]!;
+            show();
+        });
+        for (const image of small) {
+            image.loading = "eager";
+            jobs.push((image.complete ? Promise.resolve() : new Promise<void>((done) => { image.onload = image.onerror = () => done(); })).then(() => { ready++; show(); }));
+        }
+        // A window made larger gets the large pictures, once they are there. The other way round nothing is missing.
+        phone.addEventListener("change", () => maps.forEach((i) => {
+            if (phone.matches || !i.isConnected) return;
+            const large = new Image(), url = pick(i);
+            large.src = url;
+            large.decode().then(() => { i.src = url; }, () => undefined);
+        }));
+        await Promise.race([Promise.all(jobs), new Promise((late) => setTimeout(late, 20000))]);
+        // Long enough to see the bar full.
+        await new Promise((done) => setTimeout(done, 300));
     },
 
     /** Three Kingdoms Tycoon: from now on the water on the map moves. */

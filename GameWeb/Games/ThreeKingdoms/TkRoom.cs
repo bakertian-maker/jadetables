@@ -43,6 +43,8 @@ public sealed class TkView
     public int MySeat { get; init; } = -1;
     public bool IsHost { get; init; }
     public bool Started { get; init; }
+    /// <summary>The game waits until everyone has the map.</summary>
+    public bool MapsLoading { get; init; }
     public required TkRoomSettings Settings { get; init; }
     public required IReadOnlyList<Seat> LobbySeats { get; init; }
     /// <summary>Before the game: the lord each seat has asked for.</summary>
@@ -101,7 +103,7 @@ public sealed class TkRoom : Room
     /// <summary>A computer lord thinks a deal over, so that everyone can see what was offered.</summary>
     TimeSpan TradeTime => Time(2000, 1200);
     TimeSpan DiceTime => Time(900, 600);
-    TimeSpan StepTime => Time(400, 200);
+    TimeSpan StepTime => Time(600, 400);
     /// <summary>The boat trip on the Yangtze shortcut takes longer, so it can be seen.</summary>
     TimeSpan BoatTime => Time(1400, 800);
     TimeSpan ArriveTime => Time(600, 200);
@@ -162,6 +164,31 @@ public sealed class TkRoom : Room
         return true;
     }
 
+    /// <summary>The longest the first roll waits for somebody's map.</summary>
+    public static readonly TimeSpan LoadingTime = TimeSpan.FromSeconds(25);
+    readonly HashSet<string> _loading = [];
+
+    /// <summary>This player's browser is still fetching the map. Before the first roll of a game, its clock waits for them.</summary>
+    public void MapLoading(string playerId)
+    {
+        lock (Sync)
+        {
+            if (_game is not { RollNumber: 0, Round: <= 1 } || Clock() - _startedAt > LoadingTime || !Seats.Any(s => s.PlayerId == playerId)) return;
+            _loading.Add(playerId);
+        }
+        NotifyChanged();
+    }
+
+    public void MapLoaded(string playerId)
+    {
+        lock (Sync)
+        {
+            if (!_loading.Remove(playerId)) return;
+            if (_loading.Count == 0) _phaseStart = _decisionStart = Clock();
+        }
+        NotifyChanged();
+    }
+
     public override bool Start(string playerId)
     {
         if (NewGamesClosed()) return false;
@@ -190,7 +217,8 @@ public sealed class TkRoom : Room
         for (int s = 0; s < lords.Length; s++)
             if (lords[s] is null) { lords[s] = free[^1]; free.RemoveAt(free.Count - 1); }
         _game = new TkGame(new TkSettings { Rounds = Settings.Rounds, Powers = Settings.Powers, HomeCities = Settings.HomeCities, Lords = lords.Select(l => l!.Value).ToList() }, _rng);
-        _startedAt = DateTime.UtcNow;
+        _startedAt = Clock();
+        _loading.Clear();
         CountMatch();
         _archived = false;
         _summary = null;
@@ -277,6 +305,13 @@ public sealed class TkRoom : Room
     {
         if (_game is not { } g || g.Phase == TkPhase.GameOver) return false;
         SyncClock(g, now);
+        if (_loading.Count > 0)
+        {
+            _phaseStart = _decisionStart = now;
+            if (now - _startedAt <= LoadingTime) return false;
+            _loading.Clear();
+            return true;
+        }
         var elapsed = now - _phaseStart;
         bool changed = false;
         switch (g.Phase)
@@ -370,7 +405,7 @@ public sealed class TkRoom : Room
 
             return new TkView
             {
-                Code = Code, MySeat = me, IsHost = playerId == HostId, Started = true, Settings = Settings, LobbySeats = lobbySeats,
+                Code = Code, MySeat = me, IsHost = playerId == HostId, Started = true, MapsLoading = _loading.Count > 0, Settings = Settings, LobbySeats = lobbySeats,
                 Phase = g.Phase, Current = g.Current, Actor = g.Actor, Round = g.Round, WarTolls = g.WarTolls,
                 Dice = g.Dice, RollNumber = g.RollNumber, Seats = seats, Board = board, RidingFrom = RidingFrom(g), OpenEvent = g.OpenEvent,
                 DebtAmount = g.DebtAmount, DebtTo = g.DebtTo, DebtKind = g.DebtKind, Winners = g.Winners,

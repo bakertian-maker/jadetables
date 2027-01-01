@@ -10,7 +10,7 @@ public sealed record TkLake(double X, double Y, double Rx, double Ry);
 
 /// <summary>
 /// Where the spaces lie on the map, 160 units wide and 100 high. A phone shows a part of it at a time.
-/// Resources/draw_three_kingdoms_map.py reads these points to keep its mountains off the road, so run it after moving any.
+/// Resources/build_three_kingdoms_map.py reads these points to keep its mountains off the road, so run it after moving any.
 /// </summary>
 public static class TkRoute
 {
@@ -53,6 +53,7 @@ public static class TkRoute
         new(Through([(93, 49), (97, 53), (102, 56), (108, 57.4), (114, 56.4), (121, 57.4), (128, 56), (135, 55.6), (142, 56.2)]), 1.3, false),    // 淮河
         new(Through([(80, 81), (82.5, 77.5), (82, 73.5), (83, 71.5)]), 1.1, false),        // 洞庭湖口
         new(Through([(106.5, 81), (105.5, 77), (106.5, 72), (106, 67.6)]), 1.1, false),    // 鄱阳湖口
+        new(Through([(65.5, 76.2), (69.5, 76.4), (74, 75.2), (79, 74.9), (83, 73.6), (86.5, 72.4)]), 1.7, false),    // 长江水路, the shortcut from 江陵 to 赤壁渡
     ];
 
     /// <summary>洞庭湖 and 鄱阳湖: the middle, and half the width and height.</summary>
@@ -69,31 +70,6 @@ public static class TkRoute
         return d.ToString();
     }
 
-    /// <summary>Where the road crosses a painted river: the middle, the direction of the road in degrees and how long a bridge has to be.</summary>
-    public static readonly IReadOnlyList<(double X, double Y, double Angle, double Length)> Bridges = FindBridges();
-
-    static List<(double, double, double, double)> FindBridges()
-    {
-        var road = Sample(Road);
-        var found = new List<(double, double, double, double)>();
-        foreach (var river in PaintedRivers)
-        {
-            var water = Sample(river.Course);
-            for (int i = 1; i < road.Count; i++)
-                for (int k = 1; k < water.Count; k++)
-                {
-                    var (a, b, c, d) = (road[i - 1], road[i], water[k - 1], water[k]);
-                    double rx = b.X - a.X, ry = b.Y - a.Y, wx = d.X - c.X, wy = d.Y - c.Y, cross = rx * wy - ry * wx;
-                    if (cross == 0) continue;
-                    double t = ((c.X - a.X) * wy - (c.Y - a.Y) * wx) / cross, u = ((c.X - a.X) * ry - (c.Y - a.Y) * rx) / cross;
-                    if (t is < 0 or >= 1 || u is < 0 or >= 1) continue;
-                    double slant = Math.Abs(cross) / (Math.Sqrt(rx * rx + ry * ry) * Math.Sqrt(wx * wx + wy * wy));
-                    found.Add((a.X + rx * t, a.Y + ry * t, Math.Atan2(ry, rx) * 180 / Math.PI, Math.Min(7, river.Width / Math.Max(.4, slant) + 1.4)));
-                }
-        }
-        return found;
-    }
-
     /// <summary>Points along one of the curves above, close together.</summary>
     static List<(double X, double Y)> Sample(string path)
     {
@@ -108,14 +84,37 @@ public static class TkRoute
         return points;
     }
 
-    public static string Line(TkShortcut s) => F($"M{Points[s.From].X} {Points[s.From].Y}L{Points[s.To].X} {Points[s.To].Y}");
+    static readonly List<(double X, double Y)> RoadPoints = Sample(Road);
 
-    /// <summary>The line of a bridge along the road.</summary>
-    public static string Bridge((double X, double Y, double Angle, double Length) b)
+    /// <summary>The way between two spaces that follow each other, by the bends of the painted road: "x y x y …" in percent of the map.
+    /// Empty if no road joins them.</summary>
+    public static string Way(int from, int to)
     {
-        double dx = Math.Cos(b.Angle * Math.PI / 180) * b.Length / 2, dy = Math.Sin(b.Angle * Math.PI / 180) * b.Length / 2;
-        return F($"M{b.X - dx:0.##} {b.Y - dy:0.##}L{b.X + dx:0.##} {b.Y + dy:0.##}");
+        int n = Points.Count;
+        List<(double X, double Y)> way;
+        if (from < 0 || from >= n || to < 0 || to >= n) return "";
+        if (to == (from + 1) % n) way = RoadPoints.GetRange(from * 12, 13);
+        else if (from == (to + 1) % n) { way = RoadPoints.GetRange(to * 12, 13); way.Reverse(); }
+        else if (TkBoard.IsBoatTrip(from, to))
+        {
+            way = [Points[from], .. Sample(PaintedRivers[^1].Course).Where(p => p.X > Points[from].X + 1 && p.X < Points[to].X - 1), Points[to]];
+        }
+        else if (TkBoard.Shortcuts.Any(s => s.From == from && s.To == to))
+        {
+            // Bends as in build_three_kingdoms_map.py (plank_road and post_road)
+            var (a, b) = (Points[from], Points[to]);
+            double dx = b.X - a.X, dy = b.Y - a.Y, d = Math.Sqrt(dx * dx + dy * dy);
+            way = Enumerable.Range(0, 21).Select(i =>
+            {
+                double t = i / 20d, bend = from == TkBoard.Shortcuts[0].From ? .75 * Math.Sin(t * 15) * Math.Sin(t * Math.PI) : .7 * Math.Sin(t * Math.PI * 2);
+                return (a.X + dx * t - dy / d * bend, a.Y + dy * t + dx / d * bend);
+            }).ToList();
+        }
+        else return "";
+        return string.Join(' ', way.Select(p => F($"{p.X / Width * 100:0.##} {p.Y / Height * 100:0.##}")));
     }
+
+    public static string Line(TkShortcut s) => F($"M{Points[s.From].X} {Points[s.From].Y}L{Points[s.To].X} {Points[s.To].Y}");
 
     /// <summary>CSS position of a point on the map.</summary>
     public static string At(double x, double y) => F($"left:{x / Width * 100:0.##}%;top:{y / Height * 100:0.##}%");

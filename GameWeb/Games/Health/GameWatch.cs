@@ -30,10 +30,13 @@ public sealed partial class GameWatch
         var now = DateTime.UtcNow;
         message = Clean(message, GameFault.MessageLength)!;
         var key = (kind, roomCode, message);
-        if (_seen.TryGetValue(key, out var last) && now - last < RepeatAfter) return;
-        if (_seen.Count > 500)
-            foreach (var old in _seen.Where(s => now - s.Value >= RepeatAfter || _seen.Count > 2000)) _seen.TryRemove(old.Key, out _);
-        _seen[key] = now;
+        lock (_seen) // the same trouble can come from two threads at once
+        {
+            if (_seen.TryGetValue(key, out var last) && now - last < RepeatAfter) return;
+            if (_seen.Count > 500)
+                foreach (var old in _seen.Where(s => now - s.Value >= RepeatAfter || _seen.Count > 2000)) _seen.TryRemove(old.Key, out _);
+            _seen[key] = now;
+        }
         _queue.Writer.TryWrite(new GameFault
         {
             At = now, Kind = kind, Game = game, RoomCode = roomCode, Message = message,

@@ -1,5 +1,5 @@
 /* 富甲三国 (Three Kingdoms Tycoon): the board, the panel beside it and the lord picker. */
-.tk-table.is-fast { --step: .21s; --roll: .5s; --sail-time: .75s; }
+.tk-table.is-fast { --step: .41s; --roll: .5s; --sail-time: .75s; }
 .tk-table { --s0: #e2532f; --s1: #16a3a0; --s2: #e9a51e; --s3: #8d5bd1; }
 .seat-0, .owner-0 { --seat: var(--s0); } .seat-1, .owner-1 { --seat: var(--s1); }
 .seat-2, .owner-2 { --seat: var(--s2); } .seat-3, .owner-3 { --seat: var(--s3); }
@@ -44,7 +44,7 @@
 .tk-zoom:hover { background: #fff3d2; }
 .tk-over { position: absolute; inset: 0; z-index: 7; pointer-events: none; container-type: inline-size; }
 .tk-board {
-    position: relative; box-sizing: border-box; width: max(clamp(1800px, 100cqw + 1150px, 3000px), 160cqh); aspect-ratio: 16 / 10; user-select: none;
+    position: relative; box-sizing: border-box; width: max(clamp(2600px, 100cqw + 2300px, 4800px), 160cqh); aspect-ratio: 16 / 10; user-select: none;
     background: #dcc48f; color: #2a2113; container-type: inline-size; overflow: hidden;
 }
 .tk-land, .tk-roads { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -87,9 +87,7 @@
 .tk-geese path:nth-child(even) { animation-delay: -.3s; } .tk-geese path:nth-child(3n) { animation-delay: -.45s; }
 @keyframes tk-fly { to { transform: translate(112cqw, -34cqw); } }
 @keyframes tk-flap { from { transform: scaleY(1.1); } to { transform: scaleY(.45); } }
-/* Wooden bridges, under the road */
-.tk-roads .tk-bridge { stroke: #4a2817; stroke-width: 2.15cqw; stroke-linecap: butt; }
-.tk-roads .tk-bridge-posts { stroke: #b9673a; stroke-width: 1.95cqw; stroke-linecap: butt; stroke-dasharray: .26cqw .14cqw; }
+/* The roads are a picture that lies over the moving water (map-roads.webp). These lines stand in on the drawn map. */
 .tk-roads path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
 .tk-road-edge { stroke: #6a421c; stroke-width: 2.1cqw; }
 .tk-road { stroke: #f8e7b6; stroke-width: 1.55cqw; }
@@ -159,7 +157,7 @@
 
 .tk-token {
     position: absolute; width: 4%; aspect-ratio: 1; transform: translate(-50%, -50%); z-index: 4; pointer-events: none;
-    transition: left var(--step, .41s) linear, top var(--step, .41s) linear;
+    transition: left var(--step, .61s) linear, top var(--step, .61s) linear;
 }
 .tk-token-face {
     position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
@@ -167,11 +165,12 @@
 }
 .tk-token.is-riding { z-index: 6; }
 .tk-token.is-sailing { transition: left var(--sail-time, 1.3s) ease-in-out, top var(--sail-time, 1.3s) ease-in-out; }
-.tk-horse { position: absolute; left: 50%; top: 50%; translate: -50% -82%; width: 230%; height: auto; overflow: visible; filter: drop-shadow(0 2px 2px rgba(50, 30, 10, .45)); }
+.tk-horse { position: absolute; left: 50%; top: 50%; translate: -50% -66%; width: 260%; height: auto; overflow: visible; }
 .tk-token.is-left .tk-horse { scale: -1 1; }
-.tk-horse.is-boat { animation: tk-bob .8s ease-in-out infinite alternate; }
-.tk-rider { animation: tk-gallop .4s ease-in-out infinite; }
-.tk-rider.is-second { animation-delay: -.13s; } .tk-rider.is-third { animation-delay: -.27s; }
+.tk-horse.is-boat { translate: -50% -82%; animation: tk-bob .8s ease-in-out infinite alternate; }
+/* The gallop. Each rider sets --beat, how far into the stride they are. The hind legs push while the front legs reach out, then all four gather under the horse. */
+.tk-rider { transform-origin: 62px 80px; animation: tk-gallop .46s ease-in-out infinite; animation-delay: var(--beat); }
+.tk-tail, .tk-cloak { transform-box: fill-box; transform-origin: 100% 30%; animation: tk-stream .46s ease-in-out infinite alternate; animation-delay: var(--beat); }
 .tk-banner { transform-origin: 46px -35px; animation: tk-wave .5s ease-in-out infinite alternate; }
 .tk-banner-name { font: 900 32px var(--font-zh); fill: #fff6dc; transform-box: fill-box; transform-origin: center; }
 .tk-token.is-left .tk-banner-name { scale: -1 1; }
@@ -179,13 +178,18 @@
 /* The portrait steps forward when the riders arrive. */
 .tk-token.is-turn .tk-token-face { animation: tk-arrive .35s ease-out; }
 @keyframes tk-arrive { from { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } }
-.tk-leg { transform-box: fill-box; transform-origin: 50% 0; animation: tk-stride .4s ease-in-out infinite alternate; }
-.tk-leg.is-back { --swing: 20deg; } .tk-leg.is-front { --swing: -20deg; }
-.tk-leg.is-far { animation-delay: -.12s; }
-.tk-dust { animation: tk-dust .4s ease-out infinite; }
-@keyframes tk-gallop { 50% { transform: translateY(-8px) rotate(-2deg); } }
-@keyframes tk-stride { from { transform: rotate(var(--swing)); } to { transform: rotate(calc(var(--swing) * -1)); } }
-@keyframes tk-dust { from { transform: translate(8px, 0); opacity: .9; } to { transform: translate(-14px, -6px); opacity: 0; } }
+.tk-hip, .tk-knee { --late: 0s; animation: tk-push .46s ease-in-out infinite; animation-delay: calc(var(--beat) + var(--late)); }
+.tk-knee { animation-name: tk-hock; }
+.tk-hip.is-front { animation-name: tk-reach; } .tk-hip.is-front .tk-knee { animation-name: tk-fold; }
+.tk-hip.is-far, .tk-hip.is-far .tk-knee { --late: -.07s; }
+.tk-dust { animation: tk-dust .7s ease-out infinite; animation-delay: var(--beat); } .tk-dust.is-late { animation-delay: calc(var(--beat) - .35s); }
+@keyframes tk-gallop { 0%, 100% { transform: translateY(-9px) rotate(3deg); } 30% { transform: translateY(0) rotate(-1deg); } 55% { transform: translateY(-3px) rotate(-5deg); } 80% { transform: translateY(1px) rotate(1deg); } }
+@keyframes tk-push { 0%, 100% { transform: rotate(-38deg); } 48% { transform: rotate(40deg); } 74% { transform: rotate(8deg); } }
+@keyframes tk-hock { 0%, 100% { transform: rotate(18deg); } 25% { transform: rotate(4deg); } 48% { transform: rotate(14deg); } 72% { transform: rotate(74deg); } }
+@keyframes tk-reach { 0%, 100% { transform: rotate(34deg); } 26% { transform: rotate(-12deg); } 50% { transform: rotate(-58deg); } }
+@keyframes tk-fold { 0%, 100% { transform: rotate(38deg); } 24% { transform: rotate(84deg); } 50% { transform: rotate(8deg); } 78% { transform: rotate(0); } }
+@keyframes tk-stream { from { transform: rotate(-9deg) scaleX(1.06); } to { transform: rotate(10deg) scaleX(.94); } }
+@keyframes tk-dust { from { transform: translate(6px, 0) scale(.5); opacity: .75; } to { transform: translate(-44px, -12px) scale(1.7); opacity: 0; } }
 .tk-token.is-turn { z-index: 5; }
 .tk-token.is-turn.is-riding { z-index: 6; }
 .tk-token.is-turn .tk-token-face { box-shadow: 0 0 0 .28cqw #fff, 0 0 1.6cqw .6cqw #ffd769; }
@@ -193,20 +197,17 @@
 
 .tk-view:not(.is-whole) {
     /* The land is several screens wide but the cities keep their size, so there is open road between them. */
-    .tk-tile { --pic: 6.4cqw; width: 4.6%; height: 9.2%; }
-    .tk-tile-name { padding: 0 .4cqw 1px; border-width: 1px; border-top-width: 2.5px; border-radius: 3px; }
-    .tk-tile-name b { font-size: 1.05cqw; letter-spacing: -.02em; } .tk-tile-name small { font-size: .62cqw; }
+    .tk-tile { --pic: 4.9cqw; width: 3.5%; height: 7%; }
+    .tk-tile-name { padding: 0 .3cqw 1px; border-width: 1px; border-top-width: 2.5px; border-radius: 3px; }
+    .tk-tile-name b { font-size: .8cqw; letter-spacing: -.02em; } .tk-tile-name small { font-size: .47cqw; }
     .tk-tile[class*="owner-"] .tk-tile-name { border-width: 2.5px; }
-    .tk-tile[class*="owner-"]::after { left: -.4cqw; bottom: 1.6cqw; width: 1.6cqw; height: 2.6cqw; }
-    .tk-stage { font-size: .85cqw; bottom: 1.8cqw; } .tk-stage.is-capital { font-size: 1.15cqw; }
-    .tk-plot { width: 1.5cqw; height: 1.5cqw; font-size: 1.1cqw; bottom: 3.3cqw; }
-    .tk-token { width: 3.6%; } .tk-horse { width: 270%; } .tk-token-face { border-width: 2px; }
-    .tk-roads .tk-road-edge { stroke-width: 1.45cqw; } .tk-roads .tk-road { stroke-width: 1.05cqw; } .tk-roads .tk-road-ruts { stroke-width: .15cqw; }
-    .tk-short-edge { stroke-width: 1.2cqw; } .tk-roads .tk-short { stroke-width: .9cqw; }
-    .tk-road-name { font-size: .85cqw; } .tk-realm-name { font-size: 3.6cqw; }
-    .tk-title { font-size: 2.4cqw; } .tk-title i { font-size: .9cqw; }
-    .tk-boat { width: 4.6cqw; height: 4.1cqw; } 
-    .tk-roads .tk-bridge { stroke-width: 1.8cqw; } .tk-roads .tk-bridge-posts { stroke-width: 1.65cqw; }
+    .tk-tile[class*="owner-"]::after { left: -.3cqw; bottom: 1.2cqw; width: 1.25cqw; height: 2cqw; }
+    .tk-stage { font-size: .65cqw; bottom: 1.4cqw; } .tk-stage.is-capital { font-size: .9cqw; }
+    .tk-plot { width: 1.15cqw; height: 1.15cqw; font-size: .85cqw; bottom: 2.5cqw; }
+    .tk-token { width: 2.8%; } .tk-horse { width: 290%; } .tk-horse.is-boat { width: 250%; } .tk-token-face { border-width: 2px; }
+    .tk-road-name { font-size: .66cqw; } .tk-realm-name { font-size: 3cqw; }
+    .tk-title { font-size: 2cqw; } .tk-title i { font-size: .8cqw; }
+    .tk-boat { width: 3.6cqw; height: 3.2cqw; }
 }
 
 /* The panel */
@@ -355,7 +356,7 @@ button.tk-card:hover { background: #f8ecc8; }
     .tk-dock:not(.is-mine) .tk-dock-hand { color: inherit; }
 
     .tk-view { height: calc(100vh - 292px); height: calc(100svh - 292px); min-height: 280px; border: 0; border-image: none; border-radius: 6px; box-shadow: none; overscroll-behavior: auto; }
-    .tk-board { width: 400cqw; }
+    .tk-board { width: 560cqw; }
     .tk-view.is-whole { place-items: start; }
     .tk-view.is-whole .tk-board { width: 100cqw; margin-top: 52px; }
     .tk-zoom { right: 8px; top: 8px; padding: 6px 12px; font-size: .8rem; }
@@ -385,7 +386,7 @@ button.tk-card:hover { background: #f8ecc8; }
     .tk-dock h3 { font-size: .95rem; margin: 0 0 2px; } .tk-dock .tk-place { margin-bottom: 2px; gap: 8px; } .tk-dock .tk-place-pic { width: 34px; height: 34px; }
     .tk-dock .tk-tolls { margin-bottom: 0; } .tk-dock .tk-place ~ .tk-buttons { margin-top: 6px; }
     .tk-view { height: calc(100vh - 48px); height: calc(100svh - 48px); min-height: 0; }
-    .tk-board { width: 265cqw; }
+    .tk-board { width: 370cqw; }
     .tk-view.is-whole { align-items: center; justify-items: center; }
     .tk-view.is-whole .tk-board { width: min(100cqw, 160cqh); margin: 0; }
 }
@@ -395,7 +396,17 @@ button.tk-card:hover { background: #f8ecc8; }
     .tk-hero span { width: 54px; height: 54px; }
     .tk-lords { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 }
-@media (prefers-reduced-motion: reduce) { .tk-die, .tk-card.is-event { animation: none; } .tk-token, .tk-token-face { transition: none; } .tk-token .tk-token-face, .tk-horse, .tk-rider, .tk-banner, .tk-leg, .tk-dust { animation: none !important; } .tk-sea, .tk-boat, .tk-boat svg, .tk-cloud, .tk-cloud img { animation: none !important; } .tk-geese { display: none; } .tk-cloud.is-one { left: 24%; } .tk-cloud.is-two { left: 80%; } .tk-cloud.is-three { left: 1%; } .tk-cloud.is-four { left: 44%; } .tk-cloud.is-five { left: 62%; } }
+@media (prefers-reduced-motion: reduce) { .tk-die, .tk-card.is-event { animation: none; } .tk-token, .tk-token-face { transition: none; } .tk-token .tk-token-face, .tk-horse, .tk-rider, .tk-banner, .tk-hip, .tk-knee, .tk-tail, .tk-cloak, .tk-dust { animation: none !important; } .tk-sea, .tk-boat, .tk-boat svg, .tk-cloud, .tk-cloud img { animation: none !important; } .tk-geese { display: none; } .tk-cloud.is-one { left: 24%; } .tk-cloud.is-two { left: 80%; } .tk-cloud.is-three { left: 1%; } .tk-cloud.is-four { left: 44%; } .tk-cloud.is-five { left: 62%; } }
+/* While the map loads (gameweb.loadMap fills the bar). */
+.tk-loading { position: fixed; inset: 0; z-index: 90; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; color: #f3e4bd; background: radial-gradient(circle at 50% 40%, #6b2418, #34100b 75%); }
+.tk-loading strong { font: 900 clamp(2.4rem, 9vw, 4rem)/1.1 var(--font-zh); color: #f6d98a; letter-spacing: .08em; }
+.tk-loading p { margin: 0; }
+.tk-loading-troop { width: min(260px, 62vw); aspect-ratio: 320 / 190; padding: 26px 34px 14px; border-radius: 50%; --seat: #2f7a4b; background: radial-gradient(closest-side, #ecd6a2 35%, rgba(236, 214, 162, .55) 70%, transparent); }
+.tk-loading-troop .tk-horse { position: static; translate: none; width: 100%; }
+.tk-loading-bar { box-sizing: border-box; width: min(360px, 78vw); height: 16px; padding: 3px; border: 1.5px solid #d6a94a; border-radius: 999px; background: #1f0906; }
+.tk-loading-bar i { display: block; height: 100%; width: 100%; border-radius: 999px; background: linear-gradient(#f9dd8f, #c98f2e); transform-origin: 0 50%; clip-path: inset(0 calc(100% - var(--done, 0%)) 0 0 round 999px); transition: clip-path .25s linear; }
+.tk-loading-bar.is-full i { clip-path: none; }
+.tk-loading b { font-variant-numeric: tabular-nums; }
 .tk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .tk-quick { grid-column: 1 / -1; }
 .tk-rules-pic { display: inline-block; width: 44px; height: 44px; border-radius: 8px; overflow: hidden; vertical-align: middle; }

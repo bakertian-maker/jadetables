@@ -1832,6 +1832,8 @@ ZH_HANT = {
     "Round {0} / {1}": "第{0}/{1}回合",
     "Round no. {0}": "第{0}回合",
     "{0}-round game": "{0}回合",
+    "Loading the map…": "正在載入地圖…",
+    "Waiting for the other players to load the map…": "正在等其他玩家載入地圖…",
     "The road forks. Which way?": "前有岔路，走哪條？",
     "Main road": "大路",
     "For sale: {0}": "可買：{0}",

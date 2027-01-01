@@ -58,7 +58,8 @@ else if (view is { Started: false })
 }
 else if (view is not null)
 {
-    <ThreeKingdomsTable View="view" OnAction="Act" Judge="t => room?.Judge(identity.Id, t)" OnPlayAgain="PlayAgain" OnResign="Resign" OnSetFast="SetFast" SoundOn="soundOn" OnToggleSound="ToggleSound" />
+    <ThreeKingdomsTable View="view" OnAction="Act" Judge="t => room?.Judge(identity.Id, t)" OnPlayAgain="PlayAgain" OnResign="Resign" OnSetFast="SetFast" SoundOn="soundOn" OnToggleSound="ToggleSound"
+                         OnMapLoading="() => room?.MapLoading(identity.Id)" OnMapLoaded="() => room?.MapLoaded(identity.Id)" />
 }
 
 @code {

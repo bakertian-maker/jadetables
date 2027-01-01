@@ -663,6 +663,7 @@
   <data name="Lion" xml:space="preserve"><value>狮</value></data>
   <data name="Lions and tigers can jump straight across the river, unless a rat is in the water in their way." xml:space="preserve"><value>狮和虎可以直线跳过小河，除非有鼠在河里挡路。</value></data>
   <data name="Lions leap, rats swim, elephants beware." xml:space="preserve"><value>狮虎跳河，老鼠下水，大象小心。</value></data>
+  <data name="Loading the map…" xml:space="preserve"><value>正在载入地图…</value></data>
   <data name="Log in" xml:space="preserve"><value>登录</value></data>
   <data name="Log in to keep your game history across devices. You can always play without an account." xml:space="preserve"><value>登录后可以在不同设备上保留对局记录。不登录也可以随时开玩。</value></data>
   <data name="Log in · Jade Tables" xml:space="preserve"><value>登录 · 玉桌</value></data>
@@ -1415,6 +1416,7 @@
   <data name="View board" xml:space="preserve"><value>查看棋盘</value></data>
   <data name="Waiting for players · {0}/4 ready" xml:space="preserve"><value>等待玩家 · {0}/4 已准备</value></data>
   <data name="Waiting for the host to start the game." xml:space="preserve"><value>等待房主开始游戏。</value></data>
+  <data name="Waiting for the other players to load the map…" xml:space="preserve"><value>正在等其他玩家载入地图…</value></data>
   <data name="Waiting for the other players…" xml:space="preserve"><value>等待其他玩家…</value></data>
   <data name="Waiting for the others to choose" xml:space="preserve"><value>等待其他玩家定缺</value></data>
   <data name="Waiting for the others to finish setting up" xml:space="preserve"><value>等其他人布阵</value></data>

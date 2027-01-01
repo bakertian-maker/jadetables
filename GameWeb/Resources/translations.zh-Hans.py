@@ -1833,6 +1833,8 @@ ZH_HANS = {
     "Round {0} / {1}": "第{0}/{1}回合",
     "Round no. {0}": "第{0}回合",
     "{0}-round game": "{0}回合",
+    "Loading the map…": "正在载入地图…",
+    "Waiting for the other players to load the map…": "正在等其他玩家载入地图…",
     "The road forks. Which way?": "前有岔路，走哪条？",
     "Main road": "大路",
     "For sale: {0}": "可买：{0}",

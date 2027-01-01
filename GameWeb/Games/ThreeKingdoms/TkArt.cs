@@ -17,6 +17,9 @@ public sealed class TkArt(IWebHostEnvironment environment)
         return _files.Contains(file) ? $"{Folder}/{file}" : null;
     }
 
+    /// <summary>How large a picture is, for the loading bar.</summary>
+    public long SizeOf(string path) => environment.WebRootFileProvider.GetFileInfo(path) is { Exists: true } file ? file.Length : 0;
+
     /// <summary>The cut-out picture of a place that stands on the map, or null if it hasn't been made.</summary>
     public string? FindOnMap(string name) => _files.Contains($"{name}-m.webp") ? $"{Folder}/{name}-m.webp" : null;
 

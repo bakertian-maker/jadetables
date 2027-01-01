@@ -50,7 +50,7 @@
                 }
                 @foreach (var s in View.Seats.Where(s => !s.Out))
                 {
-                    <span class="tk-token seat-@s.Seat @(s.Seat == View.Actor ? "is-turn" : "") @(s.InDungeon ? "is-jailed" : "") @Riding(s)" style="@TokenStyle(s)" title="@NameOf(s.Seat)" @key="@($"t{s.Seat}")">
+                    <span class="tk-token seat-@s.Seat @(s.Seat == View.Actor ? "is-turn" : "") @(s.InDungeon ? "is-jailed" : "") @Riding(s)" style="@TokenStyle(s)" title="@NameOf(s.Seat)" @key="@($"t{s.Seat}")" data-way="@(IsRiding(s) ? TkRoute.Way(View.RidingFrom, s.Position) : null)">
                         @* On the road only the riders show; the lord's portrait is back at the end of it. *@
                         @if (IsRiding(s))
                         {
@@ -79,7 +79,7 @@
             <section class="tk-dock @(View.MyMove ? "is-mine" : "")" aria-live="polite">
                 @if (View.SecondsLeft is { } left)
                 {
-                    <div class="mj-timer" @key="View.Version"><div class="mj-timer-fill" style="@timerStyle"></div></div>
+                    <div class="mj-timer" @key="(View.Version, View.MapsLoading)"><div class="mj-timer-fill" style="@timerStyle"></div></div>
                 }
                 @if (View.Me is { Out: false } && View.Hand.Count > 0 && View.Phase != TkPhase.GameOver)
                 {
@@ -200,9 +200,18 @@
     {
         @GameOverDialog()
     }
-    else if (guide)
+    else if (guide && mapReady && !View.MapsLoading)
     {
         <TkGuide OnClose="CloseGuide" />
+    }
+    @if (!mapReady || View.MapsLoading)
+    {
+        <div class="tk-loading" role="status">
+            <span class="tk-loading-troop"><TkHorse Lord="View.Me?.Lord ?? TkLord.LiuBei" /></span>
+            <strong>@(Languages.IsTraditional ? "富甲三國" : "富甲三国")</strong>
+            <p>@(mapReady ? L["Waiting for the other players to load the map…"] : L["Loading the map…"])</p>
+            <span class="tk-loading-bar @(mapReady ? "is-full" : "")" @ref="loadingBar"><i></i></span>
+        </div>
     }
 </div>
 
@@ -216,6 +225,9 @@
     [Parameter] public bool SoundOn { get; set; } = true;
     [Parameter] public EventCallback OnToggleSound { get; set; }
     [Parameter] public EventCallback<bool> OnSetFast { get; set; }
+    /// <summary>The map is being fetched, and then is there: the first roll waits for it.</summary>
+    [Parameter] public EventCallback OnMapLoading { get; set; }
+    [Parameter] public EventCallback OnMapLoaded { get; set; }
 
     int? openSpace;
     TkCard? aiming;
@@ -234,7 +246,8 @@
     /// <summary>Only phones show these: the menu, and my cards inside the panel.</summary>
     bool more, showHand;
     int? openSeat;
-    ElementReference viewport, water;
+    ElementReference viewport, water, loadingBar;
+    bool mapReady;
     (int, int, TkPhase, bool) lastLook;
     /// <summary>At a fork the whole map shows, so both ends can be seen.</summary>
     bool WholeMap => whole || (View.MyMove && View.Phase == TkPhase.Fork);
@@ -245,6 +258,7 @@
         var sounds = SoundOn ? TkSounds.Between(heard, View) : [];
         heard = View;
         if (sounds.Count > 0) await Play(sounds);
+        if (firstRender) _ = LoadMap();
         if (firstRender) await LoadTips();
         if (firstRender) await MoveWater();
         // While a rival thinks about a deal the map stays where it is.
@@ -279,6 +293,23 @@
         }
     }
 
+    /// <summary>Fetches the pictures of the map with a bar that fills, then opens the game.</summary>
+    async Task LoadMap()
+    {
+        await OnMapLoading.InvokeAsync();
+        try
+        {
+            await JS.InvokeVoidAsync("gameweb.loadMap", viewport, loadingBar);
+        }
+        catch (Exception e) when (e is JSDisconnectedException or TaskCanceledException)
+        {
+            return; // The browser has gone.
+        }
+        mapReady = true;
+        await OnMapLoaded.InvokeAsync();
+        StateHasChanged();
+    }
+
     async Task MoveWater()
     {
         try
@@ -306,12 +337,14 @@
     }
 
     int lastVersion = -1;
+    bool wasLoading;
     string timerStyle = "";
 
     protected override void OnParametersSet()
     {
-        if (View.Version == lastVersion) return;
+        if (View.Version == lastVersion && View.MapsLoading == wasLoading) return;
         lastVersion = View.Version;
+        wasLoading = View.MapsLoading;
         if (aiming is { } a && !View.Playable.ContainsKey(a)) aiming = null;
         if (View.Phase != TkPhase.GameOver) seeMap = false;
         if (!View.CanTrade) trading = false;
@@ -365,13 +398,14 @@
             <span class="tk-sea" aria-hidden="true"></span>
             <span class="tk-sea is-near" aria-hidden="true"></span>
         }
-        <picture>
-            @if (!drawn && Art.Find("map-phone") is { } smaller)
-            {
-                <source media="(max-width: 700px), (max-height: 520px)" srcset="@Assets[smaller]" />
-            }
-            <img class="tk-land" src="@Assets[Art.Find("map") ?? "img/three-kingdoms/map-drawn.webp"]" alt="" decoding="async" />
-        </picture>
+        @if (drawn)
+        {
+            <img class="tk-land" src="@Assets["img/three-kingdoms/map-drawn.webp"]" alt="" decoding="async" />
+        }
+        else
+        {
+            @MapPicture("map")
+        }
         @* The water that moves over it (gameweb.moveWater): the rivers along these courses, the sea wherever the picture of the sea is. *@
         <canvas class="tk-water" @ref="water" data-sea="@(!drawn && Art.Find("map-sea") is { } sea ? Assets[sea] : null)" aria-hidden="true"></canvas>
         <svg class="tk-roads" viewBox="0 0 @TkRoute.Width @TkRoute.Height" preserveAspectRatio="none" aria-hidden="true">
@@ -379,19 +413,20 @@
             {
                 <path class="tk-current" d="@river.Course" data-width="@river.Width" data-yellow="@river.Yellow" />
             }
-            @if (!drawn)
+            @if (drawn)
             {
-                @foreach (var b in TkRoute.Bridges)
+                <path class="tk-road-edge" d="@TkRoute.Road" /><path class="tk-road" d="@TkRoute.Road" /><path class="tk-road-ruts" d="@TkRoute.Road" />
+                @foreach (var (s, n) in TkBoard.Shortcuts.Select((s, i) => (s, i)))
                 {
-                    <path class="tk-bridge" d="@TkRoute.Bridge(b)" /><path class="tk-bridge-posts" d="@TkRoute.Bridge(b)" />
+                    <path class="tk-short-edge is-@n" d="@TkRoute.Line(s)" /><path class="tk-short is-@n" d="@TkRoute.Line(s)" />
                 }
             }
-            <path class="tk-road-edge" d="@TkRoute.Road" /><path class="tk-road" d="@TkRoute.Road" /><path class="tk-road-ruts" d="@TkRoute.Road" />
-            @foreach (var (s, n) in TkBoard.Shortcuts.Select((s, i) => (s, i)))
-            {
-                <path class="tk-short-edge is-@n" d="@TkRoute.Line(s)" /><path class="tk-short is-@n" d="@TkRoute.Line(s)" />
-            }
         </svg>
+        @if (!drawn)
+        {
+            @* The roads, with their bridges, lie over the water. *@
+            @MapPicture("map-roads")
+        }
         <TkSky />
         <span class="tk-realm-name realm-wei" style="@TkRoute.At(109, 23)" aria-hidden="true">魏</span>
         <span class="tk-realm-name realm-shu" style="@TkRoute.At(28, 74.5)" aria-hidden="true">蜀</span>
@@ -401,6 +436,13 @@
             <span class="tk-road-name" style="@TkRoute.At(x, y)" title="@TkText.Shortcut(s)">@(Languages.IsTraditional ? s.Hant : s.Hans)</span>
         }
         <span class="tk-title" aria-hidden="true">@(Languages.IsTraditional ? "富甲三國" : "富甲三国")<i>玉桌</i></span>
+    };
+
+    /// <summary>A large picture, and a smaller one for phones. gameweb.loadMap picks one and fetches it.</summary>
+    RenderFragment MapPicture(string name) => __builder =>
+    {
+        string wide = Art.Find(name) ?? "", phone = Art.Find(name + "-phone") ?? wide;
+        <img class="tk-land" data-wide="@Assets[wide]" data-wide-size="@Art.SizeOf(wide)" data-phone="@Assets[phone]" data-phone-size="@Art.SizeOf(phone)" alt="" decoding="async" />
     };
 
     bool IsRiding(TkSeatView s) => View.RidingFrom >= 0 && s.Seat == View.Actor;
