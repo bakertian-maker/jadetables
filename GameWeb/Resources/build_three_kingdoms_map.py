@@ -10,6 +10,8 @@ fields, villages, camps, herds, reeds and mist, all kept clear of the road and t
 and the roads: stone slabs on trodden earth, bridges, the plank road, the post road and the landings of the river road.
 Writes map.webp, map-phone.webp (smaller), map-roads.webp, map-roads-phone.webp, map-sea.webp and cloud-1 to cloud-3.webp in wwwroot/img/three-kingdoms. Needs Pillow, numpy and Microsoft Edge.
 """
+import base64
+import io
 import math
 import os
 import random
@@ -111,14 +113,20 @@ def ink(d, fill="none", stroke=INK, width=.09, extra=""):
     return '<path d="%s" fill="%s" stroke="%s" stroke-width="%s" stroke-linecap="round" stroke-linejoin="round" %s/>' % (d, fill, stroke, f(width), extra)
 
 
+def springs(points):
+    """Whether a river rises in the land, and not in a lake."""
+    return all(((points[0][0] - x) / rx) ** 2 + ((points[0][1] - y) / ry) ** 2 > 1.5 for x, y, rx, ry in LAKES)
+
+
 def ribbon(points, width):
     """The two banks of a river that starts as a brook, never quite even."""
     left, right, a, b, n = [], [], rnd.uniform(0, 9), rnd.uniform(0, 9), len(points)
+    first = .03 if springs(points) and near(points[0][0], points[0][1], FROM_CITY) > 2 else .14
     for i, (x, y) in enumerate(points):
         p, q = points[max(0, i - 1)], points[min(n - 1, i + 1)]
         dx, dy = q[0] - p[0], q[1] - p[1]
         d = math.hypot(dx, dy) or 1
-        w = width / 2 * min(1, .14 + i / n * 4) * (1 + max(0, i / n - .95) * 7)
+        w = width / 2 * min(1, first + i / n * 4) * (1 + (max(0, i / n - .9) * 6 if points[-1][0] > 130 else max(0, i / n - .95) * 7))
         l, r = w * (1 + .13 * math.sin(i * .11 + a) + .05 * math.sin(i * .29 + b)), w * (1 + .13 * math.sin(i * .09 + b) + .05 * math.sin(i * .23 + a))
         left.append((x - dy / d * l, y + dx / d * l))
         right.append((x + dy / d * r, y - dx / d * r))
@@ -133,8 +141,8 @@ def rivers():
     out = ['<g filter="url(#soft)">']
     shapes = [(ribbon(p, w), w, yellow) for p, w, yellow in WATER]
     # Damp green banks
-    for (l, r), w, yellow in shapes:
-        out.append(ink(path(between(l, r, .5)[:-20]), stroke="#a9ab6e", width=w * 1.9, extra='opacity=".45"'))
+    for n, ((l, r), w, yellow) in enumerate(shapes):
+        out.append(ink(path(between(l, r, .5)), stroke="#a9ab6e", width=w * 1.9, extra='opacity=".45" mask="url(#bank%d)"' % n))
     for x, y, rx, ry in LAKES:
         out.append('<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="#a9ab6e" opacity=".6"/>' % (x, y, rx * 1.35, ry * 1.4))
     out.append("</g>")
@@ -143,9 +151,8 @@ def rivers():
         a = rnd.uniform(0, 6)
         lakes.append([(x + rx * math.cos(t) * k, y + ry * math.sin(t) * k) for t, k in ((i / 72 * math.tau, 1 + .1 * math.sin(i / 72 * math.tau * 3 + a) + .06 * math.sin(i / 72 * math.tau * 7 - a)) for i in range(72))])
     # All the banks first, then the side rivers, the lakes and the great rivers, so that they run into each other.
-    for (l, r), w, yellow in shapes:
-        end = l[-1][0] - 3.4 if l[-1][0] > 130 else 999  # no bank in the sea
-        out += [ink(path([q for q in bank if q[0] < end]), stroke="#5e4118" if yellow else "#3f5a5e", width=.27) for bank in (l, r)]
+    for n, ((l, r), w, yellow) in enumerate(shapes):
+        out += [ink(path(bank), stroke="#5e4118" if yellow else "#3f5a5e", width=.27, extra='mask="url(#bank%d)"' % n) for bank in (l, r)]
     out += [ink(path(k, True), stroke="#3f5a5e", width=.27) for k in lakes]
     side = [n for n, (_, w, _) in enumerate(shapes) if w < 2]
     for n in side + [-1] + [n for n in range(len(shapes)) if n not in side]:
@@ -154,7 +161,7 @@ def rivers():
             continue
         (l, r), w, yellow = shapes[n]
         deep, mid, light = ("#a06c2c", "#b98240", "#cd9f5e") if yellow else ("#56808a", "#6f989f", "#9dbdbb")
-        out.append('<g %s>' % ('mask="url(#mouth%d)"' % round(l[-1][0]) if l[-1][0] > 130 else ""))
+        out.append('<g mask="url(#course%d)">' % n)
         out.append(ink(path(l + r[::-1], True), deep, "none"))
         out.append(ink(path(between(l, r, .16) + between(l, r, .84)[::-1], True), mid, "none", extra='filter="url(#wet)"'))
         out.append(ink(path(between(l, r, .36) + between(l, r, .62)[::-1], True), light, "none", extra='filter="url(#wet)" opacity=".7"'))
@@ -318,9 +325,65 @@ DEFS = """<defs><filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><
 <filter id="wet" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".16"/></filter>
 <filter id="shade" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation=".22"/></filter>
 <radialGradient id="lake"><stop offset="0" stop-color="#a3c1bc"/><stop offset=".7" stop-color="#7ba1a5"/><stop offset="1" stop-color="#5a838c"/></radialGradient>
-<linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
-""" + "".join('<mask id="mouth%d" maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="100"><rect width="%d" height="100" fill="#fff"/><rect x="%d" width="4" height="100" fill="url(#fade)"/></mask>'
-              % (round(p[-1][0]), round(p[-1][0]) - 4, round(p[-1][0]) - 4) for p, _, _ in WATER) + "</defs>"
+</defs>"""
+
+
+def mouth(points, sea):
+    """Where a river reaches the sea, which way it runs there, the number of that point, and how far its water still shows."""
+    wet = np.asarray(sea.split()[3].resize((1600, 1000)))
+    n = next(i for i, (x, y) in enumerate(points) if wet[int(y * 10), int(x * 10)] > 127)
+    (a, b), (c, d) = points[n - 6], points[n]
+    far = math.hypot(c - a, d - b)
+    return points[n], ((c - a) / far, (d - b) / far), n, 4.2
+
+
+def plumes(sea):
+    """Water of the river that hangs in the sea before its mouth."""
+    out = '<g filter="url(#soft)">'
+    for p, w, yellow in WATER:
+        if p[-1][0] > 130:
+            (x, y), (dx, dy), _, _ = mouth(p, sea)
+            for far, size, strong in ((1.2, 1, .5), (2.6, 1.25, .35)):
+                out += '<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="%s" opacity="%s" transform="rotate(%s %s %s)"/>' % (
+                    f(x + dx * far), f(y + dy * far), f(1.9 * size), f(w * .62 * size), "#c9a066" if yellow else "#86a9ae", strong, f(math.degrees(math.atan2(dy, dx))), f(x + dx * far), f(y + dy * far))
+    return out + "</g>"
+
+
+def river_masks(sea):
+    """Each river comes out of the hills little by little, and its water fades with the depth of the sea it runs into, while the
+    banks stop at the shore. For the banks the masks are called bank0, bank1 and so on, for the water course0, course1."""
+    def shore(reach, start, end):
+        """White on land, black out at sea."""
+        wide = Image.new("L", (1000, 700), 0)
+        wide.paste(sea.split()[3].resize((800, 500)), (100, 100))
+        wide.paste(sea.split()[3].resize((800, 500)).crop((799, 0, 800, 500)).resize((100, 500)), (900, 100))
+        deep = np.asarray(wide.filter(ImageFilter.GaussianBlur(reach * 5)).crop((100, 100, 900, 600)), dtype=np.float32) / 255
+        t = np.clip((deep - start) / (end - start), 0, 1)
+        data = io.BytesIO()
+        Image.fromarray(((1 - t * t * (3 - 2 * t)) * 255).astype(np.uint8)).save(data, "PNG")
+        return '<image width="160" height="100" preserveAspectRatio="none" href="data:image/png;base64,%s"/>' % base64.b64encode(data.getvalue()).decode()
+
+    out = '<defs><g id="onland">%s</g><g id="tosea">%s</g>' % (shore(.35, .1, .5), shore(1, .5, .95))
+    for n, (p, _, _) in enumerate(WATER):
+        x, y = p[0]
+        xs, ys = [q[0] for q in p], [q[1] for q in p]
+        box = f(min(xs) - 6), f(min(ys) - 6), f(max(xs) - min(xs) + 12), f(max(ys) - min(ys) + 12)
+        rise = ""
+        if springs(p):
+            # The river road begins at the quay of a town, which hides most of it.
+            r = 2.5 if near(x, y, FROM_CITY) < 2 else 8
+            out += '<radialGradient id="rise%d" gradientUnits="userSpaceOnUse" cx="%s" cy="%s" r="%s"><stop offset="0"/><stop offset=".15"/><stop offset=".5" stop-color="#888"/><stop offset="1" stop-color="#fff"/></radialGradient>' % (n, x, y, r)
+            rise = '<circle cx="%s" cy="%s" r="%s" fill="url(#rise%d)"/>' % (x, y, r, n)
+        fade = ""
+        if p[-1][0] > 130:
+            (a, b), (c, d), m, long = mouth(p, sea)
+            out += '<linearGradient id="out%d" gradientUnits="userSpaceOnUse" x1="%s" y1="%s" x2="%s" y2="%s"><stop offset="0" stop-opacity="0"/><stop offset=".5" stop-opacity=".45"/><stop offset="1"/></linearGradient>' % (
+                n, f(a - c * .6), f(b - d * .6), f(a + c * long), f(b + d * long))
+            fade = '<rect x="120" width="40" height="100" fill="url(#out%d)"/>' % n
+        for name, end in (("bank", "onland"), ("course", "tosea")):
+            out += '<mask id="%s%d" maskUnits="userSpaceOnUse" x="%s" y="%s" width="%s" height="%s">%s%s%s</mask>' % (
+                name, n, *box, '<use href="#%s"/>' % end if p[-1][0] > 130 else '<rect width="160" height="100" fill="#fff"/>', rise, fade if name == "course" else "")
+    return out + "</defs>"
 
 
 def shoot(svg, left, top, width, height):
@@ -344,7 +407,7 @@ def render(svg):
     w, h = W // 3, H // 2
     spots = [(x * w, y * h) for y in range(2) for x in range(3)]
     out = Image.new("RGBA", (W, H))
-    with ThreadPoolExecutor(6) as pool:
+    with ThreadPoolExecutor(4) as pool:
         for spot, part in zip(spots, pool.map(lambda at: shoot(svg, at[0], at[1], w, h), spots)):
             out.paste(part, spot)
     return out
@@ -378,14 +441,18 @@ def without_rivers(small):
         near_course.append(np.asarray(band) > 0)
     x = np.arange(1600)[None, :].repeat(1000, 0)
     y = np.arange(1000)[:, None].repeat(1600, 1)
-    old = (near_course[0] | ((x > 1180) & (x < 1320) & (y > 262) & (y < 336))) & (red - blue > 100) & (red > 150) & (x > 250)
+    old = (near_course[0] | ((x > 1180) & (x < 1320) & (y > 262) & (y < 336))) & (red - blue > 100) & (red > 150) & (x > 205)
     old |= (near_course[1] | ((x > 1120) & (x < 1412) & (y > 585) & (y < 652))) & (blue - red > -22) & (x > 330) & (x < 1408)
-    old &= np.asarray(open_sea(small).split()[3].resize(small.size).filter(ImageFilter.MaxFilter(15))) < 40
+    wet = np.asarray(open_sea(small).split()[3].resize(small.size).filter(ImageFilter.MaxFilter(9))) >= 40
+    old &= ~wet
     hole = Image.fromarray((old * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(15))
-    keep = 1 - np.asarray(hole, dtype=np.float32) / 255
+    keep = (1 - np.asarray(hole, dtype=np.float32) / 255) * ~wet  # no colour of the sea on the land
     blur = lambda v: np.asarray(Image.fromarray(np.clip(v, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(14)), dtype=np.float32)
     fill = np.stack([blur(a[..., c] * keep) for c in range(3)], -1) / np.maximum(blur(keep * 255) / 255, .04)[..., None]
-    soft = np.asarray(hole.filter(ImageFilter.GaussianBlur(1.5)), dtype=np.float32)[..., None] / 255
+    soft = np.asarray(hole.filter(ImageFilter.GaussianBlur(1.5)), dtype=np.float32)[..., None] / 255 * ~wet[..., None]
+    # What is left of its golden delta right at the shore, without touching the line of the coast
+    gold = (x > 1180) & (x < 1350) & (y > 255) & (y < 345) & (red - blue > 75) & (red > 165)
+    soft = np.maximum(soft, np.asarray(Image.fromarray((gold * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.7)), dtype=np.float32)[..., None] / 255)
     return Image.fromarray(np.clip(a * (1 - soft) + fill * soft, 0, 255).astype(np.uint8))
 
 
@@ -404,18 +471,23 @@ def painting():
 HILLS = [(975, 178, 1112, 236), (995, 300, 1080, 342), (1165, 372, 1260, 412), (840, 556, 955, 602), (1185, 660, 1325, 712), (628, 645, 760, 700), (570, 924, 720, 968), (1172, 486, 1340, 572)]
 
 
+# Hills to rise from, for the rivers whose springs lie in open land: where, which one and how large.
+SPRING_HILLS = [(22.6, 22.2, 3, .62), (92.6, 48.6, 5, .5)]
+
+
 def add_hills(big, land, count):
     """The colour of a hill against the silk around it, laid over the silk somewhere else."""
     a, placed = np.asarray(big, dtype=np.float32), []
     out = a.copy()
-    for _ in range(6000):
+    for turn in range(6000):
         if len(placed) == count:
             break
-        x0, y0, x1, y1 = rnd.choice(HILLS)
-        scale = rnd.uniform(.45, .78)
+        fixed = SPRING_HILLS[turn] if turn < len(SPRING_HILLS) else None
+        x0, y0, x1, y1 = HILLS[fixed[2]] if fixed else rnd.choice(HILLS)
+        scale = fixed[3] if fixed else rnd.uniform(.45, .78)
         w, h = int((x1 - x0) * TIMES * scale), int((y1 - y0) * TIMES * scale)
-        x, y, r = rnd.uniform(8, 135), rnd.uniform(12, 95), w / U / 2
-        if not free(x, y, r * .75) or not land(x, y, r * .8) or any(math.hypot(x - p, (y - q) * 1.6) < r + s + 1 for p, q, s in placed):
+        x, y, r = (fixed[0], fixed[1], w / U / 2) if fixed else (rnd.uniform(8, 135), rnd.uniform(12, 95), w / U / 2)
+        if not fixed and (not free(x, y, r * .75) or not land(x, y, r * .8) or any(math.hypot(x - p, (y - q) * 1.6) < r + s + 1 for p, q, s in placed)):
             continue
         piece = big.crop((x0 * TIMES, y0 * TIMES, x1 * TIMES, y1 * TIMES)).resize((w, h), Image.LANCZOS)
         if rnd.random() < .5:
@@ -462,7 +534,7 @@ def make_map():
 
     big, hills = add_hills(big, land, 34)
     clear = lambda x, y, r: land(x, y, r) and all(math.hypot(x - a, (y - b) * 1.5) > r + s for a, b, s in hills)
-    drawn = render(DEFS + "".join(rivers()) + "".join(details(clear)))
+    drawn = render(DEFS + river_masks(sea) + plumes(sea) + "".join(rivers()) + "".join(details(clear)))
     # Only a little see-through, so that the silk shows in the colours.
     washed = ImageChops.multiply(Image.alpha_composite(big.convert("RGBA"), drawn).convert("RGB"), Image.new("RGB", (W, H), (255, 253, 248)))
     big = Image.blend(Image.alpha_composite(big.convert("RGBA"), drawn).convert("RGB"), washed, .6)

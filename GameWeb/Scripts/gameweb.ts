@@ -431,7 +431,7 @@ function readRiver(path: SVGPathElement): River {
     for (let i = 0; i <= n; i++) {
         const p = path.getPointAtLength(total * i / n);
         river.x.push(p.x); river.y.push(p.y);
-        river.half.push(width / 2 * Math.min(1, 0.14 + i / n * 4));
+        river.half.push(width / 2 * Math.min(1, 0.03 + i / n * 4));
     }
     return river;
 }
@@ -939,7 +939,8 @@ window.gameweb = {
                 if (r.age > r.life || r.at > end) { r = ripples[i] = ripple(r.river); r.at = Math.min(r.at, end); }
                 const [x, y] = onRiver(r.river, r.at, r.lane);
                 if (x < x0 - 6 || x > x1 + 6 || y < y0 - 6 || y > y1 + 6) continue;
-                pen.globalAlpha = Math.sin(Math.PI * r.age / r.life) * (r.light ? 0.9 : 0.5);
+                // Hardly any at the spring, where the river comes out of the hills, and at the mouth
+                pen.globalAlpha = Math.sin(Math.PI * r.age / r.life) * (r.light ? 0.9 : 0.5) * Math.min(1, Math.max(0, r.at - 3) / 16, Math.max(0, end - r.at) / 14);
                 pen.strokeStyle = r.light ? (r.river.yellow ? "#fbe6b6" : "#f4fbf4") : r.river.yellow ? "#6a4116" : "#2c525b";
                 pen.lineWidth = r.width;
                 pen.beginPath();
