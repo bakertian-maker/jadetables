@@ -1,0 +1,18 @@
+@* Home page strip for 富甲三国: the Great Wall from the game's map, three of its lords and a way in. *@
+@using GameWeb.Games.ThreeKingdoms
+
+<a class="home-feature" href="three-kingdoms" data-game="three-kingdoms">
+    <img class="home-feature-map" src="@Assets["img/three-kingdoms/banner.webp"]" alt="" width="1600" height="240" />
+    <span class="home-feature-copy">
+        <small>@L["Featured game"]</small>
+        <strong>@L["Three Kingdoms Tycoon"]@if (!Languages.IsChinese) {<i lang="zh-Hans">富甲三国</i>}</strong>
+        <span>@L["Buy cities, build capitals, collect tolls."]</span>
+    </span>
+    <span class="home-feature-lords" aria-hidden="true">
+        @foreach (string lord in new[] { "liubei", "caocao", "sunquan" })
+        {
+            <img src="@Assets[$"img/three-kingdoms/lord-{lord}-s.webp"]" alt="" width="64" height="64" />
+        }
+    </span>
+    <span class="home-feature-play">@L["Play"]</span>
+</a>

@@ -715,6 +715,13 @@ def make_clouds():
         cloud(seed).save(os.path.join(TARGET, "cloud-%d.webp" % n), quality=78, method=6)
 
 
+def make_banner():
+    """The strip for the home page (TkHomeBanner.razor): the Great Wall and the road below it. Needs the finished map."""
+    land, roads = (Image.open(os.path.join(TARGET, name + ".webp")).convert("RGBA") for name in ("map", "map-roads"))
+    strip = Image.alpha_composite(land, roads).convert("RGB").crop((700, 90, 4060, 594))
+    strip.resize((1600, 240), Image.LANCZOS).save(os.path.join(TARGET, "banner.webp"), quality=74, method=6)
+
+
 PARTS = {"--roads": make_roads, "--land": make_map, "--clouds": make_clouds}
 
 if __name__ == "__main__":
@@ -725,5 +732,6 @@ if __name__ == "__main__":
         runs = [subprocess.Popen([sys.executable, os.path.abspath(__file__), p]) for p in asked or PARTS]
         if any([run.wait() for run in runs]):
             sys.exit("Something went wrong.")
+        make_banner()
         for name in ("map", "map-phone", "map-roads", "map-roads-phone", "map-sea", "cloud-1", "cloud-2", "cloud-3"):
             print(name, os.path.getsize(os.path.join(TARGET, name + ".webp")) // 1024, "KB")

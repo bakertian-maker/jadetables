@@ -213,6 +213,31 @@ input:focus, select:focus { outline: 3px solid color-mix(in srgb, var(--focus) 6
 .home-catalogue, .home-category { scroll-margin-top: 5rem; }
 .home-categories { display: grid; gap: 1.6rem; }
 .home-category h3 { font-size: clamp(1.15rem, 2vw, 1.45rem); margin: 0 0 .65rem; }
+/* The narrow strip for one game (TkHomeBanner) */
+.home-feature {
+    position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; gap: 18px; min-height: 92px; margin-bottom: 1.1rem; padding: 12px 18px;
+    box-sizing: border-box; border-radius: 14px; border: 1px solid #b98a3c; background: #2a170d; color: #fbeecb; text-decoration: none;
+}
+.home-feature:hover { color: #fff; border-color: #f0cf82; }
+.home-feature-map { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
+.home-feature::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #2a170d 26%, rgba(42, 23, 13, .86) 42%, rgba(42, 23, 13, .08) 72%); }
+.home-feature-copy { flex: 1; display: grid; gap: 1px; min-width: 0; }
+.home-feature-copy small { color: #f0cf82; font-size: .8rem; }
+.home-feature-copy strong { font-size: 1.2rem; line-height: 1.25; }
+.home-feature-copy i { margin-inline-start: .5em; font: 700 1.05rem var(--font-zh); color: #f0cf82; white-space: nowrap; }
+.home-feature-copy > span { font-size: .92rem; line-height: 1.35; }
+.home-feature-lords { display: flex; flex: none; }
+.home-feature-lords img { width: 60px; height: 60px; border-radius: 50%; border: 2px solid #f0cf82; box-shadow: 0 2px 6px rgba(0, 0, 0, .5); object-fit: cover; background: #e9d6a8; }
+.home-feature-lords img + img { margin-inline-start: -10px; }
+.home-feature-play { flex: none; padding: 9px 20px; border-radius: 999px; background: #f4e1ad; color: #3b1d10; font-weight: 700; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
+.home-feature:hover .home-feature-play { background: #fff0c8; }
+@media (max-width: 700px) {
+    .home-feature { gap: 10px; padding: 10px 12px; }
+    .home-feature-lords, .home-feature-copy i { display: none; }
+    .home-feature-copy strong { font-size: 1.08rem; } .home-feature-copy > span { font-size: .85rem; }
+    .home-feature-play { padding: 8px 15px; }
+    .home-feature::before { background: linear-gradient(90deg, rgba(42, 23, 13, .94) 45%, rgba(42, 23, 13, .35)); }
+}
 .home-category-nav { display: none; }
 .home-game-list {
     display: grid;

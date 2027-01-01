@@ -1701,6 +1701,7 @@ ZH_HANS = {
     "For centuries, street players have set up boards like these and dared passers-by to win as Red. They look easy, and that is the trap. You play Red and move first. In many of them a draw is already a good result.": "几百年来，街头棋摊常摆出这类棋局，邀路人执红求胜。看似容易，其实处处是陷阱。你执红先行；不少棋局能守和已是好成绩。",
     "Play {0} classic street endgames of Xiangqi (Chinese chess) against the computer or a friend, including the famous Seven Stars. Free, no account needed.": "在线挑战 {0} 个象棋江湖残局，包括七星聚会、野马操田、蚯蚓降龙、千里独行四大名局。可与电脑或朋友对弈，免费，无需注册。",
     "A new classic is featured every Monday. Ticks for the ones you have done against the computer are kept in this browser only.": "每周一更换本周残局。与电脑对局完成的标记只保存在这个浏览器中。",
+    "Featured game": "精选游戏",
     "Three Kingdoms Tycoon": "富甲三国",
     "Three Kingdoms": "富甲三国",
     "Buy cities, build capitals, collect tolls.": "买城池，建都城，收过路费。",
