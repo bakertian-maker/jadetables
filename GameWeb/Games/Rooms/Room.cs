@@ -276,6 +276,20 @@ public abstract class Room : IDisposable
 
     protected bool IsAway(int seat) => Seats[seat] is { IsHuman: true, Connections: 0 };
 
+    /// <summary>
+    /// The one person playing here against the computer, for the site's owner to look over their shoulder
+    /// (see <see cref="OwnerWatch"/>). Null before the start, when several people play, and for somebody who has a seat.
+    /// </summary>
+    internal (string PlayerId, string Name)? OnlyPersonFor(string viewerId)
+    {
+        lock (Sync)
+        {
+            if (!Started || Seats.Count(s => s.IsHuman) != 1) return null;
+            var person = Seats.First(s => s.IsHuman);
+            return person.PlayerId == viewerId ? null : (person.PlayerId!, person.Name);
+        }
+    }
+
     public JoinOutcome Connect(string playerId, string name)
     {
         JoinOutcome outcome;

@@ -6,12 +6,14 @@
 @inject NavigationManager Nav
 @inject GameWeb.Accounts.PlayerAccountLinker Links
 @inject GameWeb.Accounts.AccountPrefs Prefs
+@inject GameWeb.Accounts.OwnerWatch Watch
 @inject JqText J
 
 <PageMeta Title="@L["Junqi room {0} · Jade Tables", Code.ToUpperInvariant()]" ShareTitle="@L["Play Junqi with me on Jade Tables"]" ShareDescription="@L["Room {0}: play Junqi (army chess) with me in your browser. Free, no download or account needed.", Code.ToUpperInvariant()]" />
 
 <UpdateNotice />
 <GameMeasure Room="room" PlayerId="@identity.Id" />
+<OwnerWatchNotice Room="room" PlayerId="@identity.Id" />
 
 @if (state == PageState.Loading)
 {
@@ -98,9 +100,10 @@ else if (view is not null)
 
         room.Changed += OnRoomChanged;
         var outcome = room.Connect(identity.Id, identity.Name);
+        await Watch.CheckAsync(outcome);
         connected = outcome is JoinOutcome.Seated or JoinOutcome.Rejoined;
         state = outcome == JoinOutcome.Full ? PageState.Full : PageState.Ready;
-        view = room.GetView(identity.Id);
+        view = room.GetView(Watch.Eyes(room, identity.Id));
         StateHasChanged();
         await UpdateAttention();
     }
@@ -112,7 +115,7 @@ else if (view is not null)
         {
             if (room is null || disposed) return Task.CompletedTask;
             culture.Apply();
-            view = room.GetView(identity.Id);
+            view = room.GetView(Watch.Eyes(room, identity.Id));
             if (view.Version != hintVersion) hint = null;
             StateHasChanged();
             return UpdateAttention();
@@ -122,7 +125,7 @@ else if (view is not null)
     /// <summary>Tells the browser when it is this player's move, so a background tab can alert them.</summary>
     async Task UpdateAttention()
     {
-        bool now = view is { MyTurn: true };
+        bool now = Watch.Name(room, identity.Id) is null && view is { MyTurn: true };
         if (now == needsMe) return;
         needsMe = now;
         try

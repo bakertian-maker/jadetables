@@ -1,0 +1,12 @@
+@* For the site's owner only (see OwnerWatch), so it is in English and not in the dictionaries. *@
+@inject GameWeb.Accounts.OwnerWatch Watch
+
+@if (Watch.Name(Room, PlayerId) is { } name)
+{
+    <div class="update-notice" role="status">You are watching @name's game and see their cards, shown as "You". Only you can do this. Nothing you press here changes the game.</div>
+}
+
+@code {
+    [Parameter, EditorRequired] public Room? Room { get; set; }
+    [Parameter, EditorRequired] public string PlayerId { get; set; } = "";
+}

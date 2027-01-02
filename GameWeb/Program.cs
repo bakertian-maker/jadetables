@@ -52,6 +52,7 @@ builder.Services.AddSingleton<GameCatalog>();
 builder.Services.AddSingleton<UpdateMode>();
 builder.Services.AddSingleton<RoomService>();
 builder.Services.AddScoped<PlayerAccountLinker>();
+builder.Services.AddScoped<OwnerWatch>();
 builder.Services.AddScoped<AccountPrefs>();
 // One antiforgery cookie for the whole site, not one per language prefix: forms such as "Continue with
 // Google" post from /zh-cn/... to an address at the root.

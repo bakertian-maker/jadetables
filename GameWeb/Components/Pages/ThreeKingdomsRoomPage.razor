@@ -7,11 +7,13 @@
 @inject NavigationManager Nav
 @inject GameWeb.Accounts.PlayerAccountLinker Links
 @inject GameWeb.Accounts.AccountPrefs Prefs
+@inject GameWeb.Accounts.OwnerWatch Watch
 
 <PageMeta Title="@L["Three Kingdoms Tycoon room {0} · Jade Tables", Code.ToUpperInvariant()]" ShareTitle="@L["Join my Three Kingdoms Tycoon game on Jade Tables"]" ShareDescription="@L["Room {0}: play Three Kingdoms Tycoon (富甲三国) with me in your browser. Free, no download or account needed.", Code.ToUpperInvariant()]" />
 
 <UpdateNotice />
 <GameMeasure Room="room" PlayerId="@identity.Id" />
+<OwnerWatchNotice Room="room" PlayerId="@identity.Id" />
 
 @if (state == PageState.Loading)
 {
@@ -98,9 +100,10 @@ else if (view is not null)
 
         room.Changed += OnRoomChanged;
         var outcome = room.Connect(identity.Id, identity.Name);
+        await Watch.CheckAsync(outcome);
         connected = outcome is JoinOutcome.Seated or JoinOutcome.Rejoined;
         state = outcome == JoinOutcome.Full ? PageState.Full : PageState.Ready;
-        view = room.GetView(identity.Id);
+        view = room.GetView(Watch.Eyes(room, identity.Id));
         soundOn = await JS.InvokeAsync<bool>("gameweb.soundEnabled");
         if (await Links.CurrentAsync() is { } account && await Prefs.PrefsAsync(account.UserId) is { } prefs)
         {
@@ -113,7 +116,7 @@ else if (view is not null)
     /// <summary>Tells the browser when it is this player's turn, so a background tab can alert them.</summary>
     async Task UpdateAttention()
     {
-        bool now = view is { Started: true, MyMove: true };
+        bool now = Watch.Name(room, identity.Id) is null && view is { Started: true, MyMove: true };
         if (now == needsMe) return;
         needsMe = now;
         try
@@ -140,7 +143,7 @@ else if (view is not null)
         {
             if (room is null || disposed) return Task.CompletedTask;
             culture.Apply();
-            view = room.GetView(identity.Id);
+            view = room.GetView(Watch.Eyes(room, identity.Id));
             StateHasChanged();
             return UpdateAttention();
         });

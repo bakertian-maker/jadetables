@@ -6,12 +6,14 @@
 @inject NavigationManager Nav
 @inject GameWeb.Accounts.PlayerAccountLinker Links
 @inject GameWeb.Accounts.AccountPrefs Prefs
+@inject GameWeb.Accounts.OwnerWatch Watch
 @inject GameText T
 
 <PageMeta Title="@L["Taiwanese Mahjong room {0} · Jade Tables", Code.ToUpperInvariant()]" ShareTitle="@L["Join my Taiwanese Mahjong table on Jade Tables"]" ShareDescription="@L["Room {0}: play Taiwanese mahjong with me in your browser. Free, no download or account needed.", Code.ToUpperInvariant()]" />
 
 <UpdateNotice />
 <GameMeasure Room="room" PlayerId="@identity.Id" />
+<OwnerWatchNotice Room="room" PlayerId="@identity.Id" />
 
 @if (state == PageState.Loading)
 {
@@ -94,9 +96,10 @@ else if (view is not null)
 
         room.Changed += OnRoomChanged;
         var outcome = room.Connect(identity.Id, identity.Name);
+        await Watch.CheckAsync(outcome);
         connected = outcome is JoinOutcome.Seated or JoinOutcome.Rejoined;
         state = outcome == JoinOutcome.Full ? PageState.Full : PageState.Ready;
-        view = room.GetView(identity.Id);
+        view = room.GetView(Watch.Eyes(room, identity.Id));
         soundOn = await JS.InvokeAsync<bool>("gameweb.soundEnabled");
         // Signed in: the account's chime setting wins, and this browser takes it on.
         if (await Links.CurrentAsync() is { } account && await Prefs.PrefsAsync(account.UserId) is { } prefs)
@@ -110,7 +113,7 @@ else if (view is not null)
     /// <summary>Tells the browser when it is this player's move, so a background tab can alert them.</summary>
     async Task UpdateAttention()
     {
-        bool now = view is { Started: true, MySeat: >= 0 } v
+        bool now = Watch.Name(room, identity.Id) is null && view is { Started: true, MySeat: >= 0 } v
             && ((v.Phase == MjPhase.Turn && v.CurrentSeat == v.MySeat) || v.Claim is not null);
         if (now == needsMe) return;
         needsMe = now;
@@ -138,7 +141,7 @@ else if (view is not null)
         {
             if (room is null || disposed) return Task.CompletedTask;
             culture.Apply();
-            view = room.GetView(identity.Id);
+            view = room.GetView(Watch.Eyes(room, identity.Id));
             if (view.PhaseVersion != hintVersion) hint = null;
             StateHasChanged();
             return UpdateAttention();
