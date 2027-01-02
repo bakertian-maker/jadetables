@@ -376,8 +376,13 @@ input:focus, select:focus { outline: 3px solid color-mix(in srgb, var(--focus) 6
 /* Waiting room */
 .waiting { max-width: 720px; margin: 0 auto; }
 .room-code { font-family: ui-monospace, 'Cascadia Mono', monospace; letter-spacing: .12em; color: var(--red); }
-.invite { display: flex; gap: 8px; margin: 18px 0 28px; }
-.invite input { flex: 1; font-family: ui-monospace, 'Cascadia Mono', monospace; font-size: .9rem; }
+.invite { display: flex; gap: 24px; align-items: center; margin: 18px 0 28px; }
+.invite-link { flex: 1; min-width: 0; display: grid; gap: 10px; }
+.invite-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.invite-qr-button { display: none; }
+.invite-qr { flex: none; width: 156px; margin: 0; text-align: center; font-size: .88rem; color: var(--ink-2); }
+.invite-qr svg { display: block; width: 100%; border-radius: 10px; border: 1px solid var(--line); margin-bottom: 6px; }
+.invite input { width: 100%; font-family: ui-monospace, 'Cascadia Mono', monospace; font-size: .9rem; }
 .seat-list { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 10px; }
 .seat { display: flex; align-items: center; gap: 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
 .seat.is-empty { border-style: dashed; background: transparent; }
@@ -424,7 +429,11 @@ input:focus, select:focus { outline: 3px solid color-mix(in srgb, var(--focus) 6
     .brand-name { display: none; }
     .lobby-hero-tiles { display: none; }
     .page-pad { padding-top: 28px; }
-    .invite { flex-direction: column; }
+    .invite { flex-direction: column; align-items: stretch; gap: 14px; }
+    .invite-buttons .btn { flex: 1; padding-inline: 10px; white-space: nowrap; }
+    .invite-qr-button { display: inline-flex; }
+    .invite-qr { display: none; width: 220px; align-self: center; }
+    .is-qr-open .invite-qr { display: block; }
     .tile-groups { grid-template-columns: 1fr; }
 }
 

@@ -10,6 +10,7 @@ interface GameWebApi {
     identity(guestPrefix?: string): Identity;
     setName(name: string): void;
     copy(text: string): Promise<boolean>;
+    canShare(): boolean;
     origin(): string;
     select(elementId: string): void;
     attention(needed: boolean, label: string): void;
@@ -778,6 +779,10 @@ window.gameweb = {
         }
     },
 
+    canShare(): boolean {
+        return typeof navigator.share === "function";
+    },
+
     origin(): string {
         return location.origin;
     },
@@ -1169,6 +1174,15 @@ document.addEventListener("focusout", (e) => {
 // part of the page, so the click handler below can't do this on its own.)
 document.addEventListener("pointerdown", (e) => {
     if (!(e.target as Element | null)?.closest(headerMenu)) closeMenus();
+});
+
+// The Share button of a waiting room: the phone's own menu, to send the link with any app.
+document.addEventListener("click", (e) => {
+    const button = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-share]") : null;
+    if (!button) return;
+    navigator.share({ title: document.title, text: button.dataset.shareText ?? "", url: button.dataset.share ?? "" }).then(
+        () => (window as { jtMeasure?: { event(name: string): void } }).jtMeasure?.event("invite_shared"),
+        () => undefined); // closed again without sharing
 });
 
 document.addEventListener("click", (e) => {

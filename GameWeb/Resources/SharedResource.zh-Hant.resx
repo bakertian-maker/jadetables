@@ -283,6 +283,7 @@
   <data name="Collect your salary" xml:space="preserve"><value>領俸祿</value></data>
   <data name="Collected {0}" xml:space="preserve"><value>共收{0}</value></data>
   <data name="Colours chosen at random" xml:space="preserve"><value>隨機分黑白</value></data>
+  <data name="Come and play with me on Jade Tables! Room {0}" xml:space="preserve"><value>來玉桌和我一起玩吧！房間 {0}</value></data>
   <data name="Compare" xml:space="preserve"><value>比牌</value></data>
   <data name="Computer" xml:space="preserve"><value>電腦</value></data>
   <data name="Computer level (if a seat stays empty)" xml:space="preserve"><value>電腦難度（座位空著時）</value></data>
@@ -951,6 +952,7 @@
   <data name="Put all the tiles back and start this deal again?" xml:space="preserve"><value>要把所有牌放回去，重玩這一局嗎？</value></data>
   <data name="Put stones where the lines cross to surround empty points. Stones never move, and whoever holds more of the board at the end wins. The corners are the easiest places to start." xml:space="preserve"><value>在線的交叉點上落子，圍住空點。棋子落下後不再移動，最後佔地多的一方獲勝。角上最容易圍，先從角開始。</value></data>
   <data name="Put the picked cards here: {0}" xml:space="preserve"><value>把選中的牌放到這裏：{0}</value></data>
+  <data name="QR code" xml:space="preserve"><value>QR 碼</value></data>
   <data name="Quick: win at 5" xml:space="preserve"><value>快速：打到 5</value></data>
   <data name="Race to go out:" xml:space="preserve"><value>比誰先出完：</value></data>
   <data name="Random" xml:space="preserve"><value>隨機</value></data>
@@ -1051,6 +1053,7 @@
   <data name="Save" xml:space="preserve"><value>儲存</value></data>
   <data name="Save password" xml:space="preserve"><value>儲存密碼</value></data>
   <data name="Saved." xml:space="preserve"><value>已儲存。</value></data>
+  <data name="Scan to join" xml:space="preserve"><value>掃碼加入</value></data>
   <data name="Second day" xml:space="preserve"><value>年初二</value></data>
   <data name="See the board" xml:space="preserve"><value>查看棋盤</value></data>
   <data name="See the final scores" xml:space="preserve"><value>查看最終得分</value></data>
@@ -1080,6 +1083,7 @@
   <data name="Seven Sages Through the Pass" xml:space="preserve"><value>七賢過關</value></data>
   <data name="Seven Stars Gathering" xml:space="preserve"><value>七星聚會</value></data>
   <data name="Seven flowers, and {0} had the eighth" xml:space="preserve"><value>有七張花，第八張在 {0} 手上</value></data>
+  <data name="Share" xml:space="preserve"><value>分享</value></data>
   <data name="Short guide" xml:space="preserve"><value>玩法簡介</value></data>
   <data name="Short: first past 6" xml:space="preserve"><value>短局：先打過 6</value></data>
   <data name="Shorter: win at 8" xml:space="preserve"><value>較短：打到 8</value></data>

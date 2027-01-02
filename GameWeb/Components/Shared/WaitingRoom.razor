@@ -1,4 +1,4 @@
-@* The waiting room shared by every game: invite link, seat list, add-bot and Start controls. *@
+@* The waiting room shared by every game: invite link, Share button and QR code, seat list, add-bot and Start controls. *@
 @inject IJSRuntime JS
 @inject GameText T
 @inject Measure Measure
@@ -9,9 +9,32 @@
             <p class="eyebrow">@L["Private room"]</p>
             <h1>@L["Room"] <span class="room-code">@Code</span></h1>
             <p class="lead">@Lead</p>
-            <div class="invite">
-                <input readonly value="@InviteUrl" aria-label="@L["Invite link"]" @onfocus="SelectInvite" id="invite-link" />
-                <button class="btn btn-primary" @onclick="CopyInvite">@(copied ? L["Copied"] : L["Copy link"])</button>
+            <div class="invite @(showQr ? "is-qr-open" : "")">
+                <div class="invite-link">
+                    <input readonly value="@InviteUrl" aria-label="@L["Invite link"]" @onfocus="SelectInvite" id="invite-link" />
+                    <div class="invite-buttons">
+                        @if (canShare)
+                        {
+                            @* Handled in gameweb.ts: browsers open their share menu only straight from the click. *@
+                            <button class="btn btn-primary" type="button" data-share="@InviteUrl" data-share-text="@L["Come and play with me on Jade Tables! Room {0}", Code]">@L["Share"]</button>
+                        }
+                        <button class="btn @(canShare ? "btn-ghost" : "btn-primary")" @onclick="CopyInvite">@(copied ? L["Copied"] : L["Copy link"])</button>
+                        @if (qr.Size > 0)
+                        {
+                            <button class="btn btn-ghost invite-qr-button" aria-expanded="@(showQr ? "true" : "false")" aria-controls="invite-qr" @onclick="() => showQr = !showQr">@L["QR code"]</button>
+                        }
+                    </div>
+                </div>
+                @if (qr.Size > 0)
+                {
+                    <figure class="invite-qr" id="invite-qr">
+                        <svg viewBox="0 0 @qr.Size @qr.Size" role="img" aria-label="@L["QR code"]" shape-rendering="crispEdges">
+                            <rect width="@qr.Size" height="@qr.Size" fill="#fff" />
+                            <path d="@qr.Path" fill="#000" />
+                        </svg>
+                        <figcaption>@L["Scan to join"]</figcaption>
+                    </figure>
+                }
             </div>
         </div>
 
@@ -83,7 +106,30 @@
     [Parameter] public EventCallback<int> OnRemove { get; set; }
     [Parameter] public EventCallback OnStart { get; set; }
 
-    bool copied;
+    bool copied, canShare, showQr;
+    string? drawn;
+    (int Size, string Path) qr;
+
+    protected override void OnParametersSet()
+    {
+        if (drawn == InviteUrl) return;
+        drawn = InviteUrl;
+        qr = InviteUrl.Length > 0 ? QrCode.Draw(InviteUrl) : default;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            canShare = await JS.InvokeAsync<bool>("gameweb.canShare");
+        }
+        catch (Exception e) when (e is JSDisconnectedException or TaskCanceledException)
+        {
+            return; // The browser has gone.
+        }
+        if (canShare) StateHasChanged();
+    }
 
     async Task CopyInvite()
     {
