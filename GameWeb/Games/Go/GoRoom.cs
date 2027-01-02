@@ -291,6 +291,8 @@ public sealed class GoRoom : Room
             result, (byte)g.End, g.History.Count, g.MovesText(), details, players, BookMoves: []));
     }
 
+    protected override void Paused(TimeSpan pause) => _moveStart += pause;
+
     protected override bool Tick(DateTime now)
     {
         var g = _game;

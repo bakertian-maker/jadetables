@@ -286,6 +286,13 @@ public abstract class Room : IDisposable
             if (existing >= 0)
             {
                 var s = Seats[existing];
+                // Nothing moved while nobody was here, so that time doesn't count against anyone.
+                if (Started && !Seats.Any(x => x.IsHuman && x.Connections > 0))
+                {
+                    var now = Clock();
+                    if (now > LastActivity) Paused(now - LastActivity);
+                    LastActivity = now;
+                }
                 s.Connections++;
                 s.DisconnectedAt = null;
                 if (!Started) s.Name = name;
@@ -431,6 +438,9 @@ public abstract class Room : IDisposable
         }
         if (changed) NotifyChanged();
     }
+
+    /// <summary>The room stood still this long, because nobody was here: move the game's clocks on by as much. Called under the room lock.</summary>
+    protected virtual void Paused(TimeSpan pause) { }
 
     /// <summary>Called every 200 ms under the room lock. Return true if anything changed.</summary>
     protected abstract bool Tick(DateTime now);

@@ -176,6 +176,8 @@ public sealed class J4Room : Room
             result, (byte)g.End, g.History.Count, g.MovesText(), details, players, BookMoves: []));
     }
 
+    protected override void Paused(TimeSpan pause) => _phaseStart += pause;
+
     protected override bool Tick(DateTime now)
     {
         var g = _game;

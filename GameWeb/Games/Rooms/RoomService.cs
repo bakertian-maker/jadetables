@@ -9,7 +9,10 @@ namespace GameWeb.Games.Rooms;
 public sealed class RoomService : IDisposable
 {
     const string CodeChars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-    static readonly TimeSpan IdleTimeout = TimeSpan.FromMinutes(10);
+    /// <summary>Long enough to answer a call or have lunch and come back to the game. Nothing moves in a room while nobody is there.</summary>
+    static readonly TimeSpan IdleTimeout = TimeSpan.FromHours(2);
+    /// <summary>When the server is full, empty rooms make way after this.</summary>
+    static readonly TimeSpan IdleTimeoutWhenFull = TimeSpan.FromMinutes(10);
     static readonly TimeSpan UnjoinedTimeout = TimeSpan.FromMinutes(2);
 
     /// <summary>Most rooms open at once; each runs its own timer, so this bounds server load.</summary>
@@ -50,7 +53,7 @@ public sealed class RoomService : IDisposable
     public T? TryCreate<T>(Func<string, T> create) where T : Room
     {
         if (Closed) return null;
-        if (_rooms.Count >= MaxRooms) Cleanup();
+        if (_rooms.Count >= MaxRooms) Cleanup(DateTime.UtcNow, IdleTimeoutWhenFull);
         if (_rooms.Count >= MaxRooms)
         {
             _logger.LogWarning("Room limit of {Max} reached", MaxRooms);
@@ -75,9 +78,11 @@ public sealed class RoomService : IDisposable
 
     public Room? Get(string code) => _rooms.TryGetValue(code.Trim(), out var r) ? r : null;
 
-    /// <summary>Rooms with somebody in them, or a game not yet over, the latest moves first (the site owner's page).</summary>
-    public IReadOnlyList<LiveRoom> Live() =>
-        _rooms.Values.Where(r => r.HasConnectedHumans || (r.Started && !r.IsFinished)).Select(r => r.Live()).OrderByDescending(r => r.LastMove).ToList();
+    /// <summary>Rooms with somebody in them, or a game left in the last ten minutes, the latest moves first (the site owner's page).</summary>
+    public IReadOnlyList<LiveRoom> Live() => Live(DateTime.UtcNow);
+
+    internal IReadOnlyList<LiveRoom> Live(DateTime now) =>
+        _rooms.Values.Where(r => r.HasConnectedHumans || (r.Started && !r.IsFinished && now - r.LastActivity < TimeSpan.FromMinutes(10))).Select(r => r.Live()).OrderByDescending(r => r.LastMove).ToList();
 
     /// <summary>Unfinished rooms where this player holds a seat (optionally of one game), most recent first.</summary>
     public IReadOnlyList<Room> RoomsWithSeatFor(string playerId, string? gameKey = null) =>
@@ -90,12 +95,12 @@ public sealed class RoomService : IDisposable
 
     void Cleanup() => Cleanup(DateTime.UtcNow);
 
-    internal void Cleanup(DateTime now)
+    internal void Cleanup(DateTime now, TimeSpan? idle = null)
     {
         foreach (var (code, room) in _rooms)
         {
             if (room.HasConnectedHumans) continue;
-            var timeout = room.EverJoined ? IdleTimeout : UnjoinedTimeout;
+            var timeout = room.EverJoined ? idle ?? IdleTimeout : UnjoinedTimeout;
             if (now - room.LastActivity < timeout) continue;
             if (_rooms.TryRemove(code, out _))
             {

@@ -72,10 +72,13 @@ public class GameHealthTests
         room.Connect("me", "Me");
         Assert.Single(rooms.Live());
         room.Disconnect("me");
-        rooms.Cleanup(DateTime.UtcNow.AddMinutes(5));
+        Assert.Single(rooms.Live());
+        Assert.Empty(rooms.Live(DateTime.UtcNow.AddMinutes(11)));
+        rooms.Cleanup(DateTime.UtcNow.AddMinutes(110));
+        Assert.Single(rooms.RoomsWithSeatFor("me"));
         Assert.DoesNotContain(Noted<PlayedGame>(watch), g => g.Ending != GameEnding.Playing); // may still come back
 
-        rooms.Cleanup(DateTime.UtcNow.AddMinutes(11));
+        rooms.Cleanup(DateTime.UtcNow.AddMinutes(121));
         Assert.Equal(GameEnding.Left, Assert.Single(Noted<PlayedGame>(watch)).Ending);
         Assert.Empty(rooms.Live());
     }
@@ -89,7 +92,7 @@ public class GameHealthTests
         room.Connect("me", "Me");
         Assert.True(room.Resign("me"));
         room.Disconnect("me");
-        rooms.Cleanup(DateTime.UtcNow.AddMinutes(11));
+        rooms.Cleanup(DateTime.UtcNow.AddMinutes(121));
         Assert.Equal(GameEnding.Resigned, Noted<PlayedGame>(watch)[^1].Ending);
     }
 

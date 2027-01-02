@@ -178,6 +178,8 @@ public sealed class TrRoom : Room
         }
     }
 
+    protected override void Paused(TimeSpan pause) => _phaseStart += pause;
+
     protected override bool Tick(DateTime now)
     {
         var g = _game;

@@ -304,6 +304,12 @@ public sealed class TkRoom : Room
         return ok;
     }
 
+    protected override void Paused(TimeSpan pause)
+    {
+        _phaseStart += pause;
+        _decisionStart += pause;
+    }
+
     protected override bool Tick(DateTime now)
     {
         if (_game is not { } g || g.Phase == TkPhase.GameOver) return false;

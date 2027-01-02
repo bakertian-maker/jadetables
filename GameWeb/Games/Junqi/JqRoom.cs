@@ -196,6 +196,8 @@ public sealed class JqRoom : Room
             result, (byte)g.End, g.History.Count, g.MovesText(), details, players, BookMoves: []));
     }
 
+    protected override void Paused(TimeSpan pause) => _phaseStart += pause;
+
     // ---------- Timer ----------
 
     protected override bool Tick(DateTime now)

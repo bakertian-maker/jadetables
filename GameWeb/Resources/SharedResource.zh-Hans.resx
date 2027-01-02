@@ -1013,7 +1013,7 @@
   <data name="Room" xml:space="preserve"><value>房间</value></data>
   <data name="Room code" xml:space="preserve"><value>房间号</value></data>
   <data name="Room not found" xml:space="preserve"><value>找不到房间</value></data>
-  <data name="Room {0} doesn't exist or has closed. Rooms close after 10 minutes with nobody in them." xml:space="preserve"><value>房间 {0} 不存在或已关闭。房间无人 10 分钟后会自动关闭。</value></data>
+  <data name="Room {0} doesn't exist or has closed. Rooms close after 2 hours with nobody in them." xml:space="preserve"><value>房间 {0} 不存在或已关闭。房间无人 2 小时后会自动关闭。</value></data>
   <data name="Room {0}: play Big Two (锄大地) with me in your browser. Free, no download or account needed." xml:space="preserve"><value>房间 {0}：在浏览器里和我打锄大地。免费，无需下载或注册。</value></data>
   <data name="Room {0}: play Chinese Checkers with me in your browser. Free, no download or account needed." xml:space="preserve"><value>房间 {0}：在浏览器里和我下跳棋。免费，无需下载或注册。</value></data>
   <data name="Room {0}: play Chinese Dark Chess with me in your browser. Free, no download or account needed." xml:space="preserve"><value>房间 {0}：在浏览器里和我下暗棋。免费，无需下载或注册。</value></data>

@@ -877,7 +877,8 @@ window.gameweb = {
                 // The picture itself may still come.
             }
             image.src = url;
-            try { await image.decode(); } catch { /* shown without */ }
+            // A page that is not being shown may never decode its pictures: then open the game without waiting for it.
+            await Promise.race([image.decode().catch(() => undefined), new Promise((late) => setTimeout(late, 2000))]);
             came[n] = sizes[n]!;
             show();
         });

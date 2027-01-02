@@ -91,7 +91,7 @@ ZH_HANT = {
     "Mahjong room {0} · Jade Tables": "麻雀房間 {0} · 玉桌",
     "Joining room…": "正在加入房間…",
     "Room not found": "找不到房間",
-    "Room {0} doesn't exist or has closed. Rooms close after 10 minutes with nobody in them.": "房間 {0} 不存在或已關閉。房間無人 10 分鐘後會自動關閉。",
+    "Room {0} doesn't exist or has closed. Rooms close after 2 hours with nobody in them.": "房間 {0} 不存在或已關閉。房間無人 2 小時後會自動關閉。",
     "Back to Mahjong": "返回麻雀大堂",
     "This table is full": "這桌已滿",
     "All four seats in room {0} are taken.": "房間 {0} 的四個座位都已有人。",

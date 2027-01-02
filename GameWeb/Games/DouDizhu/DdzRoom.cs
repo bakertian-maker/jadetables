@@ -180,6 +180,8 @@ public sealed class DdzRoom : Room
         return DdzBot.Decide(copy, seat, DdzLevel.Difficult, new Random(1));
     }
 
+    protected override void Paused(TimeSpan pause) => _phaseStart += pause;
+
     protected override bool Tick(DateTime now)
     {
         var g = _game;

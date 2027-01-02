@@ -91,7 +91,7 @@ ZH_HANS = {
     "Mahjong room {0} · Jade Tables": "麻将房间 {0} · 玉桌",
     "Joining room…": "正在加入房间…",
     "Room not found": "找不到房间",
-    "Room {0} doesn't exist or has closed. Rooms close after 10 minutes with nobody in them.": "房间 {0} 不存在或已关闭。房间无人 10 分钟后会自动关闭。",
+    "Room {0} doesn't exist or has closed. Rooms close after 2 hours with nobody in them.": "房间 {0} 不存在或已关闭。房间无人 2 小时后会自动关闭。",
     "Back to Mahjong": "返回麻将大厅",
     "This table is full": "这桌已满",
     "All four seats in room {0} are taken.": "房间 {0} 的四个座位都已有人。",

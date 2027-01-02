@@ -93,7 +93,6 @@ public sealed class XiangqiRoom : Room
     int _gameNumber;
     int _clockVersion = -1;
     DateTime _turnStart;
-    DateTime _lastTick = DateTime.UtcNow;
     bool _botThinking;
     DateTime _gameStartedAt;
     int _archivedGame;
@@ -421,14 +420,11 @@ public sealed class XiangqiRoom : Room
         return hint.Value;
     }
 
+    protected override void Paused(TimeSpan pause) => _turnStart += pause;
+
     protected override bool Tick(DateTime now)
     {
         var g = _game;
-        // Ticks pause while nobody is connected; don't count that pause against the player to move.
-        var gap = now - _lastTick;
-        _lastTick = now;
-        if (gap > TimeSpan.FromSeconds(2)) _turnStart += gap;
-
         if (g is null || g.IsOver) return false;
         SyncClock(g, now);
         int seat = SeatOfSide(g.SideToMove);
