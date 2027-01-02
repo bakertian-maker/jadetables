@@ -83,6 +83,15 @@
                     </select>
                 </label>
                 <label>
+                    @L["Starting money"]
+                    <select @bind="quickMoney">
+                        @foreach (int money in TkGame.StartMoneyChoices)
+                        {
+                            <option value="@money">@D.Money(money)</option>
+                        }
+                    </select>
+                </label>
+                <label>
                     @L["Home cities"]
                     <select value="@(quickHomes ? "on" : "off")" @onchange="@(e => quickHomes = e.Value as string == "on")" title="@L["Every lord starts with a city of their own"]">
                         <option value="off">@L["Off"]</option>
@@ -144,6 +153,15 @@
                     </select>
                 </label>
                 <label>
+                    @L["Starting money"]
+                    <select @bind="roomMoney">
+                        @foreach (int money in TkGame.StartMoneyChoices)
+                        {
+                            <option value="@money">@D.Money(money)</option>
+                        }
+                    </select>
+                </label>
+                <label>
                     @L["Home cities"]
                     <select value="@(roomHomes ? "on" : "off")" @onchange="@(e => roomHomes = e.Value as string == "on")" title="@L["Every lord starts with a city of their own"]">
                         <option value="off">@L["Off"]</option>
@@ -193,6 +211,7 @@
     bool powers = true;
     bool quickFast, roomFast, quickHomes, roomHomes;
     int turnSeconds = 60;
+    int quickMoney = TkGame.StartMoneyChoices[0], roomMoney = TkGame.StartMoneyChoices[0];
     TkLord? lord;
     TkLevel quickLevel = TkLevel.Medium;
     TkLevel roomLevel = TkLevel.Medium;
@@ -222,10 +241,10 @@
     async Task QuickPlay()
     {
         await JS.InvokeVoidAsync("gameweb.setPref", "tk.speed", quickFast ? "fast" : "normal");
-        Open(new TkRoomSettings { QuickPlay = true, TurnSeconds = TkRoomSettings.QuickPlaySeconds, Lord = lord, Players = quickPlayers, Rounds = quickRounds, BotLevel = quickLevel, Fast = quickFast, HomeCities = quickHomes });
+        Open(new TkRoomSettings { QuickPlay = true, TurnSeconds = TkRoomSettings.QuickPlaySeconds, Lord = lord, Players = quickPlayers, Rounds = quickRounds, BotLevel = quickLevel, Fast = quickFast, HomeCities = quickHomes, StartMoney = quickMoney });
     }
 
-    void CreateRoom() => Open(new TkRoomSettings { Players = players, Rounds = rounds, Powers = powers, TurnSeconds = turnSeconds, BotLevel = roomLevel, Fast = roomFast, HomeCities = roomHomes });
+    void CreateRoom() => Open(new TkRoomSettings { Players = players, Rounds = rounds, Powers = powers, TurnSeconds = turnSeconds, BotLevel = roomLevel, Fast = roomFast, HomeCities = roomHomes, StartMoney = roomMoney });
 
     void Open(TkRoomSettings settings)
     {

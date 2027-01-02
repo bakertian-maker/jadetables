@@ -78,6 +78,8 @@ public sealed class TkSettings
     public bool Powers { get; set; } = true;
     /// <summary>Every lord starts with the city history knows them by.</summary>
     public bool HomeCities { get; set; }
+    /// <summary>The money every lord starts with.</summary>
+    public int StartMoney { get; set; } = TkGame.StartMoneyChoices[0];
     public required IReadOnlyList<TkLord> Lords { get; init; }
 }
 
@@ -87,7 +89,9 @@ public sealed class TkSettings
 /// </summary>
 public sealed class TkGame
 {
-    public const int StartMoney = 1500, AudienceMoney = 200, LevyMoney = 100, BailMoney = 50, MaxCapitals = 2, MaxDungeonTurns = 3, RerollEvery = 7, ZhugeCards = 3, LiuBeiDiscount = 25, CaoCaoSalary = 15, YuanShaoMoney = 350, LaterSeatMoney = 40, WarFrom = 30, MaxTakeOverStage = 2, TakeOverPercent = 150, OffersPerTurn = 2;
+    /// <summary>What the host can choose from; the first is the usual one.</summary>
+    public static readonly int[] StartMoneyChoices = [2000, 3000, 4000];
+    public const int AudienceMoney = 200, LevyMoney = 100, BailMoney = 50, MaxCapitals = 2, MaxDungeonTurns = 3, RerollEvery = 7, ZhugeCards = 3, LiuBeiDiscount = 25, CaoCaoSalary = 30, YuanShaoMoney = 350, LaterSeatMoney = 40, WarFrom = 30, MaxTakeOverStage = 2, TakeOverPercent = 150, OffersPerTurn = 2;
     /// <summary>Even "to the end" stops here, and the richest lord wins: salaries could keep two careful lords going for ever.</summary>
     public const int LongestGame = 100;
 
@@ -112,7 +116,7 @@ public sealed class TkGame
         if (settings.Lords.Count is < 2 or > 4) throw new ArgumentException("2 to 4 lords", nameof(settings));
         _deck = Shuffled(TkCards.Deck());
         _events = Shuffled(TkCards.Events());
-        _players = settings.Lords.Select(l => new TkPlayer { Lord = l, Money = StartMoney + (Has(l, TkLord.YuanShao) ? YuanShaoMoney : 0) }).ToArray();
+        _players = settings.Lords.Select(l => new TkPlayer { Lord = l, Money = settings.StartMoney + (Has(l, TkLord.YuanShao) ? YuanShaoMoney : 0) }).ToArray();
         FirstSeat = Current = _rng.Next(_players.Length);
         // Going first is worth a little, so each later lord starts with a little more.
         for (int i = 1; i < _players.Length; i++) _players[(FirstSeat + i) % _players.Length].Money += LaterSeatMoney * i;
@@ -189,7 +193,7 @@ public sealed class TkGame
     /// <summary>0 magistrate, 1 governor, 2 provincial lord, 3 king.</summary>
     public int RankOf(int seat) => Capitals(seat) > 0 ? 3 : (CityCount(seat) + Owned(seat).Count(i => Works(i, TkBuilding.Housing))) switch { >= 12 => 3, >= 8 => 2, >= 4 => 1, _ => 0 };
 
-    public static readonly int[] SalaryByRank = [30, 45, 60, 80];
+    public static readonly int[] SalaryByRank = [150, 175, 200, 250];
     public int SalaryOf(int seat) => SalaryByRank[RankOf(seat)] + (Has(seat, TkLord.CaoCao) ? CaoCaoSalary : 0);
 
     /// <summary>Money, cities, upgrades and cards; what decides a game with a round limit.</summary>

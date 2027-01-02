@@ -13,6 +13,8 @@ public sealed class TkRoomSettings
     public bool Powers { get; set; } = true;
     /// <summary>Every lord starts with their home city.</summary>
     public bool HomeCities { get; set; }
+    /// <summary>The money every lord starts with: one of <see cref="TkGame.StartMoneyChoices"/>.</summary>
+    public int StartMoney { get; set; } = TkGame.StartMoneyChoices[0];
     /// <summary>Seconds a player has in quick play.</summary>
     public const int QuickPlaySeconds = 60;
     /// <summary>The most a player has to answer a deal, even without a turn timer: the others are waiting.</summary>
@@ -219,7 +221,7 @@ public sealed class TkRoom : Room
         var free = Enum.GetValues<TkLord>().Where(l => !lords.Contains(l)).OrderBy(_ => _rng.Next()).ToList();
         for (int s = 0; s < lords.Length; s++)
             if (lords[s] is null) { lords[s] = free[^1]; free.RemoveAt(free.Count - 1); }
-        _game = new TkGame(new TkSettings { Rounds = Settings.Rounds, Powers = Settings.Powers, HomeCities = Settings.HomeCities, Lords = lords.Select(l => l!.Value).ToList() }, _rng);
+        _game = new TkGame(new TkSettings { Rounds = Settings.Rounds, Powers = Settings.Powers, HomeCities = Settings.HomeCities, StartMoney = TkGame.StartMoneyChoices.Contains(Settings.StartMoney) ? Settings.StartMoney : TkGame.StartMoneyChoices[0], Lords = lords.Select(l => l!.Value).ToList() }, _rng);
         _startedAt = Clock();
         _loading.Clear();
         CountMatch();
@@ -241,7 +243,7 @@ public sealed class TkRoom : Room
             Seats[seat].IsBot ? (byte)Settings.BotLevel : null, g.WealthOf(seat))).ToList();
         string details = JsonSerializer.Serialize(new
         {
-            lords = g.Players.Select(p => p.Lord.ToString()), rounds = Settings.Rounds, powers = Settings.Powers, homeCities = Settings.HomeCities, level = Settings.BotLevel.ToString(),
+            lords = g.Players.Select(p => p.Lord.ToString()), rounds = Settings.Rounds, powers = Settings.Powers, homeCities = Settings.HomeCities, startMoney = g.Settings.StartMoney, level = Settings.BotLevel.ToString(),
         });
         Archive.Save(new FinishedGame(GameType.ThreeKingdoms, Code, _startedAt, DateTime.UtcNow,
             Result: 0, Reason: 0, g.Round, Moves: null, details, players, BookMoves: []));

@@ -187,7 +187,7 @@ public class ThreeKingdomsTests
         g.Give(35, 0, 4);
         Assert.False(g.CanUpgrade(0, Yongchang));
         Assert.Equal(3, g.RankOf(0));
-        Assert.Equal(80, g.SalaryOf(0));
+        Assert.Equal(250, g.SalaryOf(0));
     }
 
     [Fact]
@@ -469,7 +469,7 @@ public class ThreeKingdomsTests
     public void LordsPowers()
     {
         var g = New(4, true, 30, TkLord.CaoCao, TkLord.LiuBei, TkLord.LuBu, TkLord.SunQuan);
-        Assert.Equal(45, g.SalaryOf(0));
+        Assert.Equal(180, g.SalaryOf(0));
         Assert.Equal(75, g.UpgradeCostFor(1, Chengdu));
         g.Give(Chengdu, 2, 3);
         Assert.Equal(375, g.TollOf(Chengdu, 7));
@@ -698,6 +698,18 @@ public class ThreeKingdomsTests
         using var room = new TkRoom("TEST8", new TkRoomSettings { QuickPlay = true, HomeCities = true, Lord = TkLord.LuBu }, new Random(2));
         room.Connect("me", "Me");
         Assert.Equal(0, room.GetView("me").Board[TkBoard.HomeOf(TkLord.LuBu).City].Owner);
+    }
+
+    [Theory]
+    [InlineData(2000, 2000)] [InlineData(4000, 4000)] [InlineData(1500, 2000)] [InlineData(999999, 2000)]
+    public void TheHostChoosesTheStartingMoney_TheSameForEveryLord(int chosen, int money)
+    {
+        using var room = new TkRoom("TEST9", new TkRoomSettings { QuickPlay = true, Powers = false, StartMoney = chosen }, new Random(4));
+        room.Connect("me", "Me");
+        var g = room.Game!;
+        // Each later lord has a little more, because going first is worth something.
+        // The first has just been paid, too.
+        Assert.Equal([g.SalaryOf(g.FirstSeat), 40, 80, 120], Enumerable.Range(0, 4).Select(i => g.Players[(g.FirstSeat + i) % 4].Money - money));
     }
 
     [Theory]

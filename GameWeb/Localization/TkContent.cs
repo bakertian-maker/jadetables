@@ -16,7 +16,7 @@ public static class TkContent
     public static readonly IReadOnlyDictionary<TkLord, (Tri Name, Tri Power, Tri Effect)> Lords = new Dictionary<TkLord, (Tri, Tri, Tri)>
     {
         [TkLord.CaoCao] = (new("Cao Cao", "曹操", "曹操"), new("In the Emperor's Name", "挟天子以令诸侯", "挾天子以令諸侯"),
-            new("Salary is 1 silver 5 copper higher every turn.", "每回合俸禄多1银5铜。", "每回合俸祿多1銀5銅。")),
+            new("Salary is 3 silver higher every turn.", "每回合俸禄多3银。", "每回合俸祿多3銀。")),
         [TkLord.LiuBei] = (new("Liu Bei", "刘备", "劉備"), new("Benevolence", "仁德", "仁德"),
             new("Upgrades cost a quarter less.", "升级城池便宜四分之一。", "升級城池便宜四分之一。")),
         [TkLord.SunQuan] = (new("Sun Quan", "孙权", "孫權"), new("Balance", "制衡", "制衡"),

@@ -1943,6 +1943,8 @@ ZH_HANS = {
     "Made {0} deals": "达成{0}次交易",
     "Played {0} stratagem cards": "使用{0}张锦囊",
     "Sent there {0} times": "入狱{0}次",
+    "Starting money": "开局资金",
+    "{0} to start with": "开局每人{0}",
     "Home cities": "开局城池",
     "Every lord starts with a city of their own": "每位主公开局时各有一座自己的城池",
     "a home city each": "开局有城",

@@ -45,6 +45,7 @@ else if (view is { Started: false })
         </SeatBadge>
         <Summary>
             @G.Length(view.Settings.Rounds) · @(view.Settings.Powers ? L["lords' powers on"] : L["lords' powers off"]) ·
+            @L["{0} to start with", G.Money(view.Settings.StartMoney)] ·
             @if (view.Settings.HomeCities) { <text>@L["a home city each"] · </text> }
             @L["Computer: {0}", G.LevelName(view.Settings.BotLevel)] ·
             @(view.Settings.TurnSeconds == 0 ? L["no turn timer"] : L["{0}s per turn", view.Settings.TurnSeconds])

@@ -1153,6 +1153,7 @@
   <data name="Start on 9×9 against the Beginner computer, and use Hint when stuck." xml:space="preserve"><value>先在 9×9 上和新手电脑下，卡住时就按提示。</value></data>
   <data name="Start over" xml:space="preserve"><value>重新理牌</value></data>
   <data name="Start your own room" xml:space="preserve"><value>自己开一个房间</value></data>
+  <data name="Starting money" xml:space="preserve"><value>开局资金</value></data>
   <data name="Starting points" xml:space="preserve"><value>底分</value></data>
   <data name="Starting position" xml:space="preserve"><value>开局局面</value></data>
   <data name="Starting position: {0}" xml:space="preserve"><value>起始局面：{0}</value></data>
@@ -1921,6 +1922,7 @@
   <data name="{0} tiles" xml:space="preserve"><value>{0} 张牌</value></data>
   <data name="{0} to move" xml:space="preserve"><value>轮到 {0} 走</value></data>
   <data name="{0} to play" xml:space="preserve"><value>轮到 {0} 出牌</value></data>
+  <data name="{0} to start with" xml:space="preserve"><value>开局每人{0}</value></data>
   <data name="{0} toll" xml:space="preserve"><value>过路费 {0}</value></data>
   <data name="{0} tried to lead {1} together, but it could be beaten." xml:space="preserve"><value>{0}想甩 {1}，但有人打得过。</value></data>
   <data name="{0} unites the realm." xml:space="preserve"><value>{0}一统天下。</value></data>

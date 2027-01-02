@@ -1942,6 +1942,8 @@ ZH_HANT = {
     "Made {0} deals": "達成{0}次交易",
     "Played {0} stratagem cards": "使用{0}張錦囊",
     "Sent there {0} times": "入獄{0}次",
+    "Starting money": "開局資金",
+    "{0} to start with": "開局每人{0}",
     "Home cities": "開局城池",
     "Every lord starts with a city of their own": "每位主公開局時各有一座自己的城池",
     "a home city each": "開局有城",
