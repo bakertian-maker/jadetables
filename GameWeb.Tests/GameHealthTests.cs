@@ -49,6 +49,21 @@ public class GameHealthTests
     }
 
     [Fact]
+    public void EverybodyWhoBeginsAGame_IsCounted_ButNotTheComputer_NorByName()
+    {
+        var (rooms, watch) = Site();
+        using var _ = rooms;
+        var room = rooms.TryCreate(c => new TkRoom(c, new TkRoomSettings { Players = 4 }))!;
+        room.Connect("a", "Ann");
+        room.Connect("b", "Ben");
+        Assert.Empty(Noted<PlayerHour>(watch)); // only waiting
+        Assert.True(room.Start("a"));
+        var noted = Noted<PlayerHour>(watch);
+        Assert.Equal(["a", "b"], noted.Select(p => new[] { "a", "b" }.Single(id => SqlGameStore.PlayerKey(id).SequenceEqual(p.PlayerKey))).Order());
+        Assert.All(noted, p => Assert.Equal((0, 0), (p.Hour.Minute, p.Hour.Second)));
+    }
+
+    [Fact]
     public void AGameEverybodyLeft_IsNotedWhenItsRoomCloses()
     {
         var (rooms, watch) = Site();
@@ -228,9 +243,18 @@ public class GameHealthStoreTests
         row = Assert.Single(await GameHealthStore.SummaryAsync(db, start, byLevel: false));
         Assert.Equal((1, 4), (row.SiteStopped, row.Counted));
 
+        // Ann plays three times, twice in one hour; Ben played yesterday as well; Cat only last week and Dan last month.
+        foreach (var (who, hours) in new[] { ("a", 0), ("a", 0), ("a", -23), ("b", -1), ("b", -24), ("c", -100), ("d", -600) })
+        {
+            await GameHealthStore.SaveAsync(db, new PlayerHour { Hour = start.AddHours(hours), PlayerKey = SqlGameStore.PlayerKey(who) });
+            db.ChangeTracker.Clear();
+        }
+        Assert.Equal(new PlayerCounts(2, 1, 3, 4), await GameHealthStore.PlayersAsync(db, start.AddMinutes(40)));
+
         await GameHealthStore.SaveAsync(db, new GameFault { At = start, Kind = FaultKind.Stuck, Message = "test" });
         await GameHealthStore.CleanAsync(db, start.AddHours(1));
         Assert.False(await db.PlayedGames.AnyAsync(g => g.Game == "test"));
         Assert.False(await db.GameFaults.AnyAsync(f => f.At == start));
+        Assert.False(await db.PlayerHours.AnyAsync(p => p.Hour == start));
     }
 }

@@ -16,6 +16,16 @@
         <p class="lead">What is being played now, how games end, and what goes wrong. Nothing here says who played.
             <a href="@Link(Days, ByLevel)">Refresh</a></p>
 
+        <h2 class="account-h2">Players</h2>
+        <div class="account-stats">
+            <div><strong>@live.Sum(r => r.PeopleHere)</strong><span>At a table now</span></div>
+            <div><strong>@players.Day</strong><span>Last 24 hours (@players.DayBefore in the 24 hours before)</span></div>
+            <div><strong>@players.Week</strong><span>Last 7 days</span></div>
+            <div><strong>@players.Month</strong><span>Last 30 days</span></div>
+        </div>
+        <p class="muted">Different people who began a game in a room, against the computer or with friends. Somebody who plays on a phone and a computer counts twice.
+            Mahjong Solitaire and the daily puzzles aren't counted.</p>
+
         <h2 class="account-h2">Playing now</h2>
         @if (live.Count == 0)
         {
@@ -184,6 +194,7 @@
     bool allowed;
     DateTime now;
     IReadOnlyList<LiveRoom> live = [];
+    PlayerCounts players = new(0, 0, 0, 0);
     IReadOnlyList<GameHealthRow> rows = [];
     IReadOnlyList<FaultRow> faults = [];
     IReadOnlyList<PlayedGame> unfinished = [];
@@ -209,6 +220,7 @@
         var since = now.AddDays(-Days);
         var store = Services.GetRequiredService<GameHealthStore>();
         live = Rooms.Live();
+        players = await store.PlayersAsync(now);
         rows = await store.SummaryAsync(since, ByLevel);
         faults = await store.FaultsAsync(since, 30);
         unfinished = await store.UnfinishedAsync(since, 40);

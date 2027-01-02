@@ -99,6 +99,7 @@ public sealed class GamesDbContext(DbContextOptions<GamesDbContext> options) : I
 
     public DbSet<PlayedGame> PlayedGames => Set<PlayedGame>();
     public DbSet<GameFault> GameFaults => Set<GameFault>();
+    public DbSet<PlayerHour> PlayerHours => Set<PlayerHour>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -181,6 +182,14 @@ public sealed class GamesDbContext(DbContextOptions<GamesDbContext> options) : I
             e.Property(f => f.Message).HasMaxLength(GameFault.MessageLength).IsRequired();
             e.Property(f => f.Detail).HasMaxLength(GameFault.DetailLength);
             e.HasIndex(f => f.At);
+        });
+
+        model.Entity<PlayerHour>(e =>
+        {
+            e.ToTable("PlayerHours");
+            e.HasKey(p => new { p.Hour, p.PlayerKey });
+            e.Property(p => p.Hour).HasColumnType("datetime2(0)");
+            e.Property(p => p.PlayerKey).HasColumnType("binary(16)");
         });
 
         model.Entity<BookEntry>(e =>

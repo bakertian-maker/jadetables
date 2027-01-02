@@ -17,13 +17,17 @@ public sealed partial class GameWatch
         new BoundedChannelOptions(2000) { FullMode = BoundedChannelFullMode.DropWrite, SingleReader = true });
     readonly ConcurrentDictionary<(FaultKind, string?, string), DateTime> _seen = new();
 
-    /// <summary><see cref="PlayedGame"/> (begun or over) and <see cref="GameFault"/>, in order.</summary>
+    /// <summary><see cref="PlayedGame"/> (begun or over), <see cref="PlayerHour"/> and <see cref="GameFault"/>, in order.</summary>
     internal ChannelReader<object> Queue => _queue.Reader;
 
     internal void Close() => _queue.Writer.TryComplete();
 
     /// <summary>A game has begun, or is over.</summary>
     public void Note(PlayedGame game) => _queue.Writer.TryWrite(game with { }); // a copy: the room goes on changing its own
+
+    /// <summary>This player has begun a game.</summary>
+    public void Player(string playerId) =>
+        _queue.Writer.TryWrite(new PlayerHour { Hour = PlayerHour.HourOf(DateTime.UtcNow), PlayerKey = Data.SqlGameStore.PlayerKey(playerId) });
 
     public void Fault(FaultKind kind, string message, Exception? exception = null, string? game = null, string? roomCode = null)
     {

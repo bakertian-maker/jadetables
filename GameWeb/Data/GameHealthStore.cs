@@ -15,6 +15,9 @@ public sealed record GameHealthRow(string Game, string? Level, int Finished, int
 /// <summary>The same problem, as often as it was noted.</summary>
 public sealed record FaultRow(FaultKind Kind, string? Game, string Message, int Times, DateTime Last, string? RoomCode, string? Detail);
 
+/// <summary>How many different people began a game in the last 24 hours, the 24 hours before that, and longer.</summary>
+public sealed record PlayerCounts(int Day, int DayBefore, int Week, int Month);
+
 /// <summary>Saves and reads how games went. Kept for <see cref="Keep"/>.</summary>
 public sealed class GameHealthStore(IDbContextFactory<GamesDbContext> factory, GameWatch watch, ILogger<GameHealthStore> logger) : BackgroundService
 {
@@ -67,11 +70,17 @@ public sealed class GameHealthStore(IDbContextFactory<GamesDbContext> factory, G
     {
         await db.PlayedGames.Where(g => g.StartedAt < before).ExecuteDeleteAsync();
         await db.GameFaults.Where(f => f.At < before).ExecuteDeleteAsync();
+        await db.PlayerHours.Where(p => p.Hour < before).ExecuteDeleteAsync();
     }
 
     internal static async Task SaveAsync(GamesDbContext db, object item)
     {
         if (item is GameFault fault) db.GameFaults.Add(fault);
+        else if (item is PlayerHour player)
+        {
+            if (await db.PlayerHours.AnyAsync(p => p.Hour == player.Hour && p.PlayerKey == player.PlayerKey)) return;
+            db.PlayerHours.Add(player);
+        }
         else if (item is PlayedGame game)
         {
             if (game.Ending != GameEnding.Playing && await db.PlayedGames.Where(g => g.Id == game.Id).ExecuteUpdateAsync(s => s
@@ -80,6 +89,22 @@ public sealed class GameHealthStore(IDbContextFactory<GamesDbContext> factory, G
             db.PlayedGames.Add(game); // begun, or its beginning couldn't be saved
         }
         await db.SaveChangesAsync();
+    }
+
+    public async Task<PlayerCounts> PlayersAsync(DateTime now, CancellationToken ct = default)
+    {
+        await using var db = await factory.CreateDbContextAsync(ct);
+        return await PlayersAsync(db, now, ct);
+    }
+
+    internal static async Task<PlayerCounts> PlayersAsync(GamesDbContext db, DateTime now, CancellationToken ct = default)
+    {
+        // Whole hours are kept, so a day is this hour and the 23 before it.
+        var end = PlayerHour.HourOf(now).AddHours(1);
+        Task<int> Count(DateTime from, DateTime to) =>
+            db.PlayerHours.Where(p => p.Hour >= from && p.Hour < to).Select(p => p.PlayerKey).Distinct().CountAsync(ct);
+        return new PlayerCounts(await Count(end.AddDays(-1), end), await Count(end.AddDays(-2), end.AddDays(-1)),
+            await Count(end.AddDays(-7), end), await Count(end.AddDays(-30), end));
     }
 
     public async Task<IReadOnlyList<GameHealthRow>> SummaryAsync(DateTime since, bool byLevel, CancellationToken ct = default)

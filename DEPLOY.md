@@ -109,7 +109,7 @@ https://www.jadetables.com/account/health shows what is being played now, how ga
 
 - It must be the address of an account on the site, and the address must be confirmed (signing in with Google counts).
 - The link to the page is on **My games** when that account is logged in.
-- The records are in the tables `PlayedGames` and `GameFaults` and are deleted after 90 days. They need `Database/2027-01-01_GameHealth.sql`, or `Database:MigrateOnStartup`, which is on in production.
+- The records are in the tables `PlayedGames` and `GameFaults` and are deleted after 90 days, as is `PlayerHours`, which counts the players. They need `Database/2027-01-01_GameHealth.sql` and `Database/2027-01-02_PlayerHours.sql`, or `Database:MigrateOnStartup`, which is on in production.
 
 ## Accounts: email and Google sign-in
 

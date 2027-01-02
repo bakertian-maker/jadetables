@@ -37,6 +37,19 @@ public sealed record PlayedGame
     public int Faults { get; set; }
 }
 
+/// <summary>
+/// Somebody began a game in this hour, to count how many different people play. Not tied to any game:
+/// only the hour is kept, and the player as a one-way hash (see <see cref="Data.SqlGameStore.PlayerKey"/>).
+/// </summary>
+public sealed record PlayerHour
+{
+    /// <summary>The start of the hour, UTC.</summary>
+    public DateTime Hour { get; set; }
+    public byte[] PlayerKey { get; set; } = [];
+
+    public static DateTime HourOf(DateTime t) => new(t.Year, t.Month, t.Day, t.Hour, 0, 0, t.Kind);
+}
+
 public enum FaultKind : byte
 {
     /// <summary>A game's own code failed.</summary>

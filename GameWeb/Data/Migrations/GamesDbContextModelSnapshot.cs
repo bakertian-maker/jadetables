@@ -404,6 +404,19 @@ namespace GameWeb.Data.Migrations
                     b.ToTable("PlayedGames", (string)null);
                 });
 
+            modelBuilder.Entity("GameWeb.Games.Health.PlayerHour", b =>
+                {
+                    b.Property<DateTime>("Hour")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<byte[]>("PlayerKey")
+                        .HasColumnType("binary(16)");
+
+                    b.HasKey("Hour", "PlayerKey");
+
+                    b.ToTable("PlayerHours", (string)null);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")

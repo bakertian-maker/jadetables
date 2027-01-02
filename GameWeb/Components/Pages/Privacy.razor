@@ -20,7 +20,7 @@
         <ul>
             <li><strong>進行中的房間</strong>只存在伺服器記憶體裏，包括暱稱。房間無人 10 分鐘後就會關閉並刪除。</li>
             <li><strong>下完的棋局</strong>會存進資料庫：遊戲種類、房間號、開始和結束時間、每一步棋、結果、電腦等級。玩家只記為玩家編號的單向雜湊值（無法還原成編號），<strong>不存暱稱</strong>。這些記錄用來改進電腦棋力（例如象棋開局庫）。</li>
-            <li><strong>遊戲運作情況：</strong>為了找出並修正問題，我們會記錄每局遊戲的名稱、房間號、人數、電腦等級、時長、結束方式和出現的錯誤，保留 90 天。這些記錄不會顯示是誰在玩。網站管理者也能看到有哪些進行中的房間，並可能旁觀遊戲，檢查運作是否正常；看到的內容和其他旁觀者一樣，包括暱稱。</li>
+            <li><strong>遊戲運作情況：</strong>為了找出並修正問題，我們會記錄每局遊戲的名稱、房間號、人數、電腦等級、時長、結束方式和出現的錯誤，保留 90 天。這些記錄不會顯示是誰在玩。為了統計玩家人數，我們還會記錄玩家在哪個小時開始過遊戲，玩家只記為上述的單向雜湊值，同樣保留 90 天。網站管理者也能看到有哪些進行中的房間，並可能旁觀遊戲，檢查運作是否正常；看到的內容和其他旁觀者一樣，包括暱稱。</li>
             <li>和任何網站一樣，伺服器可能短暫記錄 IP 位址等技術資料，用於維持網站運作和安全。</li>
         </ul>
 
@@ -61,7 +61,7 @@ else if (Languages.Current == Script.Simplified)
         <ul>
             <li><strong>进行中的房间</strong>只存在服务器内存里，包括昵称。房间无人 10 分钟后就会关闭并删除。</li>
             <li><strong>下完的棋局</strong>会存进数据库：游戏种类、房间号、开始和结束时间、每一步棋、结果、电脑等级。玩家只记为玩家编号的单向哈希值（无法还原成编号），<strong>不存昵称</strong>。这些记录用来提高电脑棋力（例如象棋开局库）。</li>
-            <li><strong>游戏运行情况：</strong>为了发现并修复问题，我们会记录每局游戏的名称、房间号、人数、电脑等级、时长、结束方式和出现的错误，保留 90 天。这些记录不会显示是谁在玩。网站管理者也能看到有哪些进行中的房间，并可能旁观游戏，检查运行是否正常；看到的内容和其他旁观者一样，包括昵称。</li>
+            <li><strong>游戏运行情况：</strong>为了发现并修复问题，我们会记录每局游戏的名称、房间号、人数、电脑等级、时长、结束方式和出现的错误，保留 90 天。这些记录不会显示是谁在玩。为了统计玩家人数，我们还会记录玩家在哪个小时开始过游戏，玩家只记为上述的单向哈希值，同样保留 90 天。网站管理者也能看到有哪些进行中的房间，并可能旁观游戏，检查运行是否正常；看到的内容和其他旁观者一样，包括昵称。</li>
             <li>和任何网站一样，服务器可能短暂记录 IP 地址等技术信息，用于维持网站运行和安全。</li>
         </ul>
 
@@ -102,7 +102,7 @@ else
         <ul>
             <li><strong>Open rooms</strong>, including nicknames, are kept only in the server's memory. A room closes and is deleted 10 minutes after everyone leaves.</li>
             <li><strong>Finished games</strong> are saved to a database: the game, room code, start and end times, every move, the result and the computer's level. Players are recorded only as a one-way hash of their player id (it can't be turned back into the id), and <strong>nicknames are not saved</strong>. These records are used to make the computer play better (for example, the Xiangqi opening book).</li>
-            <li><strong>How games go:</strong> to find and fix faults, we note for 90 days which game was started in which room, the number of players, the computer's level, how long it lasted, how it ended and any errors. This doesn't say who played. The people who run the site can also see which rooms are open, and may watch a game to check that it works properly; they see only what any spectator sees, which includes nicknames.</li>
+            <li><strong>How games go:</strong> to find and fix faults, we note for 90 days which game was started in which room, the number of players, the computer's level, how long it lasted, how it ended and any errors. This doesn't say who played. To count how many people play, we also note in which hours a player began a game, with the player only as the one-way hash described above, and keep that for 90 days too. The people who run the site can also see which rooms are open, and may watch a game to check that it works properly; they see only what any spectator sees, which includes nicknames.</li>
             <li>Like any website, the server may briefly log technical details such as IP addresses to keep the site running and secure.</li>
         </ul>
 

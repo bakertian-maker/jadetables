@@ -133,6 +133,8 @@ public abstract class Room : IDisposable
         };
         _waitingSince = null;
         Watch?.Note(_played);
+        foreach (var seat in Seats)
+            if (seat.PlayerId is { } id) Watch?.Player(id);
     }
 
     static string ModeOf(bool quick, int people) => quick ? "computer" : people > 1 ? "friends" : "room_alone";

@@ -183,7 +183,8 @@
 
         @if (isOwner)
         {
-            <p><a href="account/health">Game health</a></p>
+            @* A full page load, which leaves Google Analytics behind (see App.razor). *@
+            <p><a href="account/health" data-enhance-nav="false">Game health</a></p>
         }
 
         <h2 class="account-h2">@L["Account settings"]</h2>
